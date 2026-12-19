@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .jobs import Busy, Studio
-from .models import HASHES, MODELS, ROOT, SERVER
+from .models import CACHE, HASHES, MODELS, ROOT, SERVER
 from .stories import BRIEFS
 
 WEB = Path(__file__).with_name("web")
@@ -43,7 +43,8 @@ def create_app(studio=None):
         rate = float(os.getenv("FLOPPY_USD_PER_KWH", "0.30"))
         if rate < 0 or not math.isfinite(rate):
             raise ValueError("Provide a non-negative electricity price in USD/kWh.")
-        studio = Studio(rate=rate)
+        library = Path(os.environ.get("FLOPPY_LIBRARY", CACHE)).resolve()
+        studio = Studio(root=library, rate=rate)
 
     @asynccontextmanager
     async def lifetime(app):

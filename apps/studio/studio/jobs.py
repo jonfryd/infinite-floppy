@@ -130,8 +130,10 @@ class Studio:
         # the model on the same board. The OS releases this lock on exit.
         import fcntl
 
-        self.root.mkdir(parents=True, exist_ok=True)
-        drive = (self.root / "drive.lock").open("a")
+        # A benchmark has a private shelf but shares the same GPU.
+        lock_dir = CACHE if self.worker is run_worker else self.root
+        lock_dir.mkdir(parents=True, exist_ok=True)
+        drive = (lock_dir / "drive.lock").open("a")
         try:
             fcntl.flock(drive, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except OSError as error:

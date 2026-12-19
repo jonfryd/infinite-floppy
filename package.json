@@ -22,7 +22,8 @@
     "test:browser": "npm run build && playwright test",
     "acceptance": "npm run types -- --check && npm test && npm run verify && npm run test:browser",
     "studio": "cd apps/studio && python3 -m studio serve",
-    "studio:setup": "cd apps/studio && python3 -m studio setup"
+    "studio:setup": "cd apps/studio && python3 -m studio setup",
+    "studio:benchmark": "node tools/benchmark.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
