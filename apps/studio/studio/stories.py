@@ -54,10 +54,35 @@ NOUN = "One or two simple English words. No article, no abbreviations."
 SYMBOL = "A concrete object or animal. One short common noun you could draw."
 
 
+PEOPLE = frozenset(
+    """
+    people person refugee refugees child children kid kids infant infants family families
+    clan clans tribe tribes elder elders orc orcs elves elf stranger strangers companion
+    companions friend friends sister sisters brother brothers sibling siblings father
+    mother baby babies cousin cousins guest guests passenger passengers survivor survivors
+    men women girls boys man woman girl boy orphan orphans villagers crowd army warriors
+    visitors hostages victims everyone him her them
+""".split()
+)
+
+
+def is_person(name, cast):
+    # A pitch may say someone brings a child, an army or their own sister.
+    # Such a noun must never be forced into the schema as a portable prop.
+    return name.lower().rsplit(" ", 1)[-1] in PEOPLE or name.lower() in {
+        cast["lead"].lower(),
+        cast["friend"].lower(),
+    }
+
+
 def evidence(writer, brief, story):
     def validate(items):
         items["token"] = plain(items["token"]).lower()
         distinct(items["token"])
+        if is_person(items["token"], story):
+            raise ValueError(
+                "A keepsake must be an inanimate object. Use a little brooch or medal carried by the person instead."
+            )
         if len(items["token"].split()) > 3:
             raise ValueError("The token must be one or two short words.")
 
@@ -66,6 +91,7 @@ def evidence(writer, brief, story):
     named = (
         keepsake
         and keepsake != "none"
+        and not is_person(keepsake, story)
         and len(keepsake.split()) <= 3
         and len(keepsake) <= 30
         and keepsake[0].isalpha()
@@ -90,7 +116,7 @@ def evidence(writer, brief, story):
                 )
             },
         ),
-        f"""{FOCUS[story["focus"]]} What is the one thing that {lead} cannot bear to tell you? Keep this story about the central problem in the brief, without unrelated careers, childhood traumas or new people. If family members are reconnecting, make this a simple act of kindness after a long silence. Use the specific custom of this world. What small, tangible thing gives it away? Distil the exact central revelation requested by the brief. If the brief names a keepsake or an object a character carries, you MUST use that exact object for the token. If free to invent it, pick something mundane and VERY specific to {lead}'s life or occupation, such as a skater's medal, a chipped tooth or a pilot's badge. Avoid keys, maps, compasses and letters. The token must give a clue to the news. Realistic mystery, no extra subplots. For example a sprinter hasn't told you she's quitting. She offers you her running shoes and someone sees the hospital tag still tied to the laces. Invent your own.""",
+        f"""{FOCUS[story["focus"]]} What is the one thing that {lead} cannot bear to tell you? Keep this story about the central problem in the brief, without unrelated careers, childhood traumas or new people. If family members are reconnecting, make this a simple act of kindness after a long silence. Use the specific custom of this world. What small, tangible thing gives it away? Distil the exact central revelation requested by the brief. The token is a small inanimate object that fits in one hand. If the brief names such a keepsake, use it. If someone carries another person, invent a small possession of theirs instead. If free to invent it, pick something mundane and VERY specific to {lead}'s life or occupation, such as a skater's medal, a chipped tooth or a pilot's badge. Avoid keys, maps, compasses and letters. The token must give a clue to the news. Realistic mystery, no extra subplots. For example a sprinter hasn't told you she's quitting. She offers you her running shoes and someone sees the hospital tag still tied to the laces. Invent your own.""",
         {
             "turn": f"The central news. In one sentence, what has {lead} done, and why? Begin with the name {lead}.",
             "token": (keepsake,)
@@ -240,6 +266,10 @@ def prepare(p, plan):
 
 def props(writer, plan):
     def validate(items):
+        if is_person(plain(items["item"]), plan):
+            raise ValueError(
+                "Your first item must be a physical tool or object you can pick up, never a person."
+            )
         if (
             plain(items["item"]).lower().split(" ")[-1]
             == plan["token"].lower().split(" ")[-1]
@@ -400,10 +430,56 @@ def roll_trial(plan, props, seed):
             )
 
 
+def inventory_review(writer, plan, objects):
+    """Review both pickups without seeing the author's proposed solution."""
+    keys = ("item", "token")
+    options = ("object", "living", "place", "idea", "oversized")
+    kinds = writer.write(
+        "inventory_review",
+        {k: objects[k] for k in keys},
+        f"""Classify each English noun phrase FOR THE THING IT ACTUALLY NAMES. Use object for an inanimate thing a person could carry. A blueprint or photograph is an object. In a magical setting a fallen star can also be a handheld object. People, groups and animals are living. Locations are places. Actions, jobs, promises and memories are ideas. Buildings and full-size statues are oversized. This is the setting: {plan.get("genre", "fiction")}.""",
+        {k: options for k in keys},
+        temperature=0.1,
+    )
+    choices = {
+        "show": ("pass", "ticket", "badge"),
+        "give": ("coin", "button", "ribbon"),
+        "repair": ("wedge", "file", "pick"),
+        "build": ("bells", "wire", "chain"),
+    }
+    keepsakes = {
+        "rescue": ("name tag", "badge", "whistle"),
+        "investigation": ("receipt", "ticket", "photograph"),
+        "first date": ("print", "photo strip", "ticket"),
+        "reunion": ("locket", "ornament", "bracelet"),
+    }
+    # The next continuity pass and all dialogue see only the final names.
+    for key in keys:
+        if kinds[key] == "object" and not is_person(objects[key], plan):
+            continue
+        candidates = (
+            choices[plan["entry"]]
+            if key == "item"
+            else keepsakes.get(
+                plan.get("focus"), ("brooch", "locket", "medal", "bracelet")
+            )
+        )
+        used = {value.lower() for value in objects.values() if isinstance(value, str)}
+        used.update(name.lower() for name in objects.get("marks", {}).values())
+        used.update((plan["lead"].lower(), plan["friend"].lower()))
+        name = next((noun for noun in candidates if noun not in used), candidates[0])
+        while name in used:
+            name = "old " + name
+        objects[key] = name
+        if key == "token":
+            plan[key] = objects[key]
+
+
 def plan_disk(writer, brief, seed):
     plan = design(writer, brief)
     writer.report(stage="Casting the story", progress=14)
     objects = props(writer, plan)
+    inventory_review(writer, plan, objects)
     edit(writer, plan, objects)
     writer.report(title=plan["title"])
     return dict(plan=plan, props=objects, trial=roll_trial(plan, objects, seed))

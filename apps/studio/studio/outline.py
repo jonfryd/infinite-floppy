@@ -168,12 +168,17 @@ def treatment(writer, brief):
             "teal",
         )
     )
+    setting = {
+        "pitch": brief,
+        "costume": f"A {colour} garment suits this character, if it fits the pitch.",
+    }
+    if "abroad" in brief.lower():
+        setting["journey"] = (
+            f"If the destination is unspecified, use a real city starting with {rng.choice('ABCDFGHLMPQRSTV')}. Give the traveller a very particular line of work there."
+        )
     return writer.write(
         "treatment",
-        {
-            "pitch": brief,
-            "costume": f"A {colour} garment suits this character, if it fits the pitch.",
-        },
+        setting,
         """Write the spine of a small personal adventure. Follow the pitch literally. The revelation IS the central news specified in it. Build the whole story round the object in the pitch if it names one. Play it straight. No secret missions, inheritance, relocation or crime subplot unless requested. Follow the pitch closely. What we see and hear. Extremely specific details. Sharp, surprising dialogue. Straight to the point. Keep the style intimate and conversational. Show emotions through actions. If it's a comedy put a real joke in it.
 For example 'You arrive twenty minutes early. So has he. Neither of you mentions it.'
 Or 'There are two mugs by the sink. You live alone.'
@@ -181,7 +186,7 @@ Or 'You recognise the shield pattern. You taught him to paint it.'
 It's all about precise details, like finding your own handwriting on a ransom note. Come up with your own! Make the player care in the very first line. Include the requested key scenes. Include the year and occasion if given. One evening, a small setting. The two people you meet are LEAD (the main relationship, even if they are called a friend or a family member in the pitch) and FRIEND (a second opinion). You're the protagonist. No name for you.""",
         {
             "focus": tuple(FOCUS),
-            "keepsake": "If a character carries or brings an object in the pitch, copy its exact noun from the pitch. Otherwise type none.",
+            "keepsake": "Only if the pitch names a small INANIMATE keepsake that fits in one hand, copy that exact noun. For people, groups, locations or anything else use none.",
             "promise": "State the two or three concrete things a reader of this pitch would expect to experience. Include the premise and physical actions. No abstractions.",
             "custom": "One unusual rule of this world. For an oath write the EXACT law of magic, who is bound by it and the concrete price of breaking it. Otherwise a private joke or an intimate habit. 20 words.",
             "you": "Your role and age in the story, 10 words.",

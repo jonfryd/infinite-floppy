@@ -229,7 +229,7 @@ def revelation(writer, disk):
             "earlierMessage": one["letter"],
         },
         f"""First, {lead} asks you to show their {o["token"]} to {friend}. Later you do. It's a shock. {friend} recognizes the sign. We now learn theTruth, in full. What did that earlier message really mean? Keep this VERY simple. No subplots. No new names. {lead} is absent from the revelation. Give only the words each person says. No quote marks or speaker labels.
-For example: 'Wait. They only put a red stripe on those when the runner drops out. Bram's knee has gone again. That's why he kept asking about the lift.' Invent your own.""",
+This witness knows both of you well. Give them one intimate detail that lets them read the sign and understand what was hidden from you. Speak plainly.""",
         {
             "carry": f"{lead}'s own words. Ask you to SHOW the {o['token']} to {friend}, at {o['places']['square']}. A casual, plausible reason. Keep the news private. 16 words.",
             "news": f"{friend}'s own words. Name {lead} in the third person. Explain the sign on the {o['token']}. What has {lead} done and why? Pay off the exact earlier message about {o['secret']}. 38 words.",

@@ -30,7 +30,15 @@ from studio.layout import (
 from studio.models import HASHES, ROOT, sources
 from studio.music import soundtrack
 from studio.outline import DEVICES, ENCOUNTERS, STYLES
-from studio.stories import BRIEFS, prepare, roll_trial, deduction
+from studio.stories import (
+    BRIEFS,
+    prepare,
+    roll_trial,
+    deduction,
+    inventory_review,
+    evidence,
+    is_person,
+)
 from studio.naming import cast, first_name
 
 SAMPLES = ROOT / "benchmarks" / "showcase"
@@ -401,3 +409,55 @@ def test_printed_names_work_without_changing_shared_grammar():
     verbs = vocabulary()
     key = dynamic_verb(verbs, "first", "draw")
     assert {"draw", "close", "shut", "pull"}.issubset(verbs[key]["phrases"])
+
+
+def test_narrative_subjects_do_not_become_inventory():
+    cast = {"lead": "Yarrok", "friend": "Mira"}
+    for person in (
+        "refugees",
+        "the refugees",
+        "orc refugees",
+        "families",
+        "child",
+        "Mira",
+    ):
+        assert is_person(person, cast)
+    for object_name in (
+        "orcs' seal",
+        "family photo",
+        "refugee badge",
+        "child's scarf",
+        "",
+    ):
+        assert not is_person(object_name, cast)
+
+    class Reviewer:
+        def write(self, name, context, task, fields, **kwargs):
+            assert name == "inventory_review"
+            assert set(context) == {"item", "token"}
+            return {"item": "idea", "token": "object"}
+
+    plan = dict(**cast, entry="show", token="refugees")
+    objects = dict(item="trust", keeper="keeper", token="refugees", letter="pass")
+    inventory_review(Reviewer(), plan, objects)
+    assert objects["item"] == "ticket"
+    assert objects["token"] == plan["token"] == "brooch"
+
+
+def test_named_keepsake_must_be_an_object_before_forcing_an_enum():
+    class Reader:
+        def write(self, name, context, task, fields, *, check, temperature):
+            assert name == "evidence"
+            with pytest.raises(ValueError, match="inanimate"):
+                check(dict(token="refugees"))
+            return fields["token"]
+
+    story = {
+        k: "background"
+        for k in ("you", "leadRole", "friendRole", "world", "turn", "promise", "custom")
+    }
+    story.update(lead="Oran", friend="Nel", focus="oath", keepsake="refugees")
+    brief = "An orc brings refugees to the fire. His ring bears a mark."
+    assert isinstance(evidence(Reader(), brief, story), str)
+    story["keepsake"] = "ring"
+    assert evidence(Reader(), brief, story) == ("ring",)

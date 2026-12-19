@@ -99,13 +99,15 @@ Second person present, name the other people, never name the protagonist. For sp
     year = re.search(r"\b(?:19|20)[0-9]{2}\b", a["brief"])
     if year and year.group() not in opening:
         opening = year.group() + ". " + opening
-    one["opening"] = opening
+    one["opening"] = re.sub(r"\bYOU\b", "You", opening)
     one["item"] = script["item"]
     if a["focus"] == "oath":
         one["letter"] += "\n" + script["promise"] + " " + a["custom"]
     two["entrance"] = script["entrance"]
     two["reply"] = reminisce(hero, script["memory"])
     two["present"] = script["keepsake"]
+    if o["token"].split()[-1].lower() not in two["present"].lower():
+        two["present"] = f"Turn the {o['token']} over. There's a mark on the back."
     if a["sign"].lower().rstrip(".") not in two["present"].lower():
         mark = a["sign"].strip().strip('"') or a["sign"]
         two["present"] += (
@@ -205,25 +207,57 @@ def label_choices(writer, disk):
         },
     }
     paths = STAKES.get(a["focus"], [a[k]["price"] for k in FINALS])
+    # Some choices have a fixed consequence by design. State the actual
+    # commitment up front rather than making players infer it from a mood.
+    lead = a["lead"]
+    promises = {
+        "first date": (
+            f"See {lead} again. Live with the wait.",
+            "One kiss tonight. No second date.",
+            f"Keep in touch with {lead} as friends. Let the romance go.",
+        ),
+        "reunion": (
+            f"A quiet night with {lead}. Miss the family call.",
+            f"Bring everyone together on screen. No time alone with {lead}.",
+            "Get some rest. Leave the hard conversation until tomorrow.",
+        ),
+    }.get(a["focus"])
+    instructions = (
+        "The engine states the commitments. Only supply the last document."
+        if promises
+        else "Explain each actual trade-off, in two very short sentences. People and verbs. Give the benefit first, then the price. The choice should be clear without seeing the command or the outcome."
+    )
     compact = writer.write(
         "choice_labels",
         context,
-        f"""Read the end of this game. We're at {o["places"]["finale"]} just after the conversation. We've done everything except make our decision. We find a {o["decision"]}. Before committing, the reader must know what they are doing and what they are giving up in EACH of the three outcomes. Explain each actual trade-off, in two very short sentences. People and verbs. Give the benefit first, then the price. The choice should be clear without seeing the command or the outcome. Literal and specific. No abstractions or moral judgements. Don't spoil how it will play out. What exactly do YOU commit to right now?""",
+        f"""Read the end of this game. We're at {o["places"]["finale"]} just after the conversation. We've done everything except make our decision. We find a {o["decision"]}. Before committing, the reader must know what they are doing and what they are giving up in EACH of the three outcomes. {instructions} Literal and specific. No abstractions or moral judgements. Don't spoil how it will play out. What exactly do YOU commit to right now?""",
         {
             "arrival": f"Name the {o['decision']}. Where do you see it? One arresting detail, 12 words. No metaphors.",
             "deadline": "The actual text we read. Why must we decide right now? Name what's at stake. No introductions, quotes or speaker labels. 18 words.",
-            **{
-                k: dict(
-                    gain=f"{path} Start with a verb. What literally happens? Up to six words.",
-                    cost="Start with a verb. What do you give up? Up to six words.",
-                )
-                for k, path in zip(FINALS, paths, strict=True)
-            },
+            **(
+                {}
+                if promises
+                else {
+                    k: dict(
+                        gain=f"{path} Start with a verb. What literally happens? Up to six words.",
+                        cost="Start with a verb. What do you give up? Up to six words.",
+                    )
+                    for k, path in zip(FINALS, paths, strict=True)
+                }
+            ),
         },
         temperature=0.54,
     )
     endings["arrival"] = compact["arrival"]
+    if o["decision"].split()[-1].lower() not in endings["arrival"].lower():
+        endings["arrival"] = (
+            f"You find the {o['decision']}. It has been waiting for you."
+        )
     endings["dilemma"] = line(spoken(compact["deadline"]))
+    if promises:
+        for k, price in zip(FINALS, promises, strict=True):
+            a[k]["price"] = price
+        return
     for k in FINALS:
         gain, cost = (compact[k][key].strip(' ."') for key in ("gain", "cost"))
         phrase = f"{gain}. {cost}."
