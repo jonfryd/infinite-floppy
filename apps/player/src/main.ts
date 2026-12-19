@@ -14,7 +14,7 @@ import {
 } from "@floppy/core";
 import { parse, uiCommand, type Clarification, type UICommand } from "@floppy/parser";
 import { game, cacheDisk } from "./disk.ts";
-import { Artwork } from "./art.ts";
+import { Artwork, latchTime } from "./art.ts";
 import { Sound } from "./sound.ts";
 import { preferences, remember, type Preferences } from "./storage.ts";
 import { Saves } from "./saves.ts";
@@ -87,7 +87,7 @@ function intro() {
     window.setTimeout(() => {
       art.show(ui.insertedScene);
       audio.cue(ui.insertSound);
-    }, 640),
+    }, latchTime),
     window.setTimeout(play, 1750),
   ];
 }

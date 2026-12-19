@@ -2,6 +2,43 @@ import { test, expect, openDisk, startGame, run, type } from "./support.ts";
 import type { Page } from "@playwright/test";
 import proof from "../../games/neptune/proof.json" with { type: "json" };
 
+test("U01 | disk moves into the drive, Escape cancels every pending frame and cue", async ({ page }) => {
+  await openDisk(page);
+  await page.evaluate(() => {
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (!this.loop) document.documentElement.dataset.cue = "played";
+      return start.apply(this, args);
+    };
+  });
+  await page.clock.install({ time: new Date("2026-12-19T13:00:00Z") });
+  await page.clock.pauseAt(new Date("2026-12-19T13:01:00Z"));
+  const key = (k: string) => page.keyboard.press(k);
+  await key("Enter");
+  await key("Escape");
+  await expect(page.locator("#enter")).toBeFocused();
+  await key("Enter");
+  await key("Enter");
+  const canvas = page.locator("canvas");
+  await expect(canvas).toHaveAttribute("data-scene", "drive");
+  await expect(page.locator("#skip")).toBeFocused();
+  const frames = new Set<string>();
+  for (const ms of [100, 350, 125, 125]) {
+    await page.clock.runFor(ms);
+    frames.add(await canvas.evaluate((c) => (c as HTMLCanvasElement).toDataURL()));
+  }
+  expect(frames.size).toBe(4);
+  await key("Escape");
+  await expect(page.locator("#command")).toBeFocused();
+  await run(page, ["n", "x map"]);
+  await page.clock.runFor(2500);
+  await expect(page.locator("#room")).toHaveText("Central Hub");
+  await expect(page.locator("#log")).toContainText("› x map");
+  await expect(page.locator("html")).not.toHaveAttribute("data-cue", "played");
+  await expect(canvas).toHaveAttribute("data-scene", "hub");
+  await expect(page.locator("#command")).toBeFocused();
+});
+
 test("P01/U02 | ambiguity, draft recall, scrollback, live region, composition and focus", async ({
   page,
 }) => {
