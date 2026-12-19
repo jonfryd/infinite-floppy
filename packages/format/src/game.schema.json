@@ -445,6 +445,8 @@
         "duration": {"$ref":"#/$defs/Text"},
         "titleScene": {"$ref":"#/$defs/Id"},
         "boxScene": {"$ref":"#/$defs/Id"},
+        "driveScene": {"$ref":"#/$defs/Id"},
+        "insertedScene": {"$ref":"#/$defs/Id"},
         "titleScore": {"$ref":"#/$defs/Id"},
         "insertSound": {"$ref":"#/$defs/Id"}
       },

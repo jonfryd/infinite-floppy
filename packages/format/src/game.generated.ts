@@ -314,6 +314,8 @@ export interface Presentation {
   duration?: Text;
   titleScene?: Id;
   boxScene?: Id;
+  driveScene?: Id;
+  insertedScene?: Id;
   titleScore?: Id;
   insertSound?: Id;
 }

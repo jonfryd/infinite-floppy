@@ -186,6 +186,8 @@ export function checkReferences(g: Game, files?: ReadonlySet<string>) {
   const ui = g.presentation;
   if (ui?.titleScene) ref(g.assets.scenes, ui.titleScene, "$.presentation.titleScene", "scene");
   if (ui?.boxScene) ref(g.assets.scenes, ui.boxScene, "$.presentation.boxScene", "scene");
+  if (ui?.driveScene) ref(g.assets.scenes, ui.driveScene, "$.presentation.driveScene", "scene");
+  if (ui?.insertedScene) ref(g.assets.scenes, ui.insertedScene, "$.presentation.insertedScene", "scene");
   if (ui?.titleScore) ref(g.assets.scores, ui.titleScore, "$.presentation.titleScore", "score");
   if (ui?.insertSound) ref(g.assets.sounds, ui.insertSound, "$.presentation.insertSound", "sound");
   return errors;

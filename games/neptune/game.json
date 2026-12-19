@@ -71,7 +71,8 @@
       "variants": [
         {
           "when": [{"op":"fact","id":"jumper","value":true}],
-          "description": "A clean patch in the dust marks the jumper's place. The tool rack rattles as you pass. Heavy cables run north to the power room."
+          "description": "A clean patch in the dust marks the jumper's place. The tool rack rattles as you pass. Heavy cables run north to the power room.",
+          "scene": "shop_empty"
         }
       ]
     },
@@ -105,7 +106,8 @@
       "variants": [
         {
           "when": [{"op":"fact","id":"key","value":true}],
-          "description": "The key drawer is empty. Elena is still on the monitor, watching three faint pulse traces. “I'll keep this line open. Stay with me.”"
+          "description": "The key drawer is empty. Elena is still on the monitor, watching three faint pulse traces. “I'll keep this line open. Stay with me.”",
+          "scene": "med_empty"
         },
         {
           "when": [{"op":"fact","id":"verified","value":true}],
@@ -1051,7 +1053,9 @@
     "titleScene": "title",
     "boxScene": "box",
     "titleScore": "title",
-    "insertSound": "insert"
+    "insertSound": "insert",
+    "driveScene": "drive",
+    "insertedScene": "inserted"
   },
   "assets": {
     "scenes": {
@@ -1108,48 +1112,138 @@
       "hub_lit": {
         "file": "assets/hub_lit.png",
         "alt": "Blue lights guide the way along the powered hub to open hatches.",
-        "layers": []
+        "layers": [
+          {"kind":"glint","x":297,"y":44,"width":1,"color":"#fff2cb","period":3800},
+          {"kind":"sweep","x":35,"y":63,"width":18,"color":"#3ce3d6","period":3000}
+        ]
       },
       "shop": {
         "file": "assets/shop.png",
         "alt": "A pool of lamplight on a workbench beneath a rack of tools.",
-        "layers": []
+        "layers": [
+          {"kind":"glint","x":243,"y":16,"width":1,"color":"#fff2cb","period":6500},
+          {"kind":"blink","x":145,"y":4,"width":3,"color":"#ffb332","period":2400}
+        ]
       },
       "power": {
         "file": "assets/power.png",
         "alt": "A dark generator room. A diagram hangs near the large red breaker.",
-        "layers": []
+        "layers": [
+          {"kind":"blink","x":15,"y":11,"width":5,"color":"#f74b35","period":1750},
+          {"kind":"blink","x":299,"y":6,"width":6,"color":"#f74b35","period":1750}
+        ]
       },
       "power_lit": {
         "file": "assets/power_lit.png",
         "alt": "Power restored. The wheels of the generator gleam under the lamps.",
-        "layers": []
+        "layers": [
+          {"kind":"blink","x":278,"y":54,"width":4,"color":"#fff2cb","period":1800},
+          {"kind":"glint","x":173,"y":12,"width":1,"color":"#fff2cb","period":2700}
+        ]
       },
-      "med": {"file":"assets/med.png","alt":"Elena is on a video link in the empty infirmary.","layers":[]},
-      "bunks": {"file":"assets/bunks.png","alt":"A blue crew log by a bunk. The curtains are open.","layers":[]},
+      "med": {
+        "file": "assets/med.png",
+        "alt": "Elena is on a video link in the empty infirmary.",
+        "layers": [
+          {"kind":"sweep","x":171,"y":47,"width":19,"color":"#3ce3d6","period":1640},
+          {"kind":"glint","x":300,"y":62,"width":1,"color":"#fff2cb","period":5550}
+        ]
+      },
+      "bunks": {
+        "file": "assets/bunks.png",
+        "alt": "A blue crew log by a bunk. The curtains are open.",
+        "layers": [
+          {"kind":"glint","x":32,"y":23,"width":1,"color":"#fff2cb","period":4600},
+          {"kind":"blink","x":98,"y":56,"width":4,"color":"#ffdb61","period":6700}
+        ]
+      },
       "radio": {
         "file": "assets/radio.png",
         "alt": "A radio console lit by oscilloscopes, beside an old tape machine.",
-        "layers": []
+        "layers": [
+          {"kind":"sweep","x":149,"y":54,"width":28,"color":"#3ce3d6","period":1850},
+          {"kind":"sweep","x":112,"y":56,"width":19,"color":"#3ce3d6","period":3400},
+          {"kind":"blink","x":263,"y":36,"width":3,"color":"#ffb332","period":2400}
+        ]
       },
       "array": {
         "file": "assets/array.png",
         "alt": "A white tracking dish towers above the engineer on an open platform.",
-        "layers": []
+        "layers": [
+          {"kind":"blink","x":22,"y":12,"width":5,"color":"#f74b35","period":1700},
+          {"kind":"glint","x":293,"y":3,"width":1,"color":"#fff2cb","period":4200},
+          {"kind":"glint","x":64,"y":20,"width":1,"color":"#fff2cb","period":5100}
+        ]
       },
       "array_locked": {
         "file": "assets/array_locked.png",
         "alt": "The dish has turned towards a green return signal. The lock is engaged.",
-        "layers": []
+        "layers": [
+          {"kind":"blink","x":22,"y":12,"width":5,"color":"#50f886","period":1800},
+          {"kind":"glint","x":76,"y":10,"width":1,"color":"#fff2cb","period":3600},
+          {"kind":"glint","x":92,"y":24,"width":1,"color":"#fff2cb","period":4900}
+        ]
       },
       "dock": {
         "file": "assets/dock.png",
         "alt": "A waiting shuttle and empty mooring beside the launch controls.",
+        "layers": [
+          {"kind":"glint","x":145,"y":28,"width":1,"color":"#fff2cb","period":6600},
+          {"kind":"blink","x":171,"y":82,"width":3,"color":"#ffb332","period":2400},
+          {"kind":"blink","x":144,"y":82,"width":3,"color":"#fff2cb","period":3100}
+        ]
+      },
+      "rescue": {
+        "file": "assets/rescue.png",
+        "alt": "The survey tug approaches the lit docking bay.",
+        "layers": [
+          {"kind":"glint","x":165,"y":13,"width":1,"color":"#fff2cb","period":3900},
+          {"kind":"glint","x":283,"y":59,"width":1,"color":"#fff2cb","period":5400}
+        ]
+      },
+      "escape": {
+        "file": "assets/escape.png",
+        "alt": "A small shuttle leaves Neptune behind.",
+        "layers": [
+          {"kind":"glint","x":92,"y":62,"width":1,"color":"#fff2cb","period":6600},
+          {"kind":"glint","x":240,"y":32,"width":1,"color":"#fff2cb","period":2800}
+        ]
+      },
+      "expose": {
+        "file": "assets/expose.png",
+        "alt": "An outgoing broadcast in the dark above Neptune.",
+        "layers": [
+          {"kind":"glint","x":302,"y":12,"width":1,"color":"#fff2cb","period":3400},
+          {"kind":"glint","x":293,"y":76,"width":1,"color":"#fff2cb","period":6700},
+          {"kind":"glint","x":176,"y":35,"width":1,"color":"#fff2cb","period":2100}
+        ]
+      },
+      "drive": {
+        "file": "assets/drive.png",
+        "alt": "A blue disk labelled Echoes of Neptune slides into a floppy drive.",
         "layers": []
       },
-      "rescue": {"file":"assets/rescue.png","alt":"The survey tug approaches the lit docking bay.","layers":[]},
-      "escape": {"file":"assets/escape.png","alt":"A small shuttle leaves Neptune behind.","layers":[]},
-      "expose": {"file":"assets/expose.png","alt":"An outgoing broadcast in the dark above Neptune.","layers":[]}
+      "inserted": {
+        "file": "assets/inserted.png",
+        "alt": "The drive latches. Its two lamps blink.",
+        "layers": [
+          {"kind":"blink","x":252,"y":95,"width":8,"color":"#fff2cb","period":535},
+          {"kind":"blink","x":269,"y":95,"width":6,"color":"#fff2cb","period":830}
+        ]
+      },
+      "shop_empty": {
+        "file": "assets/shop_empty.png",
+        "alt": "The jumper has gone. A pool of lamplight falls on an empty workbench.",
+        "layers": [
+          {"kind":"glint","x":243,"y":16,"width":1,"color":"#fff2cb","period":6500},
+          {"kind":"blink","x":145,"y":4,"width":3,"color":"#ffb332","period":2400}
+        ]
+      },
+      "med_empty": {
+        "file": "assets/med_empty.png",
+        "alt": "Elena smiles on the monitor. The key cabinet is empty.",
+        "layers": [{"kind":"sweep","x":171,"y":47,"width":19,"color":"#3ce3d6","period":1640}]
+      }
     },
     "sprites": {},
     "sounds": {
