@@ -1,13 +1,16 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
 import { build } from "vite";
 
 // Bundle the same player a second time for playtesters opening a local HTML
 // file. Let Vite inline imports (images and fonts), then embed the entry files.
 const fixture = process.argv[2] === "trial";
+const disk = process.argv[2] === "--disk" ? resolve(process.argv[3]) : undefined;
+if (disk) process.env.FLOPPY_DISK = disk;
 const { output } = await build({
   root: "apps/player",
-  mode: fixture ? "trial" : "playtest",
+  mode: disk ? "studio" : fixture ? "trial-playtest" : "playtest",
   logLevel: "warn",
   build: { write: false, assetsInlineLimit: 1024 * 1024, modulePreload: false },
 });
@@ -42,7 +45,11 @@ const html = find("index.html")
       "</script>\n</body>",
   );
 assert.ok(!html.includes("./assets/"), "Unresolved playtest resource.");
-await mkdir("playtest", { recursive: true });
-const file = fixture ? "playtest/The-Trial.html" : "playtest/Infinite-Floppy.html";
+if (!disk) await mkdir("playtest", { recursive: true });
+const file = disk
+  ? join(disk, "play.html")
+  : fixture
+    ? "playtest/The-Trial.html"
+    : "playtest/Infinite-Floppy.html";
 await writeFile(file, html);
 console.log(file, Math.ceil(Buffer.byteLength(html) / 1024), "KiB");

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import { compile } from "@floppy/format";
@@ -52,12 +52,18 @@ function offline(): Plugin {
 
 export default defineConfig(({ mode }) => {
   // Select exactly one package at build time. The fixture stays separate from the adventure.
-  const folder = mode === "trial" ? "trial" : "neptune";
-  const root = fileURLToPath(new URL("../../games/" + folder, import.meta.url));
+  const folder = mode === "trial" || mode === "trial-playtest" ? "trial" : "neptune";
+  const root =
+    mode === "studio" && process.env.FLOPPY_DISK
+      ? resolve(process.env.FLOPPY_DISK)
+      : fileURLToPath(new URL("../../games/" + folder, import.meta.url));
   return {
     base: "./",
     resolve: { alias: { "@disk": root } },
-    define: { __PACKAGE_HASH__: JSON.stringify(packageHash(root)) },
+    define: {
+      __PACKAGE_HASH__: JSON.stringify(packageHash(root)),
+      __STANDALONE__: JSON.stringify(["studio", "playtest", "trial-playtest"].includes(mode)),
+    },
     build: {
       outDir: "../../dist",
       emptyOutDir: true,

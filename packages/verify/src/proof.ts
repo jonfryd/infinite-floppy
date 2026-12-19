@@ -70,8 +70,7 @@ export function compareNeptune(g: CompiledGame, search: Exploration) {
   return projected;
 }
 
-export function prove(g: CompiledGame) {
-  const search = explore(g);
+export function prove(g: CompiledGame, search = explore(g)) {
   if (search.status === "INCONCLUSIVE")
     throw new Counterexample(search.prefix, "INCONCLUSIVE: reached 50,000 unique gameplay states.");
   const solutions = proveReachable(g, search);

@@ -2,6 +2,7 @@ import { compile } from "@floppy/format";
 import json from "@disk/game.json?raw";
 
 declare const __PACKAGE_HASH__: string;
+declare const __STANDALONE__: boolean;
 export const digest = __PACKAGE_HASH__;
 const atlas = import.meta.glob<string>("@disk/assets/*.png", {
   eager: true,
@@ -16,7 +17,13 @@ if (!checked.ok) throw new Error(checked.errors.map((e) => e.path + " " + e.mess
 export const game = checked.game;
 
 export async function cacheDisk() {
-  if (!import.meta.env.PROD || location.protocol === "file:" || !("serviceWorker" in navigator)) return;
+  if (
+    __STANDALONE__ ||
+    !import.meta.env.PROD ||
+    location.protocol === "file:" ||
+    !("serviceWorker" in navigator)
+  )
+    return;
   try {
     await navigator.serviceWorker.register("./sw.js");
     const ready = await navigator.serviceWorker.ready;
