@@ -113,6 +113,7 @@ class Studio:
         worker=run_worker,
         budget=LIMIT_SECONDS,
         meter=Meter,
+        samples: Path | None = None,
     ):
         self.root = root
         self.rate = rate
@@ -122,6 +123,19 @@ class Studio:
         self.task = None
         self.last = None
         self.meter = meter
+        self.samples = samples
+
+    def shelves(self):
+        yield self.root / "disks"
+        if self.samples is not None:
+            yield self.samples
+
+    def disk(self, identifier):
+        for directory in self.shelves():
+            path = directory / identifier
+            if (path / "play.html").is_file():
+                return path
+        return None
 
     def submit(self, prompt, seed):
         if self.active:
@@ -151,8 +165,8 @@ class Studio:
             return self.active.snapshot()
         if self.last and self.last["id"] == identifier:
             return self.last
-        for directory in ("disks", "attempts"):
-            path = self.root / directory / identifier / "receipt.json"
+        for directory in (*self.shelves(), self.root / "attempts"):
+            path = directory / identifier / "receipt.json"
             if path.is_file():
                 try:
                     return json.loads(path.read_text(encoding="utf-8"))

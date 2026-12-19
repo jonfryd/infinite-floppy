@@ -71,6 +71,7 @@ function ready(data) {
         cost.usd_per_kwh.toFixed(2) +
         "/kWh.");
   el("play").href = folder + "play.html";
+  el("package").href = folder + "package.zip";
   el("download").href = el("play").href + "?download=true";
   el("receipt").href = "/api/jobs/" + data.id;
   show("result");
@@ -126,6 +127,7 @@ async function refresh(resume = true) {
   el("list").replaceChildren(
     ...data.disks.map((disk) => {
       const button = document.createElement("button");
+      button.dataset.id = disk.id;
       const picture = document.createElement("img");
       picture.loading = "lazy";
       picture.src = "/disks/" + disk.id + "/cover.png";
@@ -152,6 +154,8 @@ async function refresh(resume = true) {
     active = data.active;
     show("working");
     await watch(active);
+  } else if (resume && !data.installed && data.disks.length && !el("compose").hidden) {
+    show("shelf");
   }
 }
 

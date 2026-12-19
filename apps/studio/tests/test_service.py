@@ -1,7 +1,9 @@
 """Exercise the real loopback API without CUDA, models or paid services."""
 
 import asyncio
+from io import BytesIO
 import json
+from zipfile import ZipFile
 from pathlib import Path
 import sys
 
@@ -34,7 +36,14 @@ async def write_files(job, folder):
             dict(call="outline", rejected=rejected, input_tokens=20, output_tokens=30)
         )
     (folder / "game.json").write_text(
-        json.dumps(dict(gameId="test_game", title="An Evening Out", rooms={"a": {}}))
+        json.dumps(
+            dict(
+                gameId="test_game",
+                title="An Evening Out",
+                rooms={"a": {}},
+                assets={"scenes": {"box": {"file": "assets/box.png"}}},
+            )
+        )
     )
     (folder / "proof.json").write_text(
         json.dumps(dict(endings=3, nonterminal=40, routes={"a": ["go north"]}))
@@ -95,6 +104,20 @@ def test_receipt_and_offline_player(tmp_path):
             ] == 'attachment; filename="An-Evening-Out.html"'
             assert (await session.get(prefix + "cover.png")).content == b"cover"
             assert (await session.get(prefix + "worker.log")).status_code == 404
+            disk = tmp_path / "disks" / identifier
+            (disk / "assets/extra.png").write_bytes(b"undeclared")
+            response = await session.get(prefix + "package.zip")
+            assert (
+                response.headers["Content-Disposition"]
+                == 'attachment; filename="An-Evening-Out.zip"'
+            )
+            with ZipFile(BytesIO(response.content)) as archive:
+                assert archive.namelist() == ["game.json", "assets/box.png"]
+                assert archive.read("assets/box.png") == b"cover"
+                assert archive.read("game.json") == (disk / "game.json").read_bytes()
+            (disk / "assets/box.png").unlink()
+            (disk / "assets/box.png").symlink_to(disk / "receipt.json")
+            assert (await session.get(prefix + "package.zip")).status_code == 404
             (tmp_path / "disks" / identifier / "play.html").unlink()
             assert (await session.get(prefix + "play.html")).status_code == 404
             assert (await session.get("/api/studio")).json()["disks"] == []

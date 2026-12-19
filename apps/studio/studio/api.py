@@ -2,17 +2,19 @@
 
 import base64
 import hashlib
+import io
 import json
 import math
 import os
 import re
 import secrets
+from zipfile import ZipFile
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -44,7 +46,8 @@ def create_app(studio=None):
         if rate < 0 or not math.isfinite(rate):
             raise ValueError("Provide a non-negative electricity price in USD/kWh.")
         library = Path(os.environ.get("FLOPPY_LIBRARY", CACHE)).resolve()
-        studio = Studio(root=library, rate=rate)
+        samples = ROOT / "playtest" / "samples"
+        studio = Studio(root=library, rate=rate, samples=samples)
 
     @asynccontextmanager
     async def lifetime(app):
@@ -106,7 +109,9 @@ def create_app(studio=None):
     @app.get("/api/studio")
     async def library():
         disks = []
-        for path in (studio.root / "disks").glob("*/receipt.json"):
+        for path in (
+            path for root in studio.shelves() for path in root.glob("*/receipt.json")
+        ):
             try:
                 meta = json.loads(path.read_text(encoding="utf-8"))
                 if (
@@ -116,9 +121,11 @@ def create_app(studio=None):
                     or not (path.parent / "assets/box.png").is_file()
                 ):
                     continue
-                disks.append(
-                    {k: meta[k] for k in ("id", "title", "created", "elapsed_seconds")}
-                )
+                disk = {
+                    k: meta[k] for k in ("id", "title", "created", "elapsed_seconds")
+                }
+                disk["sample"] = path.parent.parent == studio.samples
+                disks.append(disk)
             except (OSError, ValueError, KeyError, TypeError):
                 continue
         return dict(
@@ -159,28 +166,65 @@ def create_app(studio=None):
 
     @app.get("/disks/{identifier}/cover.png")
     async def cover(identifier: str):
-        file = studio.root / "disks" / disk_id(identifier) / "assets" / "box.png"
+        folder = studio.disk(disk_id(identifier))
+        if folder is None:
+            raise HTTPException(404)
+        file = folder / "assets" / "box.png"
         if not file.is_file():
             raise HTTPException(404)
         return FileResponse(file)
 
-    @app.get("/disks/{identifier}/play.html")
-    async def player(identifier: str, request: Request, download: bool = False):
-        folder = studio.root / "disks" / disk_id(identifier)
-        if not (folder / "play.html").is_file():
+    def published(identifier: str):
+        folder = studio.disk(disk_id(identifier))
+        if not folder:
             raise HTTPException(404)
         meta = studio.get(identifier)
         if not meta or meta.get("status") != "ready":
             raise HTTPException(404)
+        name = (
+            re.sub("[^A-Za-z0-9-]+", "-", meta["title"]).strip("-") or "Infinite-Floppy"
+        )
+        return folder, name
+
+    @app.get("/disks/{identifier}/package.zip")
+    def package(identifier: str):
+        # The portable M1 directory has only the data and its declared plates.
+        # Prompts, receipts, QA answers, worker output and JS stay out.
+        folder, name = published(identifier)
+        manifest = folder / "game.json"
+        if (
+            not manifest.is_file()
+            or manifest.is_symlink()
+            or (folder / "assets").is_symlink()
+        ):
+            raise HTTPException(404)
+        data = manifest.read_bytes()
+        scenes = json.loads(data)["assets"]["scenes"]
+        content = io.BytesIO()
+        with ZipFile(content, "w") as archive:
+            archive.writestr("game.json", data)
+            for path in sorted({scene["file"] for scene in scenes.values()}):
+                if not re.fullmatch(r"assets/[a-z_]+\.png", path):
+                    raise HTTPException(404)
+                image = folder / path
+                if not image.is_file() or image.is_symlink():
+                    raise HTTPException(404)
+                archive.writestr(path, image.read_bytes())
+        return Response(
+            content.getvalue(),
+            media_type="application/zip",
+            headers={"Content-Disposition": f'attachment; filename="{name}.zip"'},
+        )
+
+    @app.get("/disks/{identifier}/play.html")
+    async def player(identifier: str, request: Request, download: bool = False):
+        folder, name = published(identifier)
         html = (folder / "play.html").read_bytes()
         _, _, script = html.partition(b'<script type="module">')
         entry, closer, _ = script.partition(b"</script>")
         if not entry or not closer:
             raise HTTPException(404)
         request.state.entry = base64.b64encode(hashlib.sha256(entry).digest()).decode()
-        name = (
-            re.sub("[^A-Za-z0-9-]+", "-", meta["title"]).strip("-") or "Infinite-Floppy"
-        )
         return FileResponse(
             folder / "play.html",
             media_type="text/html",

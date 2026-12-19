@@ -358,6 +358,9 @@ footer span:last-child {
   justify-content: space-between;
   gap: 0.5rem;
 }
+.row {
+  flex-wrap: wrap;
+}
 .meta,
 .row,
 #price {
