@@ -13,6 +13,7 @@ export class Transcript {
   private speech = byId("announcement");
   private latest = byId("latest");
   private replyTop?: number;
+  private firstLine: HTMLElement | undefined;
   constructor() {
     this.latest.onclick = () => {
       if (this.replyTop === undefined) this.bottom();
@@ -26,12 +27,26 @@ export class Transcript {
     this.latest.textContent = this.replyTop === undefined ? "↓ Latest" : "↓ More";
     this.latest.hidden = this.atEnd();
   }
-  atEnd() {
+  private atEnd() {
     return this.log.scrollHeight - this.log.scrollTop - this.log.clientHeight < 3;
   }
-  bottom() {
+  following() {
+    return this.atEnd() || this.log.scrollTop === this.replyTop;
+  }
+  private bottom() {
     this.log.scrollTop = this.log.scrollHeight;
     this.updateScroll();
+  }
+  align() {
+    this.bottom();
+    // At high zoom a single reply can take multiple pages.
+    if (!this.firstLine) return;
+    const hidden = this.log.getBoundingClientRect().top - this.firstLine.getBoundingClientRect().top;
+    if (hidden > 2) {
+      this.log.scrollTop -= hidden;
+      this.replyTop = this.log.scrollTop;
+      this.updateScroll();
+    }
   }
   page(direction: number) {
     const line = parseFloat(getComputedStyle(this.log).lineHeight);
@@ -58,7 +73,7 @@ export class Transcript {
     const previous = this.log.scrollTop;
     // Holding the start of an oversized reply is different from the player
     // scrolling back. Follow their next command only in the former case.
-    const follow = reset || this.atEnd() || previous === this.replyTop;
+    const follow = reset || this.following();
     const nodes = rows.map(({ text, style }) => {
       const p = document.createElement("p");
       p.textContent = text;
@@ -67,20 +82,12 @@ export class Transcript {
     });
     if (reset) this.log.replaceChildren(...nodes);
     else this.log.append(...nodes);
-    if (follow) {
-      this.bottom();
-      // Start a long reply at its first line. Keep Page Down and the prompt
-      // available while the player reads, including at high browser zoom.
-      const first = nodes[replyIndex + (rows[replyIndex]?.style === "command" ? 1 : 0)];
-      if (first) {
-        const hidden = this.log.getBoundingClientRect().top - first.getBoundingClientRect().top;
-        if (hidden > 2) {
-          this.log.scrollTop -= hidden;
-          this.replyTop = this.log.scrollTop;
-        }
-      }
-    } else this.log.scrollTop = previous;
-    this.updateScroll();
+    this.firstLine = nodes[replyIndex + (rows[replyIndex]?.style === "command" ? 1 : 0)];
+    if (follow) this.align();
+    else {
+      this.log.scrollTop = previous;
+      this.updateScroll();
+    }
   }
   story(events: readonly GameEvent[], original?: string) {
     const rows = this.rows(events, original);

@@ -155,12 +155,13 @@ function showHelp() {
   );
 }
 function applyPreferences() {
+  const follow = screen === "play" && transcript.following();
   const still = reduceMotion.matches || prefs.still;
   document.documentElement.classList.toggle("still", still);
   document.documentElement.classList.toggle("system", prefs.system);
   art.configure(prefs.crt, still);
   audio.configure(prefs);
-  fit();
+  fit(follow);
 }
 function settings(index = 0) {
   const names: Record<keyof Preferences, string> = {
@@ -282,7 +283,7 @@ function control(cmd: UICommand) {
   }
 }
 
-function fit() {
+function fit(follow = screen === "play" && transcript.following()) {
   const width = document.documentElement.clientWidth;
   const height = window.visualViewport?.height ?? window.innerHeight;
   const play = screen === "play";
@@ -292,7 +293,6 @@ function fit() {
     ? Math.min(width / 320, height / 180, Math.max(0, height - 192) / 120)
     : Math.min(width / 320, height / 200);
   const scale = (play && height < 416) || maxScale >= 2 ? Math.floor(maxScale) : maxScale;
-  const follow = play && transcript.atEnd();
   const stageWidth = play && scale < 2 ? width : scale * 320;
   const stageHeight = play
     ? Math.min(height, Math.max(450, scale * 200, width < 640 ? height : 0))
@@ -304,7 +304,7 @@ function fit() {
   stage.style.setProperty("--image-width", scale * 320 + "px");
   stage.style.setProperty("--image-height", artHeight + "px");
   stage.style.setProperty("--type-cap", (stageHeight - artHeight) / 8.6 + "px");
-  if (follow) transcript.bottom();
+  if (follow) transcript.align();
 }
 
 byId("enter").onclick = box;
@@ -375,8 +375,8 @@ document.addEventListener(
   },
   true,
 );
-window.addEventListener("resize", fit);
-window.visualViewport?.addEventListener("resize", fit);
+window.addEventListener("resize", () => fit());
+window.visualViewport?.addEventListener("resize", () => fit());
 reduceMotion.addEventListener("change", applyPreferences);
 applyPreferences();
 title();

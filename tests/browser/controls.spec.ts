@@ -144,6 +144,15 @@ test("U02 | reduced motion, system font, CRT and independent persistent preferen
   );
   await type(page, "crt off");
   await expect(page.locator("#art")).not.toHaveClass("crt");
+  await run(page, ["l", "l", "l", "l", "l", "read terminal"]);
+  await page.keyboard.press("F2");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  await type(page, "x clock");
+  await expect(page.locator("#log p").last()).toBeInViewport({ ratio: 0.99 });
+  await expect(page.locator("#latest")).toBeHidden();
 });
 
 async function visiblePrompt(page: Page) {

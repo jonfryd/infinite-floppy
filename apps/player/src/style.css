@@ -440,7 +440,7 @@ header {
 }
 .system #play,
 .system #panel {
-  --type: clamp(16px, 1.8cqw, 34px);
+  --type: clamp(16px, min(1.8cqw, calc(var(--type-cap, 52px) * 0.78)), 34px);
   --line: 1.35;
   font-family: system-ui, sans-serif;
   font-size: var(--type);
