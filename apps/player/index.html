@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#060626" />
+    <title>Infinite Floppy · Echoes of Neptune</title>
+    <link rel="icon" href="/src/floppy.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main id="stage" data-screen="title" aria-label="Infinite Floppy">
+      <div id="art"><canvas width="320" height="200" role="img"></canvas></div>
+      <section id="title" aria-labelledby="brand">
+        <h1 class="sr" id="brand">Infinite Floppy</h1>
+        <p>One disk. Infinite adventures.</p>
+        <button id="enter" class="selected" autofocus>Press Enter</button>
+      </section>
+      <section id="box" hidden aria-labelledby="disk">
+        <h2 class="sr">The Disk Box</h2>
+        <div id="label">
+          <h1 id="disk"></h1>
+          <p id="genre"></p>
+          <p id="duration"></p>
+          <button id="start" class="selected">Start adventure</button>
+        </div>
+        <footer>
+          <button id="box-load"><kbd>L</kbd> Load</button>
+          <button id="box-settings"><kbd>F2</kbd> Settings</button>
+          <button id="back"><kbd>Esc</kbd> Back</button>
+        </footer>
+      </section>
+      <section id="intro" hidden aria-label="Loading">
+        <p>Reading disk<span aria-hidden="true">...</span></p>
+        <button id="skip"><kbd>Esc</kbd> Skip</button>
+      </section>
+      <section id="play" hidden aria-labelledby="room">
+        <header>
+          <span class="stripes" aria-hidden="true"></span>
+          <h1 id="room"></h1>
+          <span id="time"></span>
+        </header>
+        <div id="log" tabindex="0" role="region" aria-label="Story transcript"></div>
+        <form id="prompt">
+          <label for="command" aria-label="Command"><span aria-hidden="true">›</span></label>
+          <input
+            id="command"
+            type="text"
+            name="command"
+            aria-label="Command"
+            placeholder=" "
+            autocomplete="off"
+            autocapitalize="off"
+            spellcheck="false"
+            aria-describedby="instructions"
+          />
+          <span id="cursor" aria-hidden="true"></span>
+          <button type="button" id="latest" hidden>↓ Latest</button>
+          <button type="button" id="help"><kbd>F1</kbd> Help</button>
+          <button type="button" id="menu"><kbd>Esc</kbd> Menu</button>
+        </form>
+        <span class="sr" id="instructions"
+          >Type an action, then press Enter. Use Page Up and Page Down to read the transcript. Type HINT
+          for help with a puzzle. Escape opens the menu.</span
+        >
+      </section>
+    </main>
+    <div id="announcement" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+    <dialog id="panel" aria-labelledby="heading">
+      <h2 id="heading"></h2>
+      <div id="content"></div>
+      <div id="options"></div>
+      <p id="notice" role="status"></p>
+    </dialog>
+    <input id="import" type="file" accept=".json,application/json" hidden aria-label="Import save" />
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

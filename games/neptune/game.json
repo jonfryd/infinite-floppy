@@ -8,7 +8,7 @@
   "rooms": {
     "deck": {
       "name": "Observation Deck",
-      "description": "Neptune turns below the glass. You wake from maintenance sleep. The clock still says 03:17.\nThe terminal prints every twelve seconds. Scratched into its case: DON'T TRUST ELENA.\nRead the terminal or examine the scratches.",
+      "description": "Neptune turns below the glass. You wake from maintenance sleep.\nThe clock is stuck at 03:17. The terminal prints every twelve seconds.\nSomeone has carved DON'T TRUST ELENA into the casing.\nRead the terminal or examine the scratches.",
       "scene": "deck",
       "score": "exploration",
       "exits": {

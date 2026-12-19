@@ -1,0 +1,56 @@
+import { createHash } from "node:crypto";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { defineConfig, type Plugin } from "vite";
+import { compile } from "@floppy/format";
+
+const root = fileURLToPath(new URL("../../games/neptune/", import.meta.url));
+const json = readFileSync(join(root, "game.json"), "utf8");
+const files = readdirSync(join(root, "assets"), { withFileTypes: true })
+  .filter((e) => e.isFile())
+  .map((e) => "assets/" + e.name)
+  .sort();
+const result = compile(json, new Set(files));
+if (!result.ok) throw new Error(JSON.stringify(result.errors, null, 2));
+const digest = createHash("sha256").update(json);
+for (const path of files) digest.update(path).update(readFileSync(join(root, path)));
+
+// Generate the precache list from actual production files, including content-hashed fonts.
+function offline(): Plugin {
+  return {
+    name: "offline-disk",
+    apply: "build",
+    writeBundle(output) {
+      const dir = output.dir!;
+      const manifest = readdirSync(dir, { recursive: true, withFileTypes: true })
+        .filter((e) => e.isFile() && e.name !== "sw.js")
+        .map((e) =>
+          join(e.parentPath, e.name)
+            .slice(dir.length + 1)
+            .replaceAll("\\", "/"),
+        )
+        .sort();
+      const worker = readFileSync(fileURLToPath(new URL("worker.js", import.meta.url)), "utf8");
+      const hash = createHash("sha256").update(worker);
+      for (const path of manifest) hash.update(path).update(readFileSync(join(dir, path)));
+      const revision = hash.digest("hex").slice(0, 20);
+      writeFileSync(
+        join(dir, "sw.js"),
+        "const REVISION=" +
+          JSON.stringify(revision) +
+          ";\nconst FILES=" +
+          JSON.stringify(manifest) +
+          ";\n" +
+          worker,
+      );
+    },
+  };
+}
+
+export default defineConfig({
+  base: "./",
+  define: { __PACKAGE_HASH__: JSON.stringify(digest.digest("hex")) },
+  build: { outDir: "../../dist", emptyOutDir: true, assetsInlineLimit: 0, target: "es2022" },
+  plugins: [offline()],
+});

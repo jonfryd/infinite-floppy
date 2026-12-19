@@ -5,9 +5,9 @@
   "type": "module",
   "dependencies": {
     "@floppy/core": "*",
-    "@floppy/parser": "*",
     "@floppy/format": "*",
-    "@fontsource/ibm-plex-mono": "^5.3.2",
-    "@fontsource/vt323": "^5.3.1"
+    "@floppy/parser": "*",
+    "@fontsource/jersey-15": "^5.3.1",
+    "@fontsource/press-start-2p": "^5.3.1"
   }
 }
