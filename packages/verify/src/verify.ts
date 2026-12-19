@@ -3,18 +3,30 @@ import assert from "node:assert/strict";
 import { fixture } from "./fixture.ts";
 import { prove } from "./proof.ts";
 import { Counterexample } from "./explore.ts";
+import { transcript } from "./transcript.ts";
 
 for (const id of ["neptune", "trial"]) {
   try {
-    const proof = prove(fixture(id));
+    const game = fixture(id);
+    const proof = prove(game);
     const file = "games/" + id + "/proof.json";
-    if (process.argv.includes("--write")) writeFileSync(file, JSON.stringify(proof, null, 2) + "\n");
-    else
+    const path = "games/" + id + "/transcript.txt";
+    const story = transcript(game, Object.values(proof.routes)[0]!);
+    if (process.argv.includes("--write")) {
+      writeFileSync(file, JSON.stringify(proof, null, 2) + "\n");
+      writeFileSync(path, story);
+    } else {
       assert.deepEqual(
         proof,
         JSON.parse(readFileSync(file, "utf8")),
         "Proof changed. Inspect the graph before updating " + file,
       );
+      assert.equal(
+        story,
+        readFileSync(path, "utf8").replaceAll("\r\n", "\n"),
+        "Dialogue changed. Inspect " + path,
+      );
+    }
     console.log(
       id + ":",
       proof.nonterminal,

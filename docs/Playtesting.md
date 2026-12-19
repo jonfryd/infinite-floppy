@@ -1,0 +1,33 @@
+# Echoes of Neptune
+
+*A keyboard adventure for one player*
+
+Open **Infinite-Floppy.html** in a desktop browser. Press **Enter** at the title, then **Enter** on **Start adventure**. You can also press **Esc** on the title to go straight to the observation deck.
+
+Read the scene and type a short action at the gold prompt. Press **Enter** after each action. The clock is part of the story. You can take your time.
+
+| To… | Use |
+| --- | --- |
+| Look around again | `LOOK` or `L` |
+| Study an object | `EXAMINE` or `X`, followed by its name |
+| See what you carry | `INVENTORY` or `I` |
+| Find a way out | `EXITS`, then a direction like `NORTH` or `N` |
+| Answer a question about which object you meant | Its number, a distinguishing word, or **Esc** to cancel |
+| Get help with commands | `HELP` or **F1** |
+| Get help with a puzzle | `HINT`. Repeating it gives a stronger clue, then an exact command. |
+| Recall commands or return to an unfinished line | **↑** and **↓** |
+| Read earlier lines | **Page Up**, **Page Down** or `HISTORY` |
+| Undo a turn | `UNDO`, including just after an ending |
+| Pause or change settings | **Esc** for the menu, **F2** for sound, music, font, motion and CRT options |
+
+Use **Tab** and **Shift+Tab** to move between controls. Confirm a selection with **Enter**. You can finish the game with the sound off.
+
+## Picking up later
+
+The game keeps an autosave and a separate manual `SAVE` where the browser allows it. To resume, press **L** in the Disk Box or type `LOAD` during play. Preview a slot and confirm it. Progress never loads on its own.
+
+For a copy you can keep or move, type `EXPORT`. Type `IMPORT` in the same edition of the game to restore that JSON file. This is especially useful if your browser restricts storage for local files.
+
+## After your first session
+
+Play independently. In-game help and hints are welcome. If a command surprises you, jot down the exact words you tried and what you expected. When you finish or decide to stop, tell the person running the playtest where you felt curious, confused or certain about your next move.
