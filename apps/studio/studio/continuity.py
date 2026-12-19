@@ -1,5 +1,6 @@
 """A continuity pass with the actual cast, props and movement rules in hand."""
 
+from .naming import distinct, plain
 from .outline import ENCOUNTERS, FINALS
 
 
@@ -8,6 +9,7 @@ def edit(writer, plan, props):
     hero = plan["lead"]
     ally = plan["friend"]
     visit = {
+        "build": f"build the required device by attaching the {p['item']} to the {p['keeper']}",
         "repair": f"use the {p['item']} on the {p['keeper']}",
         "give": f"give the {p['item']} to a third person, {p['keeper']}",
         "show": f"show the {p['item']} to a third person, {p['keeper']}",
@@ -19,7 +21,6 @@ def edit(writer, plan, props):
         "task": f"Find the {p['item']} at {p['places']['supply']}, then {visit}. Explain ONLY why that opens the path to {hero}.",
         "activity": f"Alone together at {p['places']['meeting']}. {ENCOUNTERS[plan['meeting']]} What do you actually do? Keep this the emotional centre of the brief.",
         "memory": f"The {p['souvenir']} elsewhere depicts {', '.join(p['topics'].values())}. Why does {p['topics']['true']} recall a particular moment for {hero}?",
-        "turn": f"{hero} entrusts you with the {p['token']}. What does {ally} recognize and why does it change the meaning of the opening {p['letter']}? Explain the revelation fully.",
         "reason": f"Why do you need the {plan['device']} at {p['places']['stage']}? {plan['sequence']} The {p['proof']} helps you understand it.",
         "testReason": f"At {p['places']['trial']}, the {p['test']} has a {plan['trial']} problem. What useful thing can you do as a result that helps you find the {p['decision']}?",
         "dilemma": f"At {p['places']['finale']}, reading the {p['decision']} gives you a choice. Why now? Stick to the original decision and present ALL three viable courses.",
@@ -55,12 +56,12 @@ def edit(writer, plan, props):
 STAKES = {
     "first date": (
         "Pursue a second date at a distance. An actual plan to see each other. Both continue their careers.",
-        "A tender goodbye with no promises. Enjoy what remains of this night.",
+        "A goodbye kiss with no promises. Enjoy what remains of this night.",
         "Choose friendship or a creative partnership instead of romance.",
     ),
     "reunion": (
-        "Keep the reunion private for now and welcome the visitor to stay.",
-        "Involve the rest of the family now. Lose a private moment.",
+        "Welcome the visitor to stay privately. Miss the call from the rest of the family.",
+        "Bring in the rest of the family now. Lose the chance to talk one on one.",
         "Set a boundary, help the visitor in another way and plan to talk later.",
     ),
     "oath": (
@@ -95,10 +96,11 @@ def choices(writer, plan, props):
         context.pop("dilemma")
 
     def check(final):
+        for k in FINALS:
+            final[k]["command"] = plain(final[k]["command"])
         labels = [final[k]["command"].lower() for k in FINALS]
-        if len(set(labels)) != 3 or any(
-            len(label.split()) < 2 or len(label) > 34 for label in labels
-        ):
+        distinct(*labels)
+        if any(len(label.split()) < 2 or len(label) > 34 for label in labels):
             raise ValueError(
                 "Write three different short commands with both a verb and an object."
             )
@@ -107,7 +109,7 @@ def choices(writer, plan, props):
         "decision",
         context,
         f"""What could you do at {props["places"]["finale"]} right now? Three EQUALLY compelling and mutually exclusive directions for the main relationship. Follow the exact brief.
-Imagine tomorrow morning. What did your choice change? Write what you're committing to. Example 'Catch the train' costs 'You go home for your sister’s wedding. Someone else gets the part.' Invent your own. Concrete and unambiguous. Different commands starting with different verbs.""",
+Imagine tomorrow morning. What did your choice change? Write what you're committing to. Example 'Catch the train' costs 'You go home for your sister’s wedding. Someone else gets the part.' Invent your own. Let the cost be some small thing happening now. Never predict the whole future or talk about abstract pain or loss. Concrete and unambiguous. Something you can actually DO in this moment. Choose plain words for your actions, for example "Book a ticket", "Call Dad", "Take the blame". Never use abstract actions like preserve, delay or forge. Different commands starting with different verbs.""",
         {k: action(goal) for k, goal in zip(FINALS, paths, strict=True)},
         check=check,
         temperature=0.7,

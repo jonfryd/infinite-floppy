@@ -17,7 +17,7 @@ from .layout import (
     verb,
     vocabulary,
 )
-from .stories import FINALS
+from .outline import FINALS, PHYSICAL
 
 
 class Book:
@@ -184,23 +184,25 @@ class Book:
                 f"You can take the {o['item']}.",
             ),
         )
-        repair = a["entry"] == "repair"
+        physical = a["entry"] in PHYSICAL
         keeper = o["keeper"]
         self.object(
-            "keeper", "gate", one["gate"], inspect="examine" if repair else None
+            "keeper", "gate", one["gate"], inspect="examine" if physical else None
         )
         self.rule(
             "requested",
             "gate",
-            "examine" if repair else "talk",
+            "examine" if physical else "talk",
             ["keeper"],
             one["request"],
             hint=(
                 f"What's stopping you from meeting {lead}?",
-                f"Inspect the {keeper}." if repair else f"Talk to {keeper}.",
+                f"Inspect the {keeper}." if physical else f"Talk to {keeper}.",
             ),
         )
-        action = "use" if repair else a["entry"]
+        if a["entry"] == "build":
+            self.verbs["use"]["phrases"].extend(["attach", "fit", "fasten", "tie"])
+        action = "use" if physical else a["entry"]
         self.rule(
             "opened",
             "gate",
@@ -216,7 +218,7 @@ class Book:
             cue_name="solve",
             hint=(
                 f"The {o['item']} should come in useful here.",
-                f"{action.capitalize()} the {o['item']} {'on' if repair else 'to'} {keeper}.",
+                f"{action.capitalize()} the {o['item']} {'on' if physical else 'to'} {keeper}.",
             ),
         )
 

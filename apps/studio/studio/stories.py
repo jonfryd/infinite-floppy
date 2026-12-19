@@ -2,30 +2,32 @@
 
 import random
 import re
-import unicodedata
+
 
 from .author import Author
 from .continuity import edit
-from .outline import DEVICES, FINALS, FOCUS, direction, mechanics, treatment
+from .naming import distinct, plain
+from .outline import FINALS as FINALS
+from .outline import DEVICES, PHYSICAL, FOCUS, direction, mechanics, treatment
 
 BRIEFS = {
     "romance": (
         "A tender, funny first date between adults at a fading amusement pier on the final night "
-        "of summer. Take photos together. Your date has landed a dream job abroad and hasn't "
-        "found a way to tell you. Give us playful banter, a shared joke and a chance at a first kiss. "
-        "Let the final choice define the relationship without asking anyone to give up that job."
+        "of summer. Compete to take the worst holiday photo together. Your date just got a dream job "
+        "abroad and hasn't worked out how to tell you. Let the joke lead to a possible first kiss. "
+        "Will there be a second date? Nobody should have to give up that job."
     ),
     "fantasy": (
-        "An original northern high fantasy epic. Elves and orcs must share a mountain pass "
-        "as winter closes in. You are an elf. Your old friend, an orc, has broken a sacred oath. "
-        "Give both peoples honour, grief and a claim to the last shelter. Invent the history and magic."
+        "An original northern high fantasy epic. You are an elven keeper of a mountain pass. "
+        "Your oldest friend is an orc who has broken a sacred oath by bringing refugees here. "
+        "The first snow is falling and the last refuge was promised to the elves. Give both peoples "
+        "honour, grief and a claim to safety. Invent a strange law of magic that governs the shelter."
     ),
     "christmas": (
-        "Christmas Eve 2026. A travel mix-up leaves you, the youngest adult sibling, alone at home. "
-        "Someone keeps coming up the snowy driveway. Mix comic suspense, resourcefulness and a "
-        "family reunion. Ground it in ordinary neighbours, a doorbell camera, a DIY alarm and an "
-        "estranged relative who turns out to be the visitor. The decision is who to spend tonight "
-        "with and whether to let the family know. No magic or money troubles."
+        "Christmas Eve 2026. A mix-up at the airport leaves you, the youngest adult sibling, home alone. "
+        "The doorbell camera shows someone sneaking up the snowy driveway. Build a ridiculous homemade alarm. "
+        "The visitor turns out to be your estranged sibling carrying a familiar Christmas ornament. "
+        "A neighbour knows why they came back. A realistic family comedy-drama. Whom will you spend tonight with?"
     ),
 }
 
@@ -44,30 +46,49 @@ NOUN = "One or two simple English words. No article, no abbreviations."
 SYMBOL = "A concrete object or animal. One short common noun you could draw."
 
 
-def plain(value):
-    ascii_name = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode()
-    text = " ".join(re.sub("[^A-Za-z0-9' -]", " ", ascii_name).split())
-    return re.sub(r"^(?:an?|the) ", "", text, flags=re.I).strip(" '-")
+def evidence(writer, brief, story):
+    def validate(items):
+        items["token"] = plain(items["token"]).lower()
+        distinct(items["token"])
+        if len(items["token"].split()) > 3:
+            raise ValueError("The token must be one or two short words.")
 
-
-def distinct(*words):
-    seen = set()
-    for word in words:
-        if not word or len(word) > 34 or not re.match("[a-zA-Z]", word):
-            raise ValueError(f"{word!r} must be a short plain English name.")
-        if word.lower() in seen:
-            raise ValueError(
-                f"{word!r} occurs twice. Use a different name for the second object."
-            )
-        seen.add(word.lower())
+    lead = story["lead"]
+    return writer.write(
+        "evidence",
+        dict(
+            brief=brief,
+            **{
+                k: story[k]
+                for k in (
+                    "you",
+                    "lead",
+                    "leadRole",
+                    "friend",
+                    "friendRole",
+                    "world",
+                    "scene",
+                )
+            },
+        ),
+        f"""What is the one thing that {lead} cannot bear to tell you? What small, tangible thing gives it away? Distil the exact central revelation requested by the brief. If the brief names a keepsake or an object a character carries, you MUST use that exact object for the token. If free to invent it, pick something mundane and VERY specific to {lead}'s life or occupation, such as a skater's medal, a chipped tooth or a pilot's badge. Avoid keys, maps, compasses and letters. The token must give a clue to the news. Realistic mystery, no extra subplots. For example a sprinter hasn't told you she's quitting. She offers you her running shoes and someone sees the hospital tag still tied to the laces. Invent your own.""",
+        {
+            "turn": f"The central news. In one sentence, what has {lead} done, and why? Begin with the name {lead}.",
+            "token": f"The object that {lead} hands you. One or two words. Omit the article.",
+            "sign": "One tiny, unmistakable visible detail on that object that gives away the news to someone who knows them. Why?",
+            "occasion": "In one short sentence, why you are here alone just before the meeting. Name YOUR role and the occasion. Include the year and both peoples if given.",
+        },
+        check=validate,
+        temperature=0.82,
+    )
 
 
 def design(writer: Author, brief: str):
     story = treatment(writer, brief)
-    for k in ("lead", "friend"):
-        story[k] = plain(story[k]).split(" ")[0]
-    distinct(story["lead"], story["friend"])
     chosen = direction(writer, brief, story)
+    # Anchor the mechanics in tangible facts. Keep the evidence, its owner
+    # and the dramatic news together for every subsequent writer.
+    story.update(evidence(writer, brief, story))
     for k, n in (("title", 24), ("label", 12), ("genre", 24)):
         if len(chosen[k]) > n:
             chosen[k] = chosen[k][: n + 1].rsplit(" ", 1)[0][:n]
@@ -99,7 +120,7 @@ def stage_props(kind):
         }
     return {
         "test": (
-            "Twelve-hour clock. "
+            "The name of a clock, must end in clock. "
             if kind == "clock"
             else "Device with a three-digit lock. "
         )
@@ -117,6 +138,12 @@ def prepare(p, plan):
             distinct(*value.values())
         elif key != "match":
             p[key] = plain(value)
+            if (
+                key == "test"
+                and plan["trial"] == "clock"
+                and "clock" not in p[key].lower().split()
+            ):
+                p[key] = "clock"
             distinct(p[key])
     for key in (
         "letter",
@@ -129,7 +156,7 @@ def prepare(p, plan):
         "decision",
     ):
         p[key] = p[key].lower()
-    if plan["entry"] == "repair":
+    if plan["entry"] in PHYSICAL:
         p["keeper"] = p["keeper"].lower()
     else:
         p["keeper"] = p["keeper"].split()[0].capitalize()
@@ -175,7 +202,7 @@ def prepare(p, plan):
 
 
 def props(writer, plan):
-    human = plan["entry"] != "repair"
+    human = plan["entry"] not in PHYSICAL
     return writer.write(
         "props",
         plan,
@@ -215,7 +242,12 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
             + NOUN,
             "keeper": "Attendant. New first name only."
             if human
-            else "The gate device to fix. " + NOUN,
+            else (
+                "Fixed object to build onto. "
+                if plan["entry"] == "build"
+                else "The gate device to fix. "
+            )
+            + NOUN,
             "souvenir": (
                 "painting",
                 "photo",
@@ -232,8 +264,7 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
             ),
             "topics": {key: SYMBOL for key in ("true", "other", "last")},
             "match": "What specific trait only the true picture has. Connect this feature to LEAD's personal experience.",
-            "token": "Portable item from 'turn', different from first message or pass. No compasses. "
-            + NOUN,
+            "token": (plan["token"],),
             "proof": (
                 "diagram",
                 "inscription",
@@ -296,7 +327,4 @@ def plan_disk(writer, brief, seed):
     writer.report(stage="Casting the story", title=plan["title"], progress=14)
     objects = props(writer, plan)
     edit(writer, plan, objects)
-    for k in FINALS:
-        plan[k]["command"] = plain(plan[k]["command"])
-    distinct(*(plan[k]["command"] for k in FINALS))
     return dict(plan=plan, props=objects, trial=roll_trial(plan, objects, seed))

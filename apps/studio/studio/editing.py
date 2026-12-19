@@ -61,30 +61,77 @@ def polish(writer, disk):
             "friendRole",
             "you",
             "turn",
+            "occasion",
+            "sign",
+            "scene",
         )
     }
     context.update(
-        opening=one["opening"],
-        object=two["present"],
-        message=one["letter"],
+        message_from_lead=one["letter"],
+        suggested_opening=one["opening"],
         encounter=two["exchange"],
-        account=three["show"],
+        recognition=three["show"],
+        object=two["present"],
     )
-    # The scene writers have limited knowledge to avoid leaking upcoming events.
-    # This pass can read the words of both characters and the opening message.
+    # Write the spine in one pass so each line can build on what was actually said.
     revised = writer.write(
         "script_edit",
         context,
-        f"""You're doing a dialogue edit. Get the events in order. Fix timing errors. Keep the news in the brief, exactly. Never add deaths, journeys or new characters. We don't know what's going on at first. We think the opening {o["letter"]} means one thing. After meeting {lead} we take the {o["token"]} to {friend} and only then do we understand. Make that revelation the one requested in the brief, without adding any subplots. Stick to the brief even if the current account has drifted. Don't direct us to meet {lead} again.
-What would actual people say? Some might get cross, be foolish, make a joke, or put their foot in it. All speech is the exact words alone. No quotes, names of speakers or narration.""",
+        f"""You're the final screenwriter. Dramatic, simple, terse. The brief is the truth, even if some of the suggestions don't fit. The revelation IS the central news of this brief. Deliver every promise of the brief. Keep the two characters very different. No new names or subplots. The main character is always 'you'. Write the following small scenes in sequence.
+1. At {o["places"]["arrival"]}, you are alone. We have no context beyond the title. Start right in the action at the very start of the brief. Make the situation, period and occasion clear. We need to know why we are here. A sentence or two with an odd tactile detail to pull us in. A {o["letter"]} from {lead} that sounds innocent for now.
+2. On the way you talk to {friend}. Their comment works both before and after the meeting.
+3. At {o["places"]["meeting"]}, {lead} and you finally meet. A comic or dramatic set piece SPECIFICALLY requested in the brief, complete with very particular dialogue. Show what you both do, here and now. Take a risk. If funny, make it really funny. If ancient, make us believe in the world and its laws. A real, intimate detail, like recognizing a relative by the way they tie their shoes.
+4. After the puzzle, {lead} asks you to show their {o["token"]} to {friend}. Later you do. {friend} recognizes it and reveals what {lead} couldn't tell you. Pay off the {o["letter"]}. Do not ask the reader to do anything else. Avoid talking to {lead} here, they're in a different room.
+The voice fields are ONLY the words a person spoke, without quote marks, stage directions or speaker names. Let them stumble and interrupt. Don't talk like an assistant. Here's an example of a tiny exchange in another game:
+"action": "He moves sideways. You move the same way. You do it again. The coffin is getting very heavy.",
+"you_say": "How long have you been a professional?",
+"they_reply": "What's the time?" 
+Invent your own. No commentary or explanations.""",
         {
-            "letter": f"Rewrite the original {o['letter']} to leave a very specific detail which will pay off in the reveal. Mention {o['secret']}. Keep it ambiguous. 18 words.",
-            "talk": f"{friend}'s own words on meeting you. A comment about {lead} that sounds different in retrospect. No instructions. 18 words.",
-            "carry": f"{lead} puts the {o['token']} in your hand. Their request to SHOW it to {friend}. Include the reason. 18 words.",
-            "show": f"{friend} sees the {o['token']}. What they actually say. They recognize it. How? Explain the revelation in the brief. Refer back to the exact detail in the message. Give us a little shock. Echo the precise news from the pitch including the job or occupation if given. No instructions. 42 words.",
+            "opening": "State the occasion clearly. Who are you and why are you alone? Name your role. Tell us the problem and who you are expecting. Begin with the brief, second person present. 36 words.",
+            "letter": f"The actual {o['letter']} from {lead}. A striking detail. Mention {o['secret']}. Keep it ambiguous. 14 words.",
+            "talk": f"{friend}'s voice. A playful or pointed comment about {lead} that sounds different in retrospect. No instructions. 14 words.",
+            "entrance": f"You recognize {lead}. Include their name, species, relationship to you, clothing and the first thing you see them doing. 20 words.",
+            "action": "What you do together. Make the situation specific to this brief. ONE small memorable incident. Show the physical comedy or drama. No speech. 25 words.",
+            "you_say": "Your voice. A short witty, barbed or tender comment on it.",
+            "they_reply": f"{lead}'s immediate reply in their own voice. Punchline or moment of recognition.",
+            "carry": f"{lead}'s voice. Ask you to SHOW the {o['token']} to {friend}. Make it sound casual and plausible. 14 words.",
+            "show": f"Narration. {friend} recognizes the {o['token']}. A tiny telling detail. One sentence. No dialogue.",
         },
-        temperature=0.76,
+        temperature=0.82,
     )
-    one.update(letter=line(revised["letter"]), talk=says(friend, revised["talk"]))
+    one.update(
+        opening=revised["opening"],
+        letter=line(revised["letter"]),
+        talk=says(friend, revised["talk"]),
+    )
+    two.update(
+        entrance=revised["entrance"],
+        activity=revised["action"],
+        quip=revised["you_say"],
+        answer=revised["they_reply"],
+    )
+    two["exchange"] = (
+        f"{two['activity']}\nYou say, {line(two['quip'])} {says(lead, two['answer'])}"
+    )
     two["carry"] = says(lead, revised["carry"])
-    three["show"] = says(friend, revised["show"])
+    news = writer.write(
+        "recognition",
+        {
+            "brief": a["brief"],
+            "evidence": o["token"],
+            "owner": lead,
+            "detail": a["sign"],
+            "theTruth": a["turn"],
+            "earlierMessage": one["letter"],
+            "speaker": friend,
+            "speakerRole": a["friendRole"],
+        },
+        f"""You're {friend}. A stranger just showed you an object belonging to {lead}. You know the truth. Tell the stranger what {lead} has done. Name {lead} in the third person. Explain theTruth in full including any place or job. Give the tiny detail which convinced you. Link it to the earlier message. The stranger has done nothing. {lead} is absent.
+Keep it human. For example, 'Wait. They only put a red stripe on those when the runner drops out. Bram's knee has gone again. That's why he kept asking about the lift.' Invent your own. No commentary or quotes.""",
+        {
+            "words": f"One line of dialogue. Say exactly what happened to {lead}, and why. Include the name {lead}. 30 to 42 words."
+        },
+        temperature=0.56,
+    )
+    three["show"] = revised["show"] + " " + says(friend, news["words"])

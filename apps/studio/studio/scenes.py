@@ -1,7 +1,8 @@
 """A writing pass per dramatic beat. Fix speaker attribution in the compiler."""
 
+from .continuity import STAKES
 from .editing import polish, fair_clue, says, line
-from .outline import FINALS
+from .outline import FINALS, PHYSICAL
 from .stories import plan_disk
 from .visuals import paint_list
 
@@ -18,7 +19,12 @@ STYLE = (
 def first_act(writer, a, o):
     p = o["places"]
     keeper, friend, lead = o["keeper"], a["friend"], a["lead"]
-    living = a["entry"] != "repair"
+    living = a["entry"] not in PHYSICAL
+    problem = (
+        f"How can you make the device requested in this brief? Explain that the {o['item']} will work when attached to the {keeper}. 16 words."
+        if a["entry"] == "build"
+        else f"What exactly is wrong with the {keeper}? Why would the {o['item']} help? Explicitly name the {o['item']}. 20 words."
+    )
     context = {
         k: a[k]
         for k in (
@@ -54,7 +60,7 @@ def first_act(writer, a, o):
             "request": (
                 f"{keeper} explains exactly why you must {a['entry']} them the {o['item']}. {VOICE}"
                 if living
-                else f"What exactly is wrong with the {keeper}? Why would the {o['item']} help? Explicitly name the {o['item']}. 20 words."
+                else problem
             ),
             "opened": f"You {a['entry']} using the {o['item']}. Show how that earns access. No change of location. Max 25 words.",
             "after": f"The changed scene here after the problem is solved. {LINE}",
@@ -95,6 +101,7 @@ def relationship(writer, a, o, act1):
             "leadRole",
             "friend",
             "friendRole",
+            "sign",
             "activity",
             "memory",
             "scene",
@@ -121,7 +128,7 @@ A {o["souvenir"]} elsewhere at {p["memory"]} shows {", ".join(t.values())}. {lea
             "last": f"{lead} reacts to your guess of {t['last']}, with a little of their personal history. {VOICE}",
             "reply": f"Right! You ask about {t['true']}. {lead} tells a vivid personal anecdote explaining that picture. Write their own words, 35-45 words. Do not speak for YOU.",
             "offer": f"{lead} holds out a {o['token']}. You haven't taken it yet. Include the exact noun. {LINE}",
-            "present": f"Physical description of this {o['token']} with one meaningful mark on it, no location. {LINE}",
+            "present": f"Physical description of this {o['token']} including that visible sign, no explanation or location. {LINE}",
             "carry": f"After you take it, {lead} asks you to SHOW it to {friend}, who is waiting at {p['square']}. {VOICE}",
             "wonder": f"You ask about {o['secret']}. Give {lead}'s answer without spoiling the surprise. Be as funny or grave as the setting warrants. {VOICE}",
             "trust": f"You confide a private fear about {o['secret']} in {lead}. What do YOU say? {VOICE}",
@@ -160,6 +167,7 @@ def reveal(writer, a, o, one, two):
             "friend",
             "friendRole",
             "turn",
+            "sign",
             "reason",
             "sequence",
             "testReason",
@@ -175,11 +183,11 @@ def reveal(writer, a, o, one, two):
         "revelation",
         story,
         STYLE
-        + f"""You just saw {a["lead"]}. Now you show {friend} the {o["token"]}. After this conversation you travel alone. Nobody accompanies you.
+        + f"""You just saw {a["lead"]}. Now you show {friend} the {o["token"]}. It belongs to {a["lead"]}. After this conversation you travel alone. Nobody accompanies you.
 You go to {p["stage"]} and use the {a["device"]}. {a["sequence"]} You have no tools. The result tells you how to get to {p["trial"]}. In that separate location you solve the {o["test"]}. {function} The engine supplies ALL numbers, instructions and symbols. Then you are free to go to {p["finale"]} to read the {o["decision"]}. You have not seen it yet. No one else is here.""",
         {
             "show": f"Big reveal! {friend} tells you what they recognize about the {o['token']}, what you misunderstood about the {o['letter']} and why it matters. Direct speech, 45-60 words.",
-            "order": f"{friend}'s exact suggestion of WHY you should use the {a['device']}. {VOICE}",
+            "order": f"{friend} suggests YOU, alone, should try the {a['device']} at {p['stage']} and why it matters. {VOICE}",
             "stage": f"Describe the {a['device']}. Where are the {o['proof']}, {o['instrument']} and {o['signal']}? All three nouns. No actions.",
             "proof": f"A physical detail on the {o['proof']} explaining why the order matters. {LINE}",
             "instrument": f"What the {o['instrument']} looks like and why it's there. {LINE}",
@@ -196,13 +204,16 @@ You go to {p["stage"]} and use the {a["device"]}. {a["sequence"]} You have no to
     return texts
 
 
-def endings(writer, a, o, private, turn):
+def endings(writer, a, o, private, turn, encounter):
     def choice(key):
         d = a[key]
+        intent = STAKES.get(a["focus"], [a[n]["price"] for n in FINALS])[
+            FINALS.index(key)
+        ]
         return {
             "title": "Short poetic title. Up to four words.",
-            "action": f"You choose to {d['command']}. Show what you actually do, in one vivid sentence. Keep agency with YOU.",
-            "epilogue": f"Consequence: {d['price']} Cut to the future. A moving scene that makes this cost real. No retelling what you did. 55 to 75 words. End on a concrete image.",
+            "action": f"{intent} You choose to {d['command']}. Show what you actually do, in one vivid sentence. Keep agency with YOU.",
+            "epilogue": f"Consequence: {d['price']} Jump to a scene that makes both the gain and the cost real. Let something good happen in this ending. Include a line of conversation. 40 to 65 words. End on a concrete image.",
             "callback": f"Required variant line for the private moment. A few personal words from {a['lead']} calling that phrase back in this new context. Spoken words only. 12-18 words.",
         }
 
@@ -224,9 +235,11 @@ def endings(writer, a, o, private, turn):
             },
             "privateMoment": private,
             "whatYouLearned": turn,
+            "encounter": encounter,
         },
         STYLE
-        + f"""Give this adventure three equally compelling endings. You are at {o["places"]["finale"]}. You must read the {o["decision"]} to make a decision. Quote what it says. The deadline must be apparent. The engine lists all three commands and prices. Then write THREE ALTERNATIVE FUTURES, each picking up from the SAME moment. Be faithful to each choice's gain and sacrifice. Show what happened to the people we care about. Unsentimental, specific, human. No preaching or summaries of the moral. Use second person present, even in a flash forward. Only the required callback field may refer to the private moment. Make the three closing images visually distinct. Stay faithful to the brief. No new names or characters.""",
+        + f"""Give this adventure three equally compelling endings. You are at {o["places"]["finale"]}. You must read the {o["decision"]} to make a decision. Quote what it says. The deadline must be apparent. The engine lists all three commands and prices. Then write THREE ALTERNATIVE FUTURES, each picking up from the SAME moment. Be faithful to each choice's gain and sacrifice. Show what happened to the people we care about. Unsentimental, specific, human. No preaching or summaries of the moral. Use second person present, even in a flash forward. Only the required callback field may refer to the private moment. Make the three closing images visually distinct. Stay faithful to the brief. No new names or characters. Finish on an image that calls back to the encounter. Capture the joy, relief or humour of getting the thing you wanted, as well as the price. Avoid years of solitude, watching a screen go dark, permanent exile, or melodramatic suffering. These are three VALID choices.
+For example: 'Three weeks later you see the same cab parked outside the hospital. The driver has written a sign and taped it to the back seat. "No more babies in here." You show him the photograph anyway.' Invent your own. Keep it intimate.""",
         {
             "arrival": f"Introduce the {o['decision']} by name. Suggest its importance. {LINE}",
             "dilemma": f"What does the {o['decision']} say, word for word? Include a detail about the deadline which leaves you with a decision to make. Keep these words in-world, no options. 28 words.",
@@ -234,20 +247,7 @@ def endings(writer, a, o, private, turn):
         },
         temperature=0.82,
     )
-    # Work backwards from the scenes so the confirmation modal describes
-    # the consequences in this particular cut of the story.
-    prices = writer.write(
-        "tradeoffs",
-        {k: dict(action=a[k]["command"], scene=text[k]["epilogue"]) for k in FINALS},
-        """These are three alternative endings. For each action, explain in advance what you are committing to and what you give up by making this decision. Address YOU in the present tense. No new facts, no moral judgments, no mention of other options or the mechanics. Make it personal and very concrete. E.g. 'You keep the bakery but miss your daughter's first concert.' Keep each under sixteen words.""",
-        {
-            k: f"Benefit AND cost of {a[k]['command']}. A single plain sentence."
-            for k in FINALS
-        },
-        temperature=0.52,
-    )
     for k in FINALS:
-        a[k]["price"] = prices[k]
         text[k]["callback"] = says(a["lead"], text[k]["callback"])
     return text
 
@@ -270,7 +270,12 @@ def write_scenes(writer, disk):
     polish(writer, disk)
     report(stage="Writing three endings", progress=51)
     disk["endings"] = endings(
-        writer, a, o, disk["two"]["confide"], disk["three"]["show"]
+        writer,
+        a,
+        o,
+        disk["two"]["confide"],
+        disk["three"]["show"],
+        disk["two"]["exchange"],
     )
     report(stage="Scouting nine locations", progress=58)
     paint_list(writer, disk)

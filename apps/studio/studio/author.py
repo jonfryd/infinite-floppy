@@ -3,6 +3,7 @@
 from contextlib import contextmanager
 import json
 import os
+import re
 import secrets
 import socket
 import subprocess
@@ -45,11 +46,14 @@ def clean(data, fields, path="$"):
         raise ValueError(f"{path} needs non-empty English text under 1024 characters.")
     if isinstance(fields, tuple) and data not in fields:
         raise ValueError(f"Allowed values are {fields}.")
+    if isinstance(fields, str) and len(fields) > 25 and fields in data:
+        raise ValueError(f"{path} copied the instruction! Answer it in your own words.")
     if any(ord(c) < 32 and c not in "\r\n\t" for c in data) or any(
         c in data for c in "<>{}"
     ):
         raise ValueError(f"{path} must be plain text, without formatting or tags.")
-    return " ".join(data.split()).replace("’", "'").replace("“", '"').replace("”", '"')
+    text = " ".join(data.split()).translate(str.maketrans("’‘“”‑‐", "''\"\"--"))
+    return re.sub(r"[, (]+\d+(?:[-–]\d+)? words?\)?[.]?$", ".", text, flags=re.I)
 
 
 def compact(data):
@@ -85,7 +89,7 @@ class Author:
         task: str,
         fields: Fields,
         *,
-        tokens=2400,
+        tokens=3200,
         check=None,
         temperature=0.76,
     ):
