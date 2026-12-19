@@ -1,0 +1,20 @@
+{
+  "nonterminal": 8,
+  "terminalStates": 3,
+  "endings": 2,
+  "labeledTransitions": 15,
+  "lostEndings": 0,
+  "routes": {
+    "assist": [
+      "talk to coach",
+      "go north",
+      "pass to kim"
+    ],
+    "goal": [
+      "talk to coach",
+      "go north",
+      "practice",
+      "shoot"
+    ]
+  }
+}

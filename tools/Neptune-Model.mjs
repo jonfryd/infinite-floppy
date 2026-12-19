@@ -61,6 +61,9 @@ for(const end of ends){
   const seen=new Set([end]);
   for(const s of seen) for(const p of reverse.get(s)) seen.add(p);
   assert([...graph.keys()].every(s=>s.startsWith('!')||seen.has(s)));
-  console.log(end,paths.get(end).length,paths.get(end).join(' → '));
+  if (import.meta.main) console.log(end,paths.get(end).length,paths.get(end).join(' → '));
 }
-console.log(graph.size-ends.length,'nonterminal states. All retain all three endings.');
+if (import.meta.main) console.log(graph.size-ends.length,'nonterminal states. All retain all three endings.');
+
+// Read-only inputs to the independent runtime comparison. No engine imports.
+export { graph, paths };

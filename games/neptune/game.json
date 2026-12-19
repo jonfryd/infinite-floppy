@@ -198,7 +198,8 @@
         "recordings",
         "printer",
         "console",
-        "tape"
+        "tape",
+        "display"
       ],
       "placement": "deck",
       "portable": false,
@@ -237,7 +238,7 @@
     },
     "clock": {
       "name": "clock",
-      "aliases": ["clock","time","station clock","neptune","glass","window","planet","stars"],
+      "aliases": ["clock","time","station clock","neptune","glass","window","planet","stars","display"],
       "placement": "deck",
       "portable": false,
       "description": "The clock in the window reads 03:17. In its reflection a thousand-kilometre storm rolls over Neptune. Time is passing. Just the clock has stopped."
@@ -281,7 +282,7 @@
       "aliases": ["diagram","wiring diagram","plan","schematic","wiring","blueprint","instructions","notice"],
       "placement": "power",
       "portable": false,
-      "description": "A brittle sheet of tracing paper. Follow the circuit with a finger.",
+      "description": "A brittle sheet of tracing paper. Examine the diagram to trace the circuit with your finger.",
       "variants": [
         {
           "when": [{"op":"fact","id":"circuit","value":true}],
@@ -672,7 +673,7 @@
       "trigger": {"verb":"talk","args":["elena"]},
       "when": [],
       "effects": [{"op":"setFact","id":"request","value":true}],
-      "success": "“Stay with me. I thought those three pulses meant the tug was safe. Then they missed the same beat.”\nElena touches her wrist. “Ask me something a recording couldn't answer. Find the song in our crew log, north of here. I know the missing line.”",
+      "success": "“Stay with me. I thought those three pulses meant the tug was safe. Then they missed the same beat.”\nElena touches her wrist. “Find our song in the crew log north of here. Ask me for the missing line. And if you know why no one answers, tell me.”",
       "blocked": "The line is still opening.",
       "repeat": "“Stay with me. Did you find our song in the crew log? Ask me about it. And if you know why no one answers, tell me.”"
     },
