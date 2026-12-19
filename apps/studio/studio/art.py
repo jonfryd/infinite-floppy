@@ -7,25 +7,13 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 from .models import ROOT
+from .visuals import prompts_for
 from .stories import FINALS, ROOMS
 
 BRAND = ROOT / "games" / "neptune" / "assets"
 BAYER = np.asarray(
     [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]], dtype=np.float32
 )
-
-
-def quality(raw):
-    """Reward an edge-to-edge scene with detail in several regions and readable contrast."""
-    thumb = np.array(raw.convert("L").resize((96, 36)), dtype=float)
-    patches = thumb.reshape(3, 12, 4, 24).std(axis=(1, 3))
-    midtones = np.mean((thumb > 18) & (thumb < 238))
-    gradient = np.abs(np.diff(thumb, axis=1))
-    return float(
-        np.mean(np.minimum(patches, 55))
-        + 70 * midtones
-        + np.mean(np.minimum(gradient, 32))
-    )
 
 
 def palette():
@@ -158,7 +146,7 @@ def furniture(cover, title):
         yield name, plate
 
 
-def illustrate(draft, target: Path, artist, seed, report, *, takes=2):
+def illustrate(draft, target: Path, artist, seed, report, *, takes=4):
     target.mkdir(parents=True, exist_ok=True)
     records = {}
     seen = set()
@@ -182,16 +170,20 @@ def illustrate(draft, target: Path, artist, seed, report, *, takes=2):
             images=len(prompts),
             progress=68 + int(21 * i / len(prompts)),
         )
-        prompt = (
-            f"{description}, {draft['plan']['palette']}, detailed cinematic pixel art, "
-            "1990s adventure game backdrop, vibrant amber glow, deep indigo shadows, "
-            "dramatic rim light, atmospheric matte painting"
-        )
+        descriptions = prompts_for(name, description, draft)
         candidates = [
-            artist.render(prompt, (seed + 97 * i + n * 104729) % 2**32)
+            artist.render(
+                descriptions[n % len(descriptions)],
+                (seed + 97 * i + n * 104729) % 2**32,
+            )
             for n in range(takes)
         ]
-        image = max(candidates, key=quality)
+        focus = {
+            "meeting": "Portrait close up of a person in their environment, face in focus. ",
+            "square": "A person in the foreground. ",
+            "shared": "Two people together. ",
+        }.get(name, "") + description
+        image = artist.selector.choose(focus, candidates)
         if name == "cover":
             for key, screen in furniture(image, draft["plan"]["title"]):
                 description_by_scene = {

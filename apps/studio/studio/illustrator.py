@@ -1,5 +1,6 @@
 """Local, revision-pinned diffusion. No downloads or image calls at play time."""
 
+from .selector import Selector
 from .models import BRUSH, MODELS, PEN
 
 
@@ -42,6 +43,7 @@ class Illustrator:
         self.pipe.to("cuda")
         self.torch = torch
         self.pipe.vae.to(torch.bfloat16)
+        self.selector = Selector()
 
     def render(self, scene: str, seed: int):
         torch = self.torch

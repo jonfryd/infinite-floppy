@@ -1,5 +1,7 @@
 """Stage distinct set pieces. Never put a required clue only in the art."""
 
+import re
+
 from .stories import ROOMS, FINALS
 from .outline import VISUAL
 
@@ -51,7 +53,7 @@ def paint_list(writer, disk):
             "square": f"Medium shot of the friend at {p['square']}. Include appearance and costume.",
             "supply": f"Close-up on a {o['item']} at {p['supply']}. Use the table or shelf to frame a view.",
             "gate": f"Low angle at {p['gate']}. Show the setting surrounding {o['keeper']}.",
-            "meeting": f"Bust portrait of the lead facing us at {p['meeting']}. Describe costume, age and species.",
+            "meeting": f"Tight cinematic view of the lead facing us in the foreground at {p['meeting']}. Describe costume, age and species.",
             "memory": f"Interior view across {p['memory']}, focus on the {o['souvenir']}.",
             "stage": f"Side view of the {a['device']} at {p['stage']} in its surroundings.",
             "trial": f"Dramatic view of {p['trial']}, the {o['test']} in bright light.",
@@ -70,3 +72,36 @@ def paint_list(writer, disk):
     for k in FINALS:
         disk["endings"][k]["visual"] = art[k]
     a.update(cover=art["cover"], shared=art["shared"], palette=art["palette"])
+
+
+def prompts_for(name, description, draft):
+    """Furnish a background, including for portraits on very wide canvases."""
+    plan = draft["plan"]
+    setting = plan["palette"]
+    foreground = ""
+    if name in ("shared", "meeting", "cover", "square"):
+        role = plan["friendRole" if name == "square" else "leadRole"]
+        if re.search(r"\borc(?:ish|s)?\b", description + " " + role, re.I):
+            foreground = (
+                "Green-skinned orc warrior with prominent lower tusks, pointed ears, "
+            )
+        elif re.search(r"\b(elves|elf|elven|elvish)\b", description + " " + role, re.I):
+            foreground = "An elf with long pointed ears, "
+    if name in ("meeting", "square"):
+        foreground = "Close-up of one face, waist up in the foreground. " + foreground
+        background = draft["rooms"]["arrival"]["visual"]
+        setting += ", far behind the person " + " ".join(background.split()[:9])
+    if name == "shared":
+        foreground = "Two adults together in the foreground, " + foreground
+    if "christmas" in plan["brief"].lower():
+        setting = "Christmas lights, winter snow, " + setting
+    subject = foreground + description
+    style = (
+        "intricate pixel art, vibrant amber glow, deep indigo shadows, cinematic light"
+    )
+    return (
+        f"{subject}, {setting}, {style}, wide adventure game backdrop",
+        f"Movie still, {subject}. Panoramic view of {setting}. {style}, dramatic lighting",
+        f"Atmospheric environment, {subject} in {setting}, full bleed, {style}, 1990s pixel adventure",
+        f"Cinematic perspective, {subject}. {setting}, {style}, detailed matte painting",
+    )

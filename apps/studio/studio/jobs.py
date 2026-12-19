@@ -12,7 +12,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from .energy import Meter, charge
-from .models import BOOK, BRUSH, CACHE, LLAMA_BUILD, PEN, ROOT
+from .models import BOOK, BRUSH, CACHE, LLAMA_BUILD, PEN, ROOT, SELECTOR
 
 LIMIT_SECONDS = 300
 
@@ -36,6 +36,7 @@ class Job:
             "model": BOOK,
             "server": LLAMA_BUILD,
             "illustrator": [BRUSH, PEN],
+            "selector": SELECTOR,
             "input_tokens": 0,
             "output_tokens": 0,
             "calls": [],

@@ -30,7 +30,21 @@ HASHES = {
     )
 }
 
+SELECTOR = "laion/CLIP-ViT-B-32-laion2B-s34B-b79K"
 WEIGHTS = {
+    SELECTOR: (
+        "1a25a446712ba5ee05982a381eed697ef9b435cf",
+        [
+            "model.safetensors",
+            "config.json",
+            "preprocessor_config.json",
+            "merges.txt",
+            "vocab.json",
+            "tokenizer.json",
+            "tokenizer_config.json",
+            "special_tokens_map.json",
+        ],
+    ),
     "unsloth/gemma-4-26B-A4B-it-GGUF": (
         "c099eb48e663fd284577b04978a94ffccb261841",
         [BOOK],
@@ -68,6 +82,8 @@ def sources():
     for repo, (revision, names) in WEIGHTS.items():
         for name in names:
             local = "sdxl/" + name if repo.startswith("stabilityai/") else name
+            if repo == SELECTOR:
+                local = "selector/" + name
             yield local, f"https://huggingface.co/{repo}/resolve/{revision}/{name}"
 
 
