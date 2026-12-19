@@ -64,7 +64,7 @@ def tighten(writer, disk):
     )
     oath = (
         {
-            "promise": "State the actual promise that bound the two sides. What was it you both swore? Who has come through the snow and why is this dangerous? Second person. Two sentences, 24 words."
+            "promise": "What exactly did you both swear? Name the people seeking refuge. Omit the law of magic, which we print next. Two sentences, 18 words."
         }
         if a["focus"] == "oath"
         else {}
@@ -78,13 +78,13 @@ Later the obstacle is behind you. You meet {hero} at {o["places"]["meeting"]}, h
 Second person present, name the other people, never name the protagonist. For spoken lines give the words alone. Contractions in modern dialogue. People speak in their own voices. No grand declarations or talk of fate, judgment, silence, weight or fear. Keep people's speech untidy, as if they're in the middle of thinking. Don't quote anyone else. Make it specific to the encounter. Each line in dialogue is spoken directly, no speaker labels or quote marks. Respect what the speaker already knows.""",
         {
             "setup": f"First two sentences, plunging us into this scene. {emergency} Include the cause and any date in the brief, omit ages, jobs and invented dates. Say YOU. 22 words.",
-            "opening": "One very short sentence. The first, funny or troubling thing you notice before you can do anything. No repetitions. 10 words.",
+            "opening": "One very short sentence. The first odd sight or sound. No commentary or repetitions. 10 words.",
             **oath,
             "item": f"On examining the {o['item']}, a tiny detail that hints at its use at {o['places']['gate']}. Nothing else yet. 12 words.",
             "entrance": f"You meet {hero} face to face. Name {hero} and your exact relationship, including their species if relevant. How do you know them? End before speaking or doing anything together. 18 words.",
             "memory": f"After your question about the {o['topics']['true']}, what does {hero} say to you? Begin with I. One tiny story about the picture in their own words. No narration, no news, 25 words.",
             "keepsake": f"Name the {o['token']} and describe it up close. One tactile detail only. No inscription, scene, location or action. 12 words.",
-            "carry": f"{hero} is asking you to show the {o['token']} to {ally}. What do they say to convince you? Include both the object and the recipient. 18 words.",
+            "carry": f"{hero} is asking you to show the {o['token']} to {ally}. Why should you? Mention the object and {ally} by name. No directions or place names. 18 words.",
             "discovery": f"{ally} to you. Point out the inscription. Explain exactly what it tells us about {hero}. Include the news in full: {a['turn']} Ground it in the encounter. Spoken words alone. 38 words.",
             "question": f"Your voice, addressing {hero}. Ask a short question about the news we just heard. No speaker label. 8 words.",
             "reply": f"{hero} speaking to you in the first person. Answer the question directly. A personal admission referring to something you did or said to each other. 24 words.",
@@ -92,6 +92,8 @@ Second person present, name the other people, never name the protagonist. For sp
         temperature=0.61,
     )
     opening = script["setup"] + " " + script["opening"]
+    if re.search(r"\b(?:I|me|my|we|us|our)\b", opening):
+        opening = one["opening"]
     if a["focus"] == "first date" and "first date" not in opening.lower():
         opening = "Your first date. " + opening
     year = re.search(r"\b(?:19|20)[0-9]{2}\b", a["brief"])
@@ -113,6 +115,13 @@ Second person present, name the other people, never name the protagonist. For sp
             + ("" if mark.endswith((".", "!", "?")) else ".")
         )
     for request in (script["carry"], two["carry"].removeprefix(hero + " says, ")):
+        if (
+            re.search(
+                r"\b(?:at|by|in|outside|near|over at|inside) (?:the )?\w", request, re.I
+            )
+            and o["places"]["square"].lower() not in request.lower()
+        ):
+            continue
         if all(
             w.lower() in request.lower() for w in (o["token"], ally)
         ) and not re.search(r"\b" + re.escape(hero) + r"\b", request):
@@ -121,7 +130,7 @@ Second person present, name the other people, never name the protagonist. For sp
     else:
         two["carry"] = says(
             hero,
-            f"Could you show the {o['token']} to {ally}? I'd like to know what they think.",
+            f"Could you show the {o['token']} to {ally} at {o['places']['square']}? I'd like to know what they think.",
         )
     three["show"] = says(ally, script["discovery"])
     three["ask"] = (

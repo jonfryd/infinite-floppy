@@ -11,6 +11,7 @@ from .layout import (
     fact,
     move,
     names,
+    prop_names,
     reserve_names,
     noun,
     rooms_for,
@@ -49,9 +50,22 @@ class Book:
         aliases=(),
     ):
         name = name or self.props[key]
+        on_stage = {
+            "item": self.draft["one"]["find"],
+            "token": self.draft["two"]["offer"],
+            "keeper": self.draft["one"]["request"]
+            if self.plan["entry"] in PHYSICAL
+            else "",
+            "souvenir": self.draft["two"]["souvenir"],
+            "instrument": self.draft["three"]["stage"],
+            "signal": self.draft["three"]["stage"],
+            "test": self.draft["three"]["instruction"],
+        }
+        if on_stage.get(key):
+            aliases = [*aliases, *prop_names(name, description + " " + on_stage[key])]
         item = self.entities[key] = dict(
             name=name,
-            aliases=list(dict.fromkeys(names(name) + list(aliases))),
+            aliases=list(dict.fromkeys(names(name) + list(aliases)))[:32],
             placement=room,
             portable=portable,
             description=description,
@@ -353,12 +367,15 @@ class Book:
                     fact("shared", blocked=invitation),
                 ],
             )
+        offer = two["offer"]
+        if o["token"].lower() not in offer.lower():
+            offer = f"{lead} holds out the {o['token']}."
         self.rule(
             "invited",
             "meeting",
             "ask",
             ["lead", "true"],
-            two["reply"] + " " + two["offer"],
+            two["reply"] + " " + offer,
             needs=[
                 fact("met", blocked=f"Listen to {lead}'s question first."),
                 fact("shared", blocked=invitation),

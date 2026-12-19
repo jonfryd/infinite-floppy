@@ -22,13 +22,16 @@ def paint_list(writer, disk):
             "device",
         )
     }
+    context["first_impression"] = disk["one"]["opening"]
     disk["rooms"] = writer.write(
         "locations",
         context,
         """Give each of the nine locations in this small walkable world a sense of place. One memorable, HUMAN detail of permanent scenery to examine in each place. People and story props are described elsewhere. Don't mention anyone by name or introduce objects the player would want to pick up. Be specific. For instance, for 'railing' the room sentence might be 'The railing is sticky with candy floss.' and closer inspection 'Two sets of initials share a crooked heart. One set has been scratched out recently.' Invent your own. No new locations or directions. No metaphor, no general statements about the air or about memories.""",
         {
             k: {
-                "feature": f"One permanent feature at {p[k]}. One short concrete noun. No article.",
+                "feature": "Something already named in first_impression, one concrete noun. No article."
+                if k == "arrival"
+                else f"One permanent feature at {p[k]}. One short concrete noun. No article.",
                 "texture": f"Describe a sensory detail at {p[k]} including this EXACT feature. One crisp sentence, 10 to 15 words.",
                 "detail": "What you discover examining this feature. A telling surprise. 18 to 26 words.",
             }

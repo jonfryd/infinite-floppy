@@ -19,7 +19,14 @@ from studio.finish import reminisce
 from studio.continuity import admission, guard_gate
 from studio.visuals import prompts_for, panel_for
 from studio.selector import divider, quality
-from studio.layout import MAPS, names, reserve_names
+from studio.layout import (
+    MAPS,
+    names,
+    reserve_names,
+    prop_names,
+    dynamic_verb,
+    vocabulary,
+)
 from studio.models import HASHES, ROOT, sources
 from studio.music import soundtrack
 from studio.outline import DEVICES, ENCOUNTERS, STYLES
@@ -219,6 +226,10 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
             else "Augustine",
         )
         p.pop("marks", None)
+        if device == "photo booth":
+            p.update(item="film", token="worst holiday photo", souvenir="sketchbook")
+            d["one"]["find"] = "A rusted film canister sits on the counter."
+            d["two"]["offer"] = "You are offered a Polaroid."
         if plan["trial"] == "symbols":
             p.update(test="plate", marks=dict(a="owl", b="ash", c="rain"))
         else:
@@ -237,6 +248,14 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
         if(!result.ok)throw Error(JSON.stringify(result.errors));
         const game = result.game;
         const { routes } = certify(game);
+        if (game.entities.item.name === "film") {
+          const route = routes.first.map(c => c.replace("take film", "get canister")
+            .replace("take worst holiday photo", "take polaroid")
+            .replace("draw curtain", "close curtain"));
+          for (const command of ["get canister", "take polaroid", "close curtain"])
+            assert.ok(route.includes(command), command);
+          assert.deepEqual(play(game, route).state, play(game, routes.first).state);
+        }
         if (game.verbs.build_alarm) {
           const index = routes.first.findIndex(line => line.startsWith("use ") || game.verbs.build_alarm.phrases.includes(line));
           assert.ok(index >= 0);
@@ -368,3 +387,17 @@ def test_portrait_uses_the_correct_character_sheet():
     lead = panel_for("meeting", "An elf on a hill.", draft)
     for s in prompts_for("meeting", lead, draft):
         assert "Orc with green skin" in s and "An elf on a hill" not in s
+
+
+def test_printed_names_work_without_changing_shared_grammar():
+    film = prop_names("film", "A rusted film canister sits on the counter.")
+    assert {"rusted film canister", "canister", "film canister"}.issubset(film)
+    assert "holiday photo" in names("worst holiday photo")
+    assert "polaroid" in prop_names("worst holiday photo", "")
+    assert "bauble" in prop_names("christmas ornament", "")
+    assert "brass doorknob" in prop_names(
+        "doorknob", "Tie the spoons to the brass doorknob."
+    )
+    verbs = vocabulary()
+    key = dynamic_verb(verbs, "first", "draw")
+    assert {"draw", "close", "shut", "pull"}.issubset(verbs[key]["phrases"])

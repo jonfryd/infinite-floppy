@@ -203,6 +203,8 @@ def prepare(p, plan):
         p["secret"] = "old " + p["secret"]
     if p["letter"] == p["decision"]:
         p["decision"] = "sealed " + p["decision"]
+    if p["souvenir"] == p["token"].split()[-1]:
+        p["souvenir"] = "sketchbook" if p["souvenir"] == "album" else "album"
     if "marks" in p:
         distinct(p["test"], *p["marks"].values())
     v1, one, v2, two, _ = DEVICES[plan["device"]]

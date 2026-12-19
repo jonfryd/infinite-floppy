@@ -180,6 +180,9 @@ def encounter(writer, a, o):
         "witness": "Ask me to listen and tell me something you remember in the next exchange.",
         "challenge": "Try to justify yourself. I challenge your claim. Give a personal reason in your answer.",
     }[a["meeting"]]
+    activity = "Pay off the physical action from the brief, right now."
+    if a["focus"] == "first date" and "photo" in a["brief"].lower():
+        activity = "You both pose for and take the photo requested in the brief, together. Describe the outrageous pose and the flash."
     result = writer.write(
         "encounter",
         {
@@ -199,7 +202,7 @@ Invent your own. Each dialogue field is JUST the words spoken, no quotation mark
         {
             "entrance": f"Narration. You recognize {lead}. Include their name, relationship to you, species if relevant, clothing and a gesture. 20 words.",
             "invitation": f"Voice of {lead}. {meeting}",
-            "activity": "Narration. What you both do, physically. Pay off the premise, right now. A human detail. No dialogue, at most 28 words.",
+            "activity": f"Narration. {activity} A human detail. No dialogue, at most 28 words.",
             "quip": "Your voice. A short witty, barbed or tender comment on it.",
             "answer": f"{lead} speaking. Punchline or moment of recognition. What do they come back with?",
         },

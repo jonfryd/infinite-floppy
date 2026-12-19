@@ -66,11 +66,70 @@ def names(name):
     words = noun.split()
     short = words[-1].strip(".,!?")
     forms = [noun, short, noun.replace("-", " ")]
+    if len(words) > 2:
+        forms.append(" ".join(words[-2:]))
     if short.endswith("s") and len(short) > 4 and not short.endswith("ss"):
         forms.append(short[:-1])
     if len(words) > 1 and words[0].endswith("'s"):
         forms.append(words[0][:-2])
     return list(dict.fromkeys(f for f in forms if f))
+
+
+# Common ways the writer and players refer to the same physical object.
+# Scoped to props, never to people, topics, destinations or final choices.
+EQUIVALENTS = [
+    ("photo", "photograph", "polaroid", "snapshot", "picture"),
+    ("ornament", "bauble", "christmas ornament", "decoration"),
+    ("pass key", "passkey", "key"),
+    ("doorknob", "knob", "door handle", "handle"),
+    ("footage", "video", "recording", "tape"),
+    ("aerial", "antenna"),
+    ("sketchbook", "sketch book", "book"),
+    ("shutter", "shutter button", "button"),
+    ("barrier", "bar", "safety bar"),
+    ("phone", "mobile", "cellphone", "smartphone"),
+    ("lock", "combination lock", "padlock"),
+]
+
+
+def prop_names(label, text):
+    """Expand a physical noun in the data. Keep the M1 grammar unchanged."""
+    base = label.lower()
+    words = set(names(base))
+    result = []
+    for group in EQUIVALENTS:
+        if group[0] in words or base in group:
+            result.extend(group)
+    if "film" in base.split():
+        result.extend(
+            ("film", "film roll", "roll of film", "roll", "film canister", "canister")
+        )
+    # A common expansion of e.g. 'film' to 'film canister' or 'photo'
+    # to 'photo strip'. Accept exactly the phrase the reader just saw.
+    for container in (
+        "case",
+        "box",
+        "frame",
+        "tube",
+        "reel",
+        "strip",
+        "card",
+        "badge",
+        "roll",
+        "canister",
+    ):
+        phrase = base + " " + container
+        if re.search(r"\b" + re.escape(phrase) + r"\b", text, re.I):
+            result.extend((phrase, container))
+    # Accept a visible adjective, including on the other side of a
+    # preposition ("tape the spoons to the brass doorknob").
+    for form in dict.fromkeys([base, *result]):
+        if not form:
+            continue
+        pattern = r"\b(?:the|your|an?) ([a-z-]+ " + re.escape(form) + r")\b"
+        for match in re.finditer(pattern, text, re.I):
+            result.append(match[1].lower())
+    return list(dict.fromkeys(result))
 
 
 def reserve_names(table):
@@ -126,6 +185,9 @@ def vocabulary():
 
 def dynamic_verb(verbs, identifier, phrase):
     synonyms = (
+        ("draw", "close", "shut", "pull"),
+        ("rewind", "wind back", "scroll back"),
+        ("uncover", "unveil", "reveal"),
         ("raise", "lift"),
         ("lower", "drop"),
         ("turn", "twist", "rotate"),
