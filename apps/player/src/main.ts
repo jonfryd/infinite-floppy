@@ -1,7 +1,17 @@
 import "@fontsource/jersey-15/latin-400.css";
 import "@fontsource/press-start-2p/latin-400.css";
 import "./style.css";
-import { begin, confirmation, hint, submit, undo, view, type Session, type Intent } from "@floppy/core";
+import {
+  begin,
+  confirmation,
+  help,
+  hint,
+  submit,
+  undo,
+  view,
+  type Session,
+  type Intent,
+} from "@floppy/core";
 import { parse, uiCommand, type Clarification, type UICommand } from "@floppy/parser";
 import { game, cacheDisk } from "./disk.ts";
 import { Artwork } from "./art.ts";
@@ -18,7 +28,8 @@ const art = new Artwork(document.querySelector("canvas")!);
 const prefs = preferences();
 const audio = new Sound(game.assets, prefs);
 const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
-const ui = game.presentation!;
+const ui = game.presentation ?? {};
+document.title = "Infinite Floppy · " + game.title;
 const saves = new Saves(
   panel,
   () => session,
@@ -141,15 +152,15 @@ function send() {
   }
   const message = confirmation(game, session.state, parsed);
   if (message) {
-    panel.confirm("Final transmission", message, () => accept(parsed, raw));
+    panel.confirm("Final choice", message, () => accept(parsed, raw));
   } else accept(parsed, raw);
 }
 
 function showHelp() {
   panel.show(
     "Field guide",
-    "Type one action at a time. READ or EXAMINE (X) something you see. Move with GO NORTH, N, E, S, W, or GO TO and the name of an exit. LOOK (L) describes the room. EXITS shows its routes. INVENTORY (I) lists your gear.\n\n" +
-      "Try TAKE, USE … ON …, TALK TO, ASK … ABOUT … or TELL … ABOUT …. HINT offers a nudge, a location and finally an exact command.\n\n" +
+    help(view(game, session.state)) +
+      "\n\n" +
       "↑ ↓ recall commands. Page Up / Down scroll the story. Esc cancels a question or opens the menu. F2 opens settings. You can SAVE, LOAD, UNDO or RESTART, even after the last choice.",
     [{ label: "Back", run: () => panel.close() }],
   );
@@ -248,7 +259,7 @@ function control(cmd: UICommand) {
     case "undo": {
       const last = undo(session);
       if (last === session) transcript.say("Nothing to undo yet.");
-      else replace(last, "Undone. Back in " + view(game, last.state).name + ".", true);
+      else replace(last, "Undone  ·  " + view(game, last.state).name, true);
       return;
     }
     case "save":
@@ -379,5 +390,6 @@ window.addEventListener("resize", () => fit());
 window.visualViewport?.addEventListener("resize", () => fit());
 reduceMotion.addEventListener("change", applyPreferences);
 applyPreferences();
-title();
+if (ui.titleScene && ui.boxScene) title();
+else play();
 void cacheDisk();

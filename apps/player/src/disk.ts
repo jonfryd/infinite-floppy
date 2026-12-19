@@ -1,9 +1,9 @@
 import { compile } from "@floppy/format";
-import json from "../../../games/neptune/game.json?raw";
+import json from "@disk/game.json?raw";
 
 declare const __PACKAGE_HASH__: string;
 export const digest = __PACKAGE_HASH__;
-const atlas = import.meta.glob<string>("../../../games/neptune/assets/*.png", {
+const atlas = import.meta.glob<string>("@disk/assets/*.png", {
   eager: true,
   query: "?url",
   import: "default",
@@ -16,8 +16,7 @@ if (!checked.ok) throw new Error(checked.errors.map((e) => e.path + " " + e.mess
 export const game = checked.game;
 
 export async function cacheDisk() {
-  if (!import.meta.env.PROD || import.meta.env.MODE === "playtest" || !("serviceWorker" in navigator))
-    return;
+  if (!import.meta.env.PROD || location.protocol === "file:" || !("serviceWorker" in navigator)) return;
   try {
     await navigator.serviceWorker.register("./sw.js");
     const ready = await navigator.serviceWorker.ready;

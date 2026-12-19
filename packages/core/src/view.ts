@@ -124,6 +124,28 @@ export function view(g: CompiledGame, s: State): PlayerView {
 export function present(v: PlayerView): GameEvent {
   return { kind: "view", room: v.room, scene: v.scene, score: v.score };
 }
+export function help(v: PlayerView) {
+  const examples = {
+    examine: "EXAMINE (X)",
+    read: "READ",
+    take: "TAKE",
+    use: "USE … ON …",
+    talk: "TALK TO",
+    ask: "ASK … ABOUT …",
+    tell: "TELL … ABOUT …",
+  };
+  const verbs = Object.entries(examples)
+    .filter(([id]) => Object.hasOwn(v.grammar, id))
+    .map(([, label]) => label);
+  return [
+    "Type one action at a time. LOOK (L) describes the room. EXITS shows its routes. INVENTORY (I) lists your gear.",
+    "Move with GO NORTH, N, E, S, W, or GO TO and the name of an exit.",
+    verbs.length ? "Try " + verbs.join(", ") + "." : "",
+    "HINT offers a nudge, a location and finally an exact command. HISTORY shows your steps. UNDO reverses a turn.",
+  ]
+    .filter(Boolean)
+    .join(" ");
+}
 export function exits(v: PlayerView): GameEvent {
   const labels = v.exits.map(
     (e) =>

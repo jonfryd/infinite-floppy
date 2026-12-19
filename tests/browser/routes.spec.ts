@@ -90,7 +90,7 @@ for (const [ending, commands] of Object.entries(proof.routes)) {
       const before = final ? await log.innerText() : "";
       await type(page, line);
       if (final) {
-        await expect(page.locator("#heading")).toHaveText("Final transmission");
+        await expect(page.locator("#heading")).toHaveText("Final choice");
         await expect(log).toHaveText(before, { useInnerText: true });
         await page.keyboard.press("Escape");
         await expect(page.locator("#command")).toBeFocused();

@@ -5,16 +5,18 @@ import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import { compile } from "@floppy/format";
 
-const root = fileURLToPath(new URL("../../games/neptune/", import.meta.url));
-const json = readFileSync(join(root, "game.json"), "utf8");
-const files = readdirSync(join(root, "assets"), { withFileTypes: true })
-  .filter((e) => e.isFile())
-  .map((e) => "assets/" + e.name)
-  .sort();
-const result = compile(json, new Set(files));
-if (!result.ok) throw new Error(JSON.stringify(result.errors, null, 2));
-const digest = createHash("sha256").update(json);
-for (const path of files) digest.update(path).update(readFileSync(join(root, path)));
+function packageHash(root: string) {
+  const json = readFileSync(join(root, "game.json"), "utf8");
+  const files = readdirSync(join(root, "assets"), { withFileTypes: true })
+    .filter((e) => e.isFile())
+    .map((e) => "assets/" + e.name)
+    .sort();
+  const result = compile(json, new Set(files));
+  if (!result.ok) throw new Error(JSON.stringify(result.errors, null, 2));
+  const digest = createHash("sha256").update(json);
+  for (const path of files) digest.update(path).update(readFileSync(join(root, path)));
+  return digest.digest("hex");
+}
 
 // Generate the precache list from actual production files, including content-hashed fonts.
 function offline(): Plugin {
@@ -48,15 +50,21 @@ function offline(): Plugin {
   };
 }
 
-export default defineConfig({
-  base: "./",
-  define: { __PACKAGE_HASH__: JSON.stringify(digest.digest("hex")) },
-  build: {
-    outDir: "../../dist",
-    emptyOutDir: true,
-    assetsInlineLimit: 0,
-    target: "es2022",
-    license: { fileName: "licenses.md" },
-  },
-  plugins: [offline()],
+export default defineConfig(({ mode }) => {
+  // Select exactly one package at build time. The fixture stays separate from the adventure.
+  const folder = mode === "trial" ? "trial" : "neptune";
+  const root = fileURLToPath(new URL("../../games/" + folder, import.meta.url));
+  return {
+    base: "./",
+    resolve: { alias: { "@disk": root } },
+    define: { __PACKAGE_HASH__: JSON.stringify(packageHash(root)) },
+    build: {
+      outDir: "../../dist",
+      emptyOutDir: true,
+      assetsInlineLimit: 0,
+      target: "es2022",
+      license: { fileName: "licenses.md" },
+    },
+    plugins: [offline()],
+  };
 });

@@ -1,6 +1,6 @@
 import type { CompiledGame, Rule } from "@floppy/format";
 import type { GameEvent, Intent, Result, State } from "./types.ts";
-import { eligible, exits, inScope, look, matches, present, variant, view } from "./view.ts";
+import { eligible, exits, help, inScope, look, matches, present, variant, view } from "./view.ts";
 
 function message(s: State, text: string, status: Result["status"] = "observed"): Result {
   return { status, state: s, events: [{ kind: "text", text }] };
@@ -29,10 +29,7 @@ function observe(
     case "exits":
       return { status: "observed", state: s, events: [exits(v)] };
     case "help":
-      return message(
-        s,
-        "Type one action at a time. LOOK (L), EXAMINE (X) a thing, READ, TAKE, TALK TO someone, INVENTORY (I), EXITS. Move with NORTH, EAST, SOUTH, WEST or N E S W. HINT offers three levels of help. HISTORY, SAVE, LOAD, UNDO. Esc opens the menu.",
-      );
+      return message(s, help(v));
     case undefined:
     case "look":
       return { status: "observed", state: s, events: look(v) };
