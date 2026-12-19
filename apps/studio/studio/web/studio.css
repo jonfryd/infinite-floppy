@@ -419,6 +419,10 @@ progress::-moz-progress-bar {
 #list img {
   width: 31%;
 }
+#list small {
+  display: block;
+  color: var(--aqua);
+}
 #error {
   margin: 0.7rem 1.35rem 0;
   color: #ffaf88;
@@ -458,7 +462,7 @@ progress::-moz-progress-bar {
   .poster img {
     top: 0;
     transform: translateX(-50%);
-    width: 84%;
+    width: 99%;
   }
   .poster i {
     display: none;

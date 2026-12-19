@@ -1,16 +1,12 @@
 import { compile } from "@floppy/format";
 import json from "@disk/game.json?raw";
+import atlas from "virtual:disk-atlas";
 
 declare const __PACKAGE_HASH__: string;
 declare const __STANDALONE__: boolean;
 export const digest = __PACKAGE_HASH__;
-const atlas = import.meta.glob<string>("@disk/assets/*.png", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
 export const urls = new Map(
-  Object.entries(atlas).map(([file, url]) => [file.slice(file.lastIndexOf("assets/")), url]),
+  Object.entries(atlas).map(([file, url]) => ["assets/" + file.slice(2), url]),
 );
 const checked = compile(json, new Set(urls.keys()));
 if (!checked.ok) throw new Error(checked.errors.map((e) => e.path + " " + e.message).join("\n"));

@@ -18,6 +18,24 @@ function packageHash(root: string) {
   return digest.digest("hex");
 }
 
+// Keep image keys relative to the assets folder in every build.
+// Neither the library path nor a temporary job id belongs in the player.
+// The module is supplied here. No JavaScript is ever loaded from a disk.
+function atlas(root: string): Plugin {
+  const id = join(root, "assets", "__floppy_atlas.js");
+  return {
+    name: "disk-atlas",
+    enforce: "pre",
+    resolveId(source) {
+      if (source === "virtual:disk-atlas") return id;
+    },
+    load(file) {
+      if (file === id)
+        return 'export default import.meta.glob("./*.png", {eager:true,query:"?url",import:"default"})';
+    },
+  };
+}
+
 // Generate the precache list from actual production files, including content-hashed fonts.
 function offline(): Plugin {
   return {
@@ -71,6 +89,6 @@ export default defineConfig(({ mode }) => {
       target: "es2022",
       license: { fileName: "licenses.md" },
     },
-    plugins: [offline()],
+    plugins: [atlas(root), offline()],
   };
 });

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { build } from "vite";
 
 // Bundle the same player a second time for playtesters opening a local HTML
@@ -45,11 +45,11 @@ const html = find("index.html")
       "</script>\n</body>",
   );
 assert.ok(!html.includes("./assets/"), "Unresolved playtest resource.");
-if (!disk) await mkdir("playtest", { recursive: true });
 const file = disk
-  ? join(disk, "play.html")
+  ? (process.argv[4] ?? join(disk, "play.html"))
   : fixture
     ? "playtest/The-Trial.html"
     : "playtest/Infinite-Floppy.html";
+await mkdir(dirname(file), { recursive: true });
 await writeFile(file, html);
 console.log(file, Math.ceil(Buffer.byteLength(html) / 1024), "KiB");

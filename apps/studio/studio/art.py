@@ -1,10 +1,10 @@
 """Rasterize the studio's scene plates and compose the reusable disk furniture."""
 
 from pathlib import Path
-import textwrap
+import unicodedata
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 from .models import ROOT
 from .stories import FINALS, ROOMS
@@ -89,24 +89,49 @@ def lights(image, seed):
     return points
 
 
+# Each octal digit is one 3-pixel scan line. A tiny hand-cut bitmap keeps
+# letter strokes intact at 1x, including on machines without system fonts.
+LETTERS = dict(
+    zip(
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-'.:!&?",
+        (
+            "25755 65656 34443 65556 74647 74644 34553 55755 72227 11152 "
+            "55655 44447 57755 57775 25552 65644 25573 65655 74217 72222 "
+            "55557 55552 55775 55255 55222 71247 75557 26227 71247 71317 "
+            "55711 74617 34652 71122 75757 75713 00700 22000 00002 02020 "
+            "22202 25253 71202"
+        ).split(),
+        strict=True,
+    )
+)
+
+
+def typeset(sticker, title):
+    cleaned = (
+        unicodedata.normalize("NFKD", title).upper().encode("ascii", "ignore").decode()
+    )
+    if len(cleaned) <= 14:
+        rows = [cleaned]
+    else:
+        # Prefer an even line break at a space, preserving every character.
+        cuts = [i for i in range(len(cleaned) - 14, 15) if cleaned[i] == " "]
+        cut = min(cuts, key=lambda i: abs(2 * i - len(cleaned)), default=14)
+        rows = [cleaned[:cut].strip(), cleaned[cut:].strip()]
+    for row, text in enumerate(rows):
+        y = (9 - len(rows) * 3) + 7 * row
+        for i, letter in enumerate(text):
+            bits = LETTERS.get(letter, "00000" if letter == " " else LETTERS["?"])
+            for dy, mask in enumerate(bits):
+                for dx in range(3):
+                    if int(mask) & (4 >> dx):
+                        sticker.putpixel((3 + 4 * i + dx, y + dy), 0)
+
+
 def label(cover, title):
-    # A tiny print for the physical disk. The large legible title stays live HTML.
     sticker = Image.new("P", (75, 42), 28)
     sticker.putpalette(palette())
     sticker.paste(raster(cover, (71, 23)), (2, 17))
-    font = ImageFont.load_default(size=9)
-    lines = textwrap.wrap(title, width=17)[:2]
-    text = Image.new("L", (140, 19))
-    ink = ImageDraw.Draw(text)
-    for i, line in enumerate(lines):
-        ink.text((0, 9 * i), line, 255, font=font, anchor="lt")
-    text = text.crop(text.getbbox())
-    text.thumbnail((55, 13))
-    sticker.paste(
-        0,
-        (3, (17 - text.height) // 2, 3 + text.width, (17 + text.height) // 2),
-        text.point(lambda x: 255 if x > 94 else 0),
-    )
+    typeset(sticker, title)
     ink = ImageDraw.Draw(sticker)
     for x, color in ((63, 29), (66, 1), (69, 25)):
         ink.polygon([(x, 4), (x + 2, 4), (x - 1, 10), (x - 3, 10)], fill=color)

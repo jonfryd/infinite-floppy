@@ -36,6 +36,10 @@ async function request(path, body) {
 }
 
 function writing(data) {
+  if (data.prompt !== el("prompt").value) {
+    el("prompt").value = data.prompt;
+    count();
+  }
   el("elapsed").textContent = clock(data.elapsed_seconds);
   el("writing").textContent = data.title || "Writing disk";
   el("premise").textContent = data.prompt;
@@ -85,9 +89,14 @@ async function watch(id) {
       poll = setTimeout(() => watch(id), 500);
       return;
     }
+    const onDrive = !el("working").hidden;
     active = null;
     el("cancel").disabled = false;
-    if (data.status === "ready") {
+    if (!onDrive) {
+      el("tab").textContent = "New disk";
+      if (data.status === "ready") announce(data.title + " is ready in the disk box.");
+      else if (data.status !== "cancelled") announce(data.error || data.stage);
+    } else if (data.status === "ready") {
       ready(data);
     } else if (data.status === "cancelled") {
       compose();
@@ -98,7 +107,7 @@ async function watch(id) {
       show("failed");
       el("retry").focus();
     }
-    await refresh(false);
+    await refresh(false).catch((e) => announce(e.message));
   } catch {
     announce("Connection lost. Reconnecting to the drive…");
     poll = setTimeout(() => watch(id), 2000);
@@ -121,7 +130,14 @@ async function refresh(resume = true) {
       picture.loading = "lazy";
       picture.src = "/disks/" + disk.id + "/cover.png";
       picture.alt = "";
-      button.append(picture, disk.title);
+      const name = document.createElement("span");
+      name.textContent = disk.title;
+      if (disk.sample) {
+        const label = document.createElement("small");
+        label.textContent = "Sample disk";
+        name.append(label);
+      }
+      button.append(picture, name);
       button.onclick = async () => {
         try {
           ready(await request("/api/jobs/" + disk.id));
