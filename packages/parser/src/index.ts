@@ -71,7 +71,7 @@ export function uiCommand(raw: string): UICommand | undefined {
 }
 const error = (message: string): ParseError => ({ kind: "error", message });
 const withoutArticle = (text: string) => text.replace(/^(?:an?|the)\s+/, "");
-function alias(n: Noun, text: string) {
+function alias(n: Pick<Noun, "name" | "aliases">, text: string) {
   return [n.name, ...n.aliases].some((a) => withoutArticle(normalize(a)) === text);
 }
 function strip(text: string, arg: Argument) {
@@ -99,10 +99,12 @@ function splits(rest: string, count: number): string[][] {
 function choose(verb: string, groups: Noun[][]): Action | Clarification {
   const choices: Choice[] = groups.map((group) => {
     const differing = group.filter((n, i) => groups.some((g) => g[i]!.id !== n.id));
+    const inspect = group.length === 1 && (verb === "read" || verb === "examine");
+    const canonical = inspect ? (group[0]!.inspectAs ?? verb) : verb;
     return {
       name: differing.map((n) => n.name).join(" / "),
       aliases: differing.flatMap((n) => [n.name, ...n.aliases]),
-      intent: { kind: "act", verb, args: group.map((n) => n.id) },
+      intent: { kind: "act", verb: canonical, args: group.map((n) => n.id) },
     };
   });
   if (choices.length === 1) return choices[0]!.intent;
@@ -129,8 +131,13 @@ export function parse(raw: string, v: PlayerView, pending?: Clarification): Pars
   if (!valid(raw)) return error("One command per line, up to 256 characters.");
   const text = normalize(raw);
   if (!text) return error("Type a command, or HELP.");
-  const direction = text.replace(/^(?:go|walk|move|head)(?: to)? /, "");
+  const direction = text.replace(/^(?:go|walk|move|head|enter)(?: to| into)? /, "");
   if (Object.hasOwn(directions, direction)) return { kind: "go", direction: directions[direction]! };
+  if (direction !== text) {
+    const exits = v.exits.filter((exit) => alias(exit, withoutArticle(direction)));
+    if (exits.length === 1) return { kind: "go", direction: exits[0]!.direction };
+    if (exits.length > 1) return error("More than one exit leads there. Use a direction from EXITS.");
+  }
   if (Object.hasOwn(observations, text))
     return { kind: "observe", subject: observations[text as keyof typeof observations] };
 

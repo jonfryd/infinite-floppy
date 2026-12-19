@@ -144,6 +144,31 @@ function assemble(data: unknown, files?: ReadonlySet<string>): Compilation {
   return { ok: true, game: freeze({ ...data, roomRules }) };
 }
 
+// JSON.stringify invokes getters and toJSON before its replacer sees a value.
+// Inspect data properties first for the programmatic (already parsed) API.
+function invalidData(value: unknown, path: string, parents: Set<object>): string | undefined {
+  if (value === null || typeof value === "boolean" || typeof value === "string") return;
+  if (typeof value !== "object") return Number.isFinite(value) ? undefined : path;
+  const array = Array.isArray(value);
+  const proto = Object.getPrototypeOf(value);
+  if (parents.has(value) || (array ? proto !== Array.prototype : proto && proto !== Object.prototype))
+    return path;
+  parents.add(value);
+  let length = 0;
+  for (const key of Reflect.ownKeys(value)) {
+    if (array && key === "length") continue;
+    if (typeof key !== "string") return path;
+    const location = array ? path + "[" + key + "]" : child(path, key);
+    if (array && String(length++) !== key) return location;
+    const descriptor = Object.getOwnPropertyDescriptor(value, key)!;
+    if (!descriptor.enumerable || !("value" in descriptor)) return location;
+    const invalid = invalidData(descriptor.value, location, parents);
+    if (invalid) return invalid;
+  }
+  parents.delete(value);
+  return array && length !== value.length ? path : undefined;
+}
+
 export function compile(input: unknown, files?: ReadonlySet<string>): Compilation {
   if (typeof input === "string") {
     const parsed = readJSON(input);
@@ -151,14 +176,10 @@ export function compile(input: unknown, files?: ReadonlySet<string>): Compilatio
   }
   try {
     // Programmatic callers get the same data-only boundary and a detached, immutable package.
-    const raw = JSON.stringify(input, (_key, value: unknown) => {
-      if (
-        ["undefined", "function", "symbol", "bigint"].includes(typeof value) ||
-        (typeof value === "number" && !Number.isFinite(value))
-      )
-        throw new Error();
-      return value;
-    });
+    const path = invalidData(input, "$", new Set());
+    if (path)
+      return { ok: false, errors: [{ path, code: "INVALID_DATA", message: "Supply JSON data only." }] };
+    const raw = JSON.stringify(input);
     if (new TextEncoder().encode(raw).length > maxBytes) return { ok: false, errors: [tooLarge] };
     return assemble(JSON.parse(raw), files);
   } catch {

@@ -15,6 +15,30 @@ test("F01 | load both v0.1 packages, with immutable output", () => {
   }
 });
 
+test("F01 | programmatic input cannot invoke getters or serialization callbacks", () => {
+  let calls = 0;
+  const callback = () => {
+    calls++;
+    return "title";
+  };
+  const getter = Object.defineProperty({}, "label", { get: callback, enumerable: true });
+  const cycle: Record<string, unknown> = {};
+  cycle.self = cycle;
+  for (const [presentation, path] of [
+    [getter, "$.presentation.label"],
+    [{ toJSON: callback }, "$.presentation.toJSON"],
+    [{ label: undefined }, "$.presentation.label"],
+    [new Date(0), "$.presentation"],
+    [cycle, "$.presentation.self"],
+    [Number.NaN, "$.presentation"],
+  ] as const) {
+    const result = compile({ ...JSON.parse(source), presentation });
+    assert.ok(!result.ok);
+    assert.deepEqual(result.errors, [{ path, code: "INVALID_DATA", message: "Supply JSON data only." }]);
+  }
+  assert.equal(calls, 0);
+});
+
 const failures: [string, string, (draft: Game) => void][] = [
   [
     "MISSING_ROOM",
@@ -24,6 +48,7 @@ const failures: [string, string, (draft: Game) => void][] = [
   ["PLACEMENT", "$.entities.jumper.placement", (g) => (g.entities.jumper!.placement = "orbit")],
   ["NOT_PORTABLE", "$.entities.elena.placement", (g) => (g.entities.elena!.placement = "inventory")],
   ["MISSING_SCORE", "$.rooms.deck.score", (g) => (g.rooms.deck!.score = "jazz")],
+  ["INSPECTION_VERB", "$.rules[2].trigger.verb", (g) => (g.entities.diagram!.inspectAs = "read")],
   [
     "DUPLICATE_TRIGGER",
     "$.rules[1].trigger",

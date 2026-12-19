@@ -8,6 +8,7 @@
   "rooms": {
     "deck": {
       "name": "Observation Deck",
+      "aliases": ["deck","observation","observation room"],
       "description": "Neptune turns below the glass. You wake from maintenance sleep.\nThe clock is stuck at 03:17. The terminal prints every twelve seconds.\nSomeone has carved DON'T TRUST ELENA into the casing.\nRead the terminal or examine the scratches.",
       "scene": "deck",
       "score": "exploration",
@@ -34,7 +35,8 @@
     },
     "hub": {
       "name": "Central Hub",
-      "description": "The station has gone quiet. A tang of burnt sugar leads you to the fuse cabinet. A map glows on reserve power. Two hatches are dark.",
+      "aliases": ["hub","central"],
+      "description": "Your call light blinks. MAINTENANCE ENGINEER TO HUB. A smell of burnt sugar leads to the fuse cabinet. A map glows on reserve power. Two hatches are dark.",
       "scene": "hub",
       "score": "exploration",
       "exits": {
@@ -61,6 +63,7 @@
     },
     "shop": {
       "name": "Workshop",
+      "aliases": ["shop","workshop bay"],
       "description": "Someone has laid a single copper jumper on the workbench, ready to take. On the tool rack, each spanner has a painted shadow. A thick cable leads north.",
       "scene": "shop",
       "score": "exploration",
@@ -78,6 +81,7 @@
     },
     "power": {
       "name": "Power Room",
+      "aliases": ["power","generator room"],
       "description": "The flywheel coasts in the dark. A wiring diagram hangs above a pair of black bypass terminals. A red breaker stands proud of its socket.",
       "scene": "power",
       "score": "exploration",
@@ -96,6 +100,7 @@
     },
     "med": {
       "name": "Infirmary",
+      "aliases": ["med","medical","med bay","medbay","sickbay"],
       "description": "Empty cots. A brass key behind glass. On the medical monitor, Elena leans close to the camera in isolation.\n“Can you hear me? Talk to me. Please.”",
       "scene": "med",
       "score": "exploration",
@@ -105,8 +110,24 @@
       },
       "variants": [
         {
+          "when": [
+            {"op":"fact","id":"request","value":true},
+            {"op":"fact","id":"warning","value":true},
+            {"op":"fact","id":"confided","value":false},
+            {"op":"fact","id":"key","value":true},
+            {"op":"fact","id":"manifest","value":false}
+          ],
+          "description": "“Why didn't anyone answer?” Elena asks. The terminal strip is still in your pocket. You could tell Elena about the warning, or ask her about the tug.",
+          "scene": "med_empty"
+        },
+        {
+          "when": [{"op":"fact","id":"manifest","value":true}],
+          "description": "Elena has a copy of the manifest on her monitor. “You've seen the last page, then. Do you want to ask me about the choice?”",
+          "scene": "med_empty"
+        },
+        {
           "when": [{"op":"fact","id":"key","value":true}],
-          "description": "The key drawer is empty. Elena is still on the monitor, watching three faint pulse traces. “I'll keep this line open. Stay with me.”",
+          "description": "The key drawer is empty. Elena watches three faint pulse traces. “I'll keep this line open. Ask me about the tug, if you like.”",
           "scene": "med_empty"
         },
         {
@@ -121,6 +142,7 @@
     },
     "bunks": {
       "name": "Crew Quarters",
+      "aliases": ["bunks","quarters","crew cabin"],
       "description": "Four bunks, all made. Someone has clipped a crew photograph to a blue logbook. The strap is worn soft where a thumb would rest.",
       "scene": "bunks",
       "score": "exploration",
@@ -128,6 +150,7 @@
     },
     "radio": {
       "name": "Radio Room",
+      "aliases": ["radio","communications"],
       "description": "The recorder reels jerk backwards at the same spot. Headphones dangle from a hook. The loop console has a brass keyhole. Beyond it a ladder rises to a sealed hatch.",
       "scene": "radio",
       "score": "signal",
@@ -156,6 +179,7 @@
     },
     "array": {
       "name": "Antenna Platform",
+      "aliases": ["array","antenna","platform","antenna array"],
       "description": "Under your boots, a storm wider than Earth. The dish points into the dark. A beacon flashes beside a guide in Ivo's cramped hand.",
       "scene": "array",
       "score": "signal",
@@ -174,6 +198,7 @@
     },
     "dock": {
       "name": "Dock",
+      "aliases": ["docking bay","docks","bay"],
       "description": "One shuttle. One empty cradle for the survey tug. The transmitter hums, hot enough to smell. A folded manifest covers the two launch controls. Read it first.",
       "scene": "dock",
       "score": "signal",
@@ -201,7 +226,14 @@
         "printer",
         "console",
         "tape",
-        "display"
+        "display",
+        "last message",
+        "strip",
+        "strip of paper",
+        "paper strip",
+        "print",
+        "transcript",
+        "telegram"
       ],
       "placement": "deck",
       "portable": false,
@@ -226,7 +258,11 @@
         "engraving",
         "warning",
         "graffiti",
-        "terminal casing"
+        "terminal casing",
+        "inscription",
+        "carving",
+        "carved words",
+        "warning on the terminal"
       ],
       "placement": "deck",
       "portable": false,
@@ -243,18 +279,38 @@
       "aliases": ["clock","time","station clock","neptune","glass","window","planet","stars","display"],
       "placement": "deck",
       "portable": false,
-      "description": "The clock in the window reads 03:17. In its reflection a thousand-kilometre storm rolls over Neptune. Time is passing. Just the clock has stopped."
+      "description": "03:17. A storm rolls over Neptune in the reflection. The minute hand quivers like a needle pressed to glass. Time is passing. Just the clock has stopped."
     },
     "map": {
       "name": "hub map",
       "aliases": ["map","hub map","station map","screen","plan","schematic","terminal"],
       "placement": "hub",
       "portable": false,
-      "description": "You are in the hub. West to the workshop, then north to power. East to the infirmary, then north to quarters. North to radio, then north to the array. South to the deck, then east to the dock."
+      "description": "You are in the hub. West to the workshop, then north to power. East to the infirmary, then north to quarters. North to radio, then north to the array. South to the deck, then east to the dock.",
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"aligned","value":true}],
+          "text": "A new point of light throbs east of the deck. Dock access. From the hub go south, then east. A second route glows north to Radio, where the archive lives."
+        }
+      ]
     },
     "cabinet": {
       "name": "fuse cabinet",
-      "aliases": ["cabinet","fuse cabinet","fuses","fuse","box","fuse box","switches","panel"],
+      "aliases": [
+        "cabinet",
+        "fuse cabinet",
+        "fuses",
+        "fuse",
+        "box",
+        "fuse box",
+        "switches",
+        "panel",
+        "burned fuse",
+        "burnt fuse",
+        "blown fuse",
+        "cabinet lid",
+        "fuse panel"
+      ],
       "placement": "hub",
       "portable": false,
       "description": "A fuse has melted into a black pearl. On the lid: “No spares. Take the workshop jumper north to Power. Check the diagram first. — Mara”",
@@ -267,21 +323,61 @@
     },
     "jumper": {
       "name": "copper jumper",
-      "aliases": ["jumper","copper jumper","wire","copper wire","copper","cable","jumper cable","bridge","lead","coil"],
+      "aliases": [
+        "jumper",
+        "copper jumper",
+        "wire",
+        "copper wire",
+        "copper",
+        "cable",
+        "jumper cable",
+        "bridge",
+        "lead",
+        "coil",
+        "jumper wire",
+        "copper bridge",
+        "jumper lead"
+      ],
       "placement": "shop",
       "portable": true,
       "description": "A length of heavy copper with two spring clips. Insulated grips. Just right for bridging a pair of terminals."
     },
     "rack": {
       "name": "tool rack",
-      "aliases": ["rack","tool rack","tools","tool","spanners","bench","workbench","file"],
+      "aliases": [
+        "rack",
+        "tool rack",
+        "tools",
+        "tool",
+        "spanners",
+        "bench",
+        "workbench",
+        "file",
+        "triangular file",
+        "spanner",
+        "wrench"
+      ],
       "placement": "shop",
       "portable": false,
       "description": "Mara has painted outlines for every tool, even the triangular file. That one is missing. In the jumper's outline: “Bridge black to black. Check the diagram.”"
     },
     "diagram": {
       "name": "wiring diagram",
-      "aliases": ["diagram","wiring diagram","plan","schematic","wiring","blueprint","instructions","notice"],
+      "aliases": [
+        "diagram",
+        "wiring diagram",
+        "plan",
+        "schematic",
+        "wiring",
+        "blueprint",
+        "instructions",
+        "notice",
+        "diagram on the wall",
+        "wiring plan",
+        "wires",
+        "circuit diagram"
+      ],
+      "inspectAs": "examine",
       "placement": "power",
       "portable": false,
       "description": "A brittle sheet of tracing paper. Examine the diagram to trace the circuit with your finger.",
@@ -303,7 +399,11 @@
         "circuit",
         "socket",
         "contacts",
-        "posts"
+        "posts",
+        "black bypass terminals",
+        "black contacts",
+        "black posts",
+        "pair of black terminals"
       ],
       "placement": "power",
       "portable": false,
@@ -321,7 +421,19 @@
     },
     "breaker": {
       "name": "breaker",
-      "aliases": ["breaker","switch","lever","handle","power","red breaker","circuit breaker","flywheel"],
+      "aliases": [
+        "breaker",
+        "switch",
+        "lever",
+        "handle",
+        "power",
+        "red breaker",
+        "circuit breaker",
+        "flywheel",
+        "red handle",
+        "breaker switch",
+        "main breaker"
+      ],
       "placement": "power",
       "portable": false,
       "description": "A long red handle. “Isolate fuse before pulling.” The diagram hangs just above it.",
@@ -351,7 +463,7 @@
     },
     "key": {
       "name": "brass key",
-      "aliases": ["key","brass key","radio key","console key","drawer","key drawer"],
+      "aliases": ["key","brass key","radio key","console key","drawer","key drawer","brass radio key","brass console key"],
       "placement": "med",
       "portable": true,
       "description": "A brass radio key under glass. Only Elena can release it.",
@@ -379,11 +491,21 @@
         "heartbeats",
         "traces",
         "cots",
-        "cot"
+        "cot",
+        "camera",
+        "pulse traces",
+        "pulse monitor",
+        "glass"
       ],
       "placement": "med",
       "portable": false,
-      "description": "Three pulse traces. All three drop a beat at exactly the same instant, every twelve seconds. The monitor labels them LIVE. Elena has put a question mark beside it."
+      "description": "Three pulse traces. All three drop a beat at exactly the same instant, every twelve seconds. The monitor labels them LIVE. Elena has put a question mark beside it.",
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"aligned","value":true}],
+          "text": "Three pulses separate on the glass. One races. Two slow down together. Elena follows the traces with a fingertip. “There you are.”"
+        }
+      ]
     },
     "log": {
       "name": "crew log",
@@ -398,8 +520,15 @@
         "blue logbook",
         "blue book",
         "lullaby",
-        "song"
+        "song",
+        "crew book",
+        "blue log",
+        "crew journal",
+        "crew's log",
+        "log book",
+        "crew log book"
       ],
+      "inspectAs": "read",
       "placement": "bunks",
       "portable": false,
       "description": "The log has become a scrapbook. A page is turned down at the date of the last meteor shower.",
@@ -412,10 +541,29 @@
     },
     "photo": {
       "name": "photograph",
-      "aliases": ["photograph","photo","picture","crew photo","crew photograph","portrait","bunks","bunk"],
+      "aliases": [
+        "photograph",
+        "photo",
+        "picture",
+        "crew photo",
+        "crew photograph",
+        "portrait",
+        "bunks",
+        "bunk",
+        "photograph of crew",
+        "crew picture",
+        "back of photo",
+        "back of photograph"
+      ],
       "placement": "bunks",
       "portable": false,
-      "description": "Vale blinks. Ivo has drawn a moustache on himself. Mara is holding the shutter cable, Elena a tin mug. You're the orange blur running to get in frame. On the back: “Try again when we get home.”"
+      "description": "Vale blinks. Ivo has drawn a moustache on himself. Mara is holding the shutter cable, Elena a tin mug. You're the orange blur running to get in frame. On the back: “Try again when we get home.”",
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"manifest","value":true}],
+          "text": "The shutter cable runs out of the picture. You remember Mara had to tug it twice. There was another exposure, half a second later, where all five of you were laughing."
+        }
+      ]
     },
     "recorder": {
       "name": "recorder",
@@ -429,7 +577,13 @@
         "reels",
         "audio",
         "message",
-        "recordings"
+        "recordings",
+        "tape recording",
+        "mara",
+        "reel to reel",
+        "correction",
+        "voice",
+        "backwards voice"
       ],
       "placement": "radio",
       "portable": false,
@@ -460,7 +614,25 @@
     },
     "beacon": {
       "name": "beacon",
-      "aliases": ["beacon","guide","beacon guide","ivo","ivo's guide","manual","light","signal","bearing","note"],
+      "aliases": [
+        "beacon",
+        "guide",
+        "beacon guide",
+        "ivo",
+        "ivo's guide",
+        "manual",
+        "light",
+        "signal",
+        "bearing",
+        "note",
+        "notes",
+        "ivo's notes",
+        "ivo's beacon guide",
+        "bearing guide",
+        "beacon notes",
+        "instructions"
+      ],
+      "inspectAs": "examine",
       "placement": "array",
       "portable": false,
       "description": "A pulse of white light and a scrap of paper under the bracket. Examine the beacon for Ivo's notes.",
@@ -473,7 +645,24 @@
     },
     "dish": {
       "name": "tracking dish",
-      "aliases": ["dish","antenna","tracking dish","satellite","satellite dish","array","controls","brake","clamp"],
+      "aliases": [
+        "dish",
+        "antenna",
+        "tracking dish",
+        "satellite",
+        "satellite dish",
+        "array",
+        "controls",
+        "brake",
+        "clamp",
+        "dish bearing",
+        "azimuth",
+        "dial",
+        "azimuth dial",
+        "bearing dial",
+        "lock",
+        "dish lock"
+      ],
       "placement": "array",
       "portable": false,
       "description": "The azimuth dial takes a bearing in degrees. There's a mechanical lock below it. Ivo left a guide on the beacon.",
@@ -503,11 +692,24 @@
         "controls",
         "transmitter",
         "launch controls",
-        "document"
+        "document",
+        "folded manifest",
+        "routing switches",
+        "launch manifest",
+        "manifest page",
+        "names",
+        "page"
       ],
+      "inspectAs": "read",
       "placement": "dock",
       "portable": false,
-      "description": "Three names. Three routing switches. A single bank of charge. Read the manifest before choosing."
+      "description": "Three names. Three routing switches. A single bank of charge. Read the manifest before choosing.",
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"manifest","value":true}],
+          "text": "One charge. SIGNAL TUG here saves all three but wipes the log. LAUNCH SHUTTLE here saves only you. BROADCAST EVIDENCE in Radio warns Earth but leaves the crew waiting for rescue."
+        }
+      ]
     }
   },
   "facts": {
@@ -533,12 +735,51 @@
   "topics": {
     "warning": {
       "name": "warning",
-      "aliases": ["warning","the warning","message","scratches","recording","vale","terminal","captain","captain vale"],
+      "aliases": [
+        "warning",
+        "the warning",
+        "message",
+        "scratches",
+        "recording",
+        "vale",
+        "terminal",
+        "captain",
+        "captain vale",
+        "cough",
+        "vale's message",
+        "vale's warning",
+        "captain's warning",
+        "don't trust elena",
+        "terminal message",
+        "the message from vale"
+      ],
       "when": [{"op":"fact","id":"warning","value":true}]
     },
     "lullaby": {
       "name": "lullaby",
-      "aliases": ["lullaby","song","verse","missing verse","boat","little boat","rhyme","log"],
+      "aliases": [
+        "lullaby",
+        "song",
+        "verse",
+        "missing verse",
+        "boat",
+        "little boat",
+        "rhyme",
+        "log",
+        "missing line",
+        "missing lyric",
+        "last line",
+        "next line",
+        "second line",
+        "last verse",
+        "line",
+        "answer",
+        "our song",
+        "our lullaby",
+        "lyrics",
+        "little boat little bone",
+        "the song in the log"
+      ],
       "when": [{"op":"fact","id":"phrase","value":true}]
     },
     "loop": {
@@ -554,7 +795,11 @@
         "message",
         "recorder",
         "signal",
-        "echo"
+        "echo",
+        "the tape loop",
+        "recording on the tape",
+        "backwards tape",
+        "echoes"
       ],
       "when": [{"op":"at","room":"radio"}]
     },
@@ -566,42 +811,114 @@
     },
     "evidence": {
       "name": "evidence",
-      "aliases": ["evidence","fault log","log","data","record","proof","earth","log to earth","evidence to earth"],
+      "aliases": [
+        "evidence",
+        "fault log",
+        "log",
+        "data",
+        "record",
+        "proof",
+        "earth",
+        "log to earth",
+        "evidence to earth",
+        "fault log to earth",
+        "recordings",
+        "the record to earth"
+      ],
       "when": [{"op":"at","room":"radio"}]
+    },
+    "survey": {
+      "name": "survey tug",
+      "aliases": ["tug","crew","ship","pulses","heartbeats","traces","pilots","rescue","survey","monitor","the others"],
+      "when": [{"op":"at","room":"med"},{"op":"fact","id":"request","value":true}]
+    },
+    "radio_key": {
+      "name": "radio key",
+      "aliases": ["key","brass key","key drawer","drawer","radio","console"],
+      "when": [{"op":"at","room":"med"},{"op":"fact","id":"request","value":true}]
+    },
+    "pilot": {
+      "name": "Ivo",
+      "aliases": ["ivo","pilot","survey pilot"],
+      "when": [{"op":"at","room":"med"},{"op":"fact","id":"request","value":true}]
+    },
+    "engineer": {
+      "name": "Mara",
+      "aliases": ["mara","engineer","engineers","file"],
+      "when": [{"op":"at","room":"med"},{"op":"fact","id":"request","value":true}]
+    },
+    "choice": {
+      "name": "choice",
+      "aliases": ["choices","charge","transmitter","last charge","decision","manifest","what to do","last page"],
+      "when": [
+        {"op":"at","room":"med"},
+        {"op":"fact","id":"request","value":true},
+        {"op":"fact","id":"manifest","value":true}
+      ]
+    },
+    "isolation": {
+      "name": "isolation",
+      "aliases": ["you","herself","elena","medic","isolation ward","room","where she is"],
+      "when": [{"op":"at","room":"med"},{"op":"fact","id":"request","value":true}]
     }
   },
   "verbs": {
     "examine": {
-      "phrases": ["examine","x","inspect","look at","study","check","look closely at"],
+      "phrases": [
+        "examine",
+        "x",
+        "inspect",
+        "look at",
+        "study",
+        "check",
+        "look closely at",
+        "look",
+        "view",
+        "look in",
+        "look on",
+        "look through"
+      ],
       "args": [{"kind":"entity"}]
     },
     "read": {"phrases":["read","review","scan"],"args":[{"kind":"entity"}]},
-    "take": {"phrases":["take","get","pick up","grab","collect"],"args":[{"kind":"entity"}]},
+    "take": {"phrases":["take","get","pick up","grab","collect","pick","lift","pocket"],"args":[{"kind":"entity"}]},
     "talk": {
-      "phrases": ["talk","speak","chat","talk with","speak with"],
+      "phrases": ["talk","speak","chat","talk with","speak with","answer","greet","talk to","speak to"],
       "args": [{"kind":"entity","prepositions":["to","with"]}]
     },
     "use": {
       "phrases": ["use","put","attach","install","connect","fit","insert","place","clip","plug","apply"],
-      "args": [{"kind":"entity"},{"kind":"entity","prepositions":["on","to","in","into","across","with","onto"]}]
+      "args": [
+        {"kind":"entity"},
+        {"kind":"entity","prepositions":["on","to","in","into","across","with","onto","at","through"]}
+      ]
     },
     "pull": {
       "phrases": ["pull","flip","throw","activate","turn on","switch on","reset","push"],
       "args": [{"kind":"entity"}]
     },
-    "ask": {"phrases":["ask","question"],"args":[{"kind":"entity"},{"kind":"topic","prepositions":["about","for"]}]},
+    "ask": {
+      "phrases": ["ask","question"],
+      "args": [{"kind":"entity"},{"kind":"topic","prepositions":["about","for","to sing","to finish"]}]
+    },
     "tell": {
       "phrases": ["tell","inform","warn"],
       "args": [{"kind":"entity"},{"kind":"topic","prepositions":["about","of"]}]
     },
     "listen": {"phrases":["listen","play","listen back"],"args":[{"kind":"entity","prepositions":["to"]}]},
-    "reverse": {"phrases":["reverse","rewind","decode","play backwards","invert"],"args":[{"kind":"topic"}]},
+    "reverse": {
+      "phrases": ["reverse","rewind","decode","play backwards","invert","reverse the playback of","play in reverse"],
+      "args": [{"kind":"topic"}]
+    },
     "set": {
       "phrases": ["set","aim","point","tune","rotate","align","turn"],
-      "args": [{"kind":"entity"},{"kind":"number","prepositions":["to","at","on"]}],
+      "args": [
+        {"kind":"entity"},
+        {"kind":"number","prepositions":["to","at","on","to bearing","at bearing","to a bearing of"]}
+      ],
       "wrongNumber": "The return is all static. Ivo's 037° points the wrong way. Add 180° for the reciprocal. The dish hasn't moved."
     },
-    "lock": {"phrases":["lock","secure","fix","clamp","lock down"],"args":[{"kind":"entity"}]},
+    "lock": {"phrases":["lock","secure","fix","clamp","lock down","engage"],"args":[{"kind":"entity"}]},
     "signal": {"phrases":["signal","guide","rescue","call","contact","hail","signal to"],"args":[{"kind":"topic"}]},
     "launch": {"phrases":["launch","board","fly","take off in"],"args":[{"kind":"topic"}]},
     "broadcast": {"phrases":["broadcast","send","transmit","upload"],"args":[{"kind":"topic"}]}
@@ -675,9 +992,9 @@
       "trigger": {"verb":"talk","args":["elena"]},
       "when": [],
       "effects": [{"op":"setFact","id":"request","value":true}],
-      "success": "“Stay with me. I thought those three pulses meant the tug was safe. Then they missed the same beat.”\nElena touches her wrist. “Find our song in the crew log north of here. Ask me for the missing line. And if you know why no one answers, tell me.”",
+      "success": "“Stay with me. I thought those pulses meant the three in the survey tug were safe. Then they missed the same beat.”\nElena touches her wrist. “Find our song in the crew log north of here. Ask me for the missing line. If you know why no one answers, tell me.”",
       "blocked": "The line is still opening.",
-      "repeat": "“Stay with me. Did you find our song in the crew log? Ask me about it. And if you know why no one answers, tell me.”"
+      "repeat": "“Stay with me. You can ask me about the tug, about our song, about any of them.” She looks down at her wrist. “Talking helps.”"
     },
     {
       "id": "confidence",
@@ -835,6 +1152,76 @@
       "effects": [{"op":"cue","asset":"signal"},{"op":"end","id":"expose"}],
       "success": "You aim the last charge at Earth. A counter unwinds to zero. The tug's carrier fades.",
       "blocked": "The console needs clearance from the manifest at the dock. Lock the dish to open the dock."
+    },
+    {
+      "id": "about_survey",
+      "room": "med",
+      "trigger": {"verb":"ask","args":["elena","survey"]},
+      "when": [],
+      "effects": [],
+      "once": false,
+      "success": "“Vale, Ivo and Mara took the shielded tug out to check a relay. The hull keeps the storm out. It keeps us out too, unless the dish is pointing right at them.” Elena draws a little circle on the glass.",
+      "blocked": "Open a line to the infirmary monitor first."
+    },
+    {
+      "id": "about_radio_key",
+      "room": "med",
+      "trigger": {"verb":"ask","args":["elena","radio_key"]},
+      "when": [],
+      "effects": [],
+      "once": false,
+      "success": "“Mara signed it over to me when the echoes started. She made me promise to hand it to someone who could answer a question twice, two different ways.”",
+      "blocked": "Open a line to the infirmary monitor first."
+    },
+    {
+      "id": "about_pilot",
+      "room": "med",
+      "trigger": {"verb":"ask","args":["elena","pilot"]},
+      "when": [],
+      "effects": [],
+      "once": false,
+      "success": "“Ivo always says ‘give or take.’ Once he landed with a mug on the dash and the tea didn't move. I've never seen a man so worried about getting something wrong.”",
+      "blocked": "Open a line to the infirmary monitor first."
+    },
+    {
+      "id": "about_engineer",
+      "room": "med",
+      "trigger": {"verb":"ask","args":["elena","engineer"]},
+      "when": [],
+      "effects": [],
+      "once": false,
+      "success": "“Check that, she says. Even when she means good night.” Elena puts two fingers on her wrist. “She'd make me take her pulse, then she'd take mine. For comparison.”",
+      "blocked": "Open a line to the infirmary monitor first."
+    },
+    {
+      "id": "about_choice",
+      "room": "med",
+      "trigger": {"verb":"ask","args":["elena","choice"]},
+      "when": [],
+      "effects": [],
+      "once": false,
+      "success": "“I know three heartbeats by sight. I don't know the names of the people on the other stations.” She folds the page. “I keep trying to give them names.”",
+      "blocked": "Open a line to the infirmary monitor first."
+    },
+    {
+      "id": "about_isolation",
+      "room": "med",
+      "trigger": {"verb":"ask","args":["elena","isolation"]},
+      "when": [],
+      "effects": [],
+      "once": false,
+      "success": "“I'm on the far side of that wall. Isolation seals on a fault. I've got air, water, five years of terrible music.” She taps her side of the glass. “Stay with me a while.”",
+      "blocked": "Open a line to the infirmary monitor first."
+    },
+    {
+      "id": "about_warning",
+      "room": "med",
+      "trigger": {"verb":"ask","args":["elena","warning"]},
+      "when": [{"op":"fact","id":"request","value":true}],
+      "effects": [],
+      "once": false,
+      "success": "“Vale starts every transmission with ‘For the log.’ Even the time he asked me to marry him.” A pause. “I said, ‘For the log, no.’” A second Elena laughs twelve seconds later.",
+      "blocked": "Talk to Elena first. She needs to hear a live voice."
     }
   ],
   "endings": {

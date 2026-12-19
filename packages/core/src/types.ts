@@ -29,8 +29,18 @@ export interface Result {
   events: readonly GameEvent[];
 }
 
-export type Noun = { id: string; name: string; aliases: readonly string[] };
-export type KnownExit = { direction: Direction; name: string; locked: boolean };
+export type Noun = {
+  id: string;
+  name: string;
+  aliases: readonly string[];
+  inspectAs?: "read" | "examine";
+};
+export type KnownExit = {
+  direction: Direction;
+  name: string;
+  aliases: readonly string[];
+  locked: boolean;
+};
 export interface PlayerView {
   room: string;
   name: string;

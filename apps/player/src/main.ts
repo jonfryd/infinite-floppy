@@ -148,7 +148,7 @@ function send() {
 function showHelp() {
   panel.show(
     "Field guide",
-    "Type one action at a time. Try READ TERMINAL, X CLOCK or GO NORTH. Use N, E, S, W to move. LOOK (L) describes the room and EXITS shows its routes. INVENTORY (I) lists your gear.\n\n" +
+    "Type one action at a time. READ or EXAMINE (X) something you see. Move with GO NORTH, N, E, S, W, or GO TO and the name of an exit. LOOK (L) describes the room. EXITS shows its routes. INVENTORY (I) lists your gear.\n\n" +
       "Try TAKE, USE … ON …, TALK TO, ASK … ABOUT … or TELL … ABOUT …. HINT offers a nudge, a location and finally an exact command.\n\n" +
       "↑ ↓ recall commands. Page Up / Down scroll the story. Esc cancels a question or opens the menu. F2 opens settings. You can SAVE, LOAD, UNDO or RESTART, even after the last choice.",
     [{ label: "Back", run: () => panel.close() }],

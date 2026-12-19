@@ -77,6 +77,17 @@ export function checkReferences(g: Game, files?: ReadonlySet<string>) {
   for (const [id, e] of Object.entries(g.entities)) {
     const path = "$.entities." + id;
     placement(e.placement, e, path + ".placement");
+    if (e.inspectAs) {
+      for (const name of ["read", "examine"]) {
+        const verb = g.verbs[name];
+        if (verb?.args.length !== 1 || verb.args[0]?.kind !== "entity")
+          fail(
+            path + ".inspectAs",
+            "INSPECTION_VERB",
+            "Declare READ and EXAMINE with one entity argument each.",
+          );
+      }
+    }
     conditions(e.visibleWhen ?? [], path + ".visibleWhen");
     variants(e.variants, path);
   }
@@ -126,6 +137,15 @@ export function checkReferences(g: Game, files?: ReadonlySet<string>) {
         switch (pattern[j]?.kind) {
           case "entity":
             ref(g.entities, arg, path, "entity");
+            if (verb === "read" || verb === "examine") {
+              const canonical = g.entities[arg]?.inspectAs;
+              if (canonical && verb !== canonical)
+                fail(
+                  p + ".trigger.verb",
+                  "INSPECTION_VERB",
+                  "Use the canonical inspection verb '" + canonical + "' for this entity.",
+                );
+            }
             break;
           case "topic":
             ref(g.topics, arg, path, "topic");

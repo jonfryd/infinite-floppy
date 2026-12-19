@@ -211,6 +211,7 @@
       "type": "object",
       "properties": {
         "name": {"$ref":"#/$defs/Text"},
+        "aliases": {"type":"array","items":{"$ref":"#/$defs/Text"},"minItems":1,"maxItems":32,"uniqueItems":true},
         "description": {"$ref":"#/$defs/Text"},
         "scene": {"$ref":"#/$defs/Id"},
         "score": {"$ref":"#/$defs/Id"},
@@ -250,6 +251,7 @@
       "properties": {
         "name": {"$ref":"#/$defs/Text"},
         "aliases": {"type":"array","items":{"$ref":"#/$defs/Text"},"minItems":1,"maxItems":32,"uniqueItems":true},
+        "inspectAs": {"enum":["read","examine"]},
         "description": {"$ref":"#/$defs/Text"},
         "portable": {"type":"boolean"},
         "placement": {"$ref":"#/$defs/Id"},

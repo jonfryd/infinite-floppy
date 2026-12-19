@@ -96,6 +96,11 @@ export interface Game {
 }
 export interface Room {
   name: Text;
+  /**
+   * @minItems 1
+   * @maxItems 32
+   */
+  aliases?: Text[];
   description: Text;
   scene: Id;
   score: Id;
@@ -145,6 +150,7 @@ export interface Entity {
    * @maxItems 32
    */
   aliases: Text[];
+  inspectAs?: "read" | "examine";
   description: Text;
   portable: boolean;
   placement: Id;

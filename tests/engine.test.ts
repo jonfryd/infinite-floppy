@@ -67,6 +67,39 @@ test("C04 | endings and Elena's last lines are distinct, with confirmations befo
   assert.equal(lines.size, 6);
 });
 
+test("C04 | every Neptune hint leads to a usable command through currently open exits", () => {
+  const search = explore(g);
+  assert.equal(search.status, "COMPLETE");
+  const objectives = new Set<string>();
+  for (const [id, { state }] of search.nodes) {
+    const tip = hint(g, state);
+    if (state.ending) {
+      assert.equal(tip, undefined);
+      continue;
+    }
+    assert.ok(tip);
+    objectives.add(tip.id);
+    const open = new Set([id]);
+    const actions = new Set<string>();
+    for (const room of open) {
+      for (const [command, target] of search.edges.get(room)!) {
+        if (command.startsWith("go ")) open.add(target);
+        else if (tip.clues[2]!.includes(command.toUpperCase())) {
+          const next = search.nodes.get(target)!.state;
+          assert.notEqual(hint(g, next)?.id, tip.id);
+          actions.add(command);
+        }
+      }
+    }
+    assert.equal(
+      actions.size,
+      tip.id === "choice" ? 3 : 1,
+      tip.id + " after " + search.route(id).join(" → "),
+    );
+  }
+  assert.deepEqual(objectives, new Set(g.hints.map((h) => h.id)));
+});
+
 test("C04 | a missed threshold leaves The Trial winnable and points are single use", () => {
   const half = play(football, ["go north", "practice"]);
   assert.equal(half.state.stats.confidence, 1);

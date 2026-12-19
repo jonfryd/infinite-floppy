@@ -66,7 +66,9 @@ export function inScope(g: CompiledGame, s: State, verb: string, index: number, 
   }
 }
 function noun(id: string, record: Entity | Topic): Noun {
-  return { id, name: record.name, aliases: record.aliases };
+  const noun: Noun = { id, name: record.name, aliases: record.aliases };
+  if ("inspectAs" in record) noun.inspectAs = record.inspectAs;
+  return noun;
 }
 export function view(g: CompiledGame, s: State): PlayerView {
   const room = g.rooms[s.room]!;
@@ -98,6 +100,7 @@ export function view(g: CompiledGame, s: State): PlayerView {
   const exits = Object.entries(room.exits).map(([direction, e]) => ({
     direction: direction as Direction,
     name: g.rooms[e.target]!.name,
+    aliases: g.rooms[e.target]!.aliases ?? [],
     locked: !eligible(g, s, e.when),
   }));
   return {

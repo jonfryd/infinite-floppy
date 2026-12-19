@@ -152,15 +152,22 @@ export function step(g: CompiledGame, s: State, intent: Intent): Result {
   if (!args.every((value, i) => inScope(g, s, verb, i, value)))
     return blocked(s, "That isn't available here. Try LOOK or INVENTORY.");
   if (rule) return apply(g, s, rule);
-  if (
-    pattern.wrongNumber &&
-    rules.some(
+  if (pattern.wrongNumber) {
+    const candidates = rules.filter(
       (r) =>
         r.trigger.verb === verb &&
         r.trigger.args.every((a, i) => pattern.args[i]!.kind === "number" || a === args[i]),
-    )
-  )
-    return blocked(s, pattern.wrongNumber);
+    );
+    if (candidates.length) {
+      // Numeric feedback can itself contain a clue. Check the same gates
+      // as an exact match, without ever applying a near match's effects.
+      const open = candidates.filter((r) => !s.completed.includes(r.id));
+      if (!open.length) return blocked(s, candidates[0]!.repeat ?? "You've already done that.");
+      if (open.some((r) => eligible(g, s, r.when))) return blocked(s, pattern.wrongNumber);
+      const first = open[0]!;
+      return blocked(s, first.when.find((c) => !matches(g, s, c))?.blocked ?? first.blocked);
+    }
+  }
   if ((verb === "examine" || verb === "read") && pattern.args[0]?.kind === "entity") {
     const entity = g.entities[args[0]!]!;
     return message(s, variant(g, s, entity.variants) ?? entity.description);
