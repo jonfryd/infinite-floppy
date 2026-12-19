@@ -96,7 +96,7 @@ def evidence(writer, brief, story):
             "token": (keepsake,)
             if named
             else f"The object that {lead} hands you. One or two words. Omit the article.",
-            "sign": "What is physically marked on the object? A short exact inscription like a flight date, a nickname or a maker's crest. Something obviously confirming the news. No explanation.",
+            "sign": "The object bears a telltale inscription, up to 5 words. Copy the exact inscription ONLY. A flight date, an affectionate dedication, an official seal. No description or interpretation.",
             "occasion": "One short sentence in the second person. Your role and the specific incident that put you here alone before anyone arrives. Include any cause named in the brief, the occasion and year.",
         },
         check=validate,
@@ -136,6 +136,8 @@ def design(writer: Author, brief: str):
     plan["map"] = random.Random(writer.seed).choice(("courtyard", "terraces", "quays"))
     plan["sequence"] = f"{v1.title()} the {one} then {v2} the {two}. {effect}"
     year = re.search(r"\b(?:19|20)[0-9]{2}\b", brief)
+    if re.search(r"\bfirst snow\b", brief, re.I):
+        plan["label"] = "FIRST SNOW"
     if year:
         plan["label"] = (
             year.group()
@@ -194,8 +196,9 @@ def prepare(p, plan):
         p["keeper"] = p["keeper"].lower()
     else:
         p["keeper"] = first_name(p["keeper"])
-        if p["keeper"].lower() in (plan["lead"].lower(), plan["friend"].lower()):
-            p["keeper"] = "Attendant"
+        keeper = p["keeper"].lower()
+        if any(keeper[-3:] == plan[k].lower()[-3:] for k in ("lead", "friend")):
+            p["keeper"] = "Steward" if plan["focus"] == "oath" else "Attendant"
     while p["secret"] in [v.lower() for v in p["topics"].values()]:
         p["secret"] = "old " + p["secret"]
     if p["letter"] == p["decision"]:
@@ -397,7 +400,8 @@ def roll_trial(plan, props, seed):
 
 def plan_disk(writer, brief, seed):
     plan = design(writer, brief)
-    writer.report(stage="Casting the story", title=plan["title"], progress=14)
+    writer.report(stage="Casting the story", progress=14)
     objects = props(writer, plan)
     edit(writer, plan, objects)
+    writer.report(title=plan["title"])
     return dict(plan=plan, props=objects, trial=roll_trial(plan, objects, seed))

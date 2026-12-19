@@ -8,7 +8,14 @@ from .naming import plain
 
 def spoken(words):
     # Some authors add a stage direction after a line of direct speech.
-    text = words.strip()
+    text = re.sub(
+        r"^(?:you|I|s?he|they)\s+(?:say|ask|whisper|reply|mutter)s?[:,] *",
+        "",
+        words.strip(),
+        flags=re.I,
+    )
+    if text.startswith("'") and text.rstrip(".").endswith("'"):
+        text = text[1 : text.rfind("'")]
     match = re.match(r'^"([^"]+)"', text)
     if match:
         text = match[1]
@@ -21,7 +28,7 @@ def spoken(words):
 
 def line(words):
     words = words.strip(' "')
-    if words and words[-1] not in ".!?…":
+    if words and words[-1] not in ".!?…" and not words.endswith((".'", "!'", "?'")):
         words += "."
     return '"' + words + '"'
 
@@ -30,7 +37,12 @@ def says(person, words):
     text = re.sub(
         r"^" + re.escape(person) + r"(?: says| asks)?[:,] *", "", words, flags=re.I
     )
-    return f"{person} says, {line(spoken(text))}"
+    words = spoken(text)
+    # A model occasionally gives us an action as well as (or instead of)
+    # the spoken line. Don't put "Ina points to the stamp" in Ina's mouth.
+    if re.match(r"^" + re.escape(person) + r"\s+(?!says\b|asks\b)\w+", words, re.I):
+        return words
+    return f"{person} says, {line(words)}"
 
 
 def fair_clue(writer, o, dialogue):

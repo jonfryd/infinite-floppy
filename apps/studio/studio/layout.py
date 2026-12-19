@@ -111,7 +111,11 @@ def vocabulary():
             ["examine", "x", "look at", "inspect", "check", "search"], noun()
         ),
         "take": verb(["take", "get", "pick up", "grab", "collect"], noun()),
-        "use": verb(["use", "apply"], noun(), noun("on", "with", "in", "to")),
+        "use": verb(
+            ["use", "apply"],
+            noun(),
+            noun("on", "with", "in", "to", "onto", "around", "from"),
+        ),
         "give": verb(["give", "hand", "offer", "bring"], noun(), noun("to")),
         "show": verb(["show", "present"], noun(), noun("to")),
         "talk": verb(["talk to", "talk", "speak to", "speak with", "greet"], noun()),
@@ -182,7 +186,8 @@ def rooms_for(disk):
         "stage": anchored(
             three["stage"], props["proof"], props["instrument"], props["signal"]
         ),
-        "trial": f"The {props['test']} bears the same mark as your {props['token']}.",
+        "trial": f"The {props['test']} bears the same mark as your {props['token']}. "
+        + three.get("link", ""),
         "finale": anchored(endings["arrival"], props["decision"]),
     }
     result = {}

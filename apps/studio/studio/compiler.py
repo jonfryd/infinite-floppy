@@ -216,7 +216,28 @@ class Book:
         )
         if a["entry"] == "build":
             self.verbs["use"]["phrases"].extend(
-                ["attach", "fit", "fasten", "tie", "hang", "hook"]
+                [
+                    "attach",
+                    "fit",
+                    "fasten",
+                    "tie",
+                    "hang",
+                    "hook",
+                    "tape",
+                    "strap",
+                    "secure",
+                    "wrap",
+                    "string",
+                    "loop",
+                    "twine",
+                    "suspend",
+                    "drape",
+                    "lash",
+                    "bind",
+                    "knot",
+                    "dangle",
+                    "clip",
+                ]
             )
         action = "use" if physical else a["entry"]
         self.rule(

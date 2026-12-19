@@ -1,7 +1,46 @@
 """A continuity pass with the actual cast, props and movement rules in hand."""
 
 from .naming import distinct, plain
-from .outline import ENCOUNTERS, FINALS
+from .outline import ENCOUNTERS, FINALS, makes_alarm
+
+
+def admission(plan, p):
+    """The actual first puzzle. Keep its solution separate from the later gift."""
+    key, keeper = p["item"], p["keeper"]
+    if makes_alarm(plan):
+        return f"You hang the {key} on the {keeper}. One small turn and the whole street can hear it."
+    return {
+        "build": f"You fasten the {key} to the {keeper}. It holds.",
+        "repair": f"You use the {key} on the {keeper}. It moves a fraction, sticks, then gives way.",
+        "give": f"You hand the {key} to {keeper}. A nod. You can pass.",
+        "show": f"You show the {key} to {keeper}, then put it away. You're waved through.",
+    }[plan["entry"]]
+
+
+def guard_gate(plan, p, opening):
+    # The writer knows about both objects. The protagonist has only the
+    # first one. Catch accidental substitutions even after the final edit.
+    late = p["token"].lower()
+    present = p["item"].lower()
+
+    def has_gift(text):
+        return late in text.lower().replace(present, "")
+
+    backup = {
+        "find": f"You spot the {present} within reach.",
+        "take": f"You pick up the {present}.",
+        "item": f"Just the thing for getting into {p['places']['meeting']}.",
+        "opened": admission(plan, p),
+        "after": f"The way to {p['places']['meeting']} is clear.",
+    }
+    for k, line in backup.items():
+        if has_gift(opening[k]):
+            opening[k] = line
+    if (
+        plan["entry"] in ("show", "give")
+        and p["keeper"].lower() not in opening["opened"].lower()
+    ):
+        opening["opened"] = backup["opened"]
 
 
 def edit(writer, plan, props):
@@ -17,6 +56,7 @@ def edit(writer, plan, props):
     # The first draft proposed actions before their objects were cast. From
     # here on the fixed tangible props win over any earlier suggestions.
     events = {
+        "title": f"Give the disk a vivid title under 22 characters. Use a word from one of the named places or objects: {p['item']}, {p['token']}, {p['places']['arrival']}, {p['places']['meeting']}, {p['places']['finale']}. No spoilers.",
         "spark": f"At {p['places']['arrival']}, alone with the {p['letter']}. It mentions {p['secret']}. The tiniest personal reference, a few words from someone shy or scared. How does it hint at the sign on the object without giving any news away?",
         "task": f"Find the {p['item']} at {p['places']['supply']}, then {visit}. Show the physical cause and effect. Why does that let you approach {hero}? If you build an alarm, tell us how your homemade contraption actually makes a racket.",
         "activity": f"Alone together at {p['places']['meeting']}. {ENCOUNTERS[plan['meeting']]} What do you actually do? Keep this the emotional centre of the brief.",
@@ -33,10 +73,8 @@ def edit(writer, plan, props):
         "leadRole",
         "promise",
         "custom",
-        "task",
         "friend",
         "friendRole",
-        "spark",
         "direction",
         "scene",
         "turn",
@@ -49,6 +87,11 @@ def edit(writer, plan, props):
         events,
         temperature=0.46,
     )
+    if len(record["title"]) > 24 or len(record["title"].split()) < 2:
+        del record["title"]
+    job = record["task"].lower()
+    if p["item"] not in job or p["token"] in job.replace(p["item"], ""):
+        record["task"] = admission(plan, p)
     plan.pop("decision")
     plan.update(record)
     choices(writer, plan, props)
@@ -58,19 +101,35 @@ def edit(writer, plan, props):
 # never a command, character, place, line of dialogue or ending in a disk.
 STAKES = {
     "first date": (
-        "Arrange a second date. Risk a long wait or a long journey. Promise no more than that.",
-        "Kiss goodnight. A happy one-night memory. No second date.",
-        "Choose friendship. A promise to swap jokes, photos or letters as friends. No romance.",
+        "Ask for a second date. Accept a wait or a long journey to see them again. Just ONE date. No life decisions.",
+        "Kiss goodnight with mutual delight. Make this your last date. No second meeting.",
+        "Choose friendship. Keep in touch as friends. No kiss and no romance.",
     ),
     "reunion": (
-        "Stay up with the visitor privately. Miss the call from the rest of the family.",
-        "Bring in the rest of the family now. Lose the chance to talk one on one.",
-        "End the evening early but make a plan to talk later. Miss tonight together.",
+        "Sit down for a private talk with the visitor. Let the family call go unanswered.",
+        "Make a video call to the family together. Give up the chance of a private talk.",
+        "Arrange a meeting for tomorrow and say goodnight. Rest now. No celebration together tonight.",
     ),
     "oath": (
         "Apply the law even though someone you love is caught in it.",
         "Protect the person who broke it and accept a concrete penalty yourself.",
         "Replace the old bargain with a new one. What does each side give up?",
+    ),
+}
+
+
+# Keep commands literal for two recurring choices. A metaphor like
+# "Switch lenses" is hard to discover and might mean a change of scene.
+ACTIONS = {
+    "first date": (
+        ("Plan another date", "Meet again", "Ask for another date"),
+        ("Kiss goodnight", "Share a kiss", "Kiss goodbye"),
+        ("Stay friends", "Choose friendship", "Be friends"),
+    ),
+    "reunion": (
+        ("Talk privately", "Stay together", "Sit together"),
+        ("Call the family", "Make a video call", "Phone home"),
+        ("Say goodnight", "Meet tomorrow", "Talk tomorrow"),
     ),
 }
 
@@ -98,9 +157,11 @@ def choices(writer, plan, props):
         ),
     )
 
-    def action(goal):
+    def action(i, goal):
         return {
-            "command": f"{goal} What verb and object would a person naturally type? Two or three words. E.g. 'Book passage'. Avoid ask, tell, take, give, show and go.",
+            "command": ACTIONS[plan["focus"]][i]
+            if plan["focus"] in ACTIONS
+            else f"{goal} What verb and object would a person naturally type? Two or three words. E.g. 'Book passage'. Avoid ask, tell, take, give, show and go.",
             "price": f"{goal} A gain and sacrifice. One concrete short sentence beginning 'You'. What exactly do you give up TONIGHT?",
         }
 
@@ -117,12 +178,17 @@ def choices(writer, plan, props):
                 "Write three different short commands with both a verb and an object."
             )
 
+    setting = (
+        "The rest of the family is away. They can only join by phone."
+        if plan["focus"] == "reunion"
+        else ""
+    )
     final = writer.write(
         "decision",
         context,
         f"""You have ALREADY met {plan["lead"]} and heard the full story. The issue now is what you do about that. Don't suggest opening or closing a door or investigating any further. What could you do at {props["places"]["finale"]} right now? Three EQUALLY compelling and mutually exclusive directions for the main relationship. Follow the exact brief.
-Imagine tomorrow morning. What did your choice change? Write what you're committing to. Example 'Catch the train' costs 'You go home for your sister’s wedding. Someone else gets the part.' Invent your own. Let the cost be some small thing happening now. Never predict the whole future or talk about abstract pain or loss. Concrete and unambiguous. Something you can actually DO in this moment. Keep BOTH the gain and the sacrifice about the relationship in this story. No arbitrary loss of possessions, fare payments or sleeping arrangements. Don't invent another opportunity to miss. If the person must leave tomorrow, that still happens in every ending. The cost cannot be money unless the premise is about money. Choose plain words for your actions, for example "Book a ticket", "Call Dad", "Take the blame". Never use abstract actions like preserve, delay or forge. Different commands starting with different verbs.""",
-        {k: action(goal) for k, goal in zip(FINALS, paths, strict=True)},
+{setting} Never replace an ordinary human gesture with a symbolic act. Imagine tomorrow morning. What did your choice change? Write what you're committing to. Example 'Catch the train' costs 'You go home for your sister’s wedding. Someone else gets the part.' Invent your own. Let the cost be some small thing happening now. Never predict the whole future or talk about abstract pain or loss. Concrete and unambiguous. Something you can actually DO in this moment. Keep BOTH the gain and the sacrifice about the relationship in this story. No arbitrary loss of possessions, fare payments or sleeping arrangements. Don't invent another opportunity to miss. If the person must leave tomorrow, that still happens in every ending. The cost cannot be money unless the premise is about money. Choose plain words for your actions, for example "Book a ticket", "Call Dad", "Take the blame". Never use abstract actions like preserve, delay or forge. Different commands starting with different verbs.""",
+        {k: action(i, paths[i]) for i, k in enumerate(FINALS)},
         check=check,
         temperature=0.7,
     )

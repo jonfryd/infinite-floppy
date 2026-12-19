@@ -46,7 +46,14 @@ def clean(data, fields, path="$"):
         raise ValueError(f"{path} needs non-empty English text under 1024 characters.")
     if isinstance(fields, tuple) and data not in fields:
         raise ValueError(f"Allowed values are {fields}.")
-    if isinstance(fields, str) and len(fields) > 25 and fields in data:
+    if isinstance(fields, str) and (
+        (len(fields) > 25 and fields in data)
+        or re.search(
+            r"\b(?:no spoilers|give only the words|no speaker labels?|spoken words only|begin with [Ii]|no dialogue|no metaphors|no introductions|use second person)\b",
+            data,
+            re.I,
+        )
+    ):
         raise ValueError(f"{path} copied the instruction! Answer it in your own words.")
     if any(ord(c) < 32 and c not in "\r\n\t" for c in data) or any(
         c in data for c in "<>{}"

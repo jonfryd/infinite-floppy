@@ -15,7 +15,9 @@ from studio.art import label_lines, palette, typeset
 from studio.author import Author, clean, schema
 from studio.compiler import Book
 from studio.editing import fair_clue, says
-from studio.finish import witness_line
+from studio.finish import reminisce
+from studio.continuity import admission, guard_gate
+from studio.visuals import prompts_for, panel_for
 from studio.selector import divider, quality
 from studio.layout import MAPS, names, reserve_names
 from studio.models import HASHES, ROOT, sources
@@ -239,7 +241,7 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
           const index = routes.first.findIndex(line => line.startsWith("use ") || game.verbs.build_alarm.phrases.includes(line));
           assert.ok(index >= 0);
           const before = play(game, routes.first.slice(0, index));
-          for (const command of [...game.verbs.build_alarm.phrases, "hang concert pass on broken latch"]) {
+          for (const command of [...game.verbs.build_alarm.phrases, "hang concert pass on broken latch", "tape concert pass to broken latch", "wrap concert pass around broken latch"]) {
             const alt = play(game, [command], before);
             assert.deepEqual(alt.state, play(game, routes.first.slice(0, index + 1)).state);
           }
@@ -255,15 +257,17 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
 
 
 def test_check_speaker_and_untrusted_output():
-    assert witness_line("Ina", "Ina points at the date.") == "Ina points at the date."
-    assert witness_line("Ina", "Look at the date.") == 'Ina says, "Look at the date."'
-    assert witness_line("Ina", 'Ina says, "Hello."') == 'Ina says, "Hello."'
+    assert says("Ina", "Ina points at the date.") == "Ina points at the date."
+    assert says("Ina", "Look at the date.") == 'Ina says, "Look at the date."'
+    assert says("Ina", 'Ina says, "Hello."') == 'Ina says, "Hello."'
     assert says("Sam", "Sam: Hello!") == 'Sam says, "Hello!"'
     assert says("Pippa", "Wait, she whispers, shaking.") == 'Pippa says, "Wait."'
     assert clean("‘Snow’ is blue‑white, 12 words.", "line") == "'Snow' is blue-white."
     directions = "Give a name and a distinctive detail."
     with pytest.raises(ValueError, match="copied"):
         clean(directions, directions)
+    with pytest.raises(ValueError, match="copied"):
+        clean("Explain how Tara can help, no spoilers.", "line")
 
 
 def test_picture_clue_second_opinion_without_key():
@@ -315,3 +319,52 @@ def test_split_screen_penalty():
     assert divider(scene) == 0
     scene.paste("white", (319, 50, 321, 96))
     assert divider(scene) > 5
+
+
+def test_separate_narration_and_quote_punctuation():
+    assert says("Ina", 'You ask, "Was that you?"') == 'Ina says, "Was that you?"'
+    assert says("Ina", "'I saw the boat.'.") == 'Ina says, "I saw the boat."'
+    assert says("Ina", "It reads 'too late.'") == '''Ina says, "It reads 'too late.'"'''
+    assert (
+        says("Ina", "I'm ready, aren't you?")
+        == '''Ina says, "I'm ready, aren't you?"'''
+    )
+    assert reminisce("Parker", "He recalls the boat.") == "Parker recalls the boat."
+    assert (
+        reminisce("Parker", "They remember the boat.") == "Parker remembers the boat."
+    )
+    assert reminisce("Parker", "I remember it.") == 'Parker says, "I remember it."'
+
+
+def test_gate_never_consumes_the_later_gift_in_its_description():
+    draft = json.loads(DRAFT.read_text())
+    plan, p, text = draft["plan"], draft["props"], draft["one"]
+    plan["entry"] = "show"
+    p.update(keeper="Tor", item="pass key", token="iron ring")
+    text["item"] = "The iron ring fits the gate lock."
+    text["opened"] = "The iron ring clicks and the door opens."
+    text["find"] = "The pass key is right here."
+    guard_gate(plan, p, text)
+    assert "iron ring" not in text["item"]
+    assert text["opened"] == admission(plan, p)
+    assert "pass key" in text["opened"]
+    assert text["find"] == "The pass key is right here."
+    # A perfectly legal first item may share the same last noun.
+    p.update(token="key")
+    guard_gate(plan, p, text)
+    assert text["find"] == "The pass key is right here."
+
+
+def test_portrait_uses_the_correct_character_sheet():
+    draft = json.loads(DRAFT.read_text())
+    draft["plan"].update(
+        leadRole="Arv, your oldest orc friend.",
+        friendRole="Mae, an elf scout in blue.",
+        palette="mountain winter snow",
+    )
+    friend = panel_for("square", "A young orc with a sword.", draft)
+    for s in prompts_for("square", friend, draft):
+        assert "An elf with long pointed ears" in s and "young orc" not in s
+    lead = panel_for("meeting", "An elf on a hill.", draft)
+    for s in prompts_for("meeting", lead, draft):
+        assert "Orc with green skin" in s and "An elf on a hill" not in s

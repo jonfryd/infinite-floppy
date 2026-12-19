@@ -1,15 +1,22 @@
 """Read the whole story before sending the final draft to the artist."""
 
 import re
+from .continuity import STAKES
 from .editing import core, line, says, spoken
 from .outline import FINALS
 
 
-def witness_line(ally, words):
-    """Keep a witness's stage directions outside their own quotation."""
-    if re.match(r"^" + re.escape(ally) + r"\s+(?!says\b|asks\b)\w+", words, re.I):
-        return words
-    return says(ally, words)
+def reminisce(person, words):
+    """A third-person recollection belongs to the narrator."""
+    action = re.match(
+        r"^(?:he|she|they)\s+((?:recall|remember|explain|recount|describe|reminisce|tell|share)s?\b.*)",
+        words,
+        re.I,
+    )
+    if action:
+        verb, _, line = action[1].partition(" ")
+        return f"{person} {verb.removesuffix('s')}s {line}"
+    return says(person, words)
 
 
 def tighten(writer, disk):
@@ -22,42 +29,65 @@ def tighten(writer, disk):
     context = {
         **core(a),
         "time": a["label"],
+        "who_you_are": a["you"],
+        "occasion": a["occasion"],
         "arrival": o["places"]["arrival"],
         "before": a["opening"],
         "opening": one["opening"],
         "message": one["letter"],
         "obstacle": a["task"],
         "getting_in": one["opened"],
+        "tool": o["item"],
+        "need": one["request"],
         "meeting": two["entrance"],
         "conversation": two["exchange"],
         "optional": two["confide"],
         "picture": two["reply"],
         "evidence": o["token"],
         "inscription": a["sign"],
+        "earlier_question": two["invitation"],
         "news": a["turn"],
         "eye_witness": three["show"],
         "next_conversation": three["ask"],
         "choice": endings["dilemma"],
         "alternative_futures": {k: endings[k]["epilogue"] for k in FINALS},
     }
+    emergency = {
+        "oath": "Name your people, your duty and the last place of safety. What was promised and to whom?",
+        "reunion": "Say why you are alone. Let us SEE a figure approaching. You have no idea who's there.",
+        "first date": "You show up for your first date. What's unusual about the date, tonight of all nights?",
+        "rescue": "Name the specific emergency, who is in danger and the pressing constraint. This is desperate.",
+        "investigation": "Set up the exact central mystery. Name the victim or the object of the search.",
+    }.get(
+        a["focus"],
+        "State the exact situation from the brief before anything has been done about it.",
+    )
+    oath = (
+        {
+            "promise": "State the actual promise that bound the two sides. What was it you both swore? Who has come through the snow and why is this dangerous? Second person. Two sentences, 24 words."
+        }
+        if a["focus"] == "oath"
+        else {}
+    )
     script = writer.write(
         "read_through",
         context,
         f"""You're the story editor, reading the play from start to finish. Fix any drift away from what was asked for in the brief, especially the first few sentences. Time, relationship, place, motivation. A physical detail or joke late in the story should pay off something we see early. No stock phrases, explanations of emotions, or unexpected extra objects. Let every sentence do a job. Plain idiomatic English.
 At the start you are alone. Set up the immediate problem without giving away anything that comes later. Don't act on behalf of the reader. Nothing is fixed yet. Keep the mystery alive.
 Later the obstacle is behind you. You meet {hero} at {o["places"]["meeting"]}, have the conversation above and ask about a picture. {hero} offers you a {o["token"]}. You carry it alone to {ally} who recognizes the inscription. Only THEN do you hear the news. Return to {hero} at the very SAME place. Nobody moves except you. No choices until after that.
-Second person present, name the other people, never name the protagonist. For spoken lines give the words alone. Contractions in modern dialogue. People speak in their own voices. No grand declarations or talk of fate, judgment, silence, weight or fear. When the truth comes out, people can fumble. Be concrete. For instance, instead of 'I feared ruining everything' try 'I had the whole speech ready. Then you gave me that hat.' Invent your own.""",
+Second person present, name the other people, never name the protagonist. For spoken lines give the words alone. Contractions in modern dialogue. People speak in their own voices. No grand declarations or talk of fate, judgment, silence, weight or fear. Keep people's speech untidy, as if they're in the middle of thinking. Don't quote anyone else. Make it specific to the encounter. Each line in dialogue is spoken directly, no speaker labels or quote marks. Respect what the speaker already knows.""",
         {
-            "setup": f"Your first line. Keep the specific facts and the cause of the situation in this sentence: {a['occasion']} Use YOU. No names for you. 20 words.",
-            "opening": "Continue from that first line. Without repeating it, show us the very first sign of trouble, up close. One or two short sentences, no dialogue or resolutions. 17 words.",
-            "item": f"When examining the {o['item']}, a telling physical detail. Exactly how is this good for getting past {o['keeper']} tonight? No other information. 12 words.",
-            "entrance": f"You meet {hero} face to face. Name {hero} and your exact relationship, including their species if relevant. Show us a physical gesture of recognition. 18 words.",
-            "memory": f"After your question about the {o['topics']['true']}, what does {hero} say to you? A vivid small moment from their life that explains why the picture is special. Do not reveal the news. 25 words.",
-            "keepsake": f"Describe only the {o['token']} when examined. Include the precise inscription {a['sign']}. A single sentence. No scene or action.",
-            "carry": f"A natural request from {hero} in their own words. Ask you to show the {o['token']} to {ally}, for a believable reason. Name both. 15 words.",
-            "discovery": f"Direct speech. {ally} recognizes the {o['token']}. Give just their words to you. Explain the inscription and reveal the exact news about {hero} in everyday words. How does {ally} know? {hero} is still waiting for YOU to return. 35 words.",
-            "question": f"Back with {hero}. You ask them about {three['topic']}. A pointed question in your own words. Under nine words.",
-            "reply": f"How does {hero} respond to you? A personal admission. Make an earlier detail take on new meaning. No further requests. 24 words.",
+            "setup": f"First two sentences, plunging us into this scene. {emergency} Include the cause and any date in the brief, omit ages, jobs and invented dates. Say YOU. 22 words.",
+            "opening": "One very short sentence. The first, funny or troubling thing you notice before you can do anything. No repetitions. 10 words.",
+            **oath,
+            "item": f"On examining the {o['item']}, a tiny detail that hints at its use at {o['places']['gate']}. Nothing else yet. 12 words.",
+            "entrance": f"You meet {hero} face to face. Name {hero} and your exact relationship, including their species if relevant. How do you know them? End before speaking or doing anything together. 18 words.",
+            "memory": f"After your question about the {o['topics']['true']}, what does {hero} say to you? Begin with I. One tiny story about the picture in their own words. No narration, no news, 25 words.",
+            "keepsake": f"Name the {o['token']} and describe it up close. One tactile detail only. No inscription, scene, location or action. 12 words.",
+            "carry": f"{hero} is asking you to show the {o['token']} to {ally}. What do they say to convince you? Include both the object and the recipient. 18 words.",
+            "discovery": f"{ally} to you. Point out the inscription. Explain exactly what it tells us about {hero}. Include the news in full: {a['turn']} Ground it in the encounter. Spoken words alone. 38 words.",
+            "question": f"Your voice, addressing {hero}. Ask a short question about the news we just heard. No speaker label. 8 words.",
+            "reply": f"{hero} speaking to you in the first person. Answer the question directly. A personal admission referring to something you did or said to each other. 24 words.",
         },
         temperature=0.61,
     )
@@ -70,12 +100,18 @@ Second person present, name the other people, never name the protagonist. For sp
     one["opening"] = opening
     one["item"] = script["item"]
     if a["focus"] == "oath":
-        one["letter"] += "\n" + a["custom"]
+        one["letter"] += "\n" + script["promise"] + " " + a["custom"]
     two["entrance"] = script["entrance"]
-    two["reply"] = says(hero, script["memory"])
+    two["reply"] = reminisce(hero, script["memory"])
     two["present"] = script["keepsake"]
-    if a["sign"].lower() not in two["present"].lower():
-        two["present"] += " A mark on the back. " + line(a["sign"])
+    if a["sign"].lower().rstrip(".") not in two["present"].lower():
+        mark = a["sign"].strip().strip('"') or a["sign"]
+        two["present"] += (
+            " "
+            + mark[0].upper()
+            + mark[1:]
+            + ("" if mark.endswith((".", "!", "?")) else ".")
+        )
     for request in (script["carry"], two["carry"].removeprefix(hero + " says, ")):
         if all(
             w.lower() in request.lower() for w in (o["token"], ally)
@@ -87,7 +123,7 @@ Second person present, name the other people, never name the protagonist. For sp
             hero,
             f"Could you show the {o['token']} to {ally}? I'd like to know what they think.",
         )
-    three["show"] = witness_line(ally, script["discovery"])
+    three["show"] = says(ally, script["discovery"])
     three["ask"] = (
         f"You say, {line(spoken(script['question']))} {says(hero, script['reply'])}"
     )
@@ -101,26 +137,36 @@ def reprise(writer, disk):
     a, o, two, three = (disk[k] for k in ("plan", "props", "two", "three"))
     hero = a["lead"]
     scene = {
-        "security camera": "The footage shows what they did outside for several minutes before knocking. Something tender, funny or awkward. Rehearsing a speech perhaps.",
+        "security camera": "The silent footage shows just ONE person outside in the minutes before knocking. They don't know they're being filmed. You are NOT visible or present. Something tender, funny or awkward.",
         "photo booth": "On the strip there is an extra picture of them alone, taken earlier. The picture mirrors what you just did together.",
         "projection room": "An earlier, recorded scene seen in a surprising new light.",
     }[a["device"]]
+
+    def check_replay(record):
+        if re.search(
+            r"\b(?:you|yourself|your (?:hand|face|hair|arm|head|shoulder|eyes?)s?)\b",
+            record["image"],
+            re.I,
+        ):
+            raise ValueError(f"{hero} is alone in the frame. Use third person only.")
+
     result = writer.write(
         "second_look",
         dict(
             place=a["world"],
             person=hero,
             relationship=a["leadRole"],
-            shared=two["exchange"],
+            joke=two["answer"],
             news=three["show"],
             theirAnswer=three["ask"],
         ),
-        f"""We have already met {hero}. We know the news and had a frank talk. Now an earlier moment at the {a["device"]} comes to light. {scene} Make this the moment we understand how much they care. Close observation and one telling detail. No new objects, names, errands, clues or instructions. The player goes to the {a["device"]} alone.""",
+        f"""We have already met {hero}. We know the news and had a frank talk. Now an earlier moment at the {a["device"]} comes to light. {scene} Make this the moment we understand how much they care. Close observation and one telling detail. No new objects, names, errands, clues or instructions. They are utterly alone. They cannot see YOU, touch you or speak to you in this image.  The player goes to the {a["device"]} alone.""",
         {
-            "request": f"What does {hero} say to make us go look? Their words alone. Mention the {a['device']}. A very short line, no spoilers.",
-            "image": f"As you {o['secondVerb']} the {o['signal']}, what EXACTLY do you see {hero} doing in that earlier image? One physical gesture that changes everything. No interpretation or dialogue, 24 words.",
+            "request": f"{hero} asks us to go look. One very short sentence in their own voice. Mention the {a['device']}. Keep the surprise.",
+            "image": f"Begin with {hero}. What EXACTLY is {hero} doing, alone in this picture? One physical gesture that changes everything. Use third person. 24 words.",
         },
         temperature=0.75,
+        check=check_replay,
     )
     three["order"] = line(spoken(result["request"]))
     surface = {
@@ -149,24 +195,30 @@ def label_choices(writer, disk):
             for k in FINALS
         },
     }
+    paths = STAKES.get(a["focus"], [a[k]["price"] for k in FINALS])
     compact = writer.write(
         "choice_labels",
         context,
-        f"""Read the end of this game. We're at {o["places"]["finale"]} just after the conversation. We've done everything except make our decision. We find a {o["decision"]}. Before committing, the reader must know what they are doing and what they are giving up in EACH of the three outcomes. Find the actual trade-off in those outcomes. Explain it using the fewest possible words. Verbs. Be specific. Give the benefit first, then the price. What would one person say to another? No clichés, abstract nouns or moral judgements. No invented outcomes. No numbering or instructions.
-Examples from other games:
-'See your sister. Miss the audition.'
-'Save his reputation, lose your only proof.'
-'A perfect goodbye. No promises.'""",
+        f"""Read the end of this game. We're at {o["places"]["finale"]} just after the conversation. We've done everything except make our decision. We find a {o["decision"]}. Before committing, the reader must know what they are doing and what they are giving up in EACH of the three outcomes. Explain each actual trade-off, in two very short sentences. People and verbs. Give the benefit first, then the price. The choice should be clear without seeing the command or the outcome. Literal and specific. No abstractions or moral judgements. Don't spoil how it will play out. What exactly do YOU commit to right now?""",
         {
             "arrival": f"Name the {o['decision']}. Where do you see it? One arresting detail, 12 words. No metaphors.",
-            "deadline": f"Actual words of the {o['decision']}. What forces us to choose tonight? Be clear who is speaking. No instructions. 18 words.",
-            **{k: "Gain and loss, 9 words or fewer." for k in FINALS},
+            "deadline": "The actual text we read. Why must we decide right now? Name what's at stake. No introductions, quotes or speaker labels. 18 words.",
+            **{
+                k: dict(
+                    gain=f"{path} Start with a verb. What literally happens? Up to six words.",
+                    cost="Start with a verb. What do you give up? Up to six words.",
+                )
+                for k, path in zip(FINALS, paths, strict=True)
+            },
         },
         temperature=0.54,
     )
     endings["arrival"] = compact["arrival"]
-    endings["dilemma"] = line(compact["deadline"])
+    endings["dilemma"] = line(spoken(compact["deadline"]))
     for k in FINALS:
-        phrase = compact[k].strip('" ')
-        if phrase and len(phrase) <= max(72, len(a[k]["price"])):
+        gain, cost = (compact[k][key].strip(' ."') for key in ("gain", "cost"))
+        phrase = f"{gain}. {cost}."
+        if min(len(gain.split()), len(cost.split())) >= 2 and len(phrase) <= max(
+            80, len(a[k]["price"])
+        ):
             a[k]["price"] = phrase

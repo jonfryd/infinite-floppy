@@ -50,10 +50,10 @@ def paint_list(writer, disk):
             "cover": "Striking key art illustrating the brief. Central character prominently framed against the landmark. "
             + VISUAL,
             "arrival": f"Establishing shot of {p['arrival']} with a strong focal point.",
-            "square": f"Medium shot of the friend at {p['square']}. Include appearance and costume.",
+            "square": f"ONLY {a['friend']} at {p['square']}, {a['friendRole']}. Medium shot. Describe their exact appearance, costume and species.",
             "supply": f"Close-up on a {o['item']} at {p['supply']}. Use the table or shelf to frame a view.",
             "gate": f"Low angle at {p['gate']}. Show the setting surrounding {o['keeper']}.",
-            "meeting": f"Tight cinematic view of the lead facing us in the foreground at {p['meeting']}. Describe costume, age and species.",
+            "meeting": f"ONLY {a['lead']} at {p['meeting']}, {a['leadRole']}. Tight cinematic view, facing us. Describe costume, age and species.",
             "memory": f"Interior view across {p['memory']}, focus on the {o['souvenir']}.",
             "stage": f"Side view of the {a['device']} at {p['stage']} in its surroundings.",
             "trial": f"Dramatic view of {p['trial']}, the {o['test']} in bright light.",
@@ -68,10 +68,26 @@ def paint_list(writer, disk):
         temperature=0.73,
     )
     for k in ROOMS:
-        disk["rooms"][k]["visual"] = art[k]
+        disk["rooms"][k]["visual"] = panel_for(k, art[k], disk)
     for k in FINALS:
         disk["endings"][k]["visual"] = art[k]
     a.update(cover=art["cover"], shared=art["shared"], palette=art["palette"])
+
+
+SPECIES = re.compile(r"\b(?:orc(?:ish|s)?|elves|elf|elven|elvish)\b", re.I)
+
+
+def panel_for(name, description, draft):
+    # Use one description for the illustrator, visual ranker and alt text.
+    # An orc and their elven friend can otherwise swap places.
+    if name not in ("meeting", "square"):
+        return description
+    role = draft["plan"]["leadRole" if name == "meeting" else "friendRole"]
+    cast, panel = SPECIES.search(role), SPECIES.search(description)
+    if cast and (not panel or cast[0][0].lower() != panel[0][0].lower()):
+        room = draft["props"]["places"][name]
+        return f"{role} At {room}."
+    return description
 
 
 def prompts_for(name, description, draft):
@@ -80,10 +96,10 @@ def prompts_for(name, description, draft):
     setting = plan["palette"]
     foreground = ""
     if name in ("shared", "meeting", "cover", "square"):
-        role = {"meeting": plan["leadRole"], "square": plan["friendRole"]}.get(name, "")
-        if re.search(r"\borc(?:ish|s)?\b", description + " " + role, re.I):
+        depicted = SPECIES.search(description)
+        if depicted and depicted[0].lower().startswith("orc"):
             foreground = "Orc with green skin, short lower tusks, pointed ears, "
-        elif re.search(r"\b(elves|elf|elven|elvish)\b", description + " " + role, re.I):
+        elif depicted:
             foreground = "An elf with long pointed ears, "
     if name in ("meeting", "square"):
         foreground = "Detailed face, lit eyes, waist up, " + foreground
