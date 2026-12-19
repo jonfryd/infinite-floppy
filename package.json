@@ -21,9 +21,14 @@
     "preview": "vite preview apps/player",
     "test:browser": "npm run build && playwright test",
     "acceptance": "npm run types -- --check && npm test && npm run verify && npm run test:browser",
+    "build:showcase": "node --import tsx tools/showcase.mjs",
+    "prestudio": "npm run build:showcase",
     "studio": "cd apps/studio && python3 -m studio serve",
     "studio:setup": "cd apps/studio && python3 -m studio setup",
-    "studio:benchmark": "node tools/benchmark.mjs"
+    "studio:costs": "cd apps/studio && python3 -m studio costs",
+    "studio:benchmark": "node tools/benchmark.mjs",
+    "test:studio:python": "cd apps/studio && python3 -m pytest -q",
+    "test:studio": "npm run check && npm run test:studio:python && tsx --test tests/studio/*.test.ts && npm run build:showcase && playwright test --config playwright.studio.config.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

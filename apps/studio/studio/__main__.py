@@ -9,6 +9,11 @@ def main():
     sub.add_parser(
         "setup", help="Download and check the pinned local models and server"
     )
+    costs = sub.add_parser(
+        "costs",
+        help="List local generation costs including failed or cancelled attempts",
+    )
+    costs.add_argument("--json", action="store_true", help="Output a JSON array")
     web = sub.add_parser("serve", help="Launch the loopback disk studio")
     web.add_argument("--port", default=8318, type=int)
     args = parser.parse_args()
@@ -16,6 +21,10 @@ def main():
         from .models import main as setup
 
         setup()
+    if args.command == "costs":
+        from .ledger import show
+
+        show(args.json)
     if args.command == "serve":
         import uvicorn
 

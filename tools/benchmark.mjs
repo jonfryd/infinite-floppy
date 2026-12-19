@@ -17,15 +17,31 @@ const { values } = parseArgs({
     seed: { type: "string", default: "31700" },
     genre: { type: "string" },
     prompt: { type: "string" },
+    cases: { type: "string" },
   },
 });
 const rounds = Number(values.rounds),
   base = Number(values.seed);
 const starters = ["romance", "fantasy", "christmas"];
 assert(!values.genre || starters.includes(values.genre), "Use romance, fantasy or christmas.");
-assert(!values.genre || !values.prompt, "Select a starter or write a custom prompt.");
+assert(
+  [values.genre, values.prompt, values.cases].filter(Boolean).length <= 1,
+  "Select one starter, a prompt or a JSON file of prompts.",
+);
+const cases = values.cases
+  ? JSON.parse(await readFile(values.cases, "utf8"))
+  : values.prompt
+    ? { custom: values.prompt }
+    : null;
+if (cases) {
+  assert(typeof cases === "object" && !Array.isArray(cases) && Object.keys(cases).length);
+  for (const [name, text] of Object.entries(cases)) {
+    assert(/^[a-z][a-z0-9_-]{0,40}$/.test(name), "Use short lowercase case identifiers.");
+    assert(typeof text === "string" && text === text.trim() && text.length >= 3 && text.length <= 1000);
+  }
+}
 assert(Number.isInteger(rounds) && rounds > 0);
-const genres = values.prompt ? ["custom"] : values.genre ? [values.genre] : starters;
+const genres = cases ? Object.keys(cases) : values.genre ? [values.genre] : starters;
 assert(Number.isInteger(base) && base >= 0 && base + rounds * genres.length <= 2 ** 32);
 const schedule = Array.from({ length: rounds }, (_, round) =>
   genres.map((_, i) => ({
@@ -129,7 +145,7 @@ async function measure(entry, prompt) {
   try {
     await page.goto(url);
     await page.waitForSelector("#submit:enabled");
-    if (genre === "custom") await page.fill("#prompt", prompt);
+    if (cases) await page.fill("#prompt", prompt);
     else await page.locator('[data-genre="' + genre + '"]').click();
     assert.equal(await page.inputValue("#prompt"), prompt);
     const submission = page.waitForResponse((r) => r.url() === url + "/api/jobs");
@@ -167,6 +183,10 @@ async function measure(entry, prompt) {
       game_id,
     } = receipt;
     Object.assign(row, {
+      model: receipt.model,
+      server: receipt.server,
+      illustrator: receipt.illustrator,
+      selector: receipt.selector,
       created,
       title,
       gpu,
@@ -181,6 +201,7 @@ async function measure(entry, prompt) {
       output_tokens,
       size,
       game_id,
+      author_seconds: Math.round(calls.reduce((n, call) => n + call.seconds, 0) * 1000) / 1000,
       retries: calls.filter((c) => c.rejected).length,
       stages,
     });
@@ -231,7 +252,8 @@ try {
     ram_bytes: totalmem(),
     browser: "Chromium " + browser.version(),
     node: process.version,
-    prompts: Object.fromEntries(genres.map((g) => [g, values.prompt ?? examples[g]])),
+    python: execFileSync("python3", ["--version"], { encoding: "utf8" }).trim(),
+    prompts: cases ?? Object.fromEntries(genres.map((g) => [g, examples[g]])),
     schedule,
     results: [],
   };
