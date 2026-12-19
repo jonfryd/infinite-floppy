@@ -113,11 +113,15 @@ def create_app(studio=None):
             path for root in studio.shelves() for path in root.glob("*/receipt.json")
         ):
             try:
+                if path.is_symlink() or path.parent.is_symlink():
+                    continue
                 meta = json.loads(path.read_text(encoding="utf-8"))
                 if (
                     meta["status"] != "ready"
                     or meta["id"] != path.parent.name
-                    or not (path.parent / "play.html").is_file()
+                    or studio.disk(meta["id"]) != path.parent
+                    or (path.parent / "assets").is_symlink()
+                    or (path.parent / "assets/box.png").is_symlink()
                     or not (path.parent / "assets/box.png").is_file()
                 ):
                     continue
@@ -125,6 +129,15 @@ def create_app(studio=None):
                     k: meta[k] for k in ("id", "title", "created", "elapsed_seconds")
                 }
                 disk["sample"] = path.parent.parent == studio.samples
+                # The measured examples predate genre in the receipt.
+                if "genre" in meta:
+                    disk["genre"] = meta["genre"]
+                else:
+                    manifest = path.parent / "game.json"
+                    if manifest.is_symlink():
+                        continue
+                    data = json.loads(manifest.read_text(encoding="utf-8"))
+                    disk["genre"] = data["presentation"]["genre"]
                 disks.append(disk)
             except (OSError, ValueError, KeyError, TypeError):
                 continue
@@ -170,7 +183,7 @@ def create_app(studio=None):
         if folder is None:
             raise HTTPException(404)
         file = folder / "assets" / "box.png"
-        if not file.is_file():
+        if file.parent.is_symlink() or file.is_symlink() or not file.is_file():
             raise HTTPException(404)
         return FileResponse(file)
 

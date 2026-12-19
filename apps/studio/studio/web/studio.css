@@ -424,11 +424,24 @@ progress::-moz-progress-bar {
 #overview {
   gap: 0.8rem;
 }
-#cover,
-#list img {
-  flex-shrink: 0;
+#genre {
+  color: var(--gold);
+  overflow-wrap: anywhere;
+}
+.jacket {
+  flex: none;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 145 / 76;
   width: 50%;
+}
+/* The illustration printed in the right-hand window of the 320 × 200 disk box. */
+.jacket img {
+  position: absolute;
+  width: calc(100% * 320 / 145);
   height: auto;
+  top: calc(-100% * 33 / 76);
+  left: calc(-100% * 153 / 145);
   image-rendering: pixelated;
 }
 #list {
@@ -453,8 +466,8 @@ progress::-moz-progress-bar {
   background: #1b2766;
   color: var(--gold);
 }
-#list img {
-  width: 31%;
+#list .jacket {
+  width: 35%;
 }
 #list button span {
   overflow-wrap: anywhere;
@@ -545,7 +558,7 @@ progress::-moz-progress-bar {
   #overview {
     flex-wrap: wrap;
   }
-  #overview img {
+  #overview .jacket {
     width: 100%;
   }
 }

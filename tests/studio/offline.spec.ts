@@ -95,8 +95,12 @@ for (const [genre, filename] of Object.entries({
     page.on("pageerror", (err) => errors.push(err.message));
     await page.goto("/");
     await page.locator("#library").click();
-    await page.locator('#list button[data-id="' + id + '"]').click();
+    const sample = page.locator('#list button[data-id="' + id + '"]');
+    const genreLabel = game.presentation!.genre!;
+    await expect(sample).toContainText(genreLabel);
+    await sample.click();
     await expect(page.locator("#play")).toBeFocused();
+    await expect(page.locator("#genre")).toHaveText(genreLabel);
     await expect(page.locator("#price")).toContainText("GPU");
     await expect(page.locator("#receipt")).toHaveAttribute("href", "/api/jobs/" + id);
     await expect(page.locator("#package")).toHaveAttribute("href", "/disks/" + id + "/package.zip");

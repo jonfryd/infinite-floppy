@@ -53,7 +53,7 @@
             <button type="button" data-genre="fantasy">High fantasy</button>
             <button type="button" data-genre="christmas">Christmas ’26</button>
           </div>
-          <button id="submit" class="primary" type="submit">
+          <button id="submit" class="primary" type="submit" disabled>
             <span>Write disk</span><kbd>Ctrl + Enter</kbd>
           </button>
         </form>
@@ -81,8 +81,9 @@
         <section id="result" hidden>
           <h2 id="title"></h2>
           <div id="overview">
-            <img alt="" id="cover" width="320" height="200" />
+            <span class="jacket"><img alt="" id="cover" width="320" height="200" /></span>
             <div>
+              <p id="genre"></p>
               <p id="summary"></p>
               <p id="time"></p>
             </div>

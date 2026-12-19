@@ -150,7 +150,8 @@ class Studio:
     def disk(self, identifier):
         for directory in self.shelves():
             path = directory / identifier
-            if (path / "play.html").is_file():
+            html = path / "play.html"
+            if not path.is_symlink() and not html.is_symlink() and html.is_file():
                 return path
         return None
 
@@ -184,7 +185,11 @@ class Studio:
             return self.last
         for directory in (*self.shelves(), self.root / "attempts"):
             path = directory / identifier / "receipt.json"
-            if path.is_file():
+            if (
+                not path.parent.is_symlink()
+                and not path.is_symlink()
+                and path.is_file()
+            ):
                 try:
                     return json.loads(path.read_text(encoding="utf-8"))
                 except (OSError, ValueError):
@@ -242,34 +247,36 @@ class Studio:
                     timeout=max(0, self.budget - 1 - job.elapsed()),
                     return_when=asyncio.FIRST_COMPLETED,
                 )
-                if cancel in done:
-                    meta.update(status="cancelled", stage="Cancelled")
-                elif work not in done or job.elapsed() >= self.budget:
-                    meta.update(status="timeout", stage="Time limit reached")
-                else:
-                    await work
-                    proof = json.loads((folder / "proof.json").read_text())
-                    game = json.loads(
-                        (folder / "game.json").read_text(encoding="utf-8")
-                    )
-                    meta.update(
-                        game_id=game["gameId"],
-                        title=game["title"],
-                        rooms=len(game["rooms"]),
-                        endings=proof["endings"],
-                        states=proof["nonterminal"],
-                        variants=len(proof["routes"]),
-                        turns={k: len(v) for k, v in proof["routes"].items()},
-                        size=(folder / "play.html").stat().st_size,
-                        status="ready",
-                        stage="Ready to play",
-                        progress=100,
-                    )
             finally:
                 for task in (work, cancel):
                     if not task.done():
                         task.cancel()
                 await asyncio.gather(work, cancel, return_exceptions=True)
+
+            # Finalize the receipt and publish without yielding. A poll must never
+            # see a completed status before the energy reading or the package.
+            if job.cancel.is_set():
+                meta.update(status="cancelled", stage="Cancelled")
+            elif work not in done or job.elapsed() >= self.budget:
+                meta.update(status="timeout", stage="Time limit reached")
+            else:
+                work.result()
+                proof = json.loads((folder / "proof.json").read_text())
+                game = json.loads((folder / "game.json").read_text(encoding="utf-8"))
+                meta.update(
+                    game_id=game["gameId"],
+                    title=game["title"],
+                    genre=game["presentation"]["genre"],
+                    rooms=len(game["rooms"]),
+                    endings=proof["endings"],
+                    states=proof["nonterminal"],
+                    variants=len(proof["routes"]),
+                    turns={k: len(v) for k, v in proof["routes"].items()},
+                    size=(folder / "play.html").stat().st_size,
+                    status="ready",
+                    stage="Ready to play",
+                    progress=100,
+                )
         except Exception as exc:
             meta.update(
                 status="failed", error=str(exc), stage="Could not finish this disk"

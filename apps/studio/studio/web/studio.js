@@ -67,10 +67,11 @@ function writing(data) {
   if (stage !== el("phase").textContent) el("phase").textContent = stage;
 }
 
-function ready(data) {
+function ready(data, genre = data.genre) {
   const folder = "/disks/" + data.id + "/";
   el("title").textContent = data.title;
   el("cover").src = folder + "cover.png";
+  el("genre").textContent = genre;
   el("summary").textContent = data.rooms + " rooms · " + data.endings + " endings";
   el("time").textContent = "Written in " + clock(data.elapsed_seconds);
   const cost = data.cost;
@@ -148,27 +149,32 @@ async function refresh(resume = true) {
     ...data.disks.map((disk) => {
       const button = document.createElement("button");
       button.dataset.id = disk.id;
+      const jacket = document.createElement("span");
+      jacket.className = "jacket";
       const picture = document.createElement("img");
       picture.loading = "lazy";
       picture.src = "/disks/" + disk.id + "/cover.png";
       picture.alt = "";
+      jacket.append(picture);
       const name = document.createElement("span");
       name.textContent = disk.title;
       const title = disk.title.toLowerCase();
-      if (disk.sample || titles.get(title) > 1) {
-        const label = document.createElement("small");
-        label.textContent = disk.sample
-          ? "Sample disk"
-          : new Date(disk.created).toLocaleString(undefined, {
+      const label = document.createElement("small");
+      label.textContent = disk.genre;
+      if (disk.sample) label.append(" · Sample");
+      else if (titles.get(title) > 1)
+        label.append(
+          " · " +
+            new Date(disk.created).toLocaleString(undefined, {
               dateStyle: "medium",
               timeStyle: "short",
-            });
-        name.append(label);
-      }
-      button.append(picture, name);
+            }),
+        );
+      name.append(label);
+      button.append(jacket, name);
       button.onclick = async () => {
         try {
-          ready(await request("/api/jobs/" + disk.id));
+          ready(await request("/api/jobs/" + disk.id), disk.genre);
         } catch (e) {
           announce(e.message);
         }

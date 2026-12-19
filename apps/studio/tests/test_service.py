@@ -53,6 +53,7 @@ async def write_files(job, folder):
             dict(
                 gameId="test_game",
                 title="An Evening Out",
+                presentation={"genre": "Romantic comedy"},
                 rooms={"a": {}},
                 assets={"scenes": {"box": {"file": "assets/box.png"}}},
             )
@@ -106,9 +107,9 @@ def test_receipt_and_offline_player(tmp_path):
             assert receipt["stages"][0]["name"] == "Proof"
             assert (await session.get("/api/jobs/" + identifier)).json() == receipt
             assert Studio(tmp_path).get(identifier) == receipt
-            assert (await session.get("/api/studio")).json()["disks"][0][
-                "id"
-            ] == identifier
+            [disk] = (await session.get("/api/studio")).json()["disks"]
+            assert disk["id"] == identifier
+            assert disk["genre"] == receipt["genre"] == "Romantic comedy"
             prefix = "/disks/" + identifier + "/"
             html = await session.get(prefix + "play.html")
             assert html.status_code == 200
@@ -133,7 +134,9 @@ def test_receipt_and_offline_player(tmp_path):
             (disk / "assets/box.png").unlink()
             (disk / "assets/box.png").symlink_to(disk / "receipt.json")
             assert (await session.get(prefix + "package.zip")).status_code == 404
-            (tmp_path / "disks" / identifier / "play.html").unlink()
+            assert (await session.get(prefix + "cover.png")).status_code == 404
+            (disk / "play.html").unlink()
+            (disk / "play.html").symlink_to(disk / "receipt.json")
             assert (await session.get(prefix + "play.html")).status_code == 404
             assert (await session.get("/api/studio")).json()["disks"] == []
 
@@ -275,5 +278,22 @@ def test_cancel_stops_real_worker_and_child(tmp_path, monkeypatch):
             await studio.close()
         assert job.status["status"] == "cancelled"
         assert not list(Path(tmp_path, "disks").iterdir())
+
+    asyncio.run(verify())
+
+
+def test_polls_never_see_a_partial_result(tmp_path):
+    async def verify():
+        studio = Studio(tmp_path, worker=write_files, meter=Meter)
+        job = studio.submit("a date", 5)
+        identifier = job.status["id"]
+        async with asyncio.timeout(3):
+            while not studio.task.done():
+                assert studio.get(identifier)["status"] == "running"
+                assert studio.disk(identifier) is None
+                await asyncio.sleep(0)
+        final = studio.get(identifier)
+        assert final["status"] == "ready" and final["cost"]["gpu_wh"] == 10
+        assert studio.disk(identifier).is_dir()
 
     asyncio.run(verify())
