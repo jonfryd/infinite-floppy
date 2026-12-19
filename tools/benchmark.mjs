@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
-import { mkdtemp, mkdir, writeFile, readFile } from "node:fs/promises";
+import { mkdtemp, mkdir, rename, writeFile, readFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { cpus, totalmem } from "node:os";
 import { join, resolve } from "node:path";
@@ -16,6 +16,8 @@ const { values } = parseArgs({
   options: {
     rounds: { type: "string", default: "5" },
     seed: { type: "string", default: "31700" },
+    offset: { type: "string", default: "0" },
+    limit: { type: "string" },
     genre: { type: "string" },
     prompt: { type: "string" },
     cases: { type: "string" },
@@ -44,12 +46,23 @@ if (cases) {
 assert(Number.isInteger(rounds) && rounds > 0);
 const genres = cases ? Object.keys(cases) : values.genre ? [values.genre] : starters;
 assert(Number.isInteger(base) && base >= 0 && base + rounds * genres.length <= 2 ** 32);
+// Slice the already-rotated schedule so separately launched batches exercise
+// exactly the same order, prompts and seeds as the uninterrupted benchmark.
+const offset = Number(values.offset);
+const limit = Number(values.limit ?? rounds * genres.length);
+assert(
+  Number.isSafeInteger(offset) && offset >= 0 && offset < rounds * genres.length,
+  "Offset outside the schedule.",
+);
+assert(Number.isSafeInteger(limit) && limit >= 1, "Limit must be a positive integer.");
 const schedule = Array.from({ length: rounds }, (_, round) =>
   genres.map((_, i) => ({
     genre: genres[(i + round) % genres.length],
     seed: base + round * genres.length + i,
   })),
-).flat();
+)
+  .flat()
+  .slice(offset, offset + limit);
 
 const root = resolve(".floppy/benchmarks");
 await mkdir(root, { recursive: true });
@@ -276,7 +289,11 @@ try {
     schedule,
     results: [],
   };
-  const save = () => writeFile(join(output, "results.json"), JSON.stringify(report, null, 2) + "\n");
+  const save = async () => {
+    const temporary = join(output, "results.tmp");
+    await writeFile(temporary, JSON.stringify(report, null, 2) + "\n");
+    await rename(temporary, join(output, "results.json"));
+  };
   await save();
   for (const entry of schedule) {
     if (service.killed) break;
