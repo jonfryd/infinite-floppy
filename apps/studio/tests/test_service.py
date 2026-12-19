@@ -30,6 +30,9 @@ class Meter:
 
 async def write_files(job, folder):
     assert not (folder.parents[2] / "disks" / job.status["id"]).exists()
+    initial = json.loads((folder.parent / "receipt.json").read_text())
+    assert initial["id"] == job.status["id"] and initial["status"] == "unfinished"
+    assert initial["cost"]["gpu_wh"] is None
     job.update(
         dict(
             stage="Proof", progress=80, preview=dict(place="Pier", line="Opening line.")
@@ -96,6 +99,7 @@ def test_receipt_and_offline_player(tmp_path):
             receipt = await studio.task
             assert studio.active is None
             assert receipt["status"] == "ready"
+            assert not (tmp_path / "attempts" / identifier / "receipt.json").exists()
             assert "preview" not in receipt
             assert receipt["input_tokens"] == 40 and receipt["output_tokens"] == 60
             assert receipt["cost"]["estimated_gpu_usd"] == 0.0025

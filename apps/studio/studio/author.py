@@ -208,7 +208,9 @@ def local_author(seed: int, report: Callable):
         env={**os.environ, "LLAMA_API_KEY": password},
     )
     try:
-        until = time.monotonic() + 50
+        # A cold read of the weights can take tens of seconds after the
+        # filesystem cache is evicted. The overall 300 s deadline still applies.
+        until = time.monotonic() + 75
         while server.poll() is None and time.monotonic() < until:
             try:
                 ready = writer.request("/health").get("status") == "ok"

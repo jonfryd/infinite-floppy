@@ -60,7 +60,7 @@ npm run studio:costs
 npm run --silent studio:costs -- --json
 ```
 
-The cost report reads this library only, omitting bundled samples and prompts. It includes cancelled and failed attempts with receipts. The JSON form gives the raw counts and price for each. The model reports input and output tokens for completed calls, including rejected drafts. In-flight requests killed by a timeout may not report tokens.
+The cost report reads this library only, omitting bundled samples and prompts. It includes cancelled and failed attempts with receipts. A provisional receipt records the start before loading the models. The ledger displays `unfinished` and unknown totals for jobs still running or interrupted by a host shutdown. The completed receipt replaces it. The JSON form gives the raw counts and price for each. The model reports input and output tokens for completed calls, including rejected drafts. In-flight requests killed by a timeout may not report tokens.
 
 No hosted inference is billed. GPU watt-hours are the change in the NVIDIA board's cumulative energy counter in millijoules, divided by 3,600,000. Estimated USD is watt-hours × price per kWh ÷ 1,000. The reading covers the worker lifetime including model loading, retries and packaging. It includes idle and concurrent activity on the same board. The estimate excludes CPU, storage, other system power, hardware, setup and developer time. Missing or invalid counter readings are recorded as `null`. Benchmark on an otherwise quiet single GPU.
 

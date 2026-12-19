@@ -21,6 +21,14 @@ class Busy(Exception):
     """There is no silent queue in front of the five-minute timer."""
 
 
+def receipt(directory, data):
+    partial = directory / "receipt.tmp"
+    partial.write_text(
+        json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    partial.replace(directory / "receipt.json")
+
+
 class Job:
     def __init__(self, prompt, seed, rate, budget=LIMIT_SECONDS):
         self.started = time.monotonic()
@@ -211,6 +219,21 @@ class Studio:
             meta["gpu"] = meter.name
             folder.mkdir(parents=True)
             disk.parent.mkdir(exist_ok=True)
+            # A host shutdown can bypass even a finally clause. Leave a
+            # record before starting inference. Missing readings stay unknown.
+            receipt(
+                attempt,
+                dict(
+                    meta,
+                    status="unfinished",
+                    stage="No final receipt",
+                    error="Writing was interrupted or the job is still running in a different Studio.",
+                    elapsed_seconds=None,
+                    input_tokens=None,
+                    output_tokens=None,
+                    cost=charge(None, None, job.rate),
+                ),
+            )
             work = asyncio.create_task(self.worker(job, folder))
             cancel = asyncio.create_task(job.cancel.wait())
             try:
@@ -259,13 +282,15 @@ class Studio:
             meta["elapsed_seconds"] = job.elapsed()
             try:
                 destination = folder if meta["status"] == "ready" else attempt
-                (destination / "receipt.json").write_text(
-                    json.dumps(meta, indent=2, ensure_ascii=False) + "\n",
-                    encoding="utf-8",
-                )
+                receipt(destination, meta)
                 if meta["status"] == "ready":
                     # Atomic publication on the same filesystem.
                     folder.rename(disk)
+                    try:
+                        (attempt / "receipt.json").unlink(missing_ok=True)
+                    except OSError:
+                        # The published receipt always takes precedence.
+                        pass
             except OSError:
                 meta.update(
                     status="failed",

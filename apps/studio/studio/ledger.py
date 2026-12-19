@@ -10,9 +10,21 @@ from .models import CACHE
 def costs(root: Path):
     # The sample shelf is deliberately excluded. A new copy of an existing
     # game has no generation cost for the person who just opened it.
+    seen = set()
     for shelf in ("disks", "attempts"):
         for file in (root / shelf).glob("*/receipt.json"):
-            record = json.loads(file.read_text(encoding="utf-8"))
+            if file.parent.name in seen:
+                continue
+            try:
+                record = json.loads(file.read_text(encoding="utf-8"))
+            except FileNotFoundError:
+                # The worker may have finished between glob and read.
+                record = json.loads(
+                    (root / "disks" / file.parent.name / "receipt.json").read_text(
+                        encoding="utf-8"
+                    )
+                )
+            seen.add(record["id"])
             yield {
                 "id": record["id"],
                 "created": record["created"],
@@ -22,7 +34,9 @@ def costs(root: Path):
                 "seconds": record["elapsed_seconds"],
                 "input_tokens": record["input_tokens"],
                 "output_tokens": record["output_tokens"],
-                "retries": sum(1 for c in record["calls"] if c.get("rejected")),
+                "retries": None
+                if record["status"] == "unfinished"
+                else sum(1 for c in record["calls"] if c.get("rejected")),
                 **record["cost"],
             }
 
@@ -44,8 +58,9 @@ def show(as_json):
             total += usd
             known += 1
             label = f"{wh:8.4f}  {usd:9.7f}"
+        elapsed = "—" if r["seconds"] is None else f"{r['seconds']:.3f}"
         print(
-            f"{r['id'][:8]}  {r['status']:<10} {r['seconds']:8.3f}  {label:>19}  {r['api_usd']:9.2f}  {r['title']}"
+            f"{r['id'][:8]}  {r['status']:<10} {elapsed:>8}  {label:>19}  {r['api_usd']:9.2f}  {r['title']}"
         )
     print(
         f"GPU electricity estimate for {known}/{len(entries)} attempts with readings is USD {total:.7f}."
