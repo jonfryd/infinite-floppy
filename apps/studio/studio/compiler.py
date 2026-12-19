@@ -18,7 +18,7 @@ from .layout import (
     verb,
     vocabulary,
 )
-from .outline import FINALS, PHYSICAL, makes_alarm
+from .outline import FINALS, PHYSICAL, makes_alarm, surprise_visitor
 
 
 class Book:
@@ -161,7 +161,7 @@ class Book:
         a, o, p = self.plan, self.props, self.places
         one = self.draft["one"]
         friend, lead = a["friend"], a["lead"]
-        surprise = a["focus"] == "reunion"
+        surprise = surprise_visitor(a)
         self.object(
             "letter", "arrival", one["letter"], inspect="read", aliases=("message",)
         )
@@ -227,7 +227,9 @@ class Book:
             ["keeper"],
             one["request"],
             hint=(
-                f"What's stopping you from meeting {lead}?",
+                "What stands between you and the visitor?"
+                if surprise
+                else f"What's stopping you from meeting {lead}?",
                 f"Inspect the {keeper}." if physical else f"Talk to {keeper}.",
             ),
         )
@@ -296,7 +298,7 @@ class Book:
         action, args = self.encounter(a["meeting"])
         invitation = two["invitation"] + "  ·  " + self.command(action, args).upper()
         # Naming the writer of the message would spoil a surprise visitor.
-        surprise = a["focus"] == "reunion"
+        surprise = surprise_visitor(a)
         if surprise:
             invitation += self.confidence()
         if a["meeting"] != "investigate":
@@ -691,13 +693,14 @@ class Book:
                 self.object("scenery_" + room, room, details["detail"], name=feature)
         reserve_names(self.entities)
         reserve_names(self.topics)
+        reference = "the visitor" if surprise_visitor(self.plan) else self.plan["lead"]
         connect(
             self.rooms,
             self.plan["map"],
             {
                 "opened": f"Something at {self.places['gate']} is holding things up. {self.draft['one']['gate']}",
-                "answered": f"You'll need to compare what {self.plan['friend']} and {self.plan['lead']} have to say first.",
-                "performed": f"Check the {self.props['proof']} and follow {self.plan['lead']}'s advice.",
+                "answered": f"You'll need to compare what {self.plan['friend']} and {reference} have to say first.",
+                "performed": f"Check the {self.props['proof']} and follow {reference}'s advice.",
                 "solved": f"The {self.props['test']} is still waiting for an answer.",
             },
         )

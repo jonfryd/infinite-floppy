@@ -94,12 +94,15 @@ Second person present, name the other people, never name the protagonist. For sp
     opening = script["setup"] + " " + script["opening"]
     if re.search(r"\b(?:I|me|my|we|us|our)\b", opening):
         opening = one["opening"]
-    if a["focus"] == "first date" and "first date" not in opening.lower():
+    if a["focus"] == "first date" and not re.search(
+        r"\b(?:first|blind) date\b", opening, re.I
+    ):
         opening = "Your first date. " + opening
     year = re.search(r"\b(?:19|20)[0-9]{2}\b", a["brief"])
     if year and year.group() not in opening:
         opening = year.group() + ". " + opening
-    one["opening"] = re.sub(r"\bYOU\b", "You", opening)
+    opening = re.sub(r"\bYOU\b", "You", opening)
+    one["opening"] = re.sub(r"(?<=[a-z] )You\b", "you", opening)
     one["item"] = script["item"]
     if a["focus"] == "oath":
         one["letter"] += "\n" + script["promise"] + " " + a["custom"]
@@ -227,6 +230,8 @@ def label_choices(writer, disk):
         if promises
         else "Explain each actual trade-off, in two very short sentences. People and verbs. Give the benefit first, then the price. The choice should be clear without seeing the command or the outcome."
     )
+    if a["focus"] == "investigation":
+        instructions += " Say who acts. The reader decides what to do, but may have to leave the consequences to other people. A civilian can call the police but cannot act for them."
     compact = writer.write(
         "choice_labels",
         context,

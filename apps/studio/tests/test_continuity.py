@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from studio.compiler import Book
-from studio.personal import personal
+from studio.personal import icebreaker, personal
 from studio.voices import discovery
 from studio.staging import visitor, stage_business
 
@@ -78,6 +78,62 @@ def test_reunion_delays_the_visitors_identity():
     assert "PIP" not in rules["read_note"]["success"]
     assert "TELL PIP ABOUT COMPASS" in rules["met"]["success"]
     assert book.topics["acquaintance"]["when"][0]["id"] == "met"
+
+
+def test_unknown_intruder_is_also_a_surprise_in_the_hints_and_inventory():
+    disk = story()
+    disk["plan"].update(
+        focus="investigation",
+        brief="I'm home alone at Christmas 2026. Someone is trying to break in.",
+        lead="Pip",
+    )
+    disk["one"].update(
+        item="The holder says PIP in tiny letters.", letter='"Pip was here."'
+    )
+
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            assert "alone" in context["must_include"]
+            return dict(
+                arrival="You see your brother outside.", talk="Your brother is here."
+            )
+
+    visitor(Reader(), disk)
+    page = disk["one"]
+    assert "2026" in page["opening"] and "alone" in page["opening"]
+    assert all("brother" not in page[k] for k in ("talk", "opening"))
+    assert "pip" not in page["item"].lower()
+    book = Book(disk, 7)
+    book.opening()
+    assert "pip" not in json.dumps(book.hints).lower()
+    book.relationship()
+    rules = {r["id"]: r for r in book.rules}
+    assert "pip" not in rules["read_note"]["success"].lower()
+    assert "TELL PIP ABOUT COMPASS" in rules["met"]["success"]
+
+
+def test_icebreaker_preserves_the_parser_hook_and_the_two_speakers():
+    disk = story()
+    disk["plan"].update(lead="Pip", turn="Spoiler", brief="Spoiler")
+
+    class Reader:
+        note = "I brought a compass. I'm still lost."
+
+        def write(self, name, context, task, fields, **options):
+            assert "Spoiler" not in json.dumps(context) + task
+            return dict(
+                message=self.note, reply="I walked in circles.", guess="You're smiling."
+            )
+
+    reader = Reader()
+    icebreaker(reader, disk)
+    assert disk["one"]["letter"] == '"' + reader.note + '"'
+    assert disk["one"]["ask"] == 'Nora says, "You\'re smiling."'
+    assert disk["two"]["wonder"] == 'Pip says, "I walked in circles."'
+    expected = json.dumps(disk)
+    for reader.note in ("I bought a map.", "Remember our compass?"):
+        icebreaker(reader, disk)
+        assert json.dumps(disk) == expected
 
 
 def test_revised_witness_cannot_change_speakers_or_use_an_absent_topic():

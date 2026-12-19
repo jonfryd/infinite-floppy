@@ -1,5 +1,7 @@
 """Write the optional exchange independently from the events it must not reveal."""
 
+import re
+
 from .editing import spoken, line, says
 from .outline import FINALS
 
@@ -75,3 +77,46 @@ def echoes(writer, disk):
         e[k]["callback"] = (
             f"You remember {lead}'s words at the moment you chose. " + words
         )
+
+
+def icebreaker(writer, disk):
+    """Let the two speakers react to the same small detail, before the news breaks."""
+    a, o, x, y = (disk[k] for k in ("plan", "props", "one", "two"))
+    lead, ally, topic = a["lead"], a["friend"], o["secret"]
+    message = {
+        "genre": a["genre"],
+        "reader": a["you"],
+        "tonight": x["opening"],
+        "witness": x["ally"],
+        "writer": y["entrance"],
+    }
+    take = writer.write(
+        "icebreaker",
+        message,
+        f"""Write a small story, just three very short lines of dialogue in a realistic romantic comedy. Two adults on a first date.
+{lead} has left a short message for the reader, before either has arrived. They're nervous, trying to make a good impression. It's a note to make someone smile. It MUST include the ordinary word '{topic}'. Work it in literally and simply. Not a grand romantic gesture, not a punchline. One small, convincing personal detail. Nothing dramatic, surreal, tragic or scary. Absolutely no jokes comparing people with objects, no metaphors, no invented properties of things. They are strangers: no past dates, no touching, no love declarations.
+Then write two separate short replies, as if to different questions.
+One is also {lead}, speaking directly to the reader about that same detail. Give us one more small thing that happened with that {topic}. Keep it grounded. Don't explain the joke.
+The other is a different person, {ally}, who is shown just the original message by the reader. {ally} is delighted for the reader and can tell the writer {lead} has a crush on them. Give them one real sounding, short, teasing reaction. Address the reader as you. Keep it about the reader's reaction, nothing more. No new facts.
+Spoken lines only. Under 12 words per line. Use contractions. No stage directions, quotes, greetings, names, explanations, or actions outside what one person could actually tell another. No extra people, news, errands or orders.""",
+        {
+            "message": f"From {lead}, first person. Include '{topic}' exactly. Short enough to scribble on a matchbook.",
+            "reply": f"Also {lead}, first person. One revealing detail. Ten words.",
+            "guess": f"{ally} to you. You're grinning. A quick reaction, just five or six words. Start with You.",
+        },
+        temperature=0.68,
+    )
+    note, reply, guess = (spoken(take[k]) for k in ("message", "reply", "guess"))
+    # This noun is a real parser topic. Keep the existing exchange intact
+    # when the new one would lose the hook or imply a relationship.
+    if not re.search(r"\b" + re.escape(topic) + r"\b", note, re.I):
+        return
+    if not all(0 < len(s) <= 144 for s in (note, reply, guess)) or re.search(
+        r"\b(?:we|us|our|love|again|anniversary|remember|miss you)\b",
+        note + " " + reply,
+        re.I,
+    ):
+        return
+    x["letter"] = line(note)
+    y["wonder"] = says(lead, reply)
+    x["ask"] = says(ally, guess)

@@ -3,6 +3,7 @@
 import re
 
 from .editing import says
+from .outline import surprise_visitor
 from .naming import both_requested, identity, people
 
 
@@ -98,7 +99,7 @@ At {places["square"]} you can visit {friend} any time. You find the portable {it
 
 def visitor(writer, disk):
     a, o, x = (disk[k] for k in ("plan", "props", "one"))
-    if a["focus"] != "reunion":
+    if not surprise_visitor(a):
         return
     lead, ally, item, keeper = a["lead"], a["friend"], o["item"], o["keeper"]
     brief = a["brief"].lower()
@@ -114,6 +115,8 @@ def visitor(writer, disk):
     )
     when = " ".join(w for w in (season, year.group() if year else "") if w)
     required = [w for w in (word, screen, when) if w]
+    if "home alone" in brief:
+        required.append("alone")
     context = {
         "location": a["world"],
         "starting_situation": a["occasion"],
@@ -123,6 +126,8 @@ def visitor(writer, disk):
         "must_include": required,
     }
     incident = "An airport mix-up leaves you home alone." if word else a["occasion"]
+    if a["focus"] == "investigation":
+        incident += " You're home alone. You think someone is trying to get in."
     incident += (
         " The doorbell camera shows someone sneaking up the driveway." if screen else ""
     )
@@ -157,23 +162,40 @@ def visitor(writer, disk):
             before = before.replace(year.group(), when, 1)
         else:
             before = when + ". " + before
-    if all(w.lower() in before.lower() for w in required) and not re.search(
-        r"\b" + re.escape(lead) + r"\b", before, re.I
-    ):
+    if all(w.lower() in before.lower() for w in required) and not spoiled(before):
         x["opening"] = before
     elif word and screen and when:
         # Keep the actual premise if an edit has jumped past the inciting incident.
         x["opening"] = (
             f"{when}. A mix-up at the airport has left you home alone. On the doorbell camera you see a figure approaching."
         )
+    elif a["focus"] == "investigation":
+        x["opening"] = (
+            f"{when}. " if when else ""
+        ) + "You're home alone. Someone outside is trying the door."
     x["talk"] = says(
         ally,
         takes["talk"]
         if not spoiled(takes["talk"])
         else "Did you see who was outside? I couldn't make out a face.",
     )
-    for key in ("gate", "after", "ally", "request", "opened", "ask", "talk"):
-        x[key] = re.sub(r"\b" + re.escape(lead) + r"\b", "the visitor", x[key])
+    # A name can also escape via the inventory or an examination.
+    for key in (
+        "gate",
+        "after",
+        "ally",
+        "request",
+        "opened",
+        "ask",
+        "talk",
+        "letter",
+        "find",
+        "item",
+        "take",
+    ):
+        x[key] = re.sub(
+            r"\b" + re.escape(lead) + r"\b", "the visitor", x[key], flags=re.I
+        )
 
 
 def introduce(writer, plan, actor, line):

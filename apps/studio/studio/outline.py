@@ -146,6 +146,13 @@ FOCUS = {
 PHYSICAL = ("repair", "build")
 
 
+def surprise_visitor(plan):
+    """Some mysteries start with an unknown visitor, even outside a reunion."""
+    return plan["focus"] == "reunion" or (
+        plan["focus"] == "investigation" and "home alone" in plan["brief"].lower()
+    )
+
+
 def makes_alarm(plan):
     return plan["entry"] == "build" and "alarm" in plan["brief"].lower()
 

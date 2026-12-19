@@ -3,11 +3,11 @@
 from .continuity import STAKES, guard_gate
 from .finish import tighten, label_choices
 from .editing import prologue, encounter, revelation, fair_clue, says, line
-from .outline import FINALS, PHYSICAL, DEVICES
+from .outline import FINALS, PHYSICAL, DEVICES, surprise_visitor
 from .stories import plan_disk
 from .visuals import paint_list
 from .voices import discovery, rehearse
-from .personal import personal
+from .personal import personal, icebreaker
 from .staging import stage_business, visitor, introduce
 
 VOICE = "Spoken words only. No narration, quotes or speaker label. 12-18 words."
@@ -294,7 +294,7 @@ def write_scenes(writer, disk):
             preview={"place": o["places"]["arrival"], "line": disk["one"]["opening"]}
         )
 
-    if a["focus"] != "reunion":
+    if not surprise_visitor(a):
         preview()
     paint_list(writer, disk)
     report(stage="Writing a private memory", progress=59)
@@ -302,10 +302,12 @@ def write_scenes(writer, disk):
     report(stage="Checking the cast and props", progress=61)
     stage_business(writer, disk)
     discovery(writer, disk)
-    if a["focus"] == "reunion":
+    if surprise_visitor(a):
         visitor(writer, disk)
         preview()
     disk["one"]["ally"] = introduce(writer, a, "friend", disk["one"]["ally"])
     disk["two"]["entrance"] = introduce(writer, a, "lead", disk["two"]["entrance"])
     guard_gate(a, o, disk["one"])
+    if a["focus"] == "first date":
+        icebreaker(writer, disk)
     return disk
