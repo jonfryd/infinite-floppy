@@ -249,6 +249,8 @@ def test_cancel_stops_real_worker_and_child(tmp_path, monkeypatch):
                 **kw,
             )
 
+        # No GPU is involved. Keep this fake worker out of a running Studio's lock.
+        monkeypatch.setattr(jobs, "CACHE", tmp_path)
         monkeypatch.setattr(jobs.asyncio, "create_subprocess_exec", launch)
         studio = Studio(tmp_path, meter=Meter)
         job = studio.submit("a train", 9)

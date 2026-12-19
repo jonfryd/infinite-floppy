@@ -1,216 +1,226 @@
 {
   "plan": {
-    "brief": "A tender, funny first date between adults at a fading amusement pier on the final night of summer. Take photos together. Your date has landed a dream job abroad and hasn't found a way to tell you. Give us playful banter, a shared joke and a chance at a first kiss. Let the final choice define the relationship without asking anyone to give up that job.",
+    "brief": "A tender, funny first date between adults at a fading amusement pier on the final night of summer. Compete to take the worst holiday photo together. Your date just got a dream job abroad and hasn't worked out how to tell you. Let the joke lead to a possible first kiss. Will there be a second date? Nobody should have to give up that job.",
     "focus": "first date",
-    "you": "A twenty-four-year-old artist with paint-stained cuffs and hope.",
-    "lead": "Vera",
-    "leadRole": "Your date, twenty-six, bright eyes, messy auburn hair, craving global architectural recognition.",
-    "friend": "Gus",
-    "friendRole": "The pier owner, sixty, wearing a faded navy grease-stained jumpsuit and salt-crusted cap.",
-    "world": "Solstice Pier, seaside boardwalk, August 31st, 2024, 9:00 PM. Warm, humid, smelling of fried dough.",
-    "opening": "The ferris wheel stops mid-rotation with a metallic groan. You stand alone by the shuttered ticket booth, clutching a single wilted carnation. The summer season ends in ten minutes.",
-    "spark": "At Salted Boardwalk, you read Vera's text: 'Don't look at the horizon, just look at me.' You mistake her sudden intensity for romantic passion rather than impending departure.",
-    "scene": "Vera bumps your shoulder, her laughter lost to the crashing waves. She holds up a disposable camera, framing your face against the neon lights. 'Stop looking so serious,' she says, clicking the shutter. 'You'll scare the seagulls away.' She leans in, smelling of vanilla.",
-    "turn": "Vera entrusts you with the brass key. Gus recognizes it as a specialized architectural model key, revealing her text meant she was focusing on her immediate, fleeting reality.",
-    "title": "Solstice Pier End",
+    "you": "You are twenty-six, tired of safe choices and hungry for spontaneous joy.",
+    "lead": "Pip",
+    "leadRole": "Pip, graphic designer, twenty-eight, wearing a mustard cardigan, curly dark hair, wants to travel the world.",
+    "friend": "Nora",
+    "friendRole": "Nora, thirty-two, Pip's sister, horse trainer in white breeches and boots, holds a carrot.",
+    "world": "Gull's Rest Pier, wooden boardwalks groaning under salt air, August 31st, 8:15 PM, humid twilight.",
+    "opening": "You stand alone at the pier's rusted gate. The ticket booth is dark. A seagull drops a fish bone on your shoe. You check your watch. You are early. Panic rises. Is this a bad sign? You step onto the rotting wood anyway.",
+    "spark": "The envelope contains a compass sketch. It hints at the carousel sign without revealing the location, showing his shy, scared nature through this tiny personal reference.",
+    "scene": "Pip holds up his phone, selfie mode on, face contorted into a grotesque grimace. \"Give me your worst holiday face,\" he commands, eyes bright with mischief. You scrunch your nose, sticking out your tongue until it hurts. \"Perfect,\" he laughs, clicking the shutter, the flash blinding you both for a second.",
+    "turn": "Pip has accepted a graphic design position in Reykjavik, leaving tomorrow to pursue his dream of traveling the world.",
+    "token": "usb drive",
+    "sign": "REYKJAVIK_09",
+    "occasion": "You, a twenty-six-year-old seeking spontaneous joy, meet Pip for a first date on August 31st, 2024.",
+    "title": "The Worst Selfie",
     "label": "Aug 31",
-    "genre": "Modern Romance",
+    "genre": "Romantic Comedy",
     "music": "swing",
-    "entry": "repair",
+    "entry": "give",
     "meeting": "join",
     "device": "photo booth",
-    "trial": "combination",
-    "cover": "A twenty-six-year-old woman with messy auburn hair stands against a glowing Ferris wheel on a wooden pier.",
-    "direction": "It is your very first date. Nobody owes anyone anything. Chemistry, wit, an awkward discovery. The choice is the future of this connection, not anyone's career. You might agree to a second date, to friendship, or to treasure just this evening.",
-    "map": "quays",
-    "sequence": "Draw the curtain then press the shutter. Keep out the glare before taking a picture. The strip of photos points to the next place.",
-    "task": "Find the screwdriver at Grease Workshop, then use the screwdriver on the side gate. This bypasses the locked entrance to reach the private boardwalk of Tidal Pier.",
-    "activity": "Alone together at Tidal Pier, you share a disposable camera. You laugh while trying to capture the neon lights, capturing candid, blurry shots of each other's genuine smiles.",
-    "reason": "At Velvet Booth, you draw the curtain then press the shutter. Keeping out the glare reveals a hidden symbol on the photo strip pointing toward the Shadow Locker.",
-    "testReason": "At Shadow Locker, the metal box has a combination problem. You use your artist's precision to manipulate the tumblers, successfully opening the locker to find her itinerary.",
-    "memory": "The photo elsewhere depicts airplane, seagull, carnation. An airplane recalls the day Vera received her acceptance letter, a moment of triumph she has been hiding from you.",
+    "trial": "symbols",
+    "cover": "Curly-haired man in mustard cardigan stands before groaning wooden pier under humid purple twilight sky.",
+    "direction": "It is your very first date. Nobody owes anyone anything. Chemistry, wit, a joke you invent together, an awkward discovery. Let one ending include an actual kiss, a happy surprise for you both. The choice is the future of this connection. Let both people keep their own aspirations. You might agree to a second date, to friendship, or to treasure just this evening.",
+    "map": "terraces",
+    "sequence": "Draw the curtain then press the shutter. Keep out the glare before taking a picture. There's an extra photo on the strip. Who was in here before you? The background gives away where they went.",
+    "task": "Find the coin at Rust Shed. Giving it to Milo opens the path to Pip because he owes Milo a favor for past design work.",
+    "activity": "You ride the carousel together. The shared motion creates intimacy, allowing you to compete for the worst holiday photo while enjoying the fading summer twilight.",
+    "reason": "You need the booth for the joke. The extra photo shows two people leaving toward Reykjavik. The legend confirms his departure, clarifying the background context.",
+    "testReason": "The locker symbols match carousel horses. Solving it without tools opens the path to the letter, revealing his job acceptance and planned departure tomorrow.",
+    "memory": "The photo depicts a whale. It recalls Pip's childhood trip where he feared the deep, explaining his current desire to travel and conquer new horizons.",
     "first": {
-      "command": "Plan flights",
-      "price": "You chase her across oceans but lose your creative peace."
+      "command": "Plan reunion",
+      "price": "You let the last ride of the night end without sharing a kiss, trading immediate intimacy for a future promise."
     },
     "second": {
-      "command": "Savor tonight",
-      "price": "You cherish the memory but live in total isolation."
+      "command": "Seal deal",
+      "price": "You lean in for a quick kiss on the cheek, choosing to let the moment pass rather than risking an awkward goodbye."
     },
     "third": {
-      "command": "Build together",
-      "price": "You achieve professional greatness but lose your romantic spark."
+      "command": "Swap emails",
+      "price": "You hand over your phone to exchange contacts, deciding to prioritize a lasting friendship over romantic uncertainty."
     },
-    "shared": "An auburn-haired woman brushes salt from a paint-stained sleeve under glowing pink neon lights.",
-    "palette": "Neon, salt, sugar, twilight"
+    "shared": "Man in mustard cardigan and woman in white breeches sway together on creaking carousel horse under flickering lights.",
+    "palette": "Salt air humid twilight wood"
   },
   "props": {
     "places": {
-      "arrival": "Salted Boardwalk",
-      "square": "Neon Quays",
-      "supply": "Grease Workshop",
-      "gate": "Iron Latch",
-      "meeting": "Tidal Pier",
-      "memory": "Sugar Stall",
-      "stage": "Velvet Booth",
-      "trial": "Shadow Locker",
-      "finale": "Starry Edge"
+      "arrival": "Salt Wharf",
+      "square": "Pier Plaza",
+      "supply": "Rust Shed",
+      "gate": "Iron Gate",
+      "meeting": "Carousel",
+      "memory": "Memory Lane",
+      "stage": "Flash Booth",
+      "trial": "Locker Row",
+      "finale": "Ocean Edge"
     },
-    "letter": "text message",
-    "secret": "tokyo",
-    "item": "screwdriver",
-    "keeper": "side gate",
+    "letter": "envelope",
+    "secret": "compass",
+    "item": "coin",
+    "keeper": "Milo",
     "souvenir": "photo",
     "topics": {
-      "true": "airplane",
-      "other": "seagull",
-      "last": "carnation"
+      "true": "whale",
+      "other": "parrot",
+      "last": "cactus"
     },
-    "match": "flight",
-    "token": "brass key",
-    "proof": "drawing",
-    "test": "metal box",
-    "decision": "itinerary",
+    "match": "The whale has a scar on its flipper, matching the tattoo on Pip's wrist.",
+    "token": "usb drive",
+    "proof": "legend",
+    "test": "lockers",
+    "marks": {
+      "a": "compass",
+      "b": "wave",
+      "c": "bird"
+    },
+    "decision": "letter",
     "firstVerb": "draw",
     "instrument": "curtain",
     "secondVerb": "press",
     "signal": "shutter"
   },
   "trial": {
-    "clue": "Three digits. Start with the number of dots. Add 4 for the second digit. Subtract 3 from that for the last.",
-    "stamp": "A cluster of little dots.  *  *  *",
-    "instruction": "SET METAL BOX TO the three digits in order.",
-    "wrong": "Leave each digit in place as you work out the next.",
-    "answer": "374"
+    "clue": "Three emblems, wave, bird, compass. Compass and wave never touch.",
+    "stamp": "Two emblems joined by a tiny arrow. Wave comes before bird.",
+    "instruction": "CHOOSE the last emblem.",
+    "wrong": "Compass and wave go at opposite ends. Which comes after bird?",
+    "answer": "compass"
   },
   "one": {
-    "opening": "Your first date with Vera. The ferris wheel groans to a halt. You stand by the shuttered booth, clutching a wilted carnation, waiting for a ghost.",
-    "letter": "\"Tokyo feels so far away right now. Just focus on this small, heavy brass key. See you.\"",
-    "ally": "Gus, the pier owner, aggressively scrubs a grease stain from a metal counter.",
-    "talk": "Gus says, \"She has a sharp eye for the tiny things most people simply walk right past, kid.\"",
-    "ask": "Gus says, \"Tokyo? Sounds like a fancy place for a girl who hates long flights.\"",
-    "friendMemory": "Gus says, \"She once tried to redesign my entire snack shack with nothing but a napkin.\"",
-    "find": "A heavy screwdriver rests inside a dented metal toolbox.",
-    "item": "The screwdriver has a rubber grip worn smooth by years of use.",
-    "take": "You slide the heavy screwdriver into your back pocket.",
-    "gate": "A rusted side gate blocks the path to the private Tidal Pier.",
-    "request": "The side gate hinge is jammed tight. A quick turn with the screwdriver might loosen the bolt.",
-    "opened": "You tighten the loose bolt with the screwdriver, and the metal gate swings open without a sound.",
-    "after": "The salt air rushes past as you step onto the quiet boardwalk."
+    "ally": "Nora, a horse trainer in white breeches, polishes her boot laces.",
+    "talk": "Nora says, \"Pip sketches coastlines he hasn't visited yet. He looks restless tonight.\"",
+    "ask": "Nora says, \"Compasses are just metal needles. Trust your gut instead of the gear.\"",
+    "friendMemory": "Nora says, \"He packed a bag for Peru but forgot his toothbrush again.\"",
+    "find": "A tarnished silver coin sits alone on the peeling workbench.",
+    "item": "The coin bears a tiny engraving of a carousel horse.",
+    "take": "You scoop the heavy silver coin into your palm.",
+    "gate": "Milo leans against the rusted gate, blocking the path to the carousel.",
+    "request": "Milo says, \"Bring me the coin and I'll let you through.\"",
+    "opened": "You hand the coin over. Milo nods and steps aside.",
+    "after": "The iron gate swings open, revealing the quiet carousel.",
+    "opening": "You clutch a dandelion for Pip's first date. Gull's Rest Pier is empty. A single rubber duck bobs near the railing.",
+    "letter": "\"I watched the compass spin, waiting for true north to feel real.\""
   },
   "two": {
-    "entrance": "Vera, my date, wears a yellow sundress and holds a disposable camera.",
-    "invitation": "Vera says, \"Stop looking so serious. You'll scare the seagulls away. Come take a picture.\"",
-    "activity": "You lean in, squinting through the plastic lens while Vera brushes salt from your shoulder, her auburn hair catching the neon pink light.",
-    "quip": "The seagulls are actually more intimidated by my intense brooding.",
-    "answer": "Then you should probably start smiling before the birds stage a revolt.",
-    "clue": "Vera says, \"Look at the photo. Go check the Sugar Stall. Look for the metal bird with silver wings.\"",
-    "souvenir": "The photograph rests under a sticky napkin at the Sugar Stall.",
-    "details": "The image has a glossy, slightly curled chemical scent.",
-    "other": "Vera says, \"A bird? No, that thing was much louder and much faster.\"",
-    "last": "Vera says, \"My grandmother used to grow those in her window box every spring.\"",
-    "reply": "Vera says, \"I was sitting right there when the engine roared overhead. I just stared at the sky, feeling like everything was finally about to change for me.\"",
-    "offer": "Vera extends a small, heavy brass key toward your palm.",
-    "present": "The brass key bears a tiny, etched crescent moon on its head.",
-    "carry": "Vera says, \"Hold this brass key for me? Show Gus at the booth; he knows all the local oddities.\"",
-    "wonder": "Vera says, \"Is Tokyo as bright as they say in the movies?\"",
-    "trust": "I'm worried the distance might make us feel like strangers.",
-    "confide": "You say, \"I'm worried the distance might make us feel like strangers.\"\nVera says, \"The stars look the same from every corner of the map.\"",
-    "later": "Vera leans against the railing, watching the dark waves crash.",
-    "exchange": "You lean in, squinting through the plastic lens while Vera brushes salt from your shoulder, her auburn hair catching the neon pink light.\nYou say, \"The seagulls are actually more intimidated by my intense brooding.\" Vera says, \"Then you should probably start smiling before the birds stage a revolt.\""
+    "clue": "Pip says, \"Look at the photo. Look for the one with the barnacles stuck to its flipper, right next to the parrot.\"",
+    "souvenir": "The glossy print sits crookedly in a chipped ceramic frame on the memory lane bulletin board.",
+    "details": "The photo paper feels unusually thick and slightly damp, smelling faintly of old sea salt.",
+    "other": "Pip says, \"That green bird is too loud, but you might find something deeper and older nearby.\"",
+    "last": "Pip says, \"Cacti are sharp and dry, unlike the thing that scared me when I was seven.\"",
+    "reply": "Pip says, \"I swore I'd never go back to the water after seeing that giant eye stare at me. Now I want to see if it still blinks.\"",
+    "offer": "Pip slides the small silver drive across the wooden carousel floor toward your hand.",
+    "present": "A battered silver usb drive bears the scratched white letters REYKJAVIK_09 on its metal casing.",
+    "wonder": "Pip says, \"True north is just a magnetic lie, but spinning until you're dizzy feels pretty real to me.\"",
+    "trust": "I'm terrified that choosing one path means I'm abandoning the person standing right here with me.",
+    "confide": "You say, \"I'm terrified that choosing one path means I'm abandoning the person standing right here with me.\"\nPip says, \"Some paths widen when you walk them together, so don't worry about leaving footprints behind.\"",
+    "later": "Pip leans against the carousel pole, tossing a handful of glittering confetti into the humid air.",
+    "entrance": "You recognize Pip, wearing a mustard cardigan. He tucks curly hair behind his ear, smiling nervously at the carousel.",
+    "invitation": "Pip says, \"Care for a spin? I promise the horse has good posture.\"",
+    "activity": "You mount a painted horse. It creaks. The platform groans. You sway together, shoulders brushing as the lights flicker on.",
+    "quip": "I am going to take the worst holiday photo ever taken on this pier.",
+    "answer": "Oh, you are on. Watch out for the double chin effect.",
+    "exchange": "You mount a painted horse. It creaks. The platform groans. You sway together, shoulders brushing as the lights flicker on.\nYou say, \"I am going to take the worst holiday photo ever taken on this pier.\" Pip says, \"Oh, you are on. Watch out for the double chin effect.\"",
+    "carry": "Pip says, \"Hey, please show Nora this usb drive at Pier Plaza. I need her honest opinion on these travel sketches before I leave.\""
   },
   "three": {
-    "show": "Gus says, \"That is a specialized architectural model key. She was not being poetic. She was looking at her future. That key opens a scale model of a Tokyo skyscraper. She got the job, and she was already building it.\"",
-    "order": "\"Go to the Velvet Booth. Capture the light before it escapes you.\"",
-    "stage": "Velvet Booth, heavy red curtain, silver shutter, charcoal drawing.",
-    "proof": "A small charcoal arrow points toward the Shadow Locker on the sketch.",
-    "instrument": "The velvet curtain blocks the stinging salt spray and neon glare.",
-    "signal": "The shutter lens remains clouded by thick, greasy seaside condensation.",
-    "first": "The heavy velvet muffles the crashing waves and distant carnival music.",
-    "second": "The developed photo strip reveals a tiny, etched crescent moon pointing toward the rusted Shadow Locker near the pier's end.",
-    "after": "The Shadow Locker sits silent under a single flickering bulb.",
-    "instruction": "The cold metal surface feels pitted and rough against your palms.",
-    "solved": "The heavy latch clicks open toward the path to Starry Edge."
+    "stage": "The red velvet curtain hangs beside the chrome shutter and the faded legend.",
+    "instrument": "The heavy velvet blocks the harsh flash from blinding you while you pose.",
+    "signal": "You draw the curtain first to shield your eyes from the sudden bright burst.",
+    "first": "The velvet smells of stale popcorn and damp wood as you pull it shut.",
+    "second": "The photo strip ejects with a final image showing a locker number painted on the wall behind the subjects.",
+    "after": "The booth door swings open to reveal the dim corridor leading toward the metal lockers.",
+    "instruction": "You run your fingers along the cold dented metal surface of the nearest locker door.",
+    "solved": "The locker door swings inward to reveal a clear path toward the ocean edge.",
+    "proof": "Keep out the glare before taking a picture.",
+    "show": "Nora says, \"Pip accepted a job in Reykjavik. The sign marks his departure. He watched the compass spin, waiting for true north to feel real, so he finally found it and left tomorrow.\"",
+    "topic": "reykjavik",
+    "ask": "You say, \"Nora mentioned Reykjavik. Are you leaving tomorrow?\" Pip says, \"I wanted to tell you over coffee, not on a creaking horse. The timing felt cruel.\"",
+    "order": "\"Go to the booth and find the hidden photo strip.\""
   },
   "endings": {
-    "arrival": "The Starry Edge itinerary dictates the trajectory of your shared summer.",
-    "dilemma": "Plan flights, Savor tonight, or Build together. Decide before the pier lights dim at midnight, as the summer season ends and your paths diverge forever.",
+    "arrival": "You find a folded napkin tucked inside the carousel's brass railing.",
+    "dilemma": "I leave for Reykjavik tomorrow morning. Meet me at the pier gate before midnight?",
     "first": {
-      "title": "Digital Miles Between Us",
-      "action": "You open a flight booking app on your phone and search for direct routes to Tokyo.",
-      "epilogue": "Six months later, you stare at a pixelated screen in your darkened studio. Vera's face freezes during a laggy video call, her laughter sounding tinny and distant. You reach out to touch the glass, but only feel the cold glare of the monitor. The smell of turpentine fills the room, but the scent of her jasmine perfume is gone. A single blue notification light blinks.",
-      "callback": "Vera says, \"The stars look the same, but I miss your eyes in person.\"",
-      "visual": "A person stares at a glowing computer screen in a dark room filled with paint cans."
+      "title": "Widening Paths",
+      "action": "You step off the carousel and walk toward the pier gate with Pip.",
+      "epilogue": "The wind bites through your cardigan as you stand by the rusted gates. Pip holds two cold cans of soda, offering one with a shy smile. You drink in silence, watching the last ferry lights fade on the horizon. The air feels lighter, charged with possibility rather than finality. You both turn away from the water, walking back toward town together.",
+      "callback": "Pip says, \"Some paths widen when we walk them side by side.\"",
+      "visual": "Man in mustard cardigan offers soda can near rusted gate, two figures walk away from dark water under twilight."
     },
     "second": {
-      "title": "A Golden Ghost",
-      "action": "You lean in and press your lips to hers, ignoring the heavy weight in your chest.",
-      "epilogue": "The morning sun hits an empty coffee mug on your workbench. You remember the way her auburn hair felt against your cheek, a perfect, sharp memory frozen in amber. The silence in your apartment is heavy and absolute. You pick up a brush, but the canvas remains stark and white. A single dried flower from her hair sits on the windowsill.",
-      "callback": "Vera says, \"I wish we could have stayed in this moment forever.\"",
-      "visual": "A single dried flower sits on a wooden windowsill beside an empty ceramic coffee mug."
+      "title": "Brief Spark",
+      "action": "You lean in and press a quick kiss to Pip's cheek.",
+      "epilogue": "Pip's eyes widen slightly, then crinkle into a grin as he nods toward the exit. You walk to your cars in comfortable silence, the humidity clinging to your skin. He drives off toward the airport; you head home, the taste of salt and soda lingering. A warm, bittersweet fullness settles in your chest, bright and finite.",
+      "callback": "Pip says, \"Footprints stay behind, but the view remains clear.\"",
+      "visual": "Man in mustard cardigan smiles near car, woman walks away under humid twilight, salt air and distant lights visible."
     },
     "third": {
-      "title": "The Blueprint Bond",
-      "action": "You grab a napkin and sketch out a rough layout for a collaborative mural project.",
-      "epilogue": "You stand in a glass-walled office overlooking a sprawling skyline, reviewing structural blueprints with her. Your hands brush while pointing at a load-bearing wall, but there is no lingering heat. You speak in terms of scale, light, and function. The professional respect is immense, yet your heart feels like an empty gallery. A heavy set of steel drafting tools rests between you.",
-      "callback": "Vera says, \"We built something incredible, even if it isn't what we imagined.\"",
-      "visual": "Two adults lean over blue architectural blueprints in a glass office overlooking a bright skyline."
+      "title": "Digital Thread",
+      "action": "You hand your phone to Pip to exchange email addresses.",
+      "epilogue": "Pip types his address with practiced ease, handing the device back with a wink. You watch him walk away toward the main road, shoulders relaxed. Your phone buzzes an hour later with a photo of a weird Icelandic street sign. You laugh aloud in your empty kitchen, feeling connected across the vast, cold ocean.",
+      "callback": "Pip says, \"We don't need to be close to stay near.\"",
+      "visual": "Man in mustard cardigan types on device near road, shoulders relaxed, humid twilight fading into distant streetlights."
     }
   },
   "rooms": {
     "arrival": {
-      "feature": "Plank",
-      "texture": "A splintered plank feels rough against your palms.",
-      "detail": "Deep grooves in the wood hold dried salt crystals and a single, crushed blue candy wrapper from last summer.",
-      "visual": "Wooden planks stretch toward a distant glowing pier under a humid purple August twilight sky."
+      "feature": "bollard",
+      "texture": "The bollard sweats with condensation that tastes faintly of diesel fuel and old rope.",
+      "detail": "A single rusted padlock hangs from the chain, its keyhole filled with hardened blue chewing gum.",
+      "visual": "Wide salt wharf with rusted bollard, wet wooden planks reflecting humid purple twilight and distant ferry lights."
     },
     "square": {
-      "feature": "Lamp",
-      "texture": "The street lamp hums with a low, rhythmic vibration.",
-      "detail": "A thick layer of soot covers the glass, obscuring a small sticker of a smiling sun near the base.",
-      "visual": "A sixty-year-old man in a navy grease-stained jumpsuit stands by flickering pink neon lights."
+      "feature": "kiosk",
+      "texture": "The kiosk roof drips warm tar onto the peeling red paint of the ticket window.",
+      "detail": "A faded poster for a 1998 talent show remains taped inside, showing a boy with braces holding a trophy.",
+      "visual": "Woman in white breeches and boots holds carrot near kiosk on Pier Plaza under humid twilight lighting."
     },
     "supply": {
-      "feature": "Counter",
-      "texture": "The grease-slicked counter smells heavily of old vegetable oil.",
-      "detail": "A permanent ring of dark residue marks where a heavy metal canister sits every single night.",
-      "visual": "A rusted screwdriver rests on a greasy metal workbench inside a dim seaside workshop."
+      "feature": "pump",
+      "texture": "The pump handle is wrapped in frayed electrical tape that smells like burnt rubber and oil.",
+      "detail": "Scratched into the metal base are the initials 'J.M.' followed by a small, perfect drawing of a crab.",
+      "visual": "Close-up copper coin on wooden table at Rust Shed, background shows oil pump and humid shadowed air."
     },
     "gate": {
-      "feature": "Post",
-      "texture": "The wooden post is coated in thick, peeling paint.",
-      "detail": "A small, carved bird sits near the top, its beak worn smooth by years of passing hands.",
-      "visual": "A heavy iron gate stands partially open beside a weathered wooden post on the boardwalk."
+      "feature": "hinge",
+      "texture": "The hinge groans with a high-pitched whine every time the salt wind shifts direction.",
+      "detail": "A dried blackberry stain sits on the rusted bolt, preserved perfectly by the dry coastal air.",
+      "visual": "Low angle view of Iron Gate hinge, woman in white breeches stands surrounded by rusted metal and twilight."
     },
     "meeting": {
-      "feature": "Bench",
-      "texture": "The iron bench feels cold despite the humid air.",
-      "detail": "One slat is slightly higher than the others, causing anyone sitting there to tilt toward the ocean.",
-      "visual": "A twenty-six-year-old woman with bright eyes and messy auburn hair wears a light summer dress."
+      "feature": "pole",
+      "texture": "The pole vibrates with a low hum that you can feel in your teeth.",
+      "detail": "Someone has carved a tiny, lopsided smiley face into the brass plate near the electrical box.",
+      "visual": "Twenty-eight-year-old man with curly dark hair and mustard cardigan faces camera at Carousel under flickering lights."
     },
     "memory": {
-      "feature": "Sign",
-      "texture": "The wooden sign wobbles in the warm evening breeze.",
-      "detail": "A faded red letter 'S' hangs by a single rusted screw, fluttering against the dark background.",
-      "visual": "A glossy photograph rests on a wooden counter near a jar of colorful sugar candies."
+      "feature": "mirror",
+      "texture": "The mirror reflects your face with a greenish tint that makes you look older than you are.",
+      "detail": "A faint lipstick mark from decades ago still clings to the corner, defying all attempts to clean it.",
+      "visual": "Interior Memory Lane with tall mirror reflecting photo booth interior, humid air and wooden paneling visible."
     },
     "stage": {
-      "feature": "Curtain",
-      "texture": "The velvet curtain hangs heavy with the scent of dust.",
-      "detail": "A jagged tear at the bottom hem reveals a bright yellow lining hidden underneath the red fabric.",
-      "visual": "A small velvet-curtained photo booth sits under a buzzing pink neon sign on the pier."
+      "feature": "shutter",
+      "texture": "The shutter sticks halfway down, revealing a sliver of darkness behind the peeling star mural.",
+      "detail": "A single strand of synthetic wig hair is tangled in the hinge mechanism, yellowed with age.",
+      "visual": "Side view of vintage photo booth shutter at Flash Booth, surrounded by peeling paint and humid evening shadows."
     },
     "trial": {
-      "feature": "Lens",
-      "texture": "The photo booth lens is smudged with oily fingerprints.",
-      "detail": "A tiny scratch across the glass creates a permanent streak of light in every captured image.",
-      "visual": "A metal locker catches bright pink light against the deep shadows of a seaside alleyway."
+      "feature": "lock",
+      "texture": "The lock combination dial spins freely without clicking, offering no resistance to your fingers.",
+      "detail": "Inside the open locker, a single left shoe sits on the bottom shelf, covered in gray dust.",
+      "visual": "Brightly lit metal lockers in Locker Row, harsh artificial light cutting through humid twilight on worn surfaces."
     },
     "finale": {
-      "feature": "Railing",
-      "texture": "The metal railing is sticky with spilled soda.",
-      "detail": "Two sets of initials share a crooked heart, but one set has been scratched out recently.",
-      "visual": "Two adults stand by a wooden railing looking out at the dark, shimmering ocean waves."
+      "feature": "buoy",
+      "texture": "The buoy bobs violently against the chain, sending sprays of cold seawater onto your shoes.",
+      "detail": "The number '7' is painted over a '3', but the original digit shows through the peeling white paint.",
+      "visual": "Two adults stand by Ocean Edge buoy, backs to viewer, looking at dark water under humid purple twilight."
     }
   }
 }

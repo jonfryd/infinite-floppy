@@ -19,7 +19,7 @@ DEVICES = {
         "curtain",
         "press",
         "shutter",
-        "Keep out the glare before taking a picture. The strip of photos points to the next place.",
+        "Keep out the glare before taking a picture. There's an extra photo on the strip. Who was in here before you? The background gives away where they went.",
     ),
     "projection room": (
         "thread",
@@ -61,7 +61,7 @@ DEVICES = {
         "footage",
         "press",
         "play button",
-        "Scroll the recording back before playing it. The video reveals who left something behind.",
+        "Scroll the recording back before playing it. The video reveals what the lead did just BEFORE meeting you. You already know who arrived.",
     ),
     "power cut": (
         "unplug",
@@ -134,7 +134,7 @@ ENCOUNTERS = {
 # These describe relationship dynamics and plausible *kinds* of obstacles.
 # All locations, individuals, stakes, dialogue and outcomes come from the brief.
 FOCUS = {
-    "first date": "It is your very first date. Nobody owes anyone anything. Chemistry, wit, a joke you invent together, an awkward discovery. Let one ending include an actual kiss, a happy surprise for you both. The choice is the future of this connection. Leave both careers intact. You might agree to a second date, to friendship, or to treasure just this evening.",
+    "first date": "It is your very first date. Nobody owes anyone anything. Chemistry, wit, a joke you invent together, an awkward discovery. Let one ending include an actual kiss, a happy surprise for you both. The choice is the future of this connection. Let both people keep their own aspirations. You might agree to a second date, to friendship, or to treasure just this evening.",
     "reunion": "The unexpected visitor IS the lead. The object they give you reveals why they're here. The reunion happens halfway through the story. You still have to decide what you owe one another. The stakes are small and emotional. The secret is a thoughtful act or family ritual. Leave careers, money and property out of it. Lean into practical family comedy.",
     "oath": "The oath-breaker is the lead. Specify the exact words of one strange law and the price of breaking it. Give us people on both sides worth saving. Show an old friend's disloyalty through an object you recognize, and let us understand why they did it.",
     "investigation": "A mundane detail throws a different light on a crime or mystery. There must be a consequence to letting a secret out.",

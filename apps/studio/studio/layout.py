@@ -39,7 +39,7 @@ MAPS = {
 BACK = {"north": "south", "south": "north", "west": "east", "east": "west"}
 STEPS = {
     "meeting": "opened",
-    "stage": "revealed",
+    "stage": "answered",
     "trial": "performed",
     "finale": "solved",
 }
@@ -208,8 +208,15 @@ def rooms_for(disk):
         "arrival", "read_note", anchored(rooms["arrival"]["texture"], props["letter"])
     )
     changed("supply", "collected", rooms["supply"]["texture"])
-    changed("square", "revealed", anchored(three["order"], cast["friend"]))
+    changed("square", "revealed", one["ally"])
     changed("gate", "opened", one["after"], "open_gate")
+    changed("meeting", "answered", f"{cast['lead']} says, {three['order']}")
+    changed(
+        "meeting",
+        "revealed",
+        anchored(two["later"], cast["lead"])
+        + f"\nASK {cast['lead'].upper()} ABOUT {three['topic'].upper()}.",
+    )
     changed("meeting", "trusted", anchored(two["later"], cast["lead"]))
     changed(
         "meeting", "invited", anchored(two["present"], cast["lead"], props["token"])

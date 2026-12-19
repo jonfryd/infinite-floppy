@@ -55,14 +55,14 @@ def edit(writer, plan, props):
 # never a command, character, place, line of dialogue or ending in a disk.
 STAKES = {
     "first date": (
-        "Arrange a second date. Risk a long wait or a long journey. Both continue their careers.",
+        "Arrange a second date. Risk a long wait or a long journey. Promise no more than that.",
         "Kiss goodnight. A happy one-night memory. No second date.",
         "Choose friendship. A promise to swap jokes, photos or letters as friends. No romance.",
     ),
     "reunion": (
-        "Welcome the visitor to stay privately. Miss the call from the rest of the family.",
+        "Stay up with the visitor privately. Miss the call from the rest of the family.",
         "Bring in the rest of the family now. Lose the chance to talk one on one.",
-        "Set a boundary, help the visitor in another way and plan to talk later.",
+        "End the evening early but make a plan to talk later. Miss tonight together.",
     ),
     "oath": (
         "Apply the law even though someone you love is caught in it.",
@@ -108,7 +108,7 @@ def choices(writer, plan, props):
     final = writer.write(
         "decision",
         context,
-        f"""What could you do at {props["places"]["finale"]} right now? Three EQUALLY compelling and mutually exclusive directions for the main relationship. Follow the exact brief.
+        f"""You have ALREADY met {plan["lead"]} and heard the full story. The issue now is what you do about that. Don't suggest opening or closing a door or investigating any further. What could you do at {props["places"]["finale"]} right now? Three EQUALLY compelling and mutually exclusive directions for the main relationship. Follow the exact brief.
 Imagine tomorrow morning. What did your choice change? Write what you're committing to. Example 'Catch the train' costs 'You go home for your sister’s wedding. Someone else gets the part.' Invent your own. Let the cost be some small thing happening now. Never predict the whole future or talk about abstract pain or loss. Concrete and unambiguous. Something you can actually DO in this moment. The cost cannot be money unless the premise is about money. Choose plain words for your actions, for example "Book a ticket", "Call Dad", "Take the blame". Never use abstract actions like preserve, delay or forge. Different commands starting with different verbs.""",
         {k: action(goal) for k, goal in zip(FINALS, paths, strict=True)},
         check=check,

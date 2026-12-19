@@ -80,25 +80,29 @@ def prompts_for(name, description, draft):
     setting = plan["palette"]
     foreground = ""
     if name in ("shared", "meeting", "cover", "square"):
-        role = plan["friendRole" if name == "square" else "leadRole"]
+        role = {"meeting": plan["leadRole"], "square": plan["friendRole"]}.get(name, "")
         if re.search(r"\borc(?:ish|s)?\b", description + " " + role, re.I):
-            foreground = (
-                "Green-skinned orc warrior with prominent lower tusks, pointed ears, "
-            )
+            foreground = "Orc with green skin, short lower tusks, pointed ears, "
         elif re.search(r"\b(elves|elf|elven|elvish)\b", description + " " + role, re.I):
             foreground = "An elf with long pointed ears, "
     if name in ("meeting", "square"):
-        foreground = "Close-up of one face, waist up in the foreground. " + foreground
+        foreground = "Detailed face, lit eyes, waist up, " + foreground
         background = draft["rooms"]["arrival"]["visual"]
-        setting += ", far behind the person " + " ".join(background.split()[:9])
+        setting += ", far behind the person " + " ".join(background.split()[:6])
     if name == "shared":
-        foreground = "Two adults together in the foreground, " + foreground
+        foreground = "Two people together at eye level, " + foreground
     if "christmas" in plan["brief"].lower():
         setting = "Christmas lights, winter snow, " + setting
-    subject = foreground + description
-    style = (
-        "intricate pixel art, vibrant amber glow, deep indigo shadows, cinematic light"
-    )
+    subject = foreground + " ".join(description.split()[:26])
+    setting = " ".join(setting.split()[:13])
+    style = "pixel art, amber glow, indigo shadows"
+    if name == "meeting":
+        return (
+            f"Portrait close up, {subject}. {style}, against {setting}",
+            f"Half body portrait, {subject}, {setting}, detailed {style}",
+            f"Cinematic close-up, {style}, {subject}. In the distance {setting}",
+            f"Video game conversation portrait, {subject}, {style}, {setting}",
+        )
     return (
         f"{subject}, {setting}, {style}, wide adventure game backdrop",
         f"Movie still, {subject}. Panoramic view of {setting}. {style}, dramatic lighting",

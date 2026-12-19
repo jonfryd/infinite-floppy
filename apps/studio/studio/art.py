@@ -179,7 +179,7 @@ def illustrate(draft, target: Path, artist, seed, report, *, takes=4):
             for n in range(takes)
         ]
         focus = {
-            "meeting": "Portrait close up of a person in their environment, face in focus. ",
+            "meeting": "A close up portrait of one face, sharp detailed eyes. ",
             "square": "A person in the foreground. ",
             "shared": "Two people together. ",
         }.get(name, "") + description

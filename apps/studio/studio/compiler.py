@@ -245,7 +245,7 @@ class Book:
             ]
             if a["meeting"] == "investigate"
             else [],
-            repeat=invitation,
+            repeat=f"Try asking {lead} about something you've learned. HINT can help.",
             hint=("Now for the reason you came here.", f"Talk to {lead}."),
         )
         self.rule(
@@ -357,7 +357,13 @@ class Book:
         ]
         first = self.command_text(o["firstVerb"], o["instrument"])
         second = self.command_text(o["secondVerb"], o["signal"])
-        response = three["show"] + "\n" + three["order"] + f"  ·  {p['stage']} is open."
+        self.topic("news", three["topic"], "revealed")
+        if "truth" not in {
+            alias for t in self.topics.values() for alias in t["aliases"]
+        }:
+            self.topics["news"]["aliases"].append("truth")
+        question = self.command("ask", ["lead", "news"]).upper()
+        response = three["show"] + "\n" + question
         self.rule(
             "revealed",
             "square",
@@ -372,7 +378,6 @@ class Book:
                 ),
                 dict(op="has", item="token"),
             ],
-            repeat=three["order"],
             cue_name="solve",
             hint=(
                 "Compare what you've learned with a second opinion.",
@@ -383,7 +388,7 @@ class Book:
         # The two phrasings must lead to the same history and inventory.
         show = self.rules[-1]
         show["once"] = False
-        show["when"].append(fact("revealed", False, blocked=three["order"]))
+        show["when"].append(fact("revealed", False, blocked=response))
         show.pop("repeat")
         self.rules.append(
             {
@@ -391,6 +396,19 @@ class Book:
                 "id": "offered",
                 "trigger": dict(verb="give", args=["token", "friend"]),
             }
+        )
+        self.rule(
+            "answered",
+            "meeting",
+            "ask",
+            ["lead", "news"],
+            three["ask"] + "\n" + three["order"] + f"  ·  {p['stage']} is open.",
+            needs=[fact("revealed")],
+            cue_name="solve",
+            hint=(
+                f"There's another side to {a['friend']}'s story.",
+                f"Ask {a['lead']} about {three['topic']}.",
+            ),
         )
         diagram = three["proof"] + f"\n{first.capitalize()}. Then {second}."
         self.object("proof", "stage", diagram, inspect="examine")
@@ -415,8 +433,8 @@ class Book:
             three["first"],
             needs=[
                 fact(
-                    "revealed",
-                    blocked=f"You need {a['friend']}'s advice.",
+                    "answered",
+                    blocked=f"You need {a['lead']}'s advice.",
                 ),
                 fact("inspected", blocked=f"Check the {o['proof']} before you act."),
             ],
@@ -615,8 +633,8 @@ class Book:
             self.plan["map"],
             {
                 "opened": f"Something at {self.places['gate']} is holding things up. {self.draft['one']['gate']}",
-                "revealed": f"You'll need a word with {self.plan['friend']} at {self.places['square']} before going there.",
-                "performed": f"Check the {self.props['proof']} and follow {self.plan['friend']}'s advice.",
+                "answered": f"You'll need to compare what {self.plan['friend']} and {self.plan['lead']} have to say first.",
+                "performed": f"Check the {self.props['proof']} and follow {self.plan['lead']}'s advice.",
                 "solved": f"The {self.props['test']} is still waiting for an answer.",
             },
         )

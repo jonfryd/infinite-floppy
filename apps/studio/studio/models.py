@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 CACHE = ROOT / ".floppy"
 MODELS = Path(os.environ.get("FLOPPY_MODELS", CACHE / "models")).resolve()
-BOOK = "gemma-4-26B-A4B-it-UD-IQ4_XS.gguf"
+BOOK = "Qwen3.6-27B-UD-Q3_K_XL.gguf"
 PEN = "pixel-art-xl.safetensors"
 BRUSH = "sdxl_lightning_8step_unet.safetensors"
 LLAMA_BUILD = "b13514"
@@ -45,8 +45,8 @@ WEIGHTS = {
             "special_tokens_map.json",
         ],
     ),
-    "unsloth/gemma-4-26B-A4B-it-GGUF": (
-        "c099eb48e663fd284577b04978a94ffccb261841",
+    "unsloth/Qwen3.6-27B-GGUF": (
+        "82d411acf4a06cfb8d9b073a5211bf410bfc29bf",
         [BOOK],
     ),
     "nerijs/pixel-art-xl": ("8bf4a4d9ea283e00a51fafda8e0539f8248ea037", [PEN]),

@@ -11,6 +11,7 @@ AVOID = [
     "a game sprite sheet with icons on a plain white background",
     "a blank background, flat solid colour",
     "a poster with writing, logo, words, text labels",
+    "multiple copies of an object floating in empty space",
 ]
 
 

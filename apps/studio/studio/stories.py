@@ -161,9 +161,7 @@ def prepare(p, plan):
     else:
         p["keeper"] = p["keeper"].split()[0].capitalize()
         if p["keeper"].lower() in (plan["lead"].lower(), plan["friend"].lower()):
-            raise ValueError(
-                f"The gate must be staffed by a new person. Never use {plan['lead']} or {plan['friend']}."
-            )
+            p["keeper"] = "Attendant"
     while p["secret"] in [v.lower() for v in p["topics"].values()]:
         p["secret"] = "old " + p["secret"]
     if p["letter"] == p["decision"]:
@@ -207,9 +205,14 @@ def props(writer, plan):
             plain(items["item"]).lower().split(" ")[-1]
             == plan["token"].lower().split(" ")[-1]
         ):
-            raise ValueError(
-                f"{plan['token']} is reserved for later. Invent a different first item, with a different noun."
-            )
+            if plan["entry"] == "show":
+                items["item"] = (
+                    "entry permit" if plan["token"].endswith("pass") else "gate pass"
+                )
+            else:
+                raise ValueError(
+                    f"{plan['token']} is reserved for later. Invent a different first item, with a different noun."
+                )
         prepare(items, plan)
 
     human = plan["entry"] not in PHYSICAL
@@ -287,8 +290,21 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
                 "drawing",
             ),
             **stage_props(plan["trial"]),
-            "decision": "One ordinary readable object asking for an answer tonight, like a menu, invitation or note. Keep it personal. No contracts. "
-            + NOUN,
+            "decision": (
+                "invitation",
+                "letter",
+                "pledge",
+                "decree",
+                "notice",
+                "card",
+                "message",
+                "appeal",
+                "vow",
+                "note",
+                "schedule",
+                "telegram",
+                "postcard",
+            ),
         },
         check=validate,
         temperature=0.69,

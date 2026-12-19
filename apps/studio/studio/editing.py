@@ -3,6 +3,8 @@
 import re
 from random import Random
 
+from .naming import plain
+
 
 def spoken(words):
     # Some authors add a stage direction after a line of direct speech.
@@ -132,8 +134,10 @@ Examples of rhythm:
 'The fort is yours to keep until daybreak. Someone outside is whistling your mother's song.'
 'First night alone. You have the whole couch, the whole pizza. On the porch, a pair of very large boots appears.'
 Invent your own. Be specific.""",
-        {"opening": "The scene, no dialogue or resolutions. At most 35 words."},
-        temperature=0.85,
+        {
+            "opening": "Begin with YOU. Who are you? The immediate problem, no dialogue or resolutions. Include the occasion. Never give YOU a name. At most 35 words."
+        },
+        temperature=0.70,
     )
     note = writer.write(
         "first_message",
@@ -150,15 +154,10 @@ Invent your own. Be specific.""",
         temperature=0.85,
     )
     scene["letter"] = line(note["message"])
-    if a["focus"] == "first date" and "first date" not in scene["opening"].lower():
-        scene["opening"] = f"Your first date with {lead}. " + scene["opening"]
-    year = re.search(r"\b(?:19|20)[0-9]{2}\b", a["brief"])
-    if year and year.group() not in scene["opening"]:
-        scene["opening"] = year.group() + ". " + scene["opening"]
     return scene
 
 
-def encounter(writer, a, o, one):
+def encounter(writer, a, o):
     """Write all the dialogue of the central encounter in chronological order."""
     lead = a["lead"]
     meeting = {
@@ -171,12 +170,12 @@ def encounter(writer, a, o, one):
         "encounter",
         {
             **core(a),
-            "yourMessage": one["letter"],
+            "messageTopic": o["secret"],
             "meetingPlace": o["places"]["meeting"],
             "incident": a["activity"],
-            "possibleDialogue": a["scene"],
+            "stillSecret": a["turn"],
         },
-        """We are face to face. You are the dialogue editor. Write this bit of the story as a real conversation between two people who are unsure how the other will respond. Write with the flavour of this particular time and culture. You MUST include the central action of the original brief, exactly. Let a joke or a barb land. People's answers should be short enough to surprise. If it's modern, use contractions. No explanations or summaries.
+        """We are face to face. You are the dialogue editor. Write this bit of the story as a real conversation between two people who are unsure how the other will respond. Write with the flavour of this particular time and culture. Enjoy one small, physical activity together. This early encounter must NOT disclose any news in stillSecret. No mention of a future destination or job yet. No moving, unlocking doors, taking items, sharing a kiss or settling the final question. Stay here, face to face. Let a joke or a barb land. People's answers should be short enough to surprise. If it's modern, use contractions. No explanations or summaries.
 Example of a tiny exchange in a different adventure:
 "invitation": "Give me a hand? The others are stuck in traffic.",
 "action": "He moves sideways. You move the same way. You do it again. The coffin is getting very heavy.",
@@ -210,18 +209,62 @@ def revelation(writer, disk):
             "owner": lead,
             "sign": a["sign"],
             "theTruth": a["turn"],
-            "reasonToUseDevice": a["reason"],
             "earlierMessage": one["letter"],
         },
         f"""First, {lead} asks you to show their {o["token"]} to {friend}. Later you do. It's a shock. {friend} recognizes the sign. We now learn theTruth, in full. What did that earlier message really mean? Keep this VERY simple. No subplots. No new names. {lead} is absent from the revelation. Give only the words each person says. No quote marks or speaker labels.
 For example: 'Wait. They only put a red stripe on those when the runner drops out. Bram's knee has gone again. That's why he kept asking about the lift.' Invent your own.""",
         {
-            "carry": f"{lead}'s own words. Ask you to SHOW the {o['token']} to {friend}, at {o['places']['square']}. A casual, plausible reason. 16 words.",
+            "carry": f"{lead}'s own words. Ask you to SHOW the {o['token']} to {friend}, at {o['places']['square']}. A casual, plausible reason. Keep the news private. 16 words.",
             "news": f"{friend}'s own words. Name {lead} in the third person. Explain the sign on the {o['token']}. What has {lead} done and why? Pay off the exact earlier message about {o['secret']}. 38 words.",
-            "order": f"{friend} suggests YOU should try the {a['device']} at {o['places']['stage']} alone and why that will help. Under 14 words.",
+            "topic": "One short noun naming the important news. Use a word that actually appears in the preceding speech.",
         },
         temperature=0.64,
     )
     two["carry"] = says(lead, news["carry"])
     three["show"] = says(friend, news["news"])
-    three["order"] = line(spoken(news["order"]))
+    # Let players take the news back to the person whose life it affects.
+    # No other character gets the final word about their motives.
+    reserved = {o["secret"], lead.lower(), *(w.lower() for w in o["topics"].values())}
+    options = (
+        plain(news["topic"]).lower(),
+        "truth",
+        "news",
+        "story",
+        "secret",
+        "past",
+        "future",
+    )
+    topic = next(
+        word
+        for word in options
+        if word and word[0].isalpha() and len(word) <= 24 and word not in reserved
+    )
+    three["topic"] = topic
+    reply = writer.write(
+        "reckoning",
+        {
+            **core(a),
+            "earlier": two["exchange"],
+            "evidence": o["token"],
+            "message": one["letter"],
+            "theTruth": a["turn"],
+            "whatYouJustHeard": three["show"],
+            "nextStep": a["sequence"],
+        },
+        f"""We have returned to {lead} at {o["places"]["meeting"]}. {friend} has stayed behind. The topic is {topic}. Let us ask {lead} about the news and hear their side. The news is true. What held them back from saying so? Make them brave, complicated and human. Don't retell the news. Let a detail from the earlier encounter take on new meaning. Keep all future decisions open.
+Then {lead} asks you to do something very specific. You're to go to {o["places"]["stage"]} alone to use the {a["device"]}. Give an urgent and personal reason, something you couldn't do just by talking. Never suggest checking their identity, you've already met in person. Give dialogue only, without names of speakers, quotation marks or explanations.""",
+        {
+            "question": f"Your question to {lead} about {topic}. Eight words.",
+            "answer": f"{lead} speaking to you in the first person. A personal admission in two short sentences, no instructions.",
+            "order": f"{lead} asks you to use the {a['device']} alone. What remains to see? One concrete, specific sentence under 16 words.",
+        },
+        temperature=0.73,
+    )
+    three["ask"] = (
+        f"You say, {line(spoken(reply['question']))} {says(lead, reply['answer'])}"
+    )
+    directive = spoken(reply["order"])
+    keywords = (a["device"], o["instrument"], o["signal"], o["places"]["stage"])
+    if not any(w.lower() in directive.lower() for w in keywords):
+        directive = f"Try the {a['device']} at {o['places']['stage']}. I'll wait here."
+    three["order"] = line(directive)
