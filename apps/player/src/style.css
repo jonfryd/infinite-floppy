@@ -288,7 +288,10 @@ header {
   background: var(--gold);
 }
 .ended #play {
-  --type: clamp(21px, min(2.35cqw, calc(var(--type-cap) * 0.9)), 50px);
+  /* Leave room for a closing scene, a remembered line and the credits. */
+  --type: clamp(20px, min(2.12cqw, calc(var(--type-cap) * 0.76)), 50px);
+  --line: 1;
+  letter-spacing: normal;
 }
 #log {
   padding: 0 0.55em;

@@ -5,6 +5,7 @@ import { begin, view } from "@floppy/core";
 import { loadDirectory } from "../../packages/verify/src/fixture.ts";
 import { deduce } from "../../packages/verify/src/deduction.ts";
 import { play } from "../../packages/verify/src/proof.ts";
+import { measureCommands } from "../browser/latency.ts";
 import { type, run } from "../browser/support.ts";
 
 async function open(page: Page, url: string) {
@@ -62,6 +63,7 @@ for (const [genre, filename] of Object.entries({
       }
       expect(session.state.ending).toBe(name.split("_")[0]);
       await expect(page.locator("#log .credits")).toBeInViewport({ ratio: 0.99 });
+      await expect(page.locator("#log p").last()).toBeInViewport({ ratio: 0.99 });
       await expect(page.locator("#command")).toBeFocused();
       if (browserName === "chromium" && name === "first")
         await page.screenshot({ path: info.outputPath(genre + ".png") });
@@ -71,6 +73,21 @@ for (const [genre, filename] of Object.entries({
       expect(errors).toEqual([]);
     });
   }
+
+  test(genre + " · offline command latency", async ({ page, context, browser }, info) => {
+    await context.setOffline(true);
+    await open(page, url);
+    await page.evaluate(() => document.fonts.ready);
+    const [out, connection] = Object.entries(game.rooms[game.startRoom]!.exits)[0]!;
+    const [back] = Object.entries(game.rooms[connection.target]!.exits).find(
+      ([, exit]) => exit.target === game.startRoom,
+    )!;
+    const letter = "read " + game.entities.letter!.name;
+    const lap = [out, "l", "exits", "i", back, letter, "look", "exits", "i", "l"];
+    await run(page, [letter, ...lap]);
+    await expect(page.locator("canvas")).toHaveAttribute("data-scene", "arrival");
+    await measureCommands(page, browser, info, lap);
+  });
 
   test(genre + " · Studio download and separate manual save", async ({ page, context, browserName }) => {
     const { id } = JSON.parse(readFileSync(disk + "/receipt.json", "utf8"));
