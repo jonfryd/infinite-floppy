@@ -6,7 +6,7 @@ import unicodedata
 
 from .author import Author
 from .continuity import edit
-from .outline import DEVICES, FINALS, direction, mechanics, treatment
+from .outline import DEVICES, FINALS, FOCUS, direction, mechanics, treatment
 
 BRIEFS = {
     "romance": (
@@ -73,8 +73,20 @@ def design(writer: Author, brief: str):
             chosen[k] = chosen[k][: n + 1].rsplit(" ", 1)[0][:n]
     v1, one, v2, two, effect = DEVICES[chosen["device"]]
     plan = dict(brief=brief, **story, **chosen)
+    plan["direction"] = FOCUS[story["focus"]]
+    if plan["focus"] == "oath" and plan["meeting"] == "investigate":
+        plan["meeting"] = random.Random(writer.seed + 7).choice(
+            ("challenge", "witness")
+        )
     plan["map"] = random.Random(writer.seed).choice(("courtyard", "terraces", "quays"))
     plan["sequence"] = f"{v1.title()} the {one} then {v2} the {two}. {effect}"
+    year = re.search(r"\b(?:19|20)[0-9]{2}\b", brief)
+    if year:
+        plan["label"] = (
+            year.group()
+            if not re.search("christmas", brief, re.I)
+            else "DEC " + year.group()
+        )
     plan.update(mechanics(writer, plan))
     return plan
 
@@ -250,7 +262,8 @@ def roll_trial(plan, props, seed):
             hours = rng.randint(4, 8)
             answer = (start + hours - 1) % 12 + 1
             return dict(
-                clue=f"The hands stopped at {start}. Move them forward {hours} whole hours.",
+                clue=f"The hands stopped at {start}. A line on the dial reads 'One hour forward for every dot.'",
+                stamp="A row of small dots, evenly spaced.  " + "  ".join("*" * hours),
                 instruction=f"SET {props['test'].upper()} TO the new hour on a twelve-hour face.",
                 wrong=f"Count forward from {start}. After twelve comes one.",
                 answer=str(answer),
@@ -260,7 +273,8 @@ def roll_trial(plan, props, seed):
             middle = left + rng.randint(2, 4)
             right = middle - rng.randint(1, middle - 1)
             return dict(
-                clue=f"Three digits. Start with {left}. Add {middle - left} for the next. Subtract {middle - right} from that for the last.",
+                clue=f"Three digits. Start with the number of dots. Add {middle - left} for the second digit. Subtract {middle - right} from that for the last.",
+                stamp="A cluster of little dots.  " + "  ".join("*" * left),
                 instruction=f"SET {props['test'].upper()} TO the three digits in order.",
                 wrong="Leave each digit in place as you work out the next.",
                 answer=f"{left}{middle}{right}",
@@ -269,10 +283,8 @@ def roll_trial(plan, props, seed):
             marks = list(props["marks"].values())
             first, center, end = rng.sample(marks, k=3)
             return dict(
-                clue=(
-                    f"Three emblems, {', '.join(rng.sample(marks, k=3))}. {end.capitalize()} and "
-                    f"{first.lower()} never touch. {first.capitalize()} comes before {center.lower()}."
-                ),
+                clue=f"Three emblems, {', '.join(rng.sample(marks, k=3))}. {end.capitalize()} and {first.lower()} never touch.",
+                stamp=f"Two emblems joined by a tiny arrow. {first.capitalize()} comes before {center.lower()}.",
                 instruction="CHOOSE the last emblem.",
                 wrong=f"{end.capitalize()} and {first.lower()} go at opposite ends. Which comes after {center.lower()}?",
                 answer=end,

@@ -38,10 +38,11 @@ def paint_list(writer, disk):
         {
             **context,
             "locations": p,
+            "shared_event": disk["two"]["activity"],
             "features": {k: r["feature"] for k, r in disk["rooms"].items()},
             "ending_scenes": {k: disk["endings"][k]["epilogue"] for k in FINALS},
         },
-        """Describe the 14 illustrated panels of one adventure to an artist who can only see ONE description at a time. Include concrete era, culture, weather, colors, lighting and architecture directly in each prompt. Each scene is wide, at eye level. Vary scale between wide environmental shots and close-ups of the cast at their actual locations. If a character is present specify their physical appearance including clothing, adult age and species, never a name. Show us a charming human world. Use only visible subjects. No letters, signs, UI, borders, captions, abstractions, character names or descriptions of emotions. Don't describe art style. 16-23 words per illustrated scene.""",
+        """Describe the 14 illustrated panels of one adventure to an artist who can only see ONE description at a time. Include concrete era, culture, weather, colors, lighting and architecture directly in each prompt. Each scene is wide, at eye level. Vary scale between wide environmental shots and close-ups of the cast at their actual locations. If a character is present specify their physical appearance including clothing, adult age and species, never a name. Show an inhabited world. If the setting has a holiday, include its decorations. Match the brief's era, season, clothing and species in every scene. Show the lead's face in the meeting and include their most recognizable physical details again in any later pictures. Use only visible subjects. No letters, signs, UI, borders, captions, abstractions, character names or descriptions of emotions. Don't describe art style. 16-23 words per illustrated scene.""",
         {
             "palette": "Four words conjuring this specific setting, era and season. E.g. Alpine village Christmas snow.",
             "cover": "Striking key art illustrating the brief. Central character prominently framed against the landmark. "
@@ -55,7 +56,7 @@ def paint_list(writer, disk):
             "stage": f"Side view of the {a['device']} at {p['stage']} in its surroundings.",
             "trial": f"Dramatic view of {p['trial']}, the {o['test']} in bright light.",
             "finale": f"Cinematic vista around {p['finale']} with two adult figures seen from behind.",
-            "shared": "Most memorable shared activity of the lead and protagonist, a close-up of both interacting. "
+            "shared": "A close-up of both adults during shared_event. Show both species and clothing. "
             + VISUAL,
             **{
                 k: "A visually distinct final image for this ending. " + VISUAL

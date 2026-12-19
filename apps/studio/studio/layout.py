@@ -173,7 +173,7 @@ def rooms_for(disk):
 
     cast = disk["plan"]
     text = {
-        "arrival": anchored(one["opening"], props["letter"]),
+        "arrival": one["opening"] + f"\nRead the {props['letter']}.",
         "square": anchored(one["ally"], cast["friend"]),
         "supply": anchored(one["find"], props["item"]),
         "gate": anchored(one["gate"], props["keeper"]),
@@ -182,7 +182,7 @@ def rooms_for(disk):
         "stage": anchored(
             three["stage"], props["proof"], props["instrument"], props["signal"]
         ),
-        "trial": anchored(three["trial"], props["test"]),
+        "trial": f"The {props['test']} bears the same mark as your {props['token']}.",
         "finale": anchored(endings["arrival"], props["decision"]),
     }
     result = {}

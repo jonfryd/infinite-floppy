@@ -129,47 +129,44 @@ ENCOUNTERS = {
 }
 
 
-def premise(writer, brief):
-    return writer.write(
-        "premise",
-        {"player_request": brief},
-        """Pitch just the specific story asked for. Distil what the reader came here for, then make it the central discovery and final choice. The story is intimate, not a detour into debt, property or an outside threat. For a first date, nobody is already in love and both keep their independence. For an epic, explain an original law of magic and its price. For a family reunion, build towards what happens when you open the door, not a family heirloom. For any other brief, stay fiercely faithful to its own world. One evening, a small setting. No brass objects or compasses, family fortunes, lost inheritances, secrets about money or new subplots unless specifically requested. Every story element should feel unique to THIS brief. Each answer is one crisp sentence.""",
-        {
-            "promise": "What particular events, relationships and tone does the player want? Keep every requested detail.",
-            "incident": "What curious, perhaps funny, event brings these people into contact?",
-            "fact": "What has actually happened? Make the core revelation EXACTLY what the player asked for.",
-            "object": "A specific small tactile object someone would have here, proving that fact. Use a surprising material and one identifying detail.",
-            "choice": "A concrete decision only YOU can make about the central relationship. Use a real deadline e.g. the last train or one empty seat. No generic moral dilemmas.",
-            "alternate": "A third way beyond a simple yes or no, requiring a visible concession.",
-        },
-        temperature=0.92,
-    )
+# These describe relationship dynamics and plausible *kinds* of obstacles.
+# All locations, individuals, stakes, dialogue and outcomes come from the brief.
+FOCUS = {
+    "first date": "It is your very first date. Nobody owes anyone anything. Chemistry, wit, an awkward discovery. The choice is the future of this connection, not anyone's career. You might agree to a second date, to friendship, or to treasure just this evening.",
+    "reunion": "The missing person IS the lead. The reunion happens halfway through the story. You still have to decide what you owe one another. Keep the stakes small and emotional. Lean into practical family comedy.",
+    "oath": "A law or oath has a very specific price. Give us people on both sides worth saving. Show an old friend's disloyalty through an object you recognize, and let us understand why they did it.",
+    "investigation": "A mundane detail throws a different light on a crime or mystery. There must be a consequence to letting a secret out.",
+    "rescue": "An urgent, physical crisis. The people you care about are in immediate danger. Every solution has human consequences.",
+    "other": "Stay true to the exact brief. A distinctive shared activity, a startling revelation and a choice with a real cost.",
+}
 
 
 def treatment(writer, brief):
     rng = Random(writer.seed)
     lead, ally = rng.sample("ABCDEFGHIJKLMNPRSTVWYZ", k=2)
-    pitch = premise(writer, brief)
     return writer.write(
         "treatment",
-        {"brief": brief, "approved_plot": pitch},
-        """Develop this exact brief into a coherent, character-driven story. You have ONE protagonist addressed as YOU and two NPCs. Never name YOU. LEAD is the most important relationship. FRIEND is a witness or ally. Adults only. One evening, a compact walkable setting. Keep the requested tone and central activity in every scene.
-An ambiguous opening message makes you wonder why LEAD is here. Meeting LEAD should pay off what the brief promises, be it a memorable date, a perilous adventure or a confrontation. LEAD hands you a personal object to show FRIEND. FRIEND recognizes it and explains the whole truth about the opening message. This leads to a human dilemma. Don't make the decision until the player chooses. Each course of action must be a reasonable thing to do. Nobody's personality changes abruptly.
-A filmable predicament, like 'The man you've fallen for is the lawyer who will close your bakery on Monday.' Invent your own. No generic secrets, abstract symbols, contrived tests of character or mechanical emergencies. If modern make the phones, distances and time plausible. If a first date keep it playful. Avoid marriage, commitment declarations or expectations of a proposal. If Christmas use small, believable stakes. No inheritance or crime plots unless requested. If fantasy give the land customs and history. No time travel unless requested.""",
+        {"pitch": brief},
+        """Write five scenes for a playable graphic adventure. Follow the pitch closely. What we see and hear. Extremely specific details. Sharp, surprising dialogue. Straight to the point. Keep the style intimate and conversational. Show emotions through actions. If it's a comedy put a real joke in it.
+For example 'You arrive twenty minutes early. So has he. Neither of you mentions it.'
+Or 'There are two mugs by the sink. You live alone.'
+Or 'You recognise the shield pattern. You taught him to paint it.'
+It's all about precise details, like finding your own handwriting on a ransom note. Come up with your own! Make the player care in the very first line. Include the requested key scenes. Include the year and occasion if given. One evening, a small setting. The two people you meet are LEAD (main relationship) and FRIEND (a second opinion). You're the protagonist. No name for you.""",
         {
-            "you": "Your role, age, relationship to LEAD and why you care about tonight. For fantasy specify your people. Never name YOU.",
-            "lead": f"First name of the lead only. If a date, your date. Start with {lead} unless specified.",
-            "leadRole": "Who they are in relation to YOU, age, distinctive clothes, ambition, one thing they get wrong. 30 words.",
-            "friend": f"Ally separate from you and the lead. First name starting with {ally} unless specified.",
-            "friendRole": "How they know you, their age, distinctive clothes, motivation and why they can explain the truth.",
+            "focus": tuple(FOCUS),
+            "you": "Your role and age in the story, 10 words.",
+            "lead": f"First name of the person you came to meet, or your unexpected visitor. Start with {lead} if possible.",
+            "leadRole": "Their relationship to YOU, age, appearance and personal ambition. 18 words.",
+            "friend": f"Name of a second person involved. First name starting with {ally} unless specified.",
+            "friendRole": "How they know you, their age and distinctive clothes. 18 words.",
             "world": "Specific place name, geography, date, time and weather. Keep all events here.",
-            "spark": "Concrete trouble right as you arrive. Who wrote the opening message and what did they want you to do?",
-            "mistake": "The reasonable but wrong conclusion you draw from that message.",
-            "scene": "Act out the encounter between just YOU and LEAD, including something to do together. Make us fall for this story in 65 words.",
-            "turn": f"LEAD gives you this object. {pitch['object']} How does FRIEND recognize it? Explain this exact discovery. {pitch['fact']} No symbolism. 45 words.",
-            "decision": f"What must YOU now choose? {pitch['choice']} Consider also this way. {pitch['alternate']} Three specific actions with incompatible outcomes and consequences you will see tomorrow. 65 words.",
+            "opening": "You have just arrived ALONE. Why are you here? What has suddenly gone very wrong? Start before you meet anyone. No spoilers. 32 words.",
+            "spark": "A curious, easily misunderstood message you receive at the beginning. What does it say? Who wrote it? One sentence.",
+            "scene": "A moment with LEAD. A gesture and two lines of dialogue that work only in this particular encounter, 55 words.",
+            "turn": "LEAD hands you a personal object. FRIEND recognizes something about it that changes your reading of the opening message. How do you find out the central news of this pitch? 45 words.",
+            "decision": "What decision must you make by tonight? A deadline that makes sense. No artificial stakes. Three possible ways to act.",
         },
-        temperature=0.83,
+        temperature=0.9,
     )
 
 
@@ -178,8 +175,9 @@ def direction(writer, brief, story):
         "direction",
         {"premise": brief, "canon": story},
         f"""Choose the best structure for this story. Keep the cast, situation and dilemma exactly as given. Use specific, plain language.
+{FOCUS[story["focus"]]}
 First you earn access to meet {story["lead"]}. Choose 'show' to show an attendant a pass, 'give' for a human favour or trade with an attendant, or 'repair' to use a tool on a jammed device or broken gate. For a first date pick join and a photo booth where possible. For an investigation favour the camera or radio. Favour witness or challenge when two peoples have a disagreement. Never reference modern technology in a pre-industrial world. Then choose a personal encounter from {ENCOUNTERS}.
-After learning the truth from {story["friend"]}, use a two-action mechanism to reach the last area. Choose one plausible for this genre and period from the available devices. Finally, one last lock. 'symbols' is picking one of three ordered emblems e.g. on a seal, map, menu or prize display. 'clock' is setting a real 12-hour clock, choose this only if it serves a practical purpose. 'combination' means three digits on a modern lock. These actions must lead directly to a final readable document presenting the choice.""",
+After learning the truth from {story["friend"]}, use a two-action mechanism to reach the last area. Choose one plausible for this genre and period. Then use an ordinary, practical way of finding your way. 'symbols' is picking one of three ordered emblems e.g. on a seal, map, menu or prize display. 'clock' is setting a real 12-hour clock, choose this only if it serves a practical purpose. 'combination' means three digits on a modern lock. These actions must lead directly to a final readable document presenting the choice.""",
         {
             "title": "Memorable title inspired by a specific place or incident. Max 20 characters. Avoid secrets, shadows, echoes and whispers.",
             "label": "In-world time or date for status bar. Max 8 characters.",
@@ -206,7 +204,7 @@ def mechanics(writer, plan):
     trial = {
         "clock": "A twelve hour clock, stopped. A written correction tells you how many hours to advance the hands.",
         "combination": "A three digit lock with a short mathematical clue. No numbers in your prose, those come later.",
-        "symbols": "A panel or sign with three emblems. You must work out which is in the middle to access the last area.",
+        "symbols": "Three emblems puzzle. Work out which is LAST to identify the right door, path or locker.",
     }[plan["trial"]]
     v1, one, v2, two, effect = DEVICES[plan["device"]]
     return writer.write(

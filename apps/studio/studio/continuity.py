@@ -22,7 +22,7 @@ def edit(writer, plan, props):
         "turn": f"{hero} entrusts you with the {p['token']}. What does {ally} recognize and why does it change the meaning of the opening {p['letter']}? Explain the revelation fully.",
         "reason": f"Why do you need the {plan['device']} at {p['places']['stage']}? {plan['sequence']} The {p['proof']} helps you understand it.",
         "testReason": f"At {p['places']['trial']}, the {p['test']} has a {plan['trial']} problem. What useful thing can you do as a result that helps you find the {p['decision']}?",
-        "dilemma": f"At {p['places']['finale']}, reading the {p['decision']} gives you a choice. Why now? One concrete, unambiguous conflict.",
+        "dilemma": f"At {p['places']['finale']}, reading the {p['decision']} gives you a choice. Why now? Stick to the original decision and present ALL three viable courses.",
     }
     source_keys = (
         "brief",
@@ -33,6 +33,7 @@ def edit(writer, plan, props):
         "friend",
         "friendRole",
         "spark",
+        "direction",
         "scene",
         "turn",
         "decision",
@@ -44,18 +45,54 @@ def edit(writer, plan, props):
         events,
         temperature=0.46,
     )
-    for k in ("mistake", "scene", "decision"):
-        plan.pop(k)
+    plan.pop("decision")
     plan.update(record)
     choices(writer, plan, props)
 
 
+# Three directions for a relationship. Each is a constraint for the author,
+# never a command, character, place, line of dialogue or ending in a disk.
+STAKES = {
+    "first date": (
+        "Pursue a second date at a distance. An actual plan to see each other. Both continue their careers.",
+        "A tender goodbye with no promises. Enjoy what remains of this night.",
+        "Choose friendship or a creative partnership instead of romance.",
+    ),
+    "reunion": (
+        "Keep the reunion private for now and welcome the visitor to stay.",
+        "Involve the rest of the family now. Lose a private moment.",
+        "Set a boundary, help the visitor in another way and plan to talk later.",
+    ),
+    "oath": (
+        "Apply the law even though someone you love is caught in it.",
+        "Protect the person who broke it and accept a concrete penalty yourself.",
+        "Replace the old bargain with a new one. What does each side give up?",
+    ),
+}
+
+
 def choices(writer, plan, props):
-    context = {k: v for k, v in plan.items() if k not in FINALS}
-    action = {
-        "command": "Two or three simple words. Direct imperative and its object, e.g. 'Book passage'. Avoid ask, tell, take, give, show or go.",
-        "price": "A distinct, tangible gain AND a sacrifice in just one sentence of 12 to 18 words. Address YOU.",
+    context = {
+        k: plan[k]
+        for k in ("brief", "direction", "you", "lead", "leadRole", "turn", "dilemma")
     }
+    paths = STAKES.get(
+        plan["focus"],
+        (
+            "The first course of action.",
+            "An incompatible second course.",
+            "A third way requiring a real concession.",
+        ),
+    )
+
+    def action(goal):
+        return {
+            "command": f"{goal} Give a natural imperative of two or three words. E.g. 'Book passage'. Avoid ask, tell, take, give, show and go.",
+            "price": f"Follow this exact choice. {goal} What happens next? One benefit, one concrete cost. 15 words in second person.",
+        }
+
+    if plan["focus"] in STAKES:
+        context.pop("dilemma")
 
     def check(final):
         labels = [final[k]["command"].lower() for k in FINALS]
@@ -69,9 +106,11 @@ def choices(writer, plan, props):
     final = writer.write(
         "decision",
         context,
-        f"""Now author three equally tempting but mutually exclusive ways to address the exact dilemma. You are alone at {props["places"]["finale"]}. They must be actions you can take immediately here. People can be reached from here. No new information. Respect other characters' agency. Do not invent romance, magic, danger or a crime that isn't in the premise. Use specific human consequences instead of abstractions, things you could recognize in a scene the next day. Imagine tomorrow morning. What did your choice change? Concrete actions like 'Open shelter', 'Exchange numbers', 'Set table', rather than 'Demand truth' or 'Embrace lies'. Avoid the words truth, lie, gain, lose, risk, magic, heart, preserve and sacrifice. Keep each command short, different and easy to type.""",
-        {k: action for k in FINALS},
+        f"""What could you do at {props["places"]["finale"]} right now? Three EQUALLY compelling and mutually exclusive directions for the main relationship. Follow the exact brief.
+Imagine tomorrow morning. What did your choice change? Write what you're committing to. Example 'Catch the train' costs 'You go home for your sister’s wedding. Someone else gets the part.' Invent your own. Concrete and unambiguous. Different commands starting with different verbs.""",
+        {k: action(goal) for k, goal in zip(FINALS, paths, strict=True)},
         check=check,
         temperature=0.7,
     )
     plan.update(final)
+    plan.pop("dilemma")

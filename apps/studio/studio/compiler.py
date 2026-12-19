@@ -243,7 +243,7 @@ class Book:
             ]
             if a["meeting"] == "investigate"
             else [],
-            repeat=two["clue"],
+            repeat=invitation,
             hint=("Now for the reason you came here.", f"Talk to {lead}."),
         )
         self.rule(
@@ -386,13 +386,14 @@ class Book:
                 "trigger": dict(verb="give", args=["token", "friend"]),
             }
         )
-        self.object("proof", "stage", three["proof"], inspect="examine")
+        diagram = three["proof"] + f"\n{first.capitalize()}. Then {second}."
+        self.object("proof", "stage", diagram, inspect="examine")
         self.rule(
             "inspected",
             "stage",
             "examine",
             ["proof"],
-            three["proof"],
+            diagram,
             hint=(
                 "Check the evidence with your own eyes.",
                 f"Examine the {o['proof']}.",
@@ -416,7 +417,7 @@ class Book:
             repeat=three["instrument"],
             cue_name="pickup",
             hint=(
-                f"Remember the order {a['friend']} suggested.",
+                f"Remember the order on the {o['proof']}.",
                 first.capitalize() + " first.",
             ),
         )
@@ -439,7 +440,14 @@ class Book:
     def trial(self):
         o, p = self.props, self.places
         three, puzzle = self.draft["three"], self.draft["trial"]
-        text = " ".join([three["instruction"], puzzle["clue"], puzzle["instruction"]])
+        evidence = (
+            f"In this light you can make out a mark on the {o['token']}. "
+            + puzzle["stamp"]
+        )
+        examine = f"Compare the {o['token']} that {self.plan['lead']} gave you."
+        text = " ".join(
+            [three["instruction"], puzzle["clue"], puzzle["instruction"], examine]
+        )
         self.object("test", "trial", text, inspect="examine")
         self.rule(
             "considered",
@@ -449,8 +457,21 @@ class Book:
             text,
             hint=("Study the obstacle before committing.", f"Read the {o['test']}."),
         )
+        self.entities["token"]["inspectAs"] = "examine"
+        self.rule(
+            "matched",
+            "trial",
+            "examine",
+            ["token"],
+            evidence,
+            hint=(
+                "You brought something from your encounter.",
+                f"Examine the {o['token']} in the light here.",
+            ),
+        )
         must_read = [
-            fact("considered", blocked=f"Examine the {o['test']} for instructions.")
+            fact("considered", blocked=f"Examine the {o['test']} for instructions."),
+            fact("matched", blocked=examine),
         ]
         if "marks" in o:
             used = {phrase for v in self.verbs.values() for phrase in v["phrases"]}
