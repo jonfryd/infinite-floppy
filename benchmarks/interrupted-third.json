@@ -1,0 +1,140 @@
+{
+  "commit": "3c1ea3fa64f48b656b1cf42acd4e78cb509fe0ef",
+  "dirty": false,
+  "start": "2026-12-19T18:05:50.615Z",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "ram_bytes": 66903535616,
+  "browser": "Chromium 161.0.8219.4",
+  "node": "v24.21.0",
+  "python": "Python 3.13.5",
+  "prompts": {
+    "romance": "A tender, funny first date between adults at a fading amusement pier on the final night of summer. Compete to take the worst holiday photo together. Your date just got a dream job abroad and hasn't worked out how to tell you. Let the joke lead to a possible first kiss. Will there be a second date? Nobody should have to give up that job.",
+    "fantasy": "An original northern high fantasy epic. You are an elven keeper of a mountain pass. Your oldest friend is an orc who has broken a sacred oath by bringing refugees here. The first snow is falling and the last refuge was promised to the elves. Give both peoples honour, grief and a claim to safety. Invent a strange law of magic that governs the shelter.",
+    "christmas": "Christmas Eve 2026. A mix-up at the airport leaves you, the youngest adult sibling, home alone. The doorbell camera shows someone sneaking up the snowy driveway. Build a ridiculous homemade alarm. The visitor turns out to be your estranged sibling carrying a familiar Christmas ornament. A neighbour knows why they came back. A realistic family comedy-drama. Whom will you spend tonight with?"
+  },
+  "schedule": [
+    {
+      "genre": "romance",
+      "seed": 31700
+    },
+    {
+      "genre": "fantasy",
+      "seed": 31701
+    },
+    {
+      "genre": "christmas",
+      "seed": 31702
+    }
+  ],
+  "results": [
+    {
+      "genre": "romance",
+      "seed": 31700,
+      "status": "passed",
+      "id": "5432f2bdf0714de4b8cf51d7c25aaed0",
+      "preview_seconds": 133.804,
+      "result_seconds": 166.187,
+      "playable_seconds": 166.452,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-19T18:05:50+00:00",
+      "title": "Worst Holiday Photo",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 165.337,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 11.3714,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0034114
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 23002,
+      "output_tokens": 4350,
+      "size": 776172,
+      "game_id": "disk_0089e01c1c4fbc7b",
+      "author_seconds": 104.73,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 1.418
+        },
+        {
+          "name": "Designing the story",
+          "at": 8.071
+        },
+        {
+          "name": "Casting the story",
+          "at": 29.209
+        },
+        {
+          "name": "Writing the opening",
+          "at": 44.483
+        },
+        {
+          "name": "Writing conversations",
+          "at": 51.415
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 62.082
+        },
+        {
+          "name": "Checking the story",
+          "at": 66.932
+        },
+        {
+          "name": "Writing three endings",
+          "at": 71.021
+        },
+        {
+          "name": "Editing the dialogue",
+          "at": 81.581
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 93.488
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 113.074
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 124.965
+        },
+        {
+          "name": "Composing the score",
+          "at": 163.628
+        },
+        {
+          "name": "Testing every route",
+          "at": 163.633
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 163.857
+        }
+      ],
+      "game_sha256": "c65443ad2b525f3ce61f0628ca09ff979da653ad8fd2837696a7adaa093eb289",
+      "routes_tested": 6,
+      "puzzle": "combination"
+    }
+  ]
+}
