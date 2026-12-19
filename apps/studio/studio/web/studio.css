@@ -348,10 +348,43 @@ footer span:last-child {
 #failed {
   gap: 1.1rem;
 }
-#working p {
-  max-height: 6.8rem;
+#premise {
+  scrollbar-width: thin;
+  max-height: 7.84rem;
   overflow: auto;
   overflow-wrap: anywhere;
+}
+#preview {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+}
+#frame {
+  flex-shrink: 0;
+  width: 47%;
+  height: auto;
+  image-rendering: pixelated;
+  outline: 2px solid var(--edge);
+}
+#preview p {
+  max-height: 8.4rem;
+  font-size: 0.9rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+#place {
+  display: block;
+  color: var(--aqua);
+  font-weight: normal;
+  margin-bottom: 0.18rem;
+}
+@media (max-width: 600px) {
+  #preview {
+    flex-direction: column;
+  }
+  #frame {
+    width: 100%;
+  }
 }
 .meter > div,
 .row {
@@ -393,6 +426,7 @@ progress::-moz-progress-bar {
 }
 #cover,
 #list img {
+  flex-shrink: 0;
   width: 50%;
   height: auto;
   image-rendering: pixelated;
@@ -422,6 +456,10 @@ progress::-moz-progress-bar {
 #list img {
   width: 31%;
 }
+#list button span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
 #list small {
   display: block;
   color: var(--aqua);
@@ -434,6 +472,25 @@ progress::-moz-progress-bar {
   overflow-wrap: anywhere;
 }
 @media (max-width: 950px) and (min-width: 761px) {
+  #working,
+  #result,
+  #failed {
+    gap: 0.72rem;
+  }
+  #preview p {
+    font-size: 0.84rem;
+    max-height: 9.5rem;
+  }
+  #frame {
+    width: 40%;
+  }
+  .poster {
+    background: var(--ink);
+  }
+  .poster img {
+    mask-image: linear-gradient(to bottom, black 84%, transparent);
+  }
+
   form,
   section {
     padding: 1rem;

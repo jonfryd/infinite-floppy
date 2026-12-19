@@ -30,7 +30,17 @@ class Meter:
 
 async def write_files(job, folder):
     assert not (folder.parents[2] / "disks" / job.status["id"]).exists()
-    job.update(dict(stage="Proof", progress=80))
+    job.update(
+        dict(
+            stage="Proof", progress=80, preview=dict(place="Pier", line="Opening line.")
+        )
+    )
+    before = job.snapshot()
+    job.update(dict(preview=dict(image="sample")))
+    assert "image" not in before["preview"]
+    assert job.snapshot()["preview"] == dict(
+        place="Pier", line="Opening line.", image="sample"
+    )
     for rejected in (True, False):
         job.update(
             dict(call="outline", rejected=rejected, input_tokens=20, output_tokens=30)
@@ -86,6 +96,7 @@ def test_receipt_and_offline_player(tmp_path):
             receipt = await studio.task
             assert studio.active is None
             assert receipt["status"] == "ready"
+            assert "preview" not in receipt
             assert receipt["input_tokens"] == 40 and receipt["output_tokens"] == 60
             assert receipt["cost"]["estimated_gpu_usd"] == 0.0025
             assert receipt["stages"][0]["name"] == "Proof"

@@ -11,16 +11,17 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from studio.art import palette, typeset
+from studio.art import label_lines, palette, typeset
 from studio.author import Author, clean, schema
 from studio.compiler import Book
 from studio.editing import fair_clue, says
-from studio.selector import quality
+from studio.selector import divider, quality
 from studio.layout import MAPS, names, reserve_names
 from studio.models import HASHES, ROOT, sources
 from studio.music import soundtrack
 from studio.outline import DEVICES, ENCOUNTERS, STYLES
-from studio.stories import BRIEFS, prepare, roll_trial
+from studio.stories import BRIEFS, prepare, roll_trial, deduction
+from studio.naming import cast, first_name
 
 SAMPLES = ROOT / "benchmarks" / "showcase"
 DRAFT = Path(__file__).with_name("draft.json")
@@ -78,6 +79,25 @@ def test_keep_canonical_parser_names():
     table["token"]["aliases"] = ["note"]
     with pytest.raises(ValueError, match="same room"):
         reserve_names(table)
+
+
+def test_character_names_and_placeholder_text():
+    assert first_name("Jonas Bell") == "Jonas"
+    assert first_name("alba") == "Alba"
+    for name in ("I", "Lead", "Player", "YOU", "N.P.C.", "1"):
+        with pytest.raises(ValueError):
+            first_name(name)
+    with pytest.raises(ValueError, match="twice"):
+        cast(dict(lead="Orin", friend="Orin Vale"))
+
+
+def test_puzzles_vary_within_the_setting():
+    def kinds(period):
+        return {deduction(period, seed) for seed in range(40)}
+
+    assert kinds("ancient") == {"symbols"}
+    assert kinds("clockwork") == {"symbols", "clock"}
+    assert kinds("modern") == {"symbols", "clock", "combination"}
 
 
 def test_puzzle_proofs_from_the_player_text():
@@ -148,7 +168,14 @@ def test_indexed_art(genre):
 
 
 def test_title_label_boundaries():
-    for name in ("X", "Winter's Promise", "A" * 24, "The longest winter night"):
+    assert tuple(label_lines("The Knucklebone Oath")) == ("THE KNUCKLEBONE", "OATH")
+    for name in (
+        "X",
+        "Winter's Promise",
+        "A" * 24,
+        "The longest winter night",
+        "The Knucklebone Oath",
+    ):
         sticker = Image.new("P", (75, 42), 28)
         typeset(sticker, name)
         points = [
@@ -178,6 +205,8 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
             meeting=list(ENCOUNTERS)[i % len(ENCOUNTERS)],
             trial=("symbols", "combination", "clock")[(i // 2) % 3],
         )
+        if plan["entry"] == "build":
+            plan["brief"] = "Build an alarm."
         p.update(
             letter="note",
             token="crumpled note",
@@ -198,10 +227,22 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
       import { compile } from "@floppy/format";
       import { certify } from "./packages/verify/src/generated.ts";
       import fs from "node:fs";
+      import { play } from "./packages/verify/src/proof.ts";
+      import assert from "node:assert/strict";
       for(const candidate of JSON.parse(fs.readFileSync(0,"utf8"))){
         const result=compile(JSON.stringify(candidate));
         if(!result.ok)throw Error(JSON.stringify(result.errors));
-        certify(result.game);
+        const game = result.game;
+        const { routes } = certify(game);
+        if (game.verbs.build_alarm) {
+          const index = routes.first.findIndex(line => line.startsWith("use ") || game.verbs.build_alarm.phrases.includes(line));
+          assert.ok(index >= 0);
+          const before = play(game, routes.first.slice(0, index));
+          for (const command of [...game.verbs.build_alarm.phrases, "hang concert pass on broken latch"]) {
+            const alt = play(game, [command], before);
+            assert.deepEqual(alt.state, play(game, routes.first.slice(0, index + 1)).state);
+          }
+        }
       }"""
     subprocess.run(
         ["node", "--import", "tsx", "--input-type=module", "-e", script],
@@ -262,3 +303,11 @@ def test_screen_out_flat_or_repeated_tiles():
     assert (
         quality(image) > quality(tiled) > quality(Image.new("RGB", (320, 120), "white"))
     )
+
+
+def test_split_screen_penalty():
+    scene = Image.new("RGB", (640, 96), "black")
+    scene.paste("white", (319, 0, 321, 50))
+    assert divider(scene) == 0
+    scene.paste("white", (319, 50, 321, 96))
+    assert divider(scene) > 5

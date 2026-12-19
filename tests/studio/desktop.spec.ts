@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 
 test("Studio · browse, edit, submit, reconnect and cancel without a GPU", async ({ page }) => {
@@ -5,6 +6,7 @@ test("Studio · browse, edit, submit, reconnect and cancel without a GPU", async
   // with the real author, illustrator and worker.
   let active: string | null = null;
   let prompt = "";
+  let preview: { place: string; line: string; image?: string } | undefined;
   const id = "a".repeat(32);
   await page.route("**/api/studio", async (route) => {
     const response = await route.fetch();
@@ -17,6 +19,7 @@ test("Studio · browse, edit, submit, reconnect and cancel without a GPU", async
     stage: "Writing",
     elapsed_seconds: 42,
     progress: 35,
+    preview,
   });
   await page.route("**/api/jobs", async (route) => {
     active = id;
@@ -38,8 +41,23 @@ test("Studio · browse, edit, submit, reconnect and cancel without a GPU", async
   await expect(page.locator("#premise")).toHaveText(custom);
   await expect(page.locator("#premise strong")).toHaveCount(0);
   await expect(page.locator("#elapsed")).toHaveText("0:42");
+  preview = { place: "Pier", line: "The tide leaves <b>a note</b>." };
   await page.reload();
   await expect(page.locator("#working")).toBeVisible();
+  await expect(page.locator("#place")).toHaveText("Pier");
+  await expect(page.locator("#excerpt")).toHaveText(preview.line);
+  await expect(page.locator("#excerpt b")).toHaveCount(0);
+  await expect(page.locator("#frame")).toBeHidden();
+  preview.image = readFileSync("benchmarks/showcase/romance/assets/arrival.png").toString("base64");
+  await expect(page.locator("#frame")).toBeVisible();
+  await expect
+    .poll(() => page.locator("#frame").evaluate((img: HTMLImageElement) => img.naturalWidth))
+    .toBe(320);
+  for (const width of [320, 780, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    expect(await page.locator("#frame").evaluate((img) => img.clientWidth)).toBeGreaterThan(115);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  }
   await page.locator("#library").click();
   await expect(page.locator("#shelf")).toBeVisible();
   await page.locator("#new").click();

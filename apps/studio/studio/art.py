@@ -1,5 +1,6 @@
 """Rasterize the studio's scene plates and compose the reusable disk furniture."""
 
+import base64
 from pathlib import Path
 import unicodedata
 
@@ -94,25 +95,41 @@ LETTERS = dict(
 )
 
 
-def typeset(sticker, title):
+def label_lines(title):
     cleaned = (
         unicodedata.normalize("NFKD", title).upper().encode("ascii", "ignore").decode()
     )
-    if len(cleaned) <= 14:
-        rows = [cleaned]
-    else:
-        # Prefer an even line break at a space, preserving every character.
-        cuts = [i for i in range(len(cleaned) - 14, 15) if cleaned[i] == " "]
-        cut = min(cuts, key=lambda i: abs(2 * i - len(cleaned)), default=14)
-        rows = [cleaned[:cut].strip(), cleaned[cut:].strip()]
+
+    def width(words):
+        # Four pixels per glyph. A two-pixel space keeps long words intact.
+        return 4 * len(words) - 2 * words.count(" ")
+
+    if width(cleaned) <= 58:
+        return [cleaned]
+    splits = [
+        (cleaned[:i], cleaned[i + 1 :]) for i, c in enumerate(cleaned) if c == " "
+    ]
+    fits = [pair for pair in splits if max(map(width, pair)) <= 58]
+    if fits:
+        return min(fits, key=lambda pair: abs(width(pair[0]) - width(pair[1])))
+    return [cleaned[:13].rstrip() + "-", cleaned[13:].lstrip()]
+
+
+def typeset(sticker, title):
+    rows = label_lines(title)
     for row, text in enumerate(rows):
         y = (9 - len(rows) * 3) + 7 * row
-        for i, letter in enumerate(text):
-            bits = LETTERS.get(letter, "00000" if letter == " " else LETTERS["?"])
+        x = 3
+        for letter in text:
+            if letter == " ":
+                x += 2
+                continue
+            bits = LETTERS.get(letter, LETTERS["?"])
             for dy, mask in enumerate(bits):
                 for dx in range(3):
                     if int(mask) & (4 >> dx):
-                        sticker.putpixel((3 + 4 * i + dx, y + dy), 0)
+                        sticker.putpixel((x + dx, y + dy), 0)
+            x += 4
 
 
 def label(cover, title):
@@ -171,19 +188,20 @@ def illustrate(draft, target: Path, artist, seed, report, *, takes=4):
             progress=68 + int(21 * i / len(prompts)),
         )
         descriptions = prompts_for(name, description, draft)
+        solo = name in ("meeting", "square")
         candidates = [
             artist.render(
                 descriptions[n % len(descriptions)],
                 (seed + 97 * i + n * 104729) % 2**32,
             )
-            for n in range(takes)
+            for n in range(takes + (2 if solo else 0))
         ]
         focus = {
             "meeting": "A close up portrait of one face, sharp detailed eyes. ",
             "square": "A person in the foreground. ",
             "shared": "Two people together. ",
         }.get(name, "") + description
-        image = artist.selector.choose(focus, candidates)
+        image = artist.selector.choose(focus, candidates, solo=solo)
         if name == "cover":
             for key, screen in furniture(image, draft["plan"]["title"]):
                 description_by_scene = {
@@ -195,6 +213,11 @@ def illustrate(draft, target: Path, artist, seed, report, *, takes=4):
                 save(key, screen, description_by_scene[key], key == "title")
         else:
             save(name, raster(image), description, True)
+            if name == "arrival":
+                # Show just the opening frame while the rest of the disk
+                # is being drawn. Never serve a directory of draft files.
+                png = (target / "arrival.png").read_bytes()
+                report(preview={"image": base64.b64encode(png).decode("ascii")})
             if name in ("gate", "stage"):
                 variant, line = (
                     ("open_gate", draft["one"]["after"])

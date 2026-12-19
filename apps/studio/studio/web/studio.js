@@ -42,7 +42,22 @@ function writing(data) {
   }
   el("elapsed").textContent = clock(data.elapsed_seconds);
   el("writing").textContent = data.title || "Writing disk";
-  el("premise").textContent = data.prompt;
+  if (el("premise").textContent !== data.prompt) el("premise").textContent = data.prompt;
+  const preview = data.preview;
+  el("premise").hidden = !!preview;
+  el("preview").hidden = !preview;
+  if (preview) {
+    if (el("excerpt").textContent !== preview.line) {
+      el("place").textContent = preview.place;
+      el("excerpt").textContent = preview.line;
+    }
+    const frame = el("frame");
+    frame.hidden = !preview.image;
+    if (preview.image && frame.dataset.job !== data.id) {
+      frame.dataset.job = data.id;
+      frame.src = "data:image/png;base64," + preview.image;
+    }
+  }
   el("progress").value = data.progress;
   el("tokens").textContent = data.output_tokens
     ? data.output_tokens.toLocaleString("en") + " tokens written"
@@ -124,6 +139,11 @@ async function refresh(resume = true) {
     : "Install models to start writing";
   el("count").textContent = "(" + data.disks.length + ")";
   el("empty").hidden = data.disks.length !== 0;
+  const titles = new Map();
+  for (const disk of data.disks) {
+    const title = disk.title.toLowerCase();
+    titles.set(title, (titles.get(title) || 0) + 1);
+  }
   el("list").replaceChildren(
     ...data.disks.map((disk) => {
       const button = document.createElement("button");
@@ -134,9 +154,15 @@ async function refresh(resume = true) {
       picture.alt = "";
       const name = document.createElement("span");
       name.textContent = disk.title;
-      if (disk.sample) {
+      const title = disk.title.toLowerCase();
+      if (disk.sample || titles.get(title) > 1) {
         const label = document.createElement("small");
-        label.textContent = "Sample disk";
+        label.textContent = disk.sample
+          ? "Sample disk"
+          : new Date(disk.created).toLocaleString(undefined, {
+              dateStyle: "medium",
+              timeStyle: "short",
+            });
         name.append(label);
       }
       button.append(picture, name);

@@ -42,6 +42,9 @@ class Job:
             "calls": [],
             "stages": [],
         }
+        # Spoiler-free progress is transient. Keep draft text and preview
+        # bytes out of permanent receipts and the published library.
+        self.preview = {}
         self.rate = rate
         self.cancel = asyncio.Event()
 
@@ -54,12 +57,17 @@ class Job:
             for name in ("input_tokens", "output_tokens"):
                 self.status[name] += info[name]
             return
+        if "preview" in info:
+            self.preview.update(info.pop("preview"))
         if "stage" in info and info["stage"] != self.status["stage"]:
             self.status["stages"].append(dict(name=info["stage"], at=self.elapsed()))
         self.status.update(info)
 
     def snapshot(self):
-        return {"elapsed_seconds": self.elapsed(), **self.status}
+        result = {"elapsed_seconds": self.elapsed(), **self.status}
+        if self.preview and self.status["status"] == "running":
+            result["preview"] = self.preview.copy()
+        return result
 
 
 async def run_worker(job, folder):

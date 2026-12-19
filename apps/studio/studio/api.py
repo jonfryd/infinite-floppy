@@ -85,7 +85,7 @@ def create_app(studio=None):
             policy += "img-src data:; font-src data:; style-src 'unsafe-inline'; "
             policy += f"script-src 'sha256-{request.state.entry}' 'unsafe-eval'"
         else:
-            policy += "img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'"
+            policy += "img-src 'self' data:; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'"
         response.headers["Content-Security-Policy"] = policy
         return response
 

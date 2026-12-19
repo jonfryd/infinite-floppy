@@ -8,6 +8,7 @@ from .models import MODELS
 # Compare the subject with common failures of a panoramic illustration.
 AVOID = [
     "a team of identical people, copied character sprites, a contact sheet",
+    "a split screen with two separate pictures, a comic strip with multiple panels",
     "a game sprite sheet with icons on a plain white background",
     "a blank background, flat solid colour",
     "a poster with writing, logo, words, text labels",
@@ -34,6 +35,19 @@ def quality(raw):
     )
 
 
+def divider(raw):
+    """Look for a strong vertical edge that persists across almost every row.
+
+    A portrait next to a second close-up can fool semantic scoring. The seam
+    between them often gives it away. Ordinary edges usually break at the
+    horizon or fall away in the shadows. Use only a soft penalty.
+    """
+    pic = np.asarray(raw.convert("RGB").resize((640, 96)), dtype=np.int16)
+    edges = np.max(np.abs(np.diff(pic[:, 128:-128], axis=1)), axis=2)
+    strength = float(np.percentile(edges, 10, axis=0).max())
+    return min(8.0, max(0.0, (strength - 52) / 14))
+
+
 class Selector:
     def __init__(self):
         import torch
@@ -56,12 +70,17 @@ class Selector:
             local, local_files_only=True
         )
 
-    def scores(self, description, images):
+    def scores(self, description, images, *, solo=False):
         # A center crop alone can miss the main subject on a wide disk.
         whole = [im.resize((224, 224), Image.Resampling.BICUBIC) for im in images]
         with self.torch.inference_mode():
+            unwanted = list(AVOID)
+            if solo:
+                unwanted.append(
+                    "the same person drawn twice, two heads, twins, duplicate faces"
+                )
             inputs = self.tokenizer(
-                [description, *AVOID],
+                [description, *unwanted],
                 padding=True,
                 truncation=True,
                 max_length=77,
@@ -81,7 +100,10 @@ class Selector:
             )
         matching = 0.65 * full + 0.35 * center
         visual = np.array([quality(image) for image in images])
-        return matching[:, 0] - 0.6 * matching[:, 1:].max(axis=1) + 0.085 * visual
+        seams = np.array([divider(image) for image in images])
+        return (
+            matching[:, 0] - 0.6 * matching[:, 1:].max(axis=1) + 0.085 * visual - seams
+        )
 
-    def choose(self, description, images):
-        return images[int(self.scores(description, images).argmax())]
+    def choose(self, description, images, *, solo=False):
+        return images[int(self.scores(description, images, solo=solo).argmax())]
