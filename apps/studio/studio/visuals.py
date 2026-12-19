@@ -1,7 +1,6 @@
 """Stage distinct set pieces. Never put a required clue only in the art."""
 
-import re
-
+from .naming import identity
 from .stories import ROOMS, FINALS
 from .outline import VISUAL
 
@@ -77,17 +76,14 @@ def paint_list(writer, disk):
     a.update(cover=art["cover"], shared=art["shared"], palette=art["palette"])
 
 
-SPECIES = re.compile(r"\b(?:orc(?:ish|s)?|elves|elf|elven|elvish)\b", re.I)
-
-
 def panel_for(name, description, draft):
     # Use one description for the illustrator, visual ranker and alt text.
     # An orc and their elven friend can otherwise swap places.
     if name not in ("meeting", "square"):
         return description
     role = draft["plan"]["leadRole" if name == "meeting" else "friendRole"]
-    cast, panel = SPECIES.search(role), SPECIES.search(description)
-    if cast and (not panel or cast[0][0].lower() != panel[0][0].lower()):
+    cast = identity(role)
+    if cast and cast != identity(description):
         room = draft["props"]["places"][name]
         return f"{role} At {room}."
     return description
@@ -99,8 +95,8 @@ def prompts_for(name, description, draft):
     setting = plan["palette"]
     foreground = ""
     if name in ("shared", "meeting", "cover", "square"):
-        depicted = SPECIES.search(description)
-        if depicted and depicted[0].lower().startswith("orc"):
+        depicted = identity(description)
+        if depicted == "orc":
             foreground = "Orc with green skin, short lower tusks, pointed ears, "
         elif depicted:
             foreground = "An elf with long pointed ears, "

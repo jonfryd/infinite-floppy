@@ -8,7 +8,7 @@ from .stories import plan_disk
 from .visuals import paint_list
 from .voices import discovery, rehearse
 from .personal import personal
-from .staging import stage_business, visitor
+from .staging import stage_business, visitor, introduce
 
 VOICE = "Spoken words only. No narration, quotes or speaker label. 12-18 words."
 LINE = "One crisp sentence, 8 to 16 words."
@@ -289,6 +289,7 @@ def write_scenes(writer, disk):
     # Keep the story preview consistent with the final opening. A surprise
     # visitor gets a separate check for premature identification.
     def preview():
+        disk["one"]["opening"] = introduce(writer, a, "you", disk["one"]["opening"])
         report(
             preview={"place": o["places"]["arrival"], "line": disk["one"]["opening"]}
         )
@@ -304,5 +305,7 @@ def write_scenes(writer, disk):
     if a["focus"] == "reunion":
         visitor(writer, disk)
         preview()
+    disk["one"]["ally"] = introduce(writer, a, "friend", disk["one"]["ally"])
+    disk["two"]["entrance"] = introduce(writer, a, "lead", disk["two"]["entrance"])
     guard_gate(a, o, disk["one"])
     return disk

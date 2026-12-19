@@ -1,7 +1,9 @@
 """Check the props, gestures and identity of a visitor before handing off to the artist."""
 
 import re
+
 from .editing import says
+from .naming import both_requested, identity, people
 
 
 def stage_business(writer, disk):
@@ -172,3 +174,32 @@ def visitor(writer, disk):
     )
     for key in ("gate", "after", "ally", "request", "opened", "ask", "talk"):
         x[key] = re.sub(r"\b" + re.escape(lead) + r"\b", "the visitor", x[key])
+
+
+def introduce(writer, plan, actor, line):
+    """Keep both peoples in the narration even when players cannot see the art."""
+    if not both_requested(plan["brief"]):
+        return line
+    role = plan["you" if actor == "you" else actor + "Role"]
+    kind = identity(role)
+    if not kind or kind in people(line):
+        return line
+    name = "you" if actor == "you" else plan[actor]
+
+    def check(result):
+        text = result["line"]
+        if kind not in people(text) or not re.search(
+            r"\b" + re.escape(name) + r"\b", text, re.I
+        ):
+            raise ValueError(f"Keep the name {name} and use the explicit word {kind}.")
+
+    return writer.write(
+        "introduce_" + actor,
+        {"person": name, "original": line},
+        f"Copy the original narration making one tiny change. Identify {name} as an {kind} by working the word {kind} naturally into a phrase. Preserve all events, roles, names, times and places. Don't add a new sentence, extra characters, dialogue, labels or explanations.",
+        {
+            "line": f"The same scene with {name} identified as an {kind}. Keep second person."
+        },
+        temperature=0.25,
+        check=check,
+    )["line"]

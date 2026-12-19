@@ -201,7 +201,7 @@ It's all about precise details, like finding your own handwriting on a ransom no
             "turn": "What exactly do we learn about LEAD, and how? Stick to the pitch. One sentence.",
             "decision": "What decision must you make by tonight? A deadline that makes sense. No artificial stakes. Three possible ways to act.",
         },
-        check=cast,
+        check=lambda story: cast(story, brief),
         temperature=0.92,
     )
 

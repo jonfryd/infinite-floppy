@@ -39,7 +39,8 @@ from studio.stories import (
     evidence,
     is_person,
 )
-from studio.naming import cast, first_name
+from studio.naming import both_requested, cast, first_name, identity
+from studio.staging import introduce
 
 SAMPLES = ROOT / "benchmarks" / "showcase"
 DRAFT = Path(__file__).with_name("draft.json")
@@ -112,6 +113,45 @@ def test_character_names_and_placeholder_text():
             first_name(name)
     with pytest.raises(ValueError, match="twice"):
         cast(dict(lead="Orin", friend="Orin Vale"))
+
+
+def test_fantasy_cast_in_the_story_and_the_portraits():
+    assert identity("shelf in the orchard") is None
+    assert both_requested("Elfs and orcs. No magic.")
+    assert not both_requested("A valley of elves without orcs.")
+    assert not both_requested("An orc scout. The elves have vanished.")
+    brief = "An adventure with elves and orcs, old songs and a lost kingdom."
+    story = dict(
+        brief=brief,
+        you="A wandering bard",
+        lead="Haelen",
+        friend="Yara",
+        leadRole="Haelen, elf mentor, knows the old orc songs.",
+        friendRole="Yara, local guide.",
+    )
+    with pytest.raises(ValueError, match="elf AND an orc"):
+        cast(story, brief)
+    story["friendRole"] = "Yara, orc scout and local guide."
+    cast(story, brief)
+    original = "Yara sharpens a dagger."
+    assert (
+        introduce(None, story, "lead", "Haelen is your elven mentor.")
+        == "Haelen is your elven mentor."
+    )
+    assert introduce(None, story, "you", "You hum.") == "You hum."
+
+    class Writer:
+        def write(self, name, context, task, fields, **args):
+            assert context["original"] == original
+            with pytest.raises(ValueError):
+                args["check"]({"line": original})
+            with pytest.raises(ValueError):
+                args["check"]({"line": "An orc sharpens a dagger."})
+            result = {"line": "Yara, the orc scout, sharpens a dagger."}
+            args["check"](result)
+            return result
+
+    assert "orc scout" in introduce(Writer(), story, "friend", original)
 
 
 def test_puzzles_vary_within_the_setting():
