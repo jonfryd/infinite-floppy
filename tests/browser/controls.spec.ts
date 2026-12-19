@@ -1,0 +1,178 @@
+import { test, expect, openDisk, startGame, run, type } from "./support.ts";
+import type { Page } from "@playwright/test";
+
+test("P01/U02 | ambiguity, draft recall, scrollback, live region, composition and focus", async ({
+  page,
+}) => {
+  await startGame(page);
+  const key = (s: string) => page.keyboard.press(s);
+  const input = page.getByRole("textbox", { name: "Command" }),
+    speech = page.locator("#announcement"),
+    log = page.locator("#log");
+  await expect(speech).toHaveAttribute("aria-live", "polite");
+  await type(page, "x display");
+  await expect(speech).toContainText("Which do you mean?");
+  await key("Escape");
+  await expect(speech).toContainText("Cancelled");
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await type(page, "x display");
+  await type(page, "clock");
+  await expect(speech).toContainText("Just the clock");
+  await type(page, "x display");
+  await type(page, "1");
+  await expect(speech).toContainText("paper");
+  await type(page, "x display");
+  await type(page, "n");
+  await expect(page.locator("#room")).toHaveText("Central Hub");
+  await type(page, "undo");
+  await expect(page.locator("#room")).toHaveText("Observation Deck");
+  await type(page, "undo");
+  await expect(speech).toContainText("Nothing to undo");
+
+  await run(page, ["i", "l", "exits", "help"]);
+  await page.keyboard.type("read ter");
+  await key("ArrowUp");
+  await expect(input).toHaveValue("help");
+  await key("ArrowUp");
+  await expect(input).toHaveValue("exits");
+  await key("ArrowDown");
+  await key("ArrowDown");
+  await expect(input).toHaveValue("read ter");
+  await key("PageUp");
+  await expect(input).toHaveValue("read ter");
+  const pos = await log.evaluate((e) => e.scrollTop);
+  await page.keyboard.type("minal");
+  await input.dispatchEvent("compositionstart");
+  await key("Enter");
+  await expect(input).toHaveValue("read terminal");
+  await input.dispatchEvent("compositionend");
+  await key("Enter");
+  await expect(speech).toContainText("Captain Vale");
+  expect(await log.evaluate((e) => e.scrollTop)).toBeCloseTo(pos, 0);
+  await key("PageDown");
+  await expect(input).toBeFocused();
+  await key("Escape");
+  await expect(page.locator("#heading")).toHaveText("Paused");
+  await expect(page.locator("#content")).toContainText("Turn 1");
+  await key("Tab");
+  await expect(page.getByRole("button", { name: "Field guide" })).toBeFocused();
+  await key("Shift+Tab");
+  await expect(page.getByRole("button", { name: "Resume" })).toBeFocused();
+  await key("Escape");
+  await expect(input).toBeFocused();
+  await type(page, "history");
+  await expect(page.locator("#content")).toContainText("Captain Vale");
+  await key("Escape");
+  await expect(input).toBeFocused();
+  await key("F1");
+  await expect(page.locator("#heading")).toHaveText("Field guide");
+  await key("Escape");
+  await expect(input).toBeFocused();
+});
+
+test("Hints are free and escalate for just the pending objective", async ({ page }) => {
+  await startGame(page);
+  const speech = page.locator("#announcement");
+  for (const clue of ["conducts", "workbench", "TAKE JUMPER", "TAKE JUMPER"]) {
+    await type(page, "hint");
+    await expect(speech).toContainText(clue);
+  }
+  await run(page, ["north", "west", "get jumper", "hint"]);
+  await expect(speech).toContainText("contacts");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#content")).toContainText("Turn 3");
+});
+
+test("U02 | reduced motion, system font, CRT and independent persistent preferences", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await startGame(page);
+  const canvas = page.locator("canvas");
+  const before = await canvas.evaluate((e) => (e as HTMLCanvasElement).toDataURL());
+  await run(page, ["music off", "crt on", "look", "examine clock"]);
+  await expect(page.locator("#art")).toHaveClass("crt");
+  await expect(page.locator("html")).toHaveClass(/still/);
+  await page.keyboard.press("F2");
+  await expect(page.locator("#options button").nth(0)).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator("#options button").nth(1)).toHaveAttribute("aria-pressed", "true");
+  for (let i = 0; i < 3; i++) await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("html")).toHaveClass(/system/);
+  await expect(page.locator("#options button").nth(3)).toBeFocused();
+  await expect(page.locator("#options button").nth(4)).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await page.keyboard.press("Escape");
+  expect(await canvas.evaluate((e) => (e as HTMLCanvasElement).toDataURL())).toBe(before);
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(/system/);
+  await expect(page.locator("#art")).toHaveClass("crt");
+  await page.keyboard.press("Escape");
+  expect(await page.locator("#log").evaluate((e) => getComputedStyle(e).fontFamily)).toContain(
+    "system-ui",
+  );
+  await type(page, "crt off");
+  await expect(page.locator("#art")).not.toHaveClass("crt");
+});
+
+async function visiblePrompt(page: Page) {
+  const metrics = await page.evaluate(() => {
+    const input = document.querySelector("#command")!.getBoundingClientRect();
+    const log = document.querySelector("#log")!;
+    const css = getComputedStyle(log);
+    const lines =
+      (log.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom)) /
+      parseFloat(css.lineHeight);
+    return {
+      visible: input.top >= 0 && input.bottom <= window.innerHeight && input.width > 0,
+      lines,
+      wrap: log.scrollWidth <= log.clientWidth,
+    };
+  });
+  expect(metrics.visible).toBe(true);
+  expect(metrics.wrap).toBe(true);
+  expect(metrics.lines).toBeGreaterThanOrEqual(4);
+}
+test("U02 | screenshots at each target and the equivalent 200% CSS viewports", async ({
+  page,
+}, info) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  for (const [w, h] of [
+    [1440, 900],
+    [1280, 720],
+    [1024, 768],
+    [720, 450],
+    [640, 360],
+    [512, 384],
+  ] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    await openDisk(page);
+    const screenshot = async (name: string) =>
+      page.screenshot({ path: info.outputPath(name + "-" + w + ".png") });
+    await screenshot("title");
+    await page.keyboard.press("Enter");
+    await screenshot("box");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#command")).toBeFocused();
+    await visiblePrompt(page);
+    const scene = await page.locator("#art").boundingBox();
+    const stage = await page.locator("#stage").boundingBox();
+    if (w >= 1024) {
+      expect(scene!.width).toBe(stage!.width);
+      expect(scene!.width % 320).toBe(0);
+    }
+    if (w === 1440) expect(scene!.height / stage!.height).toBeCloseTo(0.6);
+    await screenshot("deck");
+    await type(page, "read terminal");
+    await screenshot("read");
+    await run(page, ["music off", "sound off", "help", "x".repeat(256), "x".repeat(257)]);
+    await expect(page.locator("#announcement")).toContainText("256");
+    await page.keyboard.type("partial command");
+    await page.keyboard.press("PageUp");
+    await visiblePrompt(page);
+    await expect(page.locator("#command")).toHaveValue("partial command");
+    await page.keyboard.press("PageDown");
+    await visiblePrompt(page);
+    await screenshot("long");
+  }
+});
