@@ -99,26 +99,26 @@ function refresh() {
     hintLevel = 0;
   }
 }
-function replace(next: Session, notice: string) {
+function replace(next: Session, notice: string, keepHints = false) {
   session = next;
   pending = undefined;
-  hintLevel = 0;
+  if (!keepHints) hintLevel = 0;
   input.value = draft = "";
   cursor = recall.length;
   setScreen("play");
-  transcript.redraw(session, notice);
   refresh();
+  transcript.redraw(session, notice);
   saves.write("auto");
   input.focus({ preventScroll: true });
 }
 function accept(action: Intent, original: string) {
   const next = submit(game, session, action, original);
   session = next.session;
-  transcript.story(next.result.events, original);
   if (next.result.status === "changed") {
     refresh();
     saves.write("auto");
   }
+  transcript.story(next.result.events, original);
   for (const event of next.result.events) if (event.kind === "cue") audio.cue(event.asset);
 }
 function send() {
@@ -247,7 +247,7 @@ function control(cmd: UICommand) {
     case "undo": {
       const last = undo(session);
       if (last === session) transcript.say("Nothing to undo yet.");
-      else replace(last, "Undone. Back in " + view(game, last.state).name + ".");
+      else replace(last, "Undone. Back in " + view(game, last.state).name + ".", true);
       return;
     }
     case "save":

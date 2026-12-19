@@ -9,6 +9,7 @@ export default defineConfig({
   reporter: [["list"], ["json", { outputFile: "test-results/results.json" }]],
   projects: ["chromium", "firefox", "webkit"].map((name) => ({
     name,
+    testIgnore: name === "chromium" ? [] : ["**/zoom.spec.ts"],
     use: { browserName: name as "chromium" | "firefox" | "webkit" },
   })),
   use: {

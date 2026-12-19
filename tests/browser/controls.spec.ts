@@ -1,5 +1,6 @@
 import { test, expect, openDisk, startGame, run, type } from "./support.ts";
 import type { Page } from "@playwright/test";
+import proof from "../../games/neptune/proof.json" with { type: "json" };
 
 test("P01/U02 | ambiguity, draft recall, scrollback, live region, composition and focus", async ({
   page,
@@ -77,10 +78,40 @@ test("Hints are free and escalate for just the pending objective", async ({ page
     await type(page, "hint");
     await expect(speech).toContainText(clue);
   }
+  await run(page, ["north", "undo", "hint"]);
+  await expect(speech).toContainText("TAKE JUMPER");
   await run(page, ["north", "west", "get jumper", "hint"]);
   await expect(speech).toContainText("contacts");
   await page.keyboard.press("Escape");
   await expect(page.locator("#content")).toContainText("Turn 3");
+});
+
+test("U02 | follow oversized answers unless the player is reviewing older text", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 320 });
+  await startGame(page);
+  const log = page.locator("#log");
+  await type(page, "help");
+  const latest = page.locator("#latest");
+  await expect(latest).toHaveText("↓ More");
+  await expect(latest).toBeVisible();
+  await expect(log.locator("p").last()).toBeInViewport();
+  await type(page, "i");
+  await expect(latest).toBeHidden();
+  await expect(log.locator("p").last()).toBeInViewport({ ratio: 0.99 });
+  await run(page, proof.routes.expose_confided);
+  await page.keyboard.press("Enter");
+  await expect(latest).toHaveText("↓ More");
+  await expect(latest).toBeVisible();
+  await expect(log.locator(".credits")).not.toBeInViewport();
+  await page.keyboard.press("Tab");
+  await expect(latest).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(latest).toHaveText("↓ More");
+  await page.keyboard.press("PageDown");
+  await page.keyboard.press("PageDown");
+  await expect(page.locator("#command")).toBeFocused();
+  await expect(log.locator(".credits")).toBeInViewport({ ratio: 0.99 });
+  await expect(log.locator("p").last()).toBeInViewport({ ratio: 0.99 });
 });
 
 test("U02 | reduced motion, system font, CRT and independent persistent preferences", async ({

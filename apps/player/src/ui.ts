@@ -12,24 +12,33 @@ export class Transcript {
   private log = byId("log");
   private speech = byId("announcement");
   private latest = byId("latest");
+  private replyTop?: number;
   constructor() {
     this.latest.onclick = () => {
-      this.bottom();
+      if (this.replyTop === undefined) this.bottom();
+      else this.page(1);
       byId("command").focus();
     };
-    this.log.onscroll = () => {
-      this.latest.hidden = this.atEnd();
-    };
+    this.log.onscroll = () => this.updateScroll();
+  }
+  private updateScroll() {
+    if (this.log.scrollTop !== this.replyTop) delete this.replyTop;
+    this.latest.textContent = this.replyTop === undefined ? "↓ Latest" : "↓ More";
+    this.latest.hidden = this.atEnd();
   }
   atEnd() {
     return this.log.scrollHeight - this.log.scrollTop - this.log.clientHeight < 3;
   }
   bottom() {
     this.log.scrollTop = this.log.scrollHeight;
-    this.latest.hidden = true;
+    this.updateScroll();
   }
   page(direction: number) {
-    this.log.scrollTop += direction * this.log.clientHeight * 0.8;
+    const line = parseFloat(getComputedStyle(this.log).lineHeight);
+    const reading = direction > 0 && this.replyTop === this.log.scrollTop;
+    this.log.scrollTop += direction * Math.max(line, this.log.clientHeight - line);
+    if (reading && !this.atEnd()) this.replyTop = this.log.scrollTop;
+    this.updateScroll();
   }
   all() {
     return this.log.innerText;
@@ -45,9 +54,11 @@ export class Transcript {
     }
     return rows;
   }
-  private append(rows: Row[], reset = false) {
-    const follow = reset || this.atEnd();
+  private append(rows: Row[], reset = false, replyIndex = 0) {
     const previous = this.log.scrollTop;
+    // Holding the start of an oversized reply is different from the player
+    // scrolling back. Follow their next command only in the former case.
+    const follow = reset || this.atEnd() || previous === this.replyTop;
     const nodes = rows.map(({ text, style }) => {
       const p = document.createElement("p");
       p.textContent = text;
@@ -60,13 +71,16 @@ export class Transcript {
       this.bottom();
       // Start a long reply at its first line. Keep Page Down and the prompt
       // available while the player reads, including at high browser zoom.
-      const first = nodes.find((p) => p.className !== "command");
-      if (!reset && first) {
+      const first = nodes[replyIndex + (rows[replyIndex]?.style === "command" ? 1 : 0)];
+      if (first) {
         const hidden = this.log.getBoundingClientRect().top - first.getBoundingClientRect().top;
-        if (hidden > 2) this.log.scrollTop -= hidden;
+        if (hidden > 2) {
+          this.log.scrollTop -= hidden;
+          this.replyTop = this.log.scrollTop;
+        }
       }
     } else this.log.scrollTop = previous;
-    this.latest.hidden = this.atEnd();
+    this.updateScroll();
   }
   story(events: readonly GameEvent[], original?: string) {
     const rows = this.rows(events, original);
@@ -81,9 +95,11 @@ export class Transcript {
   }
   redraw(session: Session, notice?: string) {
     const first = this.rows(look(view(game, start(game, session.state.seed))));
-    const rows = [...first, ...session.entries.flatMap((e) => this.rows(e.events, e.original))];
+    const groups = [first, ...session.entries.map((e) => this.rows(e.events, e.original))];
+    const rows = groups.flat();
+    const replyIndex = rows.length - groups.at(-1)!.length;
     if (notice) rows.push({ text: notice, style: "exits" });
-    this.append(rows, true);
+    this.append(rows, true, replyIndex);
     this.speech.textContent =
       (notice ? notice + " " : "") +
       view(game, session.state).name +

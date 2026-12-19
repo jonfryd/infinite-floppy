@@ -139,8 +139,7 @@ canvas {
   letter-spacing: 0.15cqw;
 }
 #enter:focus,
-#start:focus,
-#skip:focus {
+#start:focus {
   outline: none;
 }
 .selected::before,
@@ -235,14 +234,15 @@ footer kbd {
 }
 
 #play {
-  --type: clamp(22px, min(2.8cqw, var(--type-cap)), 52px);
+  --type: clamp(22px, min(2.7cqw, var(--type-cap)), 52px);
   --line: 1.03;
   font: var(--type)/var(--line) var(--body);
   letter-spacing: 0.03em;
-  display: flex;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
   flex: 1;
   min-height: 0;
-  flex-direction: column;
   padding: 0.48cqw 0.65cqw 0.72cqw;
   border-top: var(--unit) solid var(--teal);
 }
@@ -287,12 +287,19 @@ header {
 .ended header {
   background: var(--gold);
 }
+.ended #play {
+  --type: clamp(21px, min(2.35cqw, calc(var(--type-cap) * 0.9)), 50px);
+}
 #log {
-  padding: 0.28em 0.55em 0.2em;
+  padding: 0 0.55em;
+  /* Show complete rows when following the story, including smaller exit text. */
+  line-height: round(nearest, calc(var(--type) * var(--line)), 1px);
+  align-self: center;
+  height: 100%;
+  height: round(down, 100%, 1lh);
   overflow-y: auto;
   overscroll-behavior: contain;
   overflow-anchor: none;
-  flex: 1;
   min-height: 0;
   scrollbar-color: #445394 transparent;
   scrollbar-width: thin;
@@ -311,12 +318,10 @@ header {
 #log .exits {
   color: var(--aqua);
   font-size: 0.9em;
-  line-height: 1.2;
 }
 #log .credits {
   color: var(--gold);
   font-size: 0.88em;
-  line-height: 1.1;
 }
 #prompt {
   flex: none;
@@ -435,9 +440,11 @@ header {
 }
 .system #play,
 .system #panel {
+  --type: clamp(16px, 1.8cqw, 34px);
+  --line: 1.35;
   font-family: system-ui, sans-serif;
-  font-size: clamp(16px, 1.8cqw, 34px);
-  line-height: 1.35;
+  font-size: var(--type);
+  line-height: var(--line);
   letter-spacing: normal;
 }
 .system header {
@@ -495,7 +502,7 @@ header {
     display: none;
   }
   #log {
-    padding: 0.32em 0.45em;
+    padding-inline: 0.45em;
   }
 }
 @media (max-width: 500px) {

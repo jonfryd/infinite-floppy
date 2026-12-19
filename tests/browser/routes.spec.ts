@@ -106,6 +106,9 @@ for (const [ending, commands] of Object.entries(proof.routes)) {
       for (const row of text) await expect(log).toContainText(row.text);
     }
     await expect(log.locator(".credits")).toContainText("End of disk");
+    await expect(log.locator(".credits")).toBeInViewport({ ratio: 0.99 });
+    await expect(log.locator("p").last()).toBeInViewport({ ratio: 0.99 });
+    await expect(page.locator("#latest")).toBeHidden();
     await expect(page.locator("#command")).toBeFocused();
     await expect(page.locator("html")).toHaveAttribute("data-offline", "ready");
     if (browserName === "chromium" && !silent)
