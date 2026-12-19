@@ -154,10 +154,14 @@ class Book:
             }
         )
 
+    def confidence(self):
+        return f"\nYou could TELL {self.plan['lead'].upper()} ABOUT {self.props['secret'].upper()}."
+
     def opening(self):
         a, o, p = self.plan, self.props, self.places
         one = self.draft["one"]
         friend, lead = a["friend"], a["lead"]
+        surprise = a["focus"] == "reunion"
         self.object(
             "letter", "arrival", one["letter"], inspect="read", aliases=("message",)
         )
@@ -167,8 +171,7 @@ class Book:
             "arrival",
             "read",
             ["letter"],
-            one["letter"]
-            + f"\nYou could TELL {lead.upper()} ABOUT {o['secret'].upper()}.",
+            one["letter"] + ("" if surprise else self.confidence()),
             hint=(
                 "What was waiting for you when you arrived?",
                 f"Read the {o['letter']}.",
@@ -188,7 +191,7 @@ class Book:
             o["secret"],
             *(x.lower() for x in o["topics"].values()),
         }:
-            self.topic("acquaintance", lead, "introduced")
+            self.topic("acquaintance", lead, "met" if surprise else "introduced")
             self.rule(
                 "history",
                 "square",
@@ -292,6 +295,10 @@ class Book:
         self.object("lead", "meeting", two["entrance"], name=lead)
         action, args = self.encounter(a["meeting"])
         invitation = two["invitation"] + "  ·  " + self.command(action, args).upper()
+        # Naming the writer of the message would spoil a surprise visitor.
+        surprise = a["focus"] == "reunion"
+        if surprise:
+            invitation += self.confidence()
         if a["meeting"] != "investigate":
             self.rule("wonder", "meeting", "ask", ["lead", "secret"], two["wonder"])
         self.rule(
@@ -306,7 +313,7 @@ class Book:
                     blocked=f"You still need to read the {o['letter']} at {self.places['arrival']}.",
                 )
             ]
-            if a["meeting"] == "investigate"
+            if surprise or a["meeting"] == "investigate"
             else [],
             repeat=f"Try asking {lead} about something you've learned. HINT can help.",
             hint=("Now for the reason you came here.", f"Talk to {lead}."),

@@ -6,7 +6,9 @@ from .editing import prologue, encounter, revelation, fair_clue, says, line
 from .outline import FINALS, PHYSICAL, DEVICES
 from .stories import plan_disk
 from .visuals import paint_list
-from .voices import rehearse
+from .voices import discovery, rehearse
+from .personal import personal
+from .staging import stage_business, visitor
 
 VOICE = "Spoken words only. No narration, quotes or speaker label. 12-18 words."
 LINE = "One crisp sentence, 8 to 16 words."
@@ -281,12 +283,26 @@ def write_scenes(writer, disk):
     report(stage="Editing the dialogue", progress=55)
     tighten(writer, disk)
     rehearse(writer, disk)
-    guard_gate(a, o, disk["one"])
     label_choices(writer, disk)
-    report(
-        stage="Scouting nine locations",
-        progress=58,
-        preview={"place": o["places"]["arrival"], "line": disk["one"]["opening"]},
-    )
+    report(stage="Scouting nine locations", progress=57)
+
+    # Keep the story preview consistent with the final opening. A surprise
+    # visitor gets a separate check for premature identification.
+    def preview():
+        report(
+            preview={"place": o["places"]["arrival"], "line": disk["one"]["opening"]}
+        )
+
+    if a["focus"] != "reunion":
+        preview()
     paint_list(writer, disk)
+    report(stage="Writing a private memory", progress=59)
+    personal(writer, disk)
+    report(stage="Checking the cast and props", progress=61)
+    stage_business(writer, disk)
+    discovery(writer, disk)
+    if a["focus"] == "reunion":
+        visitor(writer, disk)
+        preview()
+    guard_gate(a, o, disk["one"])
     return disk

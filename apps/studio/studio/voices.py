@@ -1,6 +1,8 @@
 """Try the encounter as spoken dialogue, then check it against the scene."""
 
+import re
 from .editing import spoken, line, says
+from .naming import plain
 
 
 def rehearse(writer, disk):
@@ -69,3 +71,104 @@ No abstract emotions, no formal explanations, life lessons, metaphors, speeches,
         y.update(quip=pages["quip"], answer=pages["answer"], exchange=exchange)
     if vote["discovery"] == "B":
         z.update(show=show, ask=reply)
+
+
+def discovery(writer, disk):
+    a, o, y, z = (disk[k] for k in ("plan", "props", "two", "three"))
+    lead, ally, token = a["lead"], a["friend"], o["token"]
+    # Nothing from the rough draft of the conversation, especially not
+    # a prop suggested before casting. Only the object the reader can see.
+    scene = {
+        "story": a["brief"],
+        "world": a["world"],
+        "listener_is_unnamed": a["you"],
+        "about": a["leadRole"],
+        "speaker": a["friendRole"],
+        "custom": a["custom"],
+        "earlier": y["exchange"],
+        "what_i_show": y["present"],
+        "what_the_witness_knows": a["turn"],
+    }
+    beat = {
+        "first date": "We need to hear the actual job, where and when. A dream come true. The job offer and the difficulty of breaking the news are two separate things."
+        if "abroad" in a["brief"].lower()
+        else "Tell the listener why this person behaves the way they do. No job offer or invented news.",
+        "reunion": "The witness knows who fixed what, and what it means to our family. Just say so. No technology or story about how they mended it.",
+        "oath": "How do you know who's responsible? Name the oath and the people they've chosen to protect. No modern language.",
+    }.get(a["focus"], "We must know exactly what the person did and why it matters.")
+    truth = writer.write(
+        "breaking_news",
+        scene,
+        f"""Spoken lines only. No stage directions or explanations. A listener with no name. Don't use speaker labels, quotes or your own name. Only what these people would actually say. No metaphors, speeches, talk of fate, judgement or fear. Use the rhythms of ordinary speech. Short words. In modern settings use contractions.
+You are {ally}. I just showed you the {token}. You know the whole truth. {lead} isn't here. Tell me the news about {lead} simply. What tipped you off? No introductory words. No new facts, deaths, laws, objects, backstory or names. Use only what the witness knows. {beat}
+Then the listener goes back to {lead}. {ally} isn't there. The listener asks {lead} a pointed question about the news. {lead} answers honestly. The decision is yet to come.""",
+        {
+            "witness": f"Address the unnamed listener. What made you recognise this {token}? Say {lead}'s name. Say what happened. Two or three very short sentences. No narration. 28 words.",
+            "subject": "One important noun or place you just named. Just the word, the subject I should ask about.",
+            "challenge": f"The listener's question to {lead} now. No more than 8 words.",
+            "reply": f"{lead} answers the listener. Say I and YOU. One true admission with something specific you noticed. No clichés or abstractions. 20 words.",
+        },
+        temperature=0.73,
+    )
+    voice = spoken(truth["witness"])
+    if (
+        re.search(r"\b" + re.escape(lead) + r"\b", voice, re.I)
+        and not re.search(r"\b" + re.escape(ally) + r"\b", voice, re.I)
+        and not re.search(r"\b" + re.escape(lead) + r",", voice, re.I)
+        and not re.search(r"\b" + re.escape(lead) + r"\b", truth["reply"], re.I)
+        and not re.search(r"\b(?:says|said|mutters|admits)\b", voice)
+    ):
+        later = says(ally, voice)
+        point = (
+            f"You say, {line(spoken(truth['challenge']))} {says(lead, truth['reply'])}"
+        )
+        picks = writer.write(
+            "reading",
+            {
+                **scene,
+                "old": [z["show"], z["ask"]],
+                "new": [later, point],
+            },
+            f"""Two drafts, old and new. Which dialogue lets us understand what_the_witness_knows most accurately? {ally} talks to the listener ABOUT {lead}. Then the listener asks {lead} a question and {lead} answers. Respect the cast, relationships, exact sign, and the truth above. No new facts or confusing changes of name or speaker. Prefer the new, more spoken version if it is faithful to the core of what happened. Choose old if the new version is confusing, contradicts the facts, makes a significant addition or omits key news.""",
+            {"most_faithful": ("new", "old")},
+            temperature=0.16,
+        )
+        if picks["most_faithful"] == "new":
+            z.update(show=later, ask=point)
+    # A witness referred to by name in both drafts belongs in narration.
+    # Keep the actual news even if dialogue formatting ate a stage direction.
+    speaker = f"{ally} says, "
+    account = z["show"].removeprefix(speaker)
+    if (
+        not z["show"].startswith(speaker)
+        or re.search(r"\b" + re.escape(ally) + r"\b", account, re.I)
+        or re.search(r'(?:^"|, )' + re.escape(lead) + r"(?:,|[.!?])", account, re.I)
+    ):
+        z["show"] = (
+            f"{ally} studies the {token} and tells you what happened.\n{a['turn']}"
+        )
+    # A revision can remove the topic the author proposed much earlier.
+    reserved = {
+        o["secret"].lower(),
+        lead.lower(),
+        ally.lower(),
+        *(w.lower() for w in o["topics"].values()),
+    }
+    options = (
+        plain(truth["subject"]).lower(),
+        z["topic"],
+        "truth",
+        "news",
+        "story",
+        "past",
+        "future",
+        "decision",
+    )
+    for topic in options:
+        if not re.fullmatch(r"[a-z][a-z' -]{1,23}", topic) or topic in reserved:
+            continue
+        if topic in options[2:] or re.search(
+            r"\b" + re.escape(topic) + r"\b", z["show"], re.I
+        ):
+            z["topic"] = topic
+            break
