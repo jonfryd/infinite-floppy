@@ -1,0 +1,533 @@
+"""Compile model choices to inert JSON. Only @floppy/format can accept a disk."""
+
+import hashlib
+import random
+
+from .author import compact
+from .layout import (
+    connect,
+    cue,
+    dynamic_verb,
+    fact,
+    move,
+    names,
+    noun,
+    rooms_for,
+    verb,
+    vocabulary,
+)
+from .stories import FINALS
+
+
+class Book:
+    def __init__(self, draft, seed):
+        self.draft = draft
+        self.plan = draft["plan"]
+        self.props = draft["props"]
+        self.places = self.props["places"]
+        self.seed = seed
+        self.rooms = rooms_for(draft)
+        self.verbs = vocabulary()
+        self.entities = {}
+        self.topics = {}
+        self.facts = {}
+        self.rules = []
+        self.endings = {}
+        self.hints = []
+
+    def object(
+        self,
+        key,
+        room,
+        description,
+        *,
+        name=None,
+        inspect=None,
+        portable=False,
+        visible=None,
+        aliases=(),
+    ):
+        name = name or self.props[key]
+        item = self.entities[key] = dict(
+            name=name,
+            aliases=list(dict.fromkeys(names(name) + list(aliases))),
+            placement=room,
+            portable=portable,
+            description=description,
+        )
+        if inspect:
+            item["inspectAs"] = inspect
+        if visible:
+            item["visibleWhen"] = [fact(visible)]
+
+    def topic(self, key, text, learned):
+        self.topics[key] = dict(name=text, aliases=names(text), when=[fact(learned)])
+
+    def rule(
+        self,
+        key,
+        room,
+        action,
+        args,
+        response,
+        *,
+        needs=(),
+        effects=(),
+        hint=None,
+        repeat=None,
+        cue_name=None,
+        ending=False,
+    ):
+        changes = list(effects)
+        if hint:
+            self.facts[key] = False
+            changes.append(dict(op="setFact", id=key, value=True))
+            if cue_name:
+                changes.append(cue(cue_name))
+            nudge, focus = hint
+            self.hints.append(
+                dict(
+                    id=key,
+                    when=[fact(key, False)],
+                    clues=[
+                        nudge,
+                        f"{self.places[room]}  ·  {focus}",
+                        self.command(action, args).upper(),
+                    ],
+                )
+            )
+        rule = dict(
+            id=key,
+            room=room,
+            trigger=dict(verb=action, args=list(args)),
+            when=list(needs),
+            effects=changes,
+            success=response,
+            blocked="Something is missing here. Try examining the scene again.",
+        )
+        if not changes:
+            rule["once"] = False
+        elif not ending:
+            rule["repeat"] = repeat or response
+        self.rules.append(rule)
+
+    def command(self, action, args):
+        form = self.verbs[action]
+        parts = [form["phrases"][0]]
+        for arg, key in zip(form["args"], args, strict=True):
+            if "prepositions" in arg:
+                parts.append(arg["prepositions"][0])
+            record = (
+                self.entities.get(key)
+                if arg["kind"] == "entity"
+                else self.topics.get(key)
+            )
+            parts.append(record["aliases"][0] if record else key)
+        return " ".join(parts)
+
+    def opening(self):
+        a, o, p = self.plan, self.props, self.places
+        one = self.draft["one"]
+        friend, lead = a["friend"], a["lead"]
+        self.object(
+            "letter", "arrival", one["letter"], inspect="read", aliases=("message",)
+        )
+        self.topic("secret", o["secret"], "read_note")
+        self.rule(
+            "read_note",
+            "arrival",
+            "read",
+            ["letter"],
+            one["letter"],
+            hint=(
+                "What was waiting for you when you arrived?",
+                f"Read the {o['letter']}.",
+            ),
+        )
+        self.object("friend", "square", one["ally"], name=friend)
+        self.rule(
+            "introduced",
+            "square",
+            "talk",
+            ["friend"],
+            one["talk"],
+            hint=("Find someone who sees things differently.", f"Speak to {friend}."),
+        )
+        self.rule("theory", "square", "ask", ["friend", "secret"], one["ask"])
+
+        self.object("item", "supply", one["item"], portable=True)
+        self.rule(
+            "collected",
+            "supply",
+            "take",
+            ["item"],
+            one["take"],
+            effects=[move("item", "inventory")],
+            cue_name="pickup",
+            repeat=f"You've already picked up the {o['item']}.",
+            hint=(
+                f"Look for something that could get you into {p['meeting']}.",
+                f"You can take the {o['item']}.",
+            ),
+        )
+        repair = a["entry"] == "repair"
+        keeper = o["keeper"]
+        self.object(
+            "keeper", "gate", one["gate"], inspect="examine" if repair else None
+        )
+        self.rule(
+            "requested",
+            "gate",
+            "examine" if repair else "talk",
+            ["keeper"],
+            one["request"],
+            hint=(
+                f"What's stopping you from meeting {lead}?",
+                f"Inspect the {keeper}." if repair else f"Talk to {keeper}.",
+            ),
+        )
+        action = "use" if repair else a["entry"]
+        self.rule(
+            "opened",
+            "gate",
+            action,
+            ["item", "keeper"],
+            one["opened"] + f"  ·  {p['meeting']} and {p['stage']} are open.",
+            needs=[
+                fact("requested", blocked=one["gate"]),
+                dict(op="has", item="item", blocked=f"Look in {p['supply']}."),
+            ],
+            effects=[] if action == "show" else [move("item", "offstage")],
+            repeat=one["after"],
+            cue_name="solve",
+            hint=(
+                f"The {o['item']} should come in useful here.",
+                f"{action.capitalize()} the {o['item']} {'on' if repair else 'to'} {keeper}.",
+            ),
+        )
+
+    def relationship(self):
+        a, o = self.plan, self.props
+        two = self.draft["two"]
+        lead = a["lead"]
+        self.object("lead", "meeting", two["entrance"], name=lead)
+        self.rule(
+            "met",
+            "meeting",
+            "talk",
+            ["lead"],
+            two["dialogue"] + " " + two["clue"],
+            repeat=two["clue"],
+            hint=("Now for the reason you came here.", f"Talk to {lead}."),
+        )
+        self.facts["confided"] = False
+        self.rule(
+            "confided",
+            "meeting",
+            "tell",
+            ["lead", "secret"],
+            two["confide"],
+            needs=[fact("met", blocked=f"Talk to {lead} before sharing a confidence.")],
+            effects=[dict(op="setFact", id="confided", value=True), cue("pickup")],
+            repeat=f"You've trusted {lead} with that story.",
+        )
+        topics = list(o["topics"].values())
+        random.Random(self.seed).shuffle(topics)
+        for key, word in o["topics"].items():
+            self.topic(key, word, "remembered")
+        inscription = two["details"] + "  ·  " + "  /  ".join(topics)
+        self.object("souvenir", "memory", inscription, inspect="examine")
+        self.rule(
+            "remembered",
+            "memory",
+            "examine",
+            ["souvenir"],
+            inscription,
+            hint=("Look for a record of the past.", f"Study the {o['souvenir']}."),
+        )
+        for key in ("other", "last"):
+            self.rule(
+                "guess_" + key,
+                "meeting",
+                "ask",
+                ["lead", key],
+                two[key],
+                needs=[fact("met", blocked=two["entrance"])],
+            )
+        self.rule(
+            "invited",
+            "meeting",
+            "ask",
+            ["lead", "true"],
+            two["reply"] + f"  ·  {o['token']} is within reach.",
+            needs=[
+                fact("met", blocked=f"Listen to {lead}'s question first."),
+                fact("remembered"),
+            ],
+            repeat=two["present"],
+            cue_name="solve",
+            hint=(
+                two["clue"],
+                f"ASK {lead.upper()} ABOUT one of the pictures on the {o['souvenir']}.",
+            ),
+        )
+        self.object(
+            "token", "meeting", two["present"], portable=True, visible="invited"
+        )
+        self.rule(
+            "trusted",
+            "meeting",
+            "take",
+            ["token"],
+            two["carry"],
+            effects=[move("token", "inventory")],
+            cue_name="pickup",
+            repeat=two["present"],
+            hint=("Take something back to your ally.", f"Pick up the {o['token']}."),
+        )
+
+    def sequence(self):
+        a, o, p = self.plan, self.props, self.places
+        three = self.draft["three"]
+        verbs = [
+            dynamic_verb(self.verbs, "perform_one", o["firstVerb"]),
+            dynamic_verb(self.verbs, "perform_two", o["secondVerb"]),
+        ]
+        first = self.command_text(o["firstVerb"], o["instrument"])
+        second = self.command_text(o["secondVerb"], o["signal"])
+        self.rule(
+            "revealed",
+            "square",
+            "show",
+            ["token", "friend"],
+            three["show"] + " " + three["order"],
+            needs=[
+                fact("introduced", blocked=f"Talk to {a['friend']} first."),
+                fact(
+                    "read_note",
+                    blocked=f"Read the {o['letter']} at {p['arrival']} first.",
+                ),
+                dict(op="has", item="token"),
+            ],
+            repeat=three["order"],
+            cue_name="solve",
+            hint=(
+                "Compare what you've learned with a second opinion.",
+                f"Show the {o['token']} to {a['friend']}.",
+            ),
+        )
+        self.object("proof", "stage", three["proof"], inspect="examine")
+        self.rule(
+            "inspected",
+            "stage",
+            "examine",
+            ["proof"],
+            three["proof"],
+            hint=(
+                "Check the evidence with your own eyes.",
+                f"Examine the {o['proof']}.",
+            ),
+        )
+        self.object("instrument", "stage", three["instrument"])
+        self.object("signal", "stage", three["signal"])
+        self.rule(
+            "prepared",
+            "stage",
+            verbs[0],
+            ["instrument"],
+            three["first"],
+            needs=[
+                fact(
+                    "revealed",
+                    blocked=f"You need {a['friend']}'s advice about the {o['token']}.",
+                ),
+                fact("inspected", blocked=f"Check the {o['proof']} before you act."),
+            ],
+            repeat=three["instrument"],
+            cue_name="pickup",
+            hint=(
+                f"Remember the order {a['friend']} suggested.",
+                first.capitalize() + " first.",
+            ),
+        )
+        self.rule(
+            "performed",
+            "stage",
+            verbs[1],
+            ["signal"],
+            three["second"] + f"  ·  {p['trial']} is open.",
+            needs=[fact("prepared", blocked=three["signal"])],
+            cue_name="solve",
+            repeat=three["after"],
+            hint=("Finish what you started.", second.capitalize() + " now."),
+        )
+
+    @staticmethod
+    def command_text(verb_name, subject):
+        return f"{verb_name} the {subject}"
+
+    def trial(self):
+        o, p = self.props, self.places
+        three, puzzle = self.draft["three"], self.draft["trial"]
+        text = " ".join([three["instruction"], puzzle["clue"], puzzle["instruction"]])
+        self.object("test", "trial", text, inspect="examine")
+        self.rule(
+            "considered",
+            "trial",
+            "examine",
+            ["test"],
+            text,
+            hint=("Study the obstacle before committing.", f"Read the {o['test']}."),
+        )
+        must_read = [
+            fact("considered", blocked=f"Examine the {o['test']} for instructions.")
+        ]
+        if "marks" in o:
+            self.verbs["select"] = verb(["choose", "pick", "select", "touch"], noun())
+            for key, symbol in o["marks"].items():
+                self.object(key, "trial", text, name=symbol, visible="considered")
+                if symbol == puzzle["answer"]:
+                    args = [key]
+                else:
+                    self.rule(
+                        "try_" + key,
+                        "trial",
+                        "select",
+                        [key],
+                        puzzle["wrong"],
+                        needs=must_read,
+                    )
+            action = "select"
+        else:
+            self.verbs["set"] = dict(
+                **verb(
+                    ["set", "dial", "adjust"], noun(), noun("to", "at", kind="number")
+                ),
+                wrongNumber=puzzle["wrong"],
+            )
+            action, args = "set", ["test", puzzle["answer"]]
+        self.rule(
+            "solved",
+            "trial",
+            action,
+            args,
+            three["solved"] + f"  ·  {p['finale']} is open.",
+            needs=must_read,
+            cue_name="solve",
+            repeat=three["solved"],
+            hint=(puzzle["wrong"], puzzle["instruction"]),
+        )
+
+    def finale(self):
+        o = self.props
+        endings = self.draft["endings"]
+        self.object("decision", "finale", endings["dilemma"], inspect="read")
+        answers = []
+        options = [endings["dilemma"]]
+        for key in FINALS:
+            plan, words = self.plan[key], endings[key]
+            phrase = plan["command"].lower()
+            # Complete phrases have precedence over ordinary verbs. Avoid
+            # collisions with shortcuts, movement, UI keys and other triggers.
+            command = "decide " + phrase
+            self.verbs[key] = verb([command])
+            answers.append(command.upper())
+            options.append(command.upper() + " — " + plan["price"])
+            self.endings[key] = dict(
+                title=words["title"],
+                confirm=f"{phrase.capitalize()}? {plan['price']}",
+                epilogue=words["epilogue"],
+                scene=key,
+                score="resolution",
+                variants=[dict(when=[fact("confided")], text=words["callback"])],
+            )
+            self.rule(
+                "choose_" + key,
+                "finale",
+                key,
+                [],
+                words["action"],
+                needs=[fact("decided", blocked=f"Read the {o['decision']} first.")],
+                effects=[dict(op="end", id=key)],
+                ending=True,
+            )
+        summary = "\n".join(options)
+        self.rule(
+            "decided",
+            "finale",
+            "read",
+            ["decision"],
+            summary,
+            hint=(
+                "Find out what's at stake before choosing.",
+                f"Read the {o['decision']}.",
+            ),
+        )
+        self.hints.append(
+            dict(
+                id="choice",
+                when=[fact("decided")],
+                clues=[
+                    "You can reread the choices as often as you like.",
+                    self.places["finale"] + "  ·  " + endings["dilemma"],
+                    " / ".join(answers),
+                ],
+            )
+        )
+        self.rooms["finale"]["variants"] = [
+            dict(when=[fact("decided")], description=summary)
+        ]
+
+    def assemble(self, assets):
+        self.opening()
+        self.relationship()
+        self.sequence()
+        self.trial()
+        self.finale()
+        for room, details in self.draft["rooms"].items():
+            feature = details["feature"]
+            if not any(feature.lower() in e["aliases"] for e in self.entities.values()):
+                self.object("scenery_" + room, room, details["detail"], name=feature)
+        connect(
+            self.rooms,
+            self.plan["map"],
+            {
+                "opened": f"Something at {self.places['gate']} is holding things up. {self.draft['one']['gate']}",
+                "performed": f"Check the {self.props['proof']} and follow {self.plan['friend']}'s advice.",
+                "solved": f"The {self.props['test']} is still waiting for an answer.",
+            },
+        )
+        label = self.plan["title"]
+        code = hashlib.sha256(compact([self.draft, self.seed]).encode()).hexdigest()[
+            :16
+        ]
+        return dict(
+            formatVersion="0.1",
+            gameId="disk_" + code,
+            revision=1,
+            title=label,
+            language="en",
+            startRoom="arrival",
+            rooms=self.rooms,
+            facts=self.facts,
+            stats={},
+            topics=self.topics,
+            verbs=self.verbs,
+            entities=self.entities,
+            rules=self.rules,
+            hints=self.hints,
+            endings=self.endings,
+            assets=assets,
+            presentation=dict(
+                titleScene="title",
+                boxScene="box",
+                driveScene="drive",
+                insertedScene="inserted",
+                titleScore="title",
+                insertSound="insert",
+                label=self.plan["label"],
+                genre=self.plan["genre"],
+                duration="Three endings",
+                credits=label + "  /  Infinite Floppy Studio  /  Local edition",
+            ),
+        )

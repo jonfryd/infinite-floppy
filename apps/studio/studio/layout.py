@@ -1,0 +1,195 @@
+"""Translate a bounded set of story designs into ordinary v0.1 records."""
+
+import re
+from .stories import ROOMS
+
+# Every template has three open branches, four reversible gates and no time limit.
+MAPS = {
+    "courtyard": [
+        ("arrival", "north", "square"),
+        ("square", "west", "supply"),
+        ("square", "east", "gate"),
+        ("square", "north", "meeting"),
+        ("meeting", "east", "memory"),
+        ("meeting", "west", "stage"),
+        ("stage", "north", "trial"),
+        ("trial", "east", "finale"),
+    ],
+    "terraces": [
+        ("arrival", "east", "square"),
+        ("arrival", "west", "supply"),
+        ("square", "north", "gate"),
+        ("square", "east", "meeting"),
+        ("meeting", "north", "memory"),
+        ("gate", "north", "stage"),
+        ("stage", "east", "trial"),
+        ("trial", "north", "finale"),
+    ],
+    "quays": [
+        ("arrival", "north", "square"),
+        ("square", "north", "supply"),
+        ("square", "west", "gate"),
+        ("gate", "north", "meeting"),
+        ("meeting", "west", "memory"),
+        ("square", "east", "stage"),
+        ("stage", "south", "trial"),
+        ("trial", "east", "finale"),
+    ],
+}
+BACK = {"north": "south", "south": "north", "west": "east", "east": "west"}
+STEPS = {
+    "meeting": "opened",
+    "stage": "opened",
+    "trial": "performed",
+    "finale": "solved",
+}
+
+
+def fact(key, value=True, blocked=None):
+    result = {"op": "fact", "id": key, "value": value}
+    if blocked:
+        result["blocked"] = blocked
+    return result
+
+
+def move(entity, to):
+    return {"op": "moveEntity", "entity": entity, "to": to}
+
+
+def cue(sound):
+    return {"op": "cue", "asset": sound}
+
+
+def names(name):
+    """Put the unambiguous full name first. Add familiar short forms."""
+    noun = re.sub(r"^(?:an?|the) ", "", name.lower())
+    words = noun.split()
+    short = words[-1].strip(".,!?")
+    forms = [noun, short, noun.replace("-", " ")]
+    if short.endswith("s") and len(short) > 4 and not short.endswith("ss"):
+        forms.append(short[:-1])
+    if len(words) > 1 and words[0].endswith("'s"):
+        forms.append(words[0][:-2])
+    return list(dict.fromkeys(f for f in forms if f))
+
+
+def verb(phrases, *args):
+    return {"phrases": phrases, "args": list(args)}
+
+
+def noun(*preps, kind="entity"):
+    return {"kind": kind, **({"prepositions": list(preps)} if preps else {})}
+
+
+def vocabulary():
+    return {
+        "read": verb(["read", "study"], noun()),
+        "examine": verb(
+            ["examine", "x", "look at", "inspect", "check", "search"], noun()
+        ),
+        "take": verb(["take", "get", "pick up", "grab", "collect"], noun()),
+        "use": verb(["use", "apply"], noun(), noun("on", "with", "in", "to")),
+        "give": verb(["give", "hand", "offer", "bring"], noun(), noun("to")),
+        "show": verb(["show", "present"], noun(), noun("to")),
+        "talk": verb(["talk to", "talk", "speak to", "speak with", "greet"], noun()),
+        "ask": verb(["ask", "question"], noun(), noun("about", "on", kind="topic")),
+        "tell": verb(["tell", "confide in"], noun(), noun("about", "of", kind="topic")),
+    }
+
+
+def dynamic_verb(verbs, identifier, phrase):
+    synonyms = (
+        ("raise", "lift"),
+        ("lower", "drop"),
+        ("turn", "twist", "rotate"),
+        ("press", "push"),
+        ("hit", "strike"),
+        ("pull", "tug"),
+        ("place", "put"),
+        ("light", "ignite"),
+        ("open", "unseal"),
+        ("ring", "sound"),
+    )
+    phrase = phrase.lower()
+    used = {p: key for key, v in verbs.items() for p in v["phrases"]}
+    if phrase in used:
+        return used[phrase]
+    extra = [
+        p
+        for group in synonyms
+        if phrase in group
+        for p in group
+        if p != phrase and p not in used
+    ]
+    verbs[identifier] = verb([phrase, *extra], noun())
+    return identifier
+
+
+def connect(rooms, plan, obstacles):
+    for source, direction, dest in MAPS[plan]:
+        step = STEPS.get(dest)
+        for start, travel, end in [
+            (source, direction, dest),
+            (dest, BACK[direction], source),
+        ]:
+            rooms[start]["exits"][travel] = {
+                "target": end,
+                "when": [fact(step)] if step else [],
+                "blocked": obstacles[step] if step else "The way is clear.",
+            }
+
+
+def rooms_for(disk):
+    props, rooms = disk["props"], disk["rooms"]
+    one, two, three, endings = (disk[k] for k in ("one", "two", "three", "endings"))
+
+    # Name every critical noun in text, including when a prose draft implied it.
+    def anchored(line, *objects):
+        missing = [obj for obj in objects if obj.lower() not in line.lower()]
+        return line + ("  ·  " + "  ·  ".join(missing) if missing else "")
+
+    cast = disk["plan"]
+    text = {
+        "arrival": anchored(one["opening"], props["letter"]),
+        "square": anchored(one["ally"], cast["friend"]),
+        "supply": anchored(one["find"], props["item"]),
+        "gate": anchored(one["gate"], props["keeper"]),
+        "meeting": anchored(two["entrance"], cast["lead"]),
+        "memory": anchored(two["souvenir"], props["souvenir"]),
+        "stage": anchored(
+            three["stage"], props["proof"], props["instrument"], props["signal"]
+        ),
+        "trial": anchored(three["trial"], props["test"]),
+        "finale": anchored(endings["arrival"], props["decision"]),
+    }
+    result = {}
+    for key in ROOMS:
+        name = props["places"][key]
+        texture = rooms[key]["texture"]
+        result[key] = {
+            "name": name,
+            "aliases": names(name),
+            "exits": {},
+            "description": text[key] if key == "arrival" else f"{texture} {text[key]}",
+            "scene": key,
+            "score": "tension" if key in ("stage", "trial", "finale") else "walk",
+        }
+
+    def changed(room, flag, description, scene=None):
+        variant = {"when": [fact(flag)], "description": description}
+        if scene:
+            variant["scene"] = scene
+        result[room].setdefault("variants", []).append(variant)
+
+    changed(
+        "arrival", "read_note", anchored(rooms["arrival"]["texture"], props["letter"])
+    )
+    changed("supply", "collected", rooms["supply"]["texture"])
+    changed("gate", "opened", one["after"], "open_gate")
+    changed("meeting", "trusted", anchored(two["later"], cast["lead"]))
+    changed(
+        "meeting", "invited", anchored(two["present"], cast["lead"], props["token"])
+    )
+    changed("stage", "performed", three["after"], "performed")
+    changed("trial", "solved", three["solved"])
+    return result

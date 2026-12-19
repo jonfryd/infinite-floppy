@@ -1,0 +1,8 @@
+# Headless tests using a recorded draft and real M1 engine. No GPU or models.
+fastapi==0.127.1
+uvicorn==0.38.0
+pydantic==2.10.6
+httpx==0.28.1
+numpy==2.3.5
+pillow==12.1.0
+pytest==9.1.1
