@@ -51,6 +51,12 @@ function offline(): Plugin {
 export default defineConfig({
   base: "./",
   define: { __PACKAGE_HASH__: JSON.stringify(digest.digest("hex")) },
-  build: { outDir: "../../dist", emptyOutDir: true, assetsInlineLimit: 0, target: "es2022" },
+  build: {
+    outDir: "../../dist",
+    emptyOutDir: true,
+    assetsInlineLimit: 0,
+    target: "es2022",
+    license: { fileName: "licenses.md" },
+  },
   plugins: [offline()],
 });

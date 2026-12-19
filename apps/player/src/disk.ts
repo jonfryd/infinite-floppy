@@ -16,7 +16,8 @@ if (!checked.ok) throw new Error(checked.errors.map((e) => e.path + " " + e.mess
 export const game = checked.game;
 
 export async function cacheDisk() {
-  if (!import.meta.env.PROD || !("serviceWorker" in navigator)) return;
+  if (!import.meta.env.PROD || import.meta.env.MODE === "playtest" || !("serviceWorker" in navigator))
+    return;
   try {
     await navigator.serviceWorker.register("./sw.js");
     const ready = await navigator.serviceWorker.ready;

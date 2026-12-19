@@ -1,4 +1,7 @@
 import { test as base, expect, type Page } from "@playwright/test";
+import { pathToFileURL } from "node:url";
+
+export const playtestURL = pathToFileURL("playtest/Infinite-Floppy.html").href;
 
 // Include worker requests when supported. All checks run against dist/.
 export const test = base.extend<{ audit: void }>({
@@ -9,6 +12,7 @@ export const test = base.extend<{ audit: void }>({
       context.on("request", (r) => {
         if (
           !r.url().startsWith(baseURL!) &&
+          r.url() !== playtestURL &&
           !r.url().startsWith("blob:") &&
           !r.url().startsWith("data:")
         )

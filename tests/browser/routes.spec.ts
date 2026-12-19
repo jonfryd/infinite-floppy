@@ -43,7 +43,7 @@ test("C01 | replay every route twice in Node and this browser", async ({ page })
 
 for (const [ending, commands] of Object.entries(proof.routes)) {
   test("U01 | keys only · " + ending, async ({ page, context, browserName }, info) => {
-    const offline = ending === "rescue" && browserName === "chromium";
+    const offline = ending === "rescue";
     const silent = ending.endsWith("_confided");
     if (silent) await page.emulateMedia({ reducedMotion: "reduce" });
     await openDisk(page);

@@ -16,9 +16,11 @@
     "verify": "tsx packages/verify/src/verify.ts",
     "test": "tsx --test tests/*.test.ts",
     "dev": "vite apps/player",
-    "build": "npm run check && vite build apps/player",
+    "build": "npm run check && vite build apps/player && npm run build:playtest",
+    "build:playtest": "node tools/playtest.mjs",
     "preview": "vite preview apps/player",
-    "test:browser": "playwright test"
+    "test:browser": "npm run build && playwright test",
+    "acceptance": "npm run types -- --check && npm test && npm run verify && npm run test:browser"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
