@@ -15,6 +15,7 @@ from studio.art import label_lines, palette, typeset
 from studio.author import Author, clean, schema
 from studio.compiler import Book
 from studio.editing import fair_clue, says
+from studio.finish import witness_line
 from studio.selector import divider, quality
 from studio.layout import MAPS, names, reserve_names
 from studio.models import HASHES, ROOT, sources
@@ -254,6 +255,9 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
 
 
 def test_check_speaker_and_untrusted_output():
+    assert witness_line("Ina", "Ina points at the date.") == "Ina points at the date."
+    assert witness_line("Ina", "Look at the date.") == 'Ina says, "Look at the date."'
+    assert witness_line("Ina", 'Ina says, "Hello."') == 'Ina says, "Hello."'
     assert says("Sam", "Sam: Hello!") == 'Sam says, "Hello!"'
     assert says("Pippa", "Wait, she whispers, shaking.") == 'Pippa says, "Wait."'
     assert clean("‘Snow’ is blue‑white, 12 words.", "line") == "'Snow' is blue-white."

@@ -5,6 +5,13 @@ from .editing import core, line, says, spoken
 from .outline import FINALS
 
 
+def witness_line(ally, words):
+    """Keep a witness's stage directions outside their own quotation."""
+    if re.match(r"^" + re.escape(ally) + r"\s+(?!says\b|asks\b)\w+", words, re.I):
+        return words
+    return says(ally, words)
+
+
 def tighten(writer, disk):
     # The author of the opening had no access to the endings. This editor
     # sees all three, to set up a payoff without foreclosing any choice.
@@ -44,11 +51,11 @@ Second person present, name the other people, never name the protagonist. For sp
             "setup": f"Your first line. Keep the specific facts and the cause of the situation in this sentence: {a['occasion']} Use YOU. No names for you. 20 words.",
             "opening": "Continue from that first line. Without repeating it, show us the very first sign of trouble, up close. One or two short sentences, no dialogue or resolutions. 17 words.",
             "item": f"When examining the {o['item']}, a telling physical detail. Exactly how is this good for getting past {o['keeper']} tonight? No other information. 12 words.",
-            "entrance": f"You meet {hero} face to face. Name {hero} and your exact relationship, including their species if relevant. Show us a physical gesture of recognition. Empty hands. 18 words.",
+            "entrance": f"You meet {hero} face to face. Name {hero} and your exact relationship, including their species if relevant. Show us a physical gesture of recognition. 18 words.",
             "memory": f"After your question about the {o['topics']['true']}, what does {hero} say to you? A vivid small moment from their life that explains why the picture is special. Do not reveal the news. 25 words.",
             "keepsake": f"Describe only the {o['token']} when examined. Include the precise inscription {a['sign']}. A single sentence. No scene or action.",
             "carry": f"A natural request from {hero} in their own words. Ask you to show the {o['token']} to {ally}, for a believable reason. Name both. 15 words.",
-            "discovery": f"You show {ally} the {o['token']}. What does {ally} tell you? Explain the inscription and reveal the exact news about {hero} in everyday words. How does {ally} know? {hero} is still waiting for YOU to return. 35 words.",
+            "discovery": f"Direct speech. {ally} recognizes the {o['token']}. Give just their words to you. Explain the inscription and reveal the exact news about {hero} in everyday words. How does {ally} know? {hero} is still waiting for YOU to return. 35 words.",
             "question": f"Back with {hero}. You ask them about {three['topic']}. A pointed question in your own words. Under nine words.",
             "reply": f"How does {hero} respond to you? A personal admission. Make an earlier detail take on new meaning. No further requests. 24 words.",
         },
@@ -69,9 +76,18 @@ Second person present, name the other people, never name the protagonist. For sp
     two["present"] = script["keepsake"]
     if a["sign"].lower() not in two["present"].lower():
         two["present"] += " A mark on the back. " + line(a["sign"])
-    if all(w.lower() in script["carry"].lower() for w in (o["token"], ally)):
-        two["carry"] = says(hero, script["carry"])
-    three["show"] = says(ally, script["discovery"])
+    for request in (script["carry"], two["carry"].removeprefix(hero + " says, ")):
+        if all(
+            w.lower() in request.lower() for w in (o["token"], ally)
+        ) and not re.search(r"\b" + re.escape(hero) + r"\b", request):
+            two["carry"] = says(hero, request)
+            break
+    else:
+        two["carry"] = says(
+            hero,
+            f"Could you show the {o['token']} to {ally}? I'd like to know what they think.",
+        )
+    three["show"] = witness_line(ally, script["discovery"])
     three["ask"] = (
         f"You say, {line(spoken(script['question']))} {says(hero, script['reply'])}"
     )
