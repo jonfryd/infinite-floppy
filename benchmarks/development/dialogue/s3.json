@@ -1,0 +1,358 @@
+{
+  "commit": "6835f661a9ba33f4972375505b9dbf32ec472d0a",
+  "dirty": false,
+  "start": "2026-12-19T19:33:10.801Z",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "ram_bytes": 66903535616,
+  "browser": "Chromium 161.0.8219.4",
+  "node": "v24.21.0",
+  "python": "Python 3.13.5",
+  "prompts": {
+    "romance": "A tender, funny first date between adults at a fading amusement pier on the final night of summer. Compete to take the worst holiday photo together. Your date just got a dream job abroad and hasn't worked out how to tell you. Let the joke lead to a possible first kiss. Will there be a second date? Nobody should have to give up that job.",
+    "fantasy": "An original northern high fantasy epic. You are an elven keeper of a mountain pass. Your oldest friend is an orc who has broken a sacred oath by bringing refugees here. The first snow is falling and the last refuge was promised to the elves. Give both peoples honour, grief and a claim to safety. Invent a strange law of magic that governs the shelter.",
+    "christmas": "Christmas Eve 2026. A mix-up at the airport leaves you, the youngest adult sibling, home alone. The doorbell camera shows someone sneaking up the snowy driveway. Build a ridiculous homemade alarm. The visitor turns out to be your estranged sibling carrying a familiar Christmas ornament. A neighbour knows why they came back. A realistic family comedy-drama. Whom will you spend tonight with?"
+  },
+  "schedule": [
+    {
+      "genre": "christmas",
+      "seed": 31706
+    },
+    {
+      "genre": "romance",
+      "seed": 31707
+    },
+    {
+      "genre": "fantasy",
+      "seed": 31708
+    }
+  ],
+  "results": [
+    {
+      "genre": "christmas",
+      "seed": 31706,
+      "status": "passed",
+      "id": "6ce2e4d4d7e748a9ac30edc0905cf49e",
+      "preview_seconds": 127.793,
+      "result_seconds": 160.178,
+      "playable_seconds": 160.438,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-19T19:33:10+00:00",
+      "title": "Star at Snowy Steps",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 159.383,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 11.2303,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0033691
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 410,
+      "variants": 6,
+      "turns": {
+        "first": 33,
+        "second": 33,
+        "third": 33,
+        "first_confided": 34,
+        "second_confided": 34,
+        "third_confided": 34
+      },
+      "input_tokens": 24567,
+      "output_tokens": 4099,
+      "size": 770040,
+      "game_id": "disk_6bf8ef532010b785",
+      "author_seconds": 101.081,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 1.352
+        },
+        {
+          "name": "Designing the story",
+          "at": 7.85
+        },
+        {
+          "name": "Casting the story",
+          "at": 26.199
+        },
+        {
+          "name": "Writing the opening",
+          "at": 41.344
+        },
+        {
+          "name": "Writing conversations",
+          "at": 49.296
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 58.9
+        },
+        {
+          "name": "Checking the story",
+          "at": 63.5
+        },
+        {
+          "name": "Writing three endings",
+          "at": 67.416
+        },
+        {
+          "name": "Editing the dialogue",
+          "at": 76.118
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 90.925
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 109.203
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 119.059
+        },
+        {
+          "name": "Composing the score",
+          "at": 157.779
+        },
+        {
+          "name": "Testing every route",
+          "at": 157.783
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 158.001
+        }
+      ],
+      "game_sha256": "03e83ab17d1fdcc63de2cd6ae5d3ed5f4ea929ed98f4a7c77e6e578aece5068d",
+      "routes_tested": 6,
+      "puzzle": "clock"
+    },
+    {
+      "genre": "romance",
+      "seed": 31707,
+      "status": "passed",
+      "id": "4f64dade972a49b4980b8cf182037d70",
+      "preview_seconds": 133.814,
+      "result_seconds": 166.206,
+      "playable_seconds": 166.421,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-19T19:35:51+00:00",
+      "title": "Velvet Dusk Film",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 165.525,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 11.8894,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0035668
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 24842,
+      "output_tokens": 4504,
+      "size": 746361,
+      "game_id": "disk_ed2ff5cdb319f098",
+      "author_seconds": 109.035,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.12
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.618
+        },
+        {
+          "name": "Casting the story",
+          "at": 26.991
+        },
+        {
+          "name": "Writing the opening",
+          "at": 42.46
+        },
+        {
+          "name": "Writing conversations",
+          "at": 50.462
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 60.674
+        },
+        {
+          "name": "Checking the story",
+          "at": 65.219
+        },
+        {
+          "name": "Writing three endings",
+          "at": 69.492
+        },
+        {
+          "name": "Editing the dialogue",
+          "at": 79.665
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 94.328
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 115.975
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 125.409
+        },
+        {
+          "name": "Composing the score",
+          "at": 163.907
+        },
+        {
+          "name": "Testing every route",
+          "at": 163.911
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 164.144
+        }
+      ],
+      "game_sha256": "8816f117f6a0a7b39e71d0ab6421a96bd6ad5e1dee1b5bf6829dc990ef0ac695",
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    },
+    {
+      "genre": "fantasy",
+      "seed": 31708,
+      "status": "passed",
+      "id": "31389206fac0472a95a6f0d6c15ff2ae",
+      "preview_seconds": 132.304,
+      "result_seconds": 165.196,
+      "playable_seconds": 165.423,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-19T19:38:38+00:00",
+      "title": "Stone Hall Oath",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 164.336,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 11.8811,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0035643
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 24911,
+      "output_tokens": 4475,
+      "size": 771842,
+      "game_id": "disk_14d6fc5eca193ede",
+      "author_seconds": 107.683,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.112
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.609
+        },
+        {
+          "name": "Casting the story",
+          "at": 28.297
+        },
+        {
+          "name": "Writing the opening",
+          "at": 43.387
+        },
+        {
+          "name": "Writing conversations",
+          "at": 50.353
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 60.63
+        },
+        {
+          "name": "Checking the story",
+          "at": 67.14
+        },
+        {
+          "name": "Writing three endings",
+          "at": 71.153
+        },
+        {
+          "name": "Editing the dialogue",
+          "at": 80.993
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 95.699
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 114.562
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 123.927
+        },
+        {
+          "name": "Composing the score",
+          "at": 162.499
+        },
+        {
+          "name": "Testing every route",
+          "at": 162.502
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 162.725
+        }
+      ],
+      "game_sha256": "a234ec653e7159592cc3c2d9f49e3f8b3cfef55e62c3b2d9cc8f1de1f6f43b3f",
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    }
+  ]
+}
