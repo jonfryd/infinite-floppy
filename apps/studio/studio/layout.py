@@ -3,7 +3,7 @@
 import re
 from .stories import ROOMS
 
-# Every template has three open branches, four reversible gates and no time limit.
+# Each map keeps the supply and the first obstacle accessible in either order.
 MAPS = {
     "courtyard": [
         ("arrival", "north", "square"),
@@ -39,7 +39,7 @@ MAPS = {
 BACK = {"north": "south", "south": "north", "west": "east", "east": "west"}
 STEPS = {
     "meeting": "opened",
-    "stage": "opened",
+    "stage": "revealed",
     "trial": "performed",
     "finale": "solved",
 }
@@ -71,6 +71,29 @@ def names(name):
     if len(words) > 1 and words[0].endswith("'s"):
         forms.append(words[0][:-2])
     return list(dict.fromkeys(f for f in forms if f))
+
+
+def reserve_names(table):
+    """Keep shorthand only when it cannot mask another in-scope full name.
+
+    Two objects fixed in different rooms never share scope. Portable props
+    and learned topics may travel together for the entire rest of the story.
+    """
+    for key, item in table.items():
+        reserved = {
+            other["aliases"][0]
+            for k, other in table.items()
+            if k != key
+            and (
+                other.get("portable")
+                or item.get("portable")
+                or item.get("placement") == other.get("placement")
+            )
+        }
+        full, *short = item["aliases"]
+        if full in reserved:
+            raise ValueError(f"Two objects share the name {full!r} in the same room.")
+        item["aliases"] = [full, *(x for x in short if x not in reserved)]
 
 
 def verb(phrases, *args):
@@ -185,11 +208,13 @@ def rooms_for(disk):
         "arrival", "read_note", anchored(rooms["arrival"]["texture"], props["letter"])
     )
     changed("supply", "collected", rooms["supply"]["texture"])
+    changed("square", "revealed", anchored(three["order"], cast["friend"]))
     changed("gate", "opened", one["after"], "open_gate")
     changed("meeting", "trusted", anchored(two["later"], cast["lead"]))
     changed(
         "meeting", "invited", anchored(two["present"], cast["lead"], props["token"])
     )
+    changed("meeting", "shared", anchored(two["clue"], cast["lead"]), "shared")
     changed("stage", "performed", three["after"], "performed")
     changed("trial", "solved", three["solved"])
     return result

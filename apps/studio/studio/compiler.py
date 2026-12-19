@@ -11,6 +11,7 @@ from .layout import (
     fact,
     move,
     names,
+    reserve_names,
     noun,
     rooms_for,
     verb,
@@ -138,7 +139,8 @@ class Book:
             "arrival",
             "read",
             ["letter"],
-            one["letter"],
+            one["letter"]
+            + f"\nYou could TELL {lead.upper()} ABOUT {o['secret'].upper()}.",
             hint=(
                 "What was waiting for you when you arrived?",
                 f"Read the {o['letter']}.",
@@ -154,6 +156,18 @@ class Book:
             hint=("Find someone who sees things differently.", f"Speak to {friend}."),
         )
         self.rule("theory", "square", "ask", ["friend", "secret"], one["ask"])
+        if lead.lower() not in {
+            o["secret"],
+            *(x.lower() for x in o["topics"].values()),
+        }:
+            self.topic("acquaintance", lead, "introduced")
+            self.rule(
+                "history",
+                "square",
+                "ask",
+                ["friend", "acquaintance"],
+                one["friendMemory"],
+            )
 
         self.object("item", "supply", one["item"], portable=True)
         self.rule(
@@ -192,7 +206,7 @@ class Book:
             "gate",
             action,
             ["item", "keeper"],
-            one["opened"] + f"  ·  {p['meeting']} and {p['stage']} are open.",
+            one["opened"] + f"  ·  {p['meeting']} is open.",
             needs=[
                 fact("requested", blocked=one["gate"]),
                 dict(op="has", item="item", blocked=f"Look in {p['supply']}."),
@@ -211,14 +225,37 @@ class Book:
         two = self.draft["two"]
         lead = a["lead"]
         self.object("lead", "meeting", two["entrance"], name=lead)
+        action, args = self.encounter(a["meeting"])
+        invitation = two["invitation"] + "  ·  " + self.command(action, args).upper()
+        if a["meeting"] != "investigate":
+            self.rule("wonder", "meeting", "ask", ["lead", "secret"], two["wonder"])
         self.rule(
             "met",
             "meeting",
             "talk",
             ["lead"],
-            two["dialogue"] + " " + two["clue"],
+            invitation,
+            needs=[
+                fact(
+                    "read_note",
+                    blocked=f"You still need to read the {o['letter']} at {self.places['arrival']}.",
+                )
+            ]
+            if a["meeting"] == "investigate"
+            else [],
             repeat=two["clue"],
             hint=("Now for the reason you came here.", f"Talk to {lead}."),
+        )
+        self.rule(
+            "shared",
+            "meeting",
+            action,
+            args,
+            two["exchange"] + "\n" + two["clue"],
+            needs=[fact("met", blocked=f"Speak to {lead} first.")],
+            repeat=two["clue"],
+            cue_name="pickup",
+            hint=(two["invitation"], f"Answer {lead}'s invitation."),
         )
         self.facts["confided"] = False
         self.rule(
@@ -235,7 +272,11 @@ class Book:
         random.Random(self.seed).shuffle(topics)
         for key, word in o["topics"].items():
             self.topic(key, word, "remembered")
-        inscription = two["details"] + "  ·  " + "  /  ".join(topics)
+        inscription = (
+            two["details"]
+            + f"  ·  Ask {lead} about a picture.  "
+            + "  /  ".join(topics)
+        )
         self.object("souvenir", "memory", inscription, inspect="examine")
         self.rule(
             "remembered",
@@ -252,16 +293,20 @@ class Book:
                 "ask",
                 ["lead", key],
                 two[key],
-                needs=[fact("met", blocked=two["entrance"])],
+                needs=[
+                    fact("met", blocked=two["entrance"]),
+                    fact("shared", blocked=invitation),
+                ],
             )
         self.rule(
             "invited",
             "meeting",
             "ask",
             ["lead", "true"],
-            two["reply"] + f"  ·  {o['token']} is within reach.",
+            two["reply"] + " " + two["offer"],
             needs=[
                 fact("met", blocked=f"Listen to {lead}'s question first."),
+                fact("shared", blocked=invitation),
                 fact("remembered"),
             ],
             repeat=two["present"],
@@ -286,6 +331,17 @@ class Book:
             hint=("Take something back to your ally.", f"Pick up the {o['token']}."),
         )
 
+    def encounter(self, mode):
+        if mode == "investigate":
+            return "ask", ["lead", "secret"]
+        phrases = {
+            "join": ["join", "join in with"],
+            "witness": ["listen to", "listen", "hear"],
+            "challenge": ["challenge", "confront", "doubt"],
+        }
+        self.verbs[mode] = verb(phrases[mode], noun())
+        return mode, ["lead"]
+
     def sequence(self):
         a, o, p = self.plan, self.props, self.places
         three = self.draft["three"]
@@ -295,12 +351,13 @@ class Book:
         ]
         first = self.command_text(o["firstVerb"], o["instrument"])
         second = self.command_text(o["secondVerb"], o["signal"])
+        response = three["show"] + "\n" + three["order"] + f"  ·  {p['stage']} is open."
         self.rule(
             "revealed",
             "square",
             "show",
             ["token", "friend"],
-            three["show"] + " " + three["order"],
+            response,
             needs=[
                 fact("introduced", blocked=f"Talk to {a['friend']} first."),
                 fact(
@@ -315,6 +372,19 @@ class Book:
                 "Compare what you've learned with a second opinion.",
                 f"Show the {o['token']} to {a['friend']}.",
             ),
+        )
+        # A player may offer the evidence instead of explicitly showing it.
+        # The two phrasings must lead to the same history and inventory.
+        show = self.rules[-1]
+        show["once"] = False
+        show["when"].append(fact("revealed", False, blocked=three["order"]))
+        show.pop("repeat")
+        self.rules.append(
+            {
+                **show,
+                "id": "offered",
+                "trigger": dict(verb="give", args=["token", "friend"]),
+            }
         )
         self.object("proof", "stage", three["proof"], inspect="examine")
         self.rule(
@@ -339,7 +409,7 @@ class Book:
             needs=[
                 fact(
                     "revealed",
-                    blocked=f"You need {a['friend']}'s advice about the {o['token']}.",
+                    blocked=f"You need {a['friend']}'s advice.",
                 ),
                 fact("inspected", blocked=f"Check the {o['proof']} before you act."),
             ],
@@ -383,7 +453,11 @@ class Book:
             fact("considered", blocked=f"Examine the {o['test']} for instructions.")
         ]
         if "marks" in o:
-            self.verbs["select"] = verb(["choose", "pick", "select", "touch"], noun())
+            used = {phrase for v in self.verbs.values() for phrase in v["phrases"]}
+            self.verbs["select"] = verb(
+                [x for x in ["choose", "pick", "select", "touch"] if x not in used],
+                noun(),
+            )
             for key, symbol in o["marks"].items():
                 self.object(key, "trial", text, name=symbol, visible="considered")
                 if symbol == puzzle["answer"]:
@@ -430,12 +504,31 @@ class Book:
             # Complete phrases have precedence over ordinary verbs. Avoid
             # collisions with shortcuts, movement, UI keys and other triggers.
             command = "decide " + phrase
-            self.verbs[key] = verb([command])
+            reserved = {x.split()[0] for v in self.verbs.values() for x in v["phrases"]}
+            reserved.update(
+                (
+                    "go",
+                    "head",
+                    "walk",
+                    "enter",
+                    "move",
+                    "look",
+                    "decide",
+                    "music",
+                    "sound",
+                    "crt",
+                )
+            )
+            phrases = [command]
+            if len(phrase.split()) > 1 and phrase.split()[0] not in reserved:
+                phrases.insert(0, phrase)
+                command = phrase
+            self.verbs[key] = verb(phrases)
             answers.append(command.upper())
             options.append(command.upper() + " — " + plan["price"])
             self.endings[key] = dict(
                 title=words["title"],
-                confirm=f"{phrase.capitalize()}? {plan['price']}",
+                confirm=f"{plan['command'][0].upper() + plan['command'][1:]}? {plan['price']}",
                 epilogue=words["epilogue"],
                 scene=key,
                 score="resolution",
@@ -488,11 +581,14 @@ class Book:
             feature = details["feature"]
             if not any(feature.lower() in e["aliases"] for e in self.entities.values()):
                 self.object("scenery_" + room, room, details["detail"], name=feature)
+        reserve_names(self.entities)
+        reserve_names(self.topics)
         connect(
             self.rooms,
             self.plan["map"],
             {
                 "opened": f"Something at {self.places['gate']} is holding things up. {self.draft['one']['gate']}",
+                "revealed": f"You'll need a word with {self.plan['friend']} at {self.places['square']} before going there.",
                 "performed": f"Check the {self.props['proof']} and follow {self.plan['friend']}'s advice.",
                 "solved": f"The {self.props['test']} is still waiting for an answer.",
             },

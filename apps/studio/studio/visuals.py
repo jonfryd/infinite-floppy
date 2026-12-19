@@ -1,0 +1,71 @@
+"""Stage distinct set pieces. Never put a required clue only in the art."""
+
+from .stories import ROOMS, FINALS
+from .outline import VISUAL
+
+
+def paint_list(writer, disk):
+    a, o = disk["plan"], disk["props"]
+    p = o["places"]
+    context = {
+        k: a[k]
+        for k in (
+            "brief",
+            "world",
+            "lead",
+            "leadRole",
+            "friend",
+            "friendRole",
+            "you",
+            "device",
+        )
+    }
+    disk["rooms"] = writer.write(
+        "locations",
+        context,
+        """Give each of the nine locations in this small walkable world a sense of place. One memorable, HUMAN detail of permanent scenery to examine in each place. People and story props are described elsewhere. Don't mention anyone by name or introduce objects the player would want to pick up. Be specific. For instance, for 'railing' the room sentence might be 'The railing is sticky with candy floss.' and closer inspection 'Two sets of initials share a crooked heart. One set has been scratched out recently.' Invent your own. No new locations or directions. No metaphor, no general statements about the air or about memories.""",
+        {
+            k: {
+                "feature": f"One permanent feature at {p[k]}. One short concrete noun. No article.",
+                "texture": f"Describe a sensory detail at {p[k]} including this EXACT feature. One crisp sentence, 10 to 15 words.",
+                "detail": "What you discover examining this feature. A telling surprise. 18 to 26 words.",
+            }
+            for k in ROOMS
+        },
+    )
+    art = writer.write(
+        "art_direction",
+        {
+            **context,
+            "locations": p,
+            "features": {k: r["feature"] for k, r in disk["rooms"].items()},
+            "ending_scenes": {k: disk["endings"][k]["epilogue"] for k in FINALS},
+        },
+        """Describe the 14 illustrated panels of one adventure to an artist who can only see ONE description at a time. Include concrete era, culture, weather, colors, lighting and architecture directly in each prompt. Each scene is wide, at eye level. Vary scale between wide environmental shots and close-ups of the cast at their actual locations. If a character is present specify their physical appearance including clothing, adult age and species, never a name. Show us a charming human world. Use only visible subjects. No letters, signs, UI, borders, captions, abstractions, character names or descriptions of emotions. Don't describe art style. 16-23 words per illustrated scene.""",
+        {
+            "palette": "Four words conjuring this specific setting, era and season. E.g. Alpine village Christmas snow.",
+            "cover": "Striking key art illustrating the brief. Central character prominently framed against the landmark. "
+            + VISUAL,
+            "arrival": f"Establishing shot of {p['arrival']} with a strong focal point.",
+            "square": f"Medium shot of the friend at {p['square']}. Include appearance and costume.",
+            "supply": f"Close-up on a {o['item']} at {p['supply']}. Use the table or shelf to frame a view.",
+            "gate": f"Low angle at {p['gate']}. Show the setting surrounding {o['keeper']}.",
+            "meeting": f"Bust portrait of the lead facing us at {p['meeting']}. Describe costume, age and species.",
+            "memory": f"Interior view across {p['memory']}, focus on the {o['souvenir']}.",
+            "stage": f"Side view of the {a['device']} at {p['stage']} in its surroundings.",
+            "trial": f"Dramatic view of {p['trial']}, the {o['test']} in bright light.",
+            "finale": f"Cinematic vista around {p['finale']} with two adult figures seen from behind.",
+            "shared": "Most memorable shared activity of the lead and protagonist, a close-up of both interacting. "
+            + VISUAL,
+            **{
+                k: "A visually distinct final image for this ending. " + VISUAL
+                for k in FINALS
+            },
+        },
+        temperature=0.73,
+    )
+    for k in ROOMS:
+        disk["rooms"][k]["visual"] = art[k]
+    for k in FINALS:
+        disk["endings"][k]["visual"] = art[k]
+    a.update(cover=art["cover"], shared=art["shared"], palette=art["palette"])

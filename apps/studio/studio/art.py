@@ -147,7 +147,7 @@ def illustrate(draft, target: Path, artist, seed, report, *, takes=2):
         if animated:
             records[name]["layers"] = lights(plate, seed + len(records))
 
-    prompts = {"cover": draft["plan"]["cover"]}
+    prompts = {"cover": draft["plan"]["cover"], "shared": draft["plan"]["shared"]}
     prompts.update({key: draft["rooms"][key]["visual"] for key in ROOMS})
     prompts.update({key: draft["endings"][key]["visual"] for key in FINALS})
     for i, (name, description) in enumerate(prompts.items()):
@@ -158,7 +158,7 @@ def illustrate(draft, target: Path, artist, seed, report, *, takes=2):
             progress=68 + int(21 * i / len(prompts)),
         )
         prompt = (
-            f"Wide panoramic shot of {description}, detailed cinematic pixel art, "
+            f"{description}, {draft['plan']['palette']}, detailed cinematic pixel art, "
             "1990s adventure game backdrop, vibrant amber glow, deep indigo shadows, "
             "dramatic rim light, atmospheric matte painting"
         )

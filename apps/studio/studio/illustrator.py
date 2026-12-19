@@ -48,8 +48,8 @@ class Illustrator:
         with torch.inference_mode():
             latents = self.pipe(
                 prompt=scene,
-                width=1024,
-                height=384,
+                width=1344,
+                height=512,
                 output_type="latent",
                 num_inference_steps=8,
                 guidance_scale=0.0,

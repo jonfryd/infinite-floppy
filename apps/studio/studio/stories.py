@@ -1,30 +1,31 @@
-"""Story planning and the writing room. The model never emits engine opcodes."""
+"""Story planning. Refine dramatic beats before naming clickable world objects."""
 
-import re
 import random
+import re
+import unicodedata
 
 from .author import Author
-from .outline import treatment, approach
+from .continuity import edit
+from .outline import DEVICES, FINALS, direction, mechanics, treatment
 
 BRIEFS = {
     "romance": (
-        "A playful, tender romantic dating story for adults. You're on a very real first date "
-        "with someone you like at a seaside amusement pier on the last night of summer. "
-        "Build attraction through flirting, awkward jokes and small acts of attention. Give "
-        "both people desires beyond romance. Your date has a new job on the far side of the ocean but has yet to break the news. Let the final decision define the relationship."
+        "A tender, funny first date between adults at a fading amusement pier on the final night "
+        "of summer. Take photos together. Your date has landed a dream job abroad and hasn't "
+        "found a way to tell you. Give us playful banter, a shared joke and a chance at a first kiss. "
+        "Let the final choice define the relationship without asking anyone to give up that job."
     ),
     "fantasy": (
-        "Original high fantasy with the depth of a northern epic. Elves and orcs must share "
-        "a mountain pass threatened by the breaking of an ancient oath. Give both peoples "
-        "honour, grief, competing claims and distinctive customs. A friendship across the "
-        "divide is at stake. Winter is closing in and both peoples need shelter. Invent all names, history and magic. Make it feel very old."
+        "An original northern high fantasy epic. Elves and orcs must share a mountain pass "
+        "as winter closes in. You are an elf. Your old friend, an orc, has broken a sacred oath. "
+        "Give both peoples honour, grief and a claim to the last shelter. Invent the history and magic."
     ),
     "christmas": (
-        "A realistic Christmas Eve family drama on 24 December 2026. A mix-up leaves you, "
-        "the youngest adult sibling, alone at home while everyone travels. Someone keeps "
-        "coming up the snowy driveway. Mix the resourcefulness and comic suspense of being "
-        "home alone with a credible family misunderstanding, then earn the reunion. "
-        "You learn a neighbour is secretly caring for an estranged relative. Ordinary suburban neighbours, phones and practical problems. No magic."
+        "Christmas Eve 2026. A travel mix-up leaves you, the youngest adult sibling, alone at home. "
+        "Someone keeps coming up the snowy driveway. Mix comic suspense, resourcefulness and a "
+        "family reunion. Ground it in ordinary neighbours, a doorbell camera, a DIY alarm and an "
+        "estranged relative who turns out to be the visitor. The decision is who to spend tonight "
+        "with and whether to let the family know. No magic or money troubles."
     ),
 }
 
@@ -39,210 +40,205 @@ ROOMS = (
     "trial",
     "finale",
 )
-FINALS = ("first", "second", "third")
-PRACTICAL = ("repair", "give", "show")
-TRIALS = ("symbols", "clock", "combination")
-PERSON = "One simple first name only, ASCII letters."
-NOUN = "Short concrete noun, one or two plain words, no article, real item."
-SYMBOL = "One distinct common noun, plain letters only. Easy to type."
-STYLES = ("waltz", "ballad", "procession", "nocturne", "swing")
-VISUAL = (
-    "Describe this single panoramic illustration in 16-23 words. Start with the visible subject, "
-    "then specific architecture, light and weather. Use visual descriptions instead of names. "
-    "Focus on one place or silhouette. No letters, signs, UI or style words."
-)
+NOUN = "One or two simple English words. No article, no abbreviations."
+SYMBOL = "A concrete object or animal. One short common noun you could draw."
 
 
-def check_words(*words):
-    for word in words:
-        if not re.fullmatch(r"[a-zA-Z][a-zA-Z' -]{0,32}", word):
-            raise ValueError(
-                f"{word!r} must use short plain English words with no punctuation."
-            )
+def plain(value):
+    ascii_name = unicodedata.normalize("NFKD", value).encode("ascii", "ignore").decode()
+    text = " ".join(re.sub("[^A-Za-z0-9' -]", " ", ascii_name).split())
+    return re.sub(r"^(?:an?|the) ", "", text, flags=re.I).strip(" '-")
+
+
+def distinct(*words):
     seen = set()
     for word in words:
+        if not word or len(word) > 34 or not re.match("[a-zA-Z]", word):
+            raise ValueError(f"{word!r} must be a short plain English name.")
         if word.lower() in seen:
             raise ValueError(
-                f"{word!r} occurs twice. Give each object a distinct name."
+                f"{word!r} occurs twice. Use a different name for the second object."
             )
         seen.add(word.lower())
 
 
 def design(writer: Author, brief: str):
-    def validate(d):
-        check_words(d["lead"], d["friend"])
-        if any(
-            len(d[k]) > limit
-            for k, limit in (("title", 26), ("genre", 28), ("label", 12))
-        ):
-            raise ValueError(
-                "Shorten the title to two or three words, genre to two words, label to 8 characters."
-            )
-        check_words(*(d[k]["command"] for k in FINALS))
-
-    choices = {
-        "command": "A unique imperative action, 2 or 3 simple words with no punctuation. Verb first.",
-        "price": "A distinct concrete gain AND an irrevocable sacrifice, second person, exactly one short sentence.",
-    }
-    outline = treatment(writer, brief)
-    plan = writer.write(
-        "design",
-        {"brief": brief, "story": outline},
-        """Adapt this exact story. Keep its specifics. Use the same names and situation. The protagonist is YOU. LEAD is the most important relationship and FRIEND is the ally who sees something differently. They never swap roles. All nine places are within walking distance. No actual time limit. Stick closely to the requested genre and period. End with three hard mutually exclusive actions you can take right there, to decide this story's central conflict. Keep all three appealing.""",
-        {
-            "title": "Punchy, specific story title, max 20 characters. Avoid 'The Last'.",
-            "genre": "Two words of genre, at most 22 characters.",
-            "label": "Appropriate short time, weather or date for status bar. Max 8 characters.",
-            "music": STYLES,
-            "map": ("courtyard", "terraces", "quays"),
-            "world": "Where and when in one sentence. Explain how nine different nearby spaces fit.",
-            "you": "Your personal need and one bad assumption. Address you. Never give the player a proper name.",
-            "lead": PERSON,
-            "leadRole": "Who this person is, age and clothing, need, distinctive way of talking.",
-            "friend": PERSON,
-            "friendRole": "This ally's very different role, age, appearance and manner of speech.",
-            "spark": "Concrete event that just happened. Include a small private detail that could change its meaning.",
-            "intimacy": "A specific memory LEAD wants you to understand and why it matters now.",
-            "turn": "What new evidence changes the meaning of the event? Who was wrong and why?",
-            "dilemma": "Why only one of three different final choices is possible, physically or emotionally.",
-            **{name: choices for name in FINALS},
-            "cover": VISUAL,
-        },
-        check=validate,
-        temperature=0.63,
-    )
-    plan["scene"] = outline["scene"]
-    plan["brief"] = brief
-    plan.update(approach(writer, brief, plan))
+    story = treatment(writer, brief)
+    for k in ("lead", "friend"):
+        story[k] = plain(story[k]).split(" ")[0]
+    distinct(story["lead"], story["friend"])
+    chosen = direction(writer, brief, story)
+    for k, n in (("title", 24), ("label", 12), ("genre", 24)):
+        if len(chosen[k]) > n:
+            chosen[k] = chosen[k][: n + 1].rsplit(" ", 1)[0][:n]
+    v1, one, v2, two, effect = DEVICES[chosen["device"]]
+    plan = dict(brief=brief, **story, **chosen)
+    plan["map"] = random.Random(writer.seed).choice(("courtyard", "terraces", "quays"))
+    plan["sequence"] = f"{v1.title()} the {one} then {v2} the {two}. {effect}"
+    plan.update(mechanics(writer, plan))
     return plan
 
 
 def stage_props(kind):
     if kind == "symbols":
         return {
-            "test": "Object with three pictured symbols in a row. " + NOUN,
+            "test": "Surface bearing 3 distinct emblems, e.g. a seal. " + NOUN,
             "marks": {s: SYMBOL for s in ("a", "b", "c")},
         }
     return {
         "test": (
-            "Name the twelve hour clock. "
+            "Twelve-hour clock. "
             if kind == "clock"
-            else "Object with a three-digit lock. "
+            else "Device with a three-digit lock. "
         )
         + NOUN
     }
 
 
+def prepare(p, plan):
+    # Normalize before writing any prose, so the exact same names drive text,
+    # aliases, testing and rendering. Invented names never become package IDs.
+    for key, value in p.items():
+        if isinstance(value, dict):
+            for field, text in value.items():
+                value[field] = plain(text)
+            distinct(*value.values())
+        elif key != "match":
+            p[key] = plain(value)
+            distinct(p[key])
+    for key in (
+        "letter",
+        "secret",
+        "item",
+        "souvenir",
+        "token",
+        "proof",
+        "test",
+        "decision",
+    ):
+        p[key] = p[key].lower()
+    if plan["entry"] == "repair":
+        p["keeper"] = p["keeper"].lower()
+    else:
+        p["keeper"] = p["keeper"].split()[0].capitalize()
+        if p["keeper"].lower() in (plan["lead"].lower(), plan["friend"].lower()):
+            raise ValueError(
+                f"The gate must be staffed by a new person. Never use {plan['lead']} or {plan['friend']}."
+            )
+    if p["secret"] in [v.lower() for v in p["topics"].values()]:
+        p["secret"] = "old " + p["secret"]
+    if p["letter"] == p["decision"]:
+        p["decision"] = "sealed " + p["decision"]
+    if "marks" in p:
+        distinct(p["test"], *p["marks"].values())
+    v1, one, v2, two, _ = DEVICES[plan["device"]]
+    if p["proof"] in (one, two):
+        p["proof"] = "diagram"
+    p.update(firstVerb=v1, instrument=one, secondVerb=v2, signal=two)
+    fixed = [plan["lead"], plan["friend"], one, two, *p.get("marks", {}).values()]
+    fixed.extend(
+        p[k] for k in ("letter", "keeper", "souvenir", "proof", "test", "decision")
+    )
+    for key, prefix in (("item", "spare"), ("token", "keepsake")):
+        if p[key] in [name.lower() for name in fixed]:
+            p[key] = prefix + " " + p[key]
+        fixed.append(p[key])
+    for key, room in p["places"].items():
+        if room.lower() == key:
+            room = {
+                "arrival": "Entrance",
+                "square": "Main Square",
+                "supply": "Storeroom",
+                "gate": "Outer Gate",
+                "meeting": "Meeting Point",
+                "memory": "Gallery",
+                "stage": "Stage Wing",
+                "trial": "Landing",
+                "finale": "Overlook",
+            }[key]
+        p["places"][key] = room.title()
+    distinct(*p["places"].values())
+    if any(len(n) > 24 for n in p["places"].values()):
+        raise ValueError("Use very short room names, two words each.")
+
+
 def props(writer, plan):
-    living = plan["entry"] != "repair"
-
-    def validate(p):
-        words = [
-            p[k]
-            for k in (
-                "letter",
-                "item",
-                "keeper",
-                "souvenir",
-                "token",
-                "proof",
-                "test",
-                "instrument",
-                "signal",
-                "decision",
-            )
-        ]
-        for word in words:
-            check_words(word)
-        check_words(p["instrument"], p["signal"], p["proof"])
-        check_words(p["test"], *p.get("marks", {}).values())
-        # A writer often reuses a motif in two memories. Give it a distinct
-        # full alias in the shared topic scope before writing the dialogue.
-        if p["secret"].lower() in (name.lower() for name in p["topics"].values()):
-            p["secret"] = "old " + p["secret"]
-        check_words(p["secret"], *p["topics"].values())
-        stationary = [plan["lead"], plan["friend"], *p.get("marks", {}).values()]
-        stationary.extend(
-            p[k]
-            for k in (
-                "letter",
-                "keeper",
-                "souvenir",
-                "proof",
-                "test",
-                "instrument",
-                "signal",
-                "decision",
-            )
-        )
-        for key, prefix in (("item", "spare"), ("token", "keepsake")):
-            if p[key].lower() in (label.lower() for label in stationary):
-                p[key] = prefix + " " + p[key]
-            stationary.append(p[key])
-        check_words(p["firstVerb"], p["secondVerb"])
-        check_words(*p["places"].values())
-        if any(len(n) > 24 for n in p["places"].values()):
-            raise ValueError("Place names must be short, 1 or 2 words each.")
-        for k in ("firstVerb", "secondVerb"):
-            if not re.fullmatch("[a-zA-Z]+", p[k]) or p[k].lower() in {
-                "openly",
-                "read",
-                "take",
-                "use",
-                "give",
-                "show",
-                "talk",
-                "ask",
-                "tell",
-                "examine",
-                "inspect",
-                "look",
-                "set",
-                "go",
-                "choose",
-                "get",
-                "check",
-                "place",
-                "find",
-                "move",
-            }:
-                raise ValueError(
-                    "Use two distinct active single-word physical verbs like strike or fold."
-                )
-
+    human = plan["entry"] != "repair"
     return writer.write(
         "props",
         plan,
-        f"""Now stage this exact plot. Assign memorable short names to the nine places. Everything listed here is a physical object unless specifically called a person. Simple ASCII words. Use distinct final nouns so players can refer to things by one word. Omit articles. No names over two words.
-At ARRIVAL you read a personal message about a topic (secret) that you can later confide to {plan["lead"]}. At SQUARE you meet {plan["friend"]}. Get an item at SUPPLY. At GATE, {"talk to a new attendant then " + plan["entry"] + " the item to them" if living else "examine a broken mechanism, then use the item to fix it"}. This lets you meet {plan["lead"]} at MEETING.
-At MEMORY an old souvenir depicts three distinct simple topics. {plan["lead"]} will describe just ONE by an indirect clue. Make it clear which. Ask about it and they give you a token. Show this to {plan["friend"]} at SQUARE to understand the opening message and learn two actions in order. At STAGE you inspect proof, then perform those actions on two different physical props to reach TRIAL. These are concrete things you can do there in sequence, no more items required. A character should care about this. At TRIAL comes the {plan["trial"]} test, then read the final document at FINALE and choose. Ground everything in the story, no arbitrary hoops.""",
+        f"""Set the exact story just described. This is a simple inventory of short, concrete, distinct nouns. No articles, no descriptions, no punctuation. Invent nine atmospheric location names of two words apiece. Do not echo the JSON field names. Use a different last noun for every prop and name every place differently. The rest of the names are already fixed. All characters stay put, only you move between rooms.
+The opening message is readable. Your first item enables access at GATE. At MEMORY a flat object clearly shows three pictures. The one correct image is directly related to {plan["lead"]}'s experience. Make all three choices pictures of real physical things, easy to name and distinguish. At MEETING you learn about an entirely separate token. You take it to SQUARE to show {plan["friend"]}. At STAGE use the {plan["device"]}. Finally deal with the {plan["trial"]} at TRIAL and read the document at FINALE. Do not mix up the four obstacles.""",
         {
             "places": {
-                k: "Name a vivid specific space. Two words, max 20 characters. No labels like Final."
-                for k in ROOMS
+                "arrival": "Atmospheric starting place.",
+                "square": "A small hub where FRIEND waits.",
+                "supply": "Room with your first item.",
+                "gate": "First physical obstacle, a person or device.",
+                "meeting": "Where you and LEAD have a personal encounter.",
+                "memory": "A space with an illustrated memento, near the encounter.",
+                "stage": f"Location of the {plan['device']}.",
+                "trial": "A separate place with the last small obstacle.",
+                "finale": "Where you face your decision.",
             },
-            "letter": "Opening message you can read. " + NOUN,
-            "secret": "Private memory in the message to discuss with LEAD. " + SYMBOL,
-            "item": "Item to take. " + NOUN,
-            "keeper": ("New attendant's first name. " + PERSON)
-            if living
-            else ("Broken device. " + NOUN),
-            "souvenir": "Object depicting three things. " + NOUN,
-            "topics": {k: SYMBOL for k in ("true", "other", "last")},
-            "match": "How the right topic fits LEAD's personal experience. Unique indirect clue.",
-            "token": "A second small object that LEAD entrusts to you. " + NOUN,
-            "proof": "A physical clue to examine. " + NOUN,
-            "firstVerb": "Single active transitive verb, e.g. raise. Not use, read or examine.",
-            "instrument": "The object of firstVerb. " + NOUN,
-            "secondVerb": "Another single active transitive verb. Not use, read or examine.",
-            "signal": "The object of secondVerb. " + NOUN,
-            "sequence": "Why must the first action happen before the second to resolve the problem?",
+            "letter": (
+                "letter",
+                "message",
+                "note",
+                "scroll",
+                "postcard",
+                "telegram",
+                "invitation",
+                "envelope",
+                "text message",
+                "map",
+                "notice",
+            ),
+            "secret": "One private topic in that message to discuss with LEAD. A noun.",
+            "item": (
+                "An appropriate admission ticket or practical pass. "
+                if plan["entry"] == "show"
+                else "Thing you pick up for the initial task. "
+            )
+            + NOUN,
+            "keeper": "Attendant. New first name only."
+            if human
+            else "The gate device to fix. " + NOUN,
+            "souvenir": (
+                "painting",
+                "photo",
+                "mural",
+                "sketchbook",
+                "tapestry",
+                "carving",
+                "poster",
+                "album",
+                "banner",
+                "tile",
+                "print",
+                "guidebook",
+            ),
+            "topics": {key: SYMBOL for key in ("true", "other", "last")},
+            "match": "What specific trait only the true picture has. Connect this feature to LEAD's personal experience.",
+            "token": "Portable item from 'turn', different from first message or pass. No compasses. "
+            + NOUN,
+            "proof": (
+                "diagram",
+                "inscription",
+                "instructions",
+                "legend",
+                "sketch",
+                "manual",
+                "plaque",
+                "chart",
+                "drawing",
+            ),
             **stage_props(plan["trial"]),
-            "decision": "A specific final physical document you can read. No abstract labels or use of the word final. "
+            "decision": "Final written document. Different from the opening message, first tool or personal item. "
             + NOUN,
         },
-        check=validate,
-        temperature=0.62,
+        check=lambda p: prepare(p, plan),
+        temperature=0.69,
     )
 
 
@@ -277,9 +273,9 @@ def roll_trial(plan, props, seed):
                     f"Three emblems, {', '.join(rng.sample(marks, k=3))}. {end.capitalize()} and "
                     f"{first.lower()} never touch. {first.capitalize()} comes before {center.lower()}."
                 ),
-                instruction="CHOOSE the middle emblem.",
-                wrong=f"If {end.lower()} and {first.lower()} cannot touch, what must be between them?",
-                answer=center,
+                instruction="CHOOSE the last emblem.",
+                wrong=f"{end.capitalize()} and {first.lower()} go at opposite ends. Which comes after {center.lower()}?",
+                answer=end,
             )
 
 
@@ -287,4 +283,8 @@ def plan_disk(writer, brief, seed):
     plan = design(writer, brief)
     writer.report(stage="Casting the story", title=plan["title"], progress=14)
     objects = props(writer, plan)
+    edit(writer, plan, objects)
+    for k in FINALS:
+        plan[k]["command"] = plain(plan[k]["command"])
+    distinct(*(plan[k]["command"] for k in FINALS))
     return dict(plan=plan, props=objects, trial=roll_trial(plan, objects, seed))
