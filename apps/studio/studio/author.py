@@ -66,7 +66,16 @@ def clean(data, fields, path="$"):
         text,
         flags=re.I,
     )
-    return re.sub(r"[, (]+\d+(?:[-–]\d+)? words?\)?[.]?$", ".", text, flags=re.I)
+    # A model sometimes prints its word count after an already punctuated
+    # sentence. Remove the count without leaving a second full stop.
+    without_count = re.sub(
+        r"[, (]+\d+(?:[-–]\d+)? words?\)?[.]?$", "", text, flags=re.I
+    )
+    if without_count and without_count != text:
+        text = without_count
+        if not text.endswith((".", "!", "?", "…")):
+            text += "."
+    return re.sub(r"(?<!\.)\.\.(?!\.)", ".", text)
 
 
 def compact(data):

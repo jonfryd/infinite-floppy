@@ -84,6 +84,12 @@ def test_schema_retry_and_usage(monkeypatch):
         clean("red", ("blue", "green"))
 
 
+def test_external_word_counts_do_not_change_punctuation():
+    assert clean("The door clicked. (3 words)", "line") == "The door clicked."
+    assert clean("The door clicked..", "line") == "The door clicked."
+    assert clean("Wait... what? (2 words)", "line") == "Wait... what?"
+
+
 def test_keep_canonical_parser_names():
     table = {
         "message": dict(aliases=names("note"), placement="arrival"),
