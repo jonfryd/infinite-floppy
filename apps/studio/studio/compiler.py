@@ -6,6 +6,7 @@ import random
 from .author import compact
 from .layout import (
     connect,
+    choice_phrases,
     cue,
     dynamic_verb,
     fact,
@@ -608,31 +609,18 @@ class Book:
         self.object("decision", "finale", endings["dilemma"], inspect="read")
         answers = []
         options = [endings["dilemma"]]
+        # A longer verb must never consume the start of an existing
+        # action such as TAKE KEY, including a player's shorter aliases.
+        nouns = [
+            text
+            for record in (*self.entities.values(), *self.topics.values())
+            for text in (record["name"], *record["aliases"])
+        ]
+        nouns.extend(room["feature"] for room in self.draft["rooms"].values())
         for key in FINALS:
             plan, words = self.plan[key], endings[key]
-            phrase = plan["command"].lower()
-            # Complete phrases have precedence over ordinary verbs. Avoid
-            # collisions with shortcuts, movement, UI keys and other triggers.
-            command = "decide " + phrase
-            reserved = {x.split()[0] for v in self.verbs.values() for x in v["phrases"]}
-            reserved.update(
-                (
-                    "go",
-                    "head",
-                    "walk",
-                    "enter",
-                    "move",
-                    "look",
-                    "decide",
-                    "music",
-                    "sound",
-                    "crt",
-                )
-            )
-            phrases = [command]
-            if len(phrase.split()) > 1 and phrase.split()[0] not in reserved:
-                phrases.insert(0, phrase)
-                command = phrase
+            phrases = choice_phrases(plan["command"].lower(), self.verbs, nouns)
+            command = phrases[0]
             self.verbs[key] = verb(phrases)
             answers.append(command.upper())
             options.append(command.upper() + " — " + plan["price"])

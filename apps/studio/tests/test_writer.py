@@ -25,6 +25,7 @@ from studio.layout import (
     reserve_names,
     prop_names,
     dynamic_verb,
+    choice_phrases,
     vocabulary,
 )
 from studio.models import HASHES, ROOT, sources
@@ -256,6 +257,24 @@ def test_title_label_boundaries():
         assert points and all(2 < x < 60 and 1 < y < 16 for x, y in points)
 
 
+def test_plain_final_actions_do_not_steal_an_existing_noun_or_shortcut():
+    verbs = vocabulary()
+    nouns = ["photo", "concert pass", "Rian"]
+    for phrase in ("talk privately", "ask for another date", "take the blame"):
+        assert choice_phrases(phrase, verbs, nouns)[0] == phrase
+    for phrase in (
+        "take the photo",
+        "pick up concert pass",
+        "talk to rian",
+        "go home",
+        "look around",
+        "music off",
+    ):
+        forms = choice_phrases(phrase, verbs, nouns)
+        assert forms[0] == "decide to " + phrase
+        assert phrase not in forms
+
+
 def test_every_grammar_family_reaches_all_endings_in_m1():
     # Rotate the mechanisms and map independently of the model. Reuse an
     # actual writing pass and real art records. This is a structural test,
@@ -287,6 +306,9 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
         p.pop("marks", None)
         if device == "photo booth":
             plan.update(friend="Bjørn")
+            plan["first"]["command"] = "Ask for another date"
+            plan["second"]["command"] = "Talk privately"
+            plan["third"]["command"] = "Take film"
             p.update(item="film", token="worst holiday photo", souvenir="sketchbook")
             d["one"]["find"] = "A rusted film canister sits on the counter."
             d["two"]["offer"] = "You are offered a Polaroid."
@@ -309,6 +331,10 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
         const game = result.game;
         const { routes } = certify(game);
         if (game.entities.item.name === "film") {
+          assert.equal(routes.first.at(-1), "ask for another date");
+          assert.equal(routes.second.at(-1), "talk privately");
+          assert.equal(routes.third.at(-1), "decide to take film");
+          assert.ok(routes.third.includes("take film"));
           assert.ok(routes.first.some(c => c.includes("bjørn")));
           for (const spelling of ["bjorn", "bjoern"]) {
             const latin = routes.first.map(c => c.replaceAll("bjørn", spelling));

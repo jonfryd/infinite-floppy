@@ -184,6 +184,38 @@ def vocabulary():
     }
 
 
+def choice_phrases(phrase, verbs, nouns):
+    """Offer the plain choice whenever it can't hide another valid command."""
+    used = {p for form in verbs.values() for p in form["phrases"]}
+    qualified = [
+        p for p in ("decide to " + phrase, "decide " + phrase) if p not in used
+    ]
+    # Movement, observation shortcuts, player settings and our escape prefix.
+    reserved = {
+        "go",
+        "head",
+        "walk",
+        "enter",
+        "move",
+        "look",
+        "decide",
+        "music",
+        "sound",
+        "crt",
+    }
+    if " " not in phrase or phrase.split()[0] in reserved or phrase in used:
+        return qualified
+    # M1 takes the longest phrase. TALK PRIVATELY can safely coexist with
+    # TALK TO and TALK. TAKE KEY would steal TAKE <object> if a key exists.
+    for prefix in used:
+        if phrase.startswith(prefix + " "):
+            tail = phrase[len(prefix) + 1 :]
+            head = re.sub(r"^(?:an?|the) ", "", tail).split()[0]
+            if head.isdigit() or any(head in name.lower().split() for name in nouns):
+                return qualified
+    return [phrase, *qualified]
+
+
 def dynamic_verb(verbs, identifier, phrase):
     synonyms = (
         ("draw", "close", "shut", "pull"),

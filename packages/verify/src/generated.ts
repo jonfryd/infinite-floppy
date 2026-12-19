@@ -70,6 +70,11 @@ export function certify(game: CompiledGame) {
       );
       const last = session.entries.at(-1)!;
       assert.ok(confirmation(game, last.before, last.intent));
+      // Every advertised alternative must submit the same intent. Check
+      // the normal parser so overlaps with ordinary verbs stay visible.
+      assert.equal(last.intent.kind, "act");
+      for (const phrase of game.verbs[last.intent.verb]!.phrases)
+        assert.deepEqual(parse(phrase, view(game, last.before)), last.intent, phrase);
       assert.equal(session.state.ending, id);
       assert.deepEqual(undo(session).state, last.before);
       const replay = restore(game, "test", save(game, "test", session));
