@@ -1,0 +1,11 @@
+{
+  "name": "@floppy/verify",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@floppy/format": "*",
+    "@floppy/core": "*",
+    "@floppy/parser": "*"
+  }
+}

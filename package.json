@@ -1,0 +1,32 @@
+{
+  "name": "infinite-floppy",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "types": "node tools/types.mjs",
+    "check": "tsc --noEmit",
+    "play": "tsx packages/verify/src/play.ts",
+    "verify": "tsx packages/verify/src/verify.ts",
+    "test": "tsx --test tests/*.test.ts",
+    "dev": "vite apps/player",
+    "build": "npm run check && vite build apps/player",
+    "preview": "vite preview apps/player",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^24.19.5",
+    "json-schema-to-typescript": "^16.0.0",
+    "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8"
+  }
+}

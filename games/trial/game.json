@@ -1,0 +1,142 @@
+{
+  "formatVersion": "0.1",
+  "gameId": "trial",
+  "revision": 1,
+  "title": "The Trial",
+  "language": "en",
+  "startRoom": "locker",
+  "rooms": {
+    "locker": {
+      "name": "Locker Room",
+      "description": "Rain drums on the roof. Coach Reyes waits by the door. Your boots are still clean. Talk to the coach or head north to the pitch.",
+      "scene": "locker",
+      "score": "whistle",
+      "exits": {"north":{"target":"pitch","when":[],"blocked":"The way is clear."}}
+    },
+    "pitch": {
+      "name": "Pitch",
+      "description": "One last chance in front of the scouts. The keeper leans left. Kim is free on the far post. You can practice before taking the shot.",
+      "scene": "pitch",
+      "score": "whistle",
+      "exits": {"south":{"target":"locker","when":[],"blocked":"The way is clear."}}
+    }
+  },
+  "entities": {
+    "coach": {
+      "name": "Coach Reyes",
+      "aliases": ["coach","reyes","coach reyes","manager"],
+      "placement": "locker",
+      "portable": false,
+      "description": "Coach Reyes taps two fingers on the tactics board."
+    },
+    "kim": {
+      "name": "Kim",
+      "aliases": ["kim","teammate","winger"],
+      "placement": "pitch",
+      "portable": false,
+      "description": "Kim calls for the ball, one hand in the air."
+    }
+  },
+  "facts": {"advice":false,"practiced":false},
+  "stats": {"confidence":{"min":0,"max":2,"initial":0}},
+  "topics": {"pass":{"name":"pass","aliases":["pass","assist"],"when":[{"op":"fact","id":"advice","value":true}]}},
+  "verbs": {
+    "examine": {
+      "phrases": ["examine","x","inspect","look at","study","check","look closely at"],
+      "args": [{"kind":"entity"}]
+    },
+    "talk": {
+      "phrases": ["talk","speak","chat","talk with","speak with"],
+      "args": [{"kind":"entity","prepositions":["to","with"]}]
+    },
+    "practice": {"phrases":["practice","practise","train","warm up"],"args":[]},
+    "shoot": {"phrases":["shoot","shoot ball","shoot the ball","kick","take shot"],"args":[]},
+    "pass": {"phrases":["pass","pass the ball","pass ball"],"args":[{"kind":"entity","prepositions":["to"]}]}
+  },
+  "rules": [
+    {
+      "id": "brief",
+      "room": "locker",
+      "trigger": {"verb":"talk","args":["coach"]},
+      "when": [],
+      "effects": [{"op":"addStat","id":"confidence","amount":1},{"op":"setFact","id":"advice","value":true}],
+      "success": "“Look up,” says Reyes. “When Kim has a hand up, pass to Kim.” You feel a little steadier.",
+      "blocked": "Find Coach Reyes in the locker room.",
+      "repeat": "“Same drill. Look up.”"
+    },
+    {
+      "id": "drill",
+      "room": "pitch",
+      "trigger": {"verb":"practice","args":[]},
+      "when": [],
+      "effects": [{"op":"addStat","id":"confidence","amount":1},{"op":"setFact","id":"practiced","value":true}],
+      "success": "One clean touch, then another. Your feet remember.",
+      "blocked": "Get out onto the pitch.",
+      "repeat": "Your touch is as good as it gets."
+    },
+    {
+      "id": "goal",
+      "room": "pitch",
+      "trigger": {"verb":"shoot","args":[]},
+      "when": [{"op":"stat","id":"confidence","comparison":"ge","value":2}],
+      "effects": [{"op":"end","id":"goal"}],
+      "success": "You drive the ball low, across the keeper.",
+      "blocked": "You hesitate. There's time to practice or go south to talk to Coach. You'll need both."
+    },
+    {
+      "id": "assist",
+      "room": "pitch",
+      "trigger": {"verb":"pass","args":["kim"]},
+      "when": [{"op":"fact","id":"advice","value":true}],
+      "effects": [{"op":"end","id":"assist"}],
+      "success": "You thread the ball between two defenders.",
+      "blocked": "You don't know the signal. Talk to Coach in the locker room first."
+    }
+  ],
+  "hints": [
+    {
+      "id": "coach",
+      "when": [{"op":"fact","id":"advice","value":false}],
+      "clues": ["Head back inside.","Listen to Coach Reyes in the locker room.","In the locker room: TALK TO COACH."]
+    },
+    {
+      "id": "practice",
+      "when": [{"op":"fact","id":"practiced","value":false}],
+      "clues": ["Loosen up.","Work on your touch on the pitch.","On the pitch: PRACTICE."]
+    },
+    {
+      "id": "choice",
+      "when": [],
+      "clues": ["Look at the keeper.","Kim is still open.","On the pitch: PASS TO KIM or SHOOT."]
+    }
+  ],
+  "endings": {
+    "goal": {
+      "title": "Goal",
+      "confirm": "Take the shot?",
+      "epilogue": "Off the post and in. Your name goes on the team sheet."
+    },
+    "assist": {"title":"Assist","confirm":"Set up Kim?","epilogue":"Kim taps it home. The scout circles two names."}
+  },
+  "assets": {
+    "scenes": {
+      "locker": {"file":"assets/locker.png","alt":"Blue kit hangs from the pegs in a small locker room.","layers":[]},
+      "pitch": {"file":"assets/pitch.png","alt":"The floodlit pitch glistens in the rain.","layers":[]}
+    },
+    "sprites": {},
+    "sounds": {},
+    "scores": {
+      "whistle": {
+        "tempo": 88,
+        "stepsPerBeat": 2,
+        "loopStart": 0,
+        "loopEnd": 16,
+        "notes": [
+          {"voice":"triangle","start":0,"duration":3,"pitch":48,"gain":0.12},
+          {"voice":"pulse1","start":4,"duration":1,"pitch":72,"gain":0.07},
+          {"voice":"pulse1","start":6,"duration":2,"pitch":79,"gain":0.08}
+        ]
+      }
+    }
+  }
+}

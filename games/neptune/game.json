@@ -1,0 +1,1595 @@
+{
+  "formatVersion": "0.1",
+  "gameId": "neptune",
+  "revision": 1,
+  "title": "Echoes of Neptune",
+  "language": "en",
+  "startRoom": "deck",
+  "rooms": {
+    "deck": {
+      "name": "Observation Deck",
+      "description": "Neptune turns below the glass. You wake from maintenance sleep. The clock still says 03:17.\nThe terminal prints every twelve seconds. Scratched into its case: DON'T TRUST ELENA.\nRead the terminal or examine the scratches.",
+      "scene": "deck",
+      "score": "exploration",
+      "exits": {
+        "north": {"target":"hub","when":[],"blocked":"The way is clear."},
+        "east": {
+          "target": "dock",
+          "when": [{"op":"fact","id":"aligned","value":true}],
+          "blocked": "No docking signal. Lock the tracking dish before the east hatch will open."
+        }
+      },
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"aligned","value":true}],
+          "scene": "deck_open",
+          "description": "Neptune turns below the glass. One light moves against the stars. A docking signal! The east hatch has opened. The terminal is still printing."
+        },
+        {
+          "when": [{"op":"fact","id":"online","value":true}],
+          "scene": "deck_lit",
+          "description": "The lamps are back. So is your reflection. The clock is stuck at 03:17. Under the scratches, the terminal prints another strip of paper."
+        }
+      ]
+    },
+    "hub": {
+      "name": "Central Hub",
+      "description": "The station has gone quiet. A tang of burnt sugar leads you to the fuse cabinet. A map glows on reserve power. Two hatches are dark.",
+      "scene": "hub",
+      "score": "exploration",
+      "exits": {
+        "west": {"target":"shop","when":[],"blocked":"The way is clear."},
+        "north": {
+          "target": "radio",
+          "when": [{"op":"fact","id":"online","value":true}],
+          "blocked": "The radio hatch has no power. The fuse cabinet is still smoking."
+        },
+        "east": {
+          "target": "med",
+          "when": [{"op":"fact","id":"online","value":true}],
+          "blocked": "The infirmary seal needs power. Check the fuse cabinet in the hub."
+        },
+        "south": {"target":"deck","when":[],"blocked":"The way is clear."}
+      },
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"online","value":true}],
+          "scene": "hub_lit",
+          "description": "Ceiling lights race down the spine of the hub. North and east are open. A woman's voice filters out of the infirmary. The radio room answers in her voice, twelve seconds late."
+        }
+      ]
+    },
+    "shop": {
+      "name": "Workshop",
+      "description": "Someone has laid a single copper jumper on the workbench, ready to take. On the tool rack, each spanner has a painted shadow. A thick cable leads north.",
+      "scene": "shop",
+      "score": "exploration",
+      "exits": {
+        "north": {"target":"power","when":[],"blocked":"The way is clear."},
+        "east": {"target":"hub","when":[],"blocked":"The way is clear."}
+      },
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"jumper","value":true}],
+          "description": "A clean patch in the dust marks the jumper's place. The tool rack rattles as you pass. Heavy cables run north to the power room."
+        }
+      ]
+    },
+    "power": {
+      "name": "Power Room",
+      "description": "The flywheel coasts in the dark. A wiring diagram hangs above a pair of black bypass terminals. A red breaker stands proud of its socket.",
+      "scene": "power",
+      "score": "exploration",
+      "exits": {"south":{"target":"shop","when":[],"blocked":"The way is clear."}},
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"online","value":true}],
+          "scene": "power_lit",
+          "description": "The spinning flywheel makes a note you can feel in your teeth. The bypass is holding. A row of green lights runs all the way to the hub."
+        },
+        {
+          "when": [{"op":"fact","id":"bypass_ready","value":true}],
+          "description": "The copper bridge spans both bypass terminals. The breaker is waiting for a pull."
+        }
+      ]
+    },
+    "med": {
+      "name": "Infirmary",
+      "description": "Empty cots. A brass key behind glass. On the medical monitor, Elena leans close to the camera in isolation.\n“Can you hear me? Talk to me. Please.”",
+      "scene": "med",
+      "score": "exploration",
+      "exits": {
+        "north": {"target":"bunks","when":[],"blocked":"The way is clear."},
+        "west": {"target":"hub","when":[],"blocked":"The way is clear."}
+      },
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"key","value":true}],
+          "description": "The key drawer is empty. Elena is still on the monitor, watching three faint pulse traces. “I'll keep this line open. Stay with me.”"
+        },
+        {
+          "when": [{"op":"fact","id":"verified","value":true}],
+          "description": "The key drawer is open. Elena holds a finger to her lips, listening for a heartbeat on the monitor."
+        },
+        {
+          "when": [{"op":"fact","id":"request","value":true}],
+          "description": "From isolation Elena watches you through the monitor. “Find our song in the crew log. Then ask me about it.” Her key is locked behind glass."
+        }
+      ]
+    },
+    "bunks": {
+      "name": "Crew Quarters",
+      "description": "Four bunks, all made. Someone has clipped a crew photograph to a blue logbook. The strap is worn soft where a thumb would rest.",
+      "scene": "bunks",
+      "score": "exploration",
+      "exits": {"south":{"target":"med","when":[],"blocked":"The way is clear."}}
+    },
+    "radio": {
+      "name": "Radio Room",
+      "description": "The recorder reels jerk backwards at the same spot. Headphones dangle from a hook. The loop console has a brass keyhole. Beyond it a ladder rises to a sealed hatch.",
+      "scene": "radio",
+      "score": "signal",
+      "exits": {
+        "south": {"target":"hub","when":[],"blocked":"The way is clear."},
+        "north": {
+          "target": "array",
+          "when": [{"op":"fact","id":"decoded","value":true}],
+          "blocked": "The hatch is tied to the radio interlock. Decode the loop at the console."
+        }
+      },
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"manifest","value":true}],
+          "description": "The console holds the station's only fault log. One charged transmitter. You can BROADCAST EVIDENCE here to warn Earth. The tug will have to wait for rescue."
+        },
+        {
+          "when": [{"op":"fact","id":"decoded","value":true}],
+          "description": "The recorder has gone still. The console holds Mara's correction and the fault log. The north hatch to the antenna platform stands open."
+        },
+        {
+          "when": [{"op":"fact","id":"unlocked","value":true}],
+          "description": "A strip of tape ticks against the recorder. The console is unlocked. Its reverse switch glows beside a loop of sound."
+        }
+      ]
+    },
+    "array": {
+      "name": "Antenna Platform",
+      "description": "Under your boots, a storm wider than Earth. The dish points into the dark. A beacon flashes beside a guide in Ivo's cramped hand.",
+      "scene": "array",
+      "score": "signal",
+      "exits": {"south":{"target":"radio","when":[],"blocked":"The way is clear."}},
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"aligned","value":true}],
+          "scene": "array_locked",
+          "description": "The dish is locked. Between the stars and the rim of Neptune a tiny light winks back. The dock on the observation deck has a signal."
+        },
+        {
+          "when": [{"op":"fact","id":"aimed","value":true}],
+          "description": "The dish is tracking 217°. The signal jitters. You still need to lock the dish."
+        }
+      ]
+    },
+    "dock": {
+      "name": "Dock",
+      "description": "One shuttle. One empty cradle for the survey tug. The transmitter hums, hot enough to smell. A folded manifest covers the two launch controls. Read it first.",
+      "scene": "dock",
+      "score": "signal",
+      "exits": {"west":{"target":"deck","when":[],"blocked":"The way is clear."}},
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"manifest","value":true}],
+          "description": "One charge left. The manifest lies open. SIGNAL TUG brings them home at the cost of the log. LAUNCH SHUTTLE saves only you. BROADCAST EVIDENCE in Radio warns Earth but leaves the crew waiting."
+        }
+      ]
+    }
+  },
+  "entities": {
+    "terminal": {
+      "name": "terminal",
+      "aliases": [
+        "terminal",
+        "computer",
+        "screen",
+        "printout",
+        "paper",
+        "messages",
+        "message",
+        "recordings",
+        "printer",
+        "console",
+        "tape"
+      ],
+      "placement": "deck",
+      "portable": false,
+      "description": "A ribbon of paper curls down over your boots. The print head jumps every twelve seconds. Read the terminal.",
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"warning","value":true}],
+          "text": "Three recordings. Twelve seconds apart. Each begins with Vale's little cough. The last warns you not to answer Elena."
+        }
+      ]
+    },
+    "scratches": {
+      "name": "scratches",
+      "aliases": [
+        "scratches",
+        "scratching",
+        "scratch",
+        "words",
+        "casing",
+        "case",
+        "writing",
+        "engraving",
+        "warning",
+        "graffiti",
+        "terminal casing"
+      ],
+      "placement": "deck",
+      "portable": false,
+      "description": "DON'T TRUST ELENA. Cut with a triangular file. Only Mara files the crossbar of a T twice. The grooves still hold bright curls of metal.",
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"decoded","value":true}],
+          "text": "Mara cut the warning here before she found the fault. The crossbars are doubled, as if even her hands were echoing."
+        }
+      ]
+    },
+    "clock": {
+      "name": "clock",
+      "aliases": ["clock","time","station clock","neptune","glass","window","planet","stars"],
+      "placement": "deck",
+      "portable": false,
+      "description": "The clock in the window reads 03:17. In its reflection a thousand-kilometre storm rolls over Neptune. Time is passing. Just the clock has stopped."
+    },
+    "map": {
+      "name": "hub map",
+      "aliases": ["map","hub map","station map","screen","plan","schematic","terminal"],
+      "placement": "hub",
+      "portable": false,
+      "description": "You are in the hub. West to the workshop, then north to power. East to the infirmary, then north to quarters. North to radio, then north to the array. South to the deck, then east to the dock."
+    },
+    "cabinet": {
+      "name": "fuse cabinet",
+      "aliases": ["cabinet","fuse cabinet","fuses","fuse","box","fuse box","switches","panel"],
+      "placement": "hub",
+      "portable": false,
+      "description": "A fuse has melted into a black pearl. On the lid: “No spares. Take the workshop jumper north to Power. Check the diagram first. — Mara”",
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"online","value":true}],
+          "text": "The blown fuse is isolated. Power is coming through your bridge."
+        }
+      ]
+    },
+    "jumper": {
+      "name": "copper jumper",
+      "aliases": ["jumper","copper jumper","wire","copper wire","copper","cable","jumper cable","bridge","lead","coil"],
+      "placement": "shop",
+      "portable": true,
+      "description": "A length of heavy copper with two spring clips. Insulated grips. Just right for bridging a pair of terminals."
+    },
+    "rack": {
+      "name": "tool rack",
+      "aliases": ["rack","tool rack","tools","tool","spanners","bench","workbench","file"],
+      "placement": "shop",
+      "portable": false,
+      "description": "Mara has painted outlines for every tool, even the triangular file. That one is missing. In the jumper's outline: “Bridge black to black. Check the diagram.”"
+    },
+    "diagram": {
+      "name": "wiring diagram",
+      "aliases": ["diagram","wiring diagram","plan","schematic","wiring","blueprint","instructions","notice"],
+      "placement": "power",
+      "portable": false,
+      "description": "A brittle sheet of tracing paper. Follow the circuit with a finger.",
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"circuit","value":true}],
+          "text": "The wiring diagram shows the jumper across the two black bypass terminals. Only then is it safe to pull the breaker."
+        }
+      ]
+    },
+    "bypass": {
+      "name": "bypass",
+      "aliases": [
+        "bypass",
+        "terminals",
+        "bypass terminals",
+        "black terminals",
+        "terminal",
+        "circuit",
+        "socket",
+        "contacts",
+        "posts"
+      ],
+      "placement": "power",
+      "portable": false,
+      "description": "Two black terminals, a handspan apart. The paint around them has blistered. The diagram might tell you what fits.",
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"bypass_ready","value":true}],
+          "text": "The copper jumper is clamped tight to both black terminals."
+        },
+        {
+          "when": [{"op":"fact","id":"circuit","value":true}],
+          "text": "Two black terminals. Use the jumper on the bypass to bridge them."
+        }
+      ]
+    },
+    "breaker": {
+      "name": "breaker",
+      "aliases": ["breaker","switch","lever","handle","power","red breaker","circuit breaker","flywheel"],
+      "placement": "power",
+      "portable": false,
+      "description": "A long red handle. “Isolate fuse before pulling.” The diagram hangs just above it.",
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"online","value":true}],
+          "text": "The breaker is seated. There is a faint smell of warm dust."
+        },
+        {
+          "when": [{"op":"fact","id":"bypass_ready","value":true}],
+          "text": "The lamp is amber. You can pull the breaker."
+        }
+      ]
+    },
+    "elena": {
+      "name": "Elena",
+      "aliases": ["elena","medic","doctor","woman","dr elena","elena cruz","voice"],
+      "placement": "med",
+      "portable": false,
+      "description": "Elena Cruz, station medic. She touches two fingers to her own wrist when she's worried. The picture jumps. Is she here or twelve seconds ago?",
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"verified","value":true}],
+          "text": "She laughs when the sound comes through late. “There are two of me. Only one knows what you just said.”"
+        }
+      ]
+    },
+    "key": {
+      "name": "brass key",
+      "aliases": ["key","brass key","radio key","console key","drawer","key drawer"],
+      "placement": "med",
+      "portable": true,
+      "description": "A brass radio key under glass. Only Elena can release it.",
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"key","value":true}],
+          "text": "A brass key. The teeth fit the loop console in the radio room."
+        },
+        {
+          "when": [{"op":"fact","id":"verified","value":true}],
+          "text": "The drawer is unlocked. Take the key to Radio."
+        }
+      ]
+    },
+    "monitor": {
+      "name": "medical monitor",
+      "aliases": [
+        "monitor",
+        "screen",
+        "medical monitor",
+        "pulse",
+        "pulses",
+        "medical screen",
+        "display",
+        "heartbeats",
+        "traces",
+        "cots",
+        "cot"
+      ],
+      "placement": "med",
+      "portable": false,
+      "description": "Three pulse traces. All three drop a beat at exactly the same instant, every twelve seconds. The monitor labels them LIVE. Elena has put a question mark beside it."
+    },
+    "log": {
+      "name": "crew log",
+      "aliases": [
+        "log",
+        "logbook",
+        "book",
+        "crew log",
+        "crew logbook",
+        "journal",
+        "diary",
+        "blue logbook",
+        "blue book",
+        "lullaby",
+        "song"
+      ],
+      "placement": "bunks",
+      "portable": false,
+      "description": "The log has become a scrapbook. A page is turned down at the date of the last meteor shower.",
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"phrase","value":true}],
+          "text": "In your hand: “Little boat, little bone, what can steer a sleeper home?” Elena's answer was never written down. Ask Elena about the lullaby."
+        }
+      ]
+    },
+    "photo": {
+      "name": "photograph",
+      "aliases": ["photograph","photo","picture","crew photo","crew photograph","portrait","bunks","bunk"],
+      "placement": "bunks",
+      "portable": false,
+      "description": "Vale blinks. Ivo has drawn a moustache on himself. Mara is holding the shutter cable, Elena a tin mug. You're the orange blur running to get in frame. On the back: “Try again when we get home.”"
+    },
+    "recorder": {
+      "name": "recorder",
+      "aliases": [
+        "recorder",
+        "tape",
+        "headphones",
+        "recording",
+        "tape recorder",
+        "reel",
+        "reels",
+        "audio",
+        "message",
+        "recordings"
+      ],
+      "placement": "radio",
+      "portable": false,
+      "description": "Tape runs against the arrow. A voice says “.pool eht esreveR” in a long backwards breath. Then two clicks. Listen to the recorder for the rest.",
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"echo","value":true}],
+          "text": "Mara, backwards: “.pool eht esreveR” Two clicks. Then, forwards: “Check that.” Reverse the loop at the console."
+        }
+      ]
+    },
+    "console": {
+      "name": "loop console",
+      "aliases": ["console","radio","loop console","terminal","keyhole","controls","switch","radio console","interlock"],
+      "placement": "radio",
+      "portable": false,
+      "description": "Locked in playback. The brass key is signed out to the medic. The recorder beside it is still running.",
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"decoded","value":true}],
+          "text": "Playback stopped. The fault log holds the exact twelve-second pattern. Other stations use the same radio."
+        },
+        {
+          "when": [{"op":"fact","id":"unlocked","value":true}],
+          "text": "Reverse is available. It needs a sample from the recorder and a repeated message from the observation deck."
+        }
+      ]
+    },
+    "beacon": {
+      "name": "beacon",
+      "aliases": ["beacon","guide","beacon guide","ivo","ivo's guide","manual","light","signal","bearing","note"],
+      "placement": "array",
+      "portable": false,
+      "description": "A pulse of white light and a scrap of paper under the bracket. Examine the beacon for Ivo's notes.",
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"bearing","value":true}],
+          "text": "037° points back to us. Add 180° for the reciprocal bearing. Set the dish to that number, then lock it."
+        }
+      ]
+    },
+    "dish": {
+      "name": "tracking dish",
+      "aliases": ["dish","antenna","tracking dish","satellite","satellite dish","array","controls","brake","clamp"],
+      "placement": "array",
+      "portable": false,
+      "description": "The azimuth dial takes a bearing in degrees. There's a mechanical lock below it. Ivo left a guide on the beacon.",
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"aligned","value":true}],
+          "text": "The brake holds the dish at 217°. A signal is reaching the dock."
+        },
+        {
+          "when": [{"op":"fact","id":"aimed","value":true}],
+          "text": "217°. The signal won't hold until you lock the dish."
+        },
+        {
+          "when": [{"op":"fact","id":"bearing","value":true}],
+          "text": "Set the dish to the reciprocal of 037°. Use SET DISH TO followed by the number."
+        }
+      ]
+    },
+    "manifest": {
+      "name": "manifest",
+      "aliases": [
+        "manifest",
+        "crew manifest",
+        "flight manifest",
+        "paper",
+        "list",
+        "controls",
+        "transmitter",
+        "launch controls",
+        "document"
+      ],
+      "placement": "dock",
+      "portable": false,
+      "description": "Three names. Three routing switches. A single bank of charge. Read the manifest before choosing."
+    }
+  },
+  "facts": {
+    "warning": false,
+    "jumper": false,
+    "circuit": false,
+    "bypass_ready": false,
+    "online": false,
+    "request": false,
+    "confided": false,
+    "phrase": false,
+    "verified": false,
+    "key": false,
+    "echo": false,
+    "unlocked": false,
+    "decoded": false,
+    "bearing": false,
+    "aimed": false,
+    "aligned": false,
+    "manifest": false
+  },
+  "stats": {},
+  "topics": {
+    "warning": {
+      "name": "warning",
+      "aliases": ["warning","the warning","message","scratches","recording","vale","terminal","captain","captain vale"],
+      "when": [{"op":"fact","id":"warning","value":true}]
+    },
+    "lullaby": {
+      "name": "lullaby",
+      "aliases": ["lullaby","song","verse","missing verse","boat","little boat","rhyme","log"],
+      "when": [{"op":"fact","id":"phrase","value":true}]
+    },
+    "loop": {
+      "name": "loop",
+      "aliases": [
+        "loop",
+        "tape loop",
+        "recording loop",
+        "playback",
+        "tape",
+        "recording",
+        "audio",
+        "message",
+        "recorder",
+        "signal",
+        "echo"
+      ],
+      "when": [{"op":"at","room":"radio"}]
+    },
+    "tug": {"name":"tug","aliases":["tug","survey tug","crew","ship","boat"],"when":[{"op":"at","room":"dock"}]},
+    "shuttle": {
+      "name": "shuttle",
+      "aliases": ["shuttle","escape shuttle","lifeboat","craft"],
+      "when": [{"op":"at","room":"dock"}]
+    },
+    "evidence": {
+      "name": "evidence",
+      "aliases": ["evidence","fault log","log","data","record","proof","earth","log to earth","evidence to earth"],
+      "when": [{"op":"at","room":"radio"}]
+    }
+  },
+  "verbs": {
+    "examine": {
+      "phrases": ["examine","x","inspect","look at","study","check","look closely at"],
+      "args": [{"kind":"entity"}]
+    },
+    "read": {"phrases":["read","review","scan"],"args":[{"kind":"entity"}]},
+    "take": {"phrases":["take","get","pick up","grab","collect"],"args":[{"kind":"entity"}]},
+    "talk": {
+      "phrases": ["talk","speak","chat","talk with","speak with"],
+      "args": [{"kind":"entity","prepositions":["to","with"]}]
+    },
+    "use": {
+      "phrases": ["use","put","attach","install","connect","fit","insert","place","clip","plug","apply"],
+      "args": [{"kind":"entity"},{"kind":"entity","prepositions":["on","to","in","into","across","with","onto"]}]
+    },
+    "pull": {
+      "phrases": ["pull","flip","throw","activate","turn on","switch on","reset","push"],
+      "args": [{"kind":"entity"}]
+    },
+    "ask": {"phrases":["ask","question"],"args":[{"kind":"entity"},{"kind":"topic","prepositions":["about","for"]}]},
+    "tell": {
+      "phrases": ["tell","inform","warn"],
+      "args": [{"kind":"entity"},{"kind":"topic","prepositions":["about","of"]}]
+    },
+    "listen": {"phrases":["listen","play","listen back"],"args":[{"kind":"entity","prepositions":["to"]}]},
+    "reverse": {"phrases":["reverse","rewind","decode","play backwards","invert"],"args":[{"kind":"topic"}]},
+    "set": {
+      "phrases": ["set","aim","point","tune","rotate","align","turn"],
+      "args": [{"kind":"entity"},{"kind":"number","prepositions":["to","at","on"]}],
+      "wrongNumber": "The return is all static. Ivo's 037° points the wrong way. Add 180° for the reciprocal. The dish hasn't moved."
+    },
+    "lock": {"phrases":["lock","secure","fix","clamp","lock down"],"args":[{"kind":"entity"}]},
+    "signal": {"phrases":["signal","guide","rescue","call","contact","hail","signal to"],"args":[{"kind":"topic"}]},
+    "launch": {"phrases":["launch","board","fly","take off in"],"args":[{"kind":"topic"}]},
+    "broadcast": {"phrases":["broadcast","send","transmit","upload"],"args":[{"kind":"topic"}]}
+  },
+  "rules": [
+    {
+      "id": "three_coughs",
+      "room": "deck",
+      "trigger": {"verb":"read","args":["terminal"]},
+      "when": [],
+      "effects": [{"op":"setFact","id":"warning","value":true},{"op":"cue","asset":"echo_tick"}],
+      "success": "Three messages from Captain Vale. Same time stamp. Same cough.\n“For the log …” Twelve seconds. “For the log …” Twelve more.\n“If Elena calls, don't answer.” Under the last line the printer has stamped LIVE.",
+      "blocked": "The paper is jammed. Examine the casing.",
+      "repeat": "03:17. Vale's cough. “If Elena calls, don't answer.” Precisely the same crackle in the same breath. Someone ought to tell Elena about the warning."
+    },
+    {
+      "id": "take_jumper",
+      "room": "shop",
+      "trigger": {"verb":"take","args":["jumper"]},
+      "when": [],
+      "effects": [{"op":"moveEntity","entity":"jumper","to":"inventory"},{"op":"setFact","id":"jumper","value":true}],
+      "success": "You pocket the copper jumper. A tag on one clip reads “Check the wiring diagram in Power. Twice.”",
+      "blocked": "No loose jumper here.",
+      "repeat": "You took the only jumper. The workbench is bare."
+    },
+    {
+      "id": "trace_circuit",
+      "room": "power",
+      "trigger": {"verb":"examine","args":["diagram"]},
+      "when": [],
+      "effects": [{"op":"setFact","id":"circuit","value":true}],
+      "success": "You trace the circuit. The fuse is gone. Mara drew a bridge between the two black terminals: “Use jumper on bypass. Then pull breaker. Count your fingers first.”",
+      "blocked": "Get close enough to trace the lines.",
+      "repeat": "Bridge the black bypass terminals with the jumper, then pull the breaker."
+    },
+    {
+      "id": "bridge_bypass",
+      "room": "power",
+      "trigger": {"verb":"use","args":["jumper","bypass"]},
+      "when": [
+        {
+          "op": "has",
+          "item": "jumper",
+          "blocked": "The bypass needs the copper jumper. Check the workshop to the south."
+        },
+        {"op":"fact","id":"circuit","value":true},
+        {"op":"fact","id":"bypass_ready","value":false}
+      ],
+      "effects": [
+        {"op":"moveEntity","entity":"jumper","to":"offstage"},
+        {"op":"setFact","id":"bypass_ready","value":true},
+        {"op":"cue","asset":"relay_click"}
+      ],
+      "success": "One clip, then the other. The jumper seats with a click. The breaker lamp turns amber.",
+      "blocked": "Check the wiring diagram before bridging the black terminals.",
+      "repeat": "The bridge is already in place. The grips are warm."
+    },
+    {
+      "id": "restore_power",
+      "room": "power",
+      "trigger": {"verb":"pull","args":["breaker"]},
+      "when": [{"op":"fact","id":"bypass_ready","value":true}],
+      "effects": [{"op":"setFact","id":"online","value":true},{"op":"cue","asset":"power_up"}],
+      "success": "The handle fights, then gives. The flywheel sings. Lights come up on the deck and in the hub.\nTwo seals release: Infirmary and Radio. A woman's voice cuts in. “Can you hear me?”",
+      "blocked": "Open circuit. The breaker springs back. Check the diagram and bridge the bypass first.",
+      "repeat": "Power is steady. The breaker stays down."
+    },
+    {
+      "id": "challenge",
+      "room": "med",
+      "trigger": {"verb":"talk","args":["elena"]},
+      "when": [],
+      "effects": [{"op":"setFact","id":"request","value":true}],
+      "success": "“Stay with me. I thought those three pulses meant the tug was safe. Then they missed the same beat.”\nElena touches her wrist. “Ask me something a recording couldn't answer. Find the song in our crew log, north of here. I know the missing line.”",
+      "blocked": "The line is still opening.",
+      "repeat": "“Stay with me. Did you find our song in the crew log? Ask me about it. And if you know why no one answers, tell me.”"
+    },
+    {
+      "id": "confidence",
+      "room": "med",
+      "trigger": {"verb":"tell","args":["elena","warning"]},
+      "when": [
+        {
+          "op": "fact",
+          "id": "request",
+          "value": true,
+          "blocked": "Talk to Elena first. She needs to know you're there."
+        },
+        {"op":"fact","id":"warning","value":true}
+      ],
+      "effects": [{"op":"setFact","id":"confided","value":true}],
+      "success": "You tell her about the warning. She lowers her hand.\n“I called each of you by name. I thought you'd all decided to let it ring.” She breathes out. “Thank you for telling me.”",
+      "blocked": "Check the terminal on the observation deck before you explain.",
+      "repeat": "She nods. “I know what he said. I know you answered anyway.”"
+    },
+    {
+      "id": "first_verse",
+      "room": "bunks",
+      "trigger": {"verb":"read","args":["log"]},
+      "when": [],
+      "effects": [{"op":"setFact","id":"phrase","value":true}],
+      "success": "Night shift. You and Elena made up a lullaby for the broken sleep pods.\n“Little boat, little bone, what can steer a sleeper home?”\nThe second line is blank. You never recorded it. Ask Elena about the lullaby.",
+      "blocked": "Find the dog-eared page in the crew log.",
+      "repeat": "“Little boat, little bone, what can steer a sleeper home?” Ask Elena about the lullaby. Only she knows the answer."
+    },
+    {
+      "id": "response",
+      "room": "med",
+      "trigger": {"verb":"ask","args":["elena","lullaby"]},
+      "when": [
+        {"op":"fact","id":"request","value":true,"blocked":"Talk to Elena first so you can agree on a test."},
+        {"op":"fact","id":"phrase","value":true}
+      ],
+      "effects": [{"op":"setFact","id":"verified","value":true},{"op":"cue","asset":"relay_click"}],
+      "success": "You sing the wrong last word on purpose. “What can steer a sleeper … west?”\n“Home,” she corrects you, laughing. “Two small knocks against my chest.” She taps twice, then adds a third.\nShe's live. The drawer clicks open. “Take the key. You'll need it in Radio.”",
+      "blocked": "The first verse is in the crew log in the bunks.",
+      "repeat": "“Two small knocks against my chest.” This time you add the third together. The key drawer is open."
+    },
+    {
+      "id": "take_key",
+      "room": "med",
+      "trigger": {"verb":"take","args":["key"]},
+      "when": [{"op":"fact","id":"verified","value":true}],
+      "effects": [{"op":"moveEntity","entity":"key","to":"inventory"},{"op":"setFact","id":"key","value":true}],
+      "success": "You take the brass radio key. “Stay with me,” Elena says. “Try it on the console. And listen to what Mara left on the recorder.”",
+      "blocked": "Glass stops your hand. Talk to Elena and find a way to prove the line is live.",
+      "repeat": "You have the brass key."
+    },
+    {
+      "id": "backmask",
+      "room": "radio",
+      "trigger": {"verb":"listen","args":["recorder"]},
+      "when": [],
+      "effects": [{"op":"setFact","id":"echo","value":true},{"op":"cue","asset":"echo_tick"}],
+      "success": "Headphones on. A scrape, then the click that should come first. Mara's voice: “.pool eht esreveR” Two clicks. Then, forwards: “Check that.”\nShe's running backwards. The console can reverse the loop.",
+      "blocked": "Try the headphones on the recorder.",
+      "repeat": "“.pool eht esreveR” The scrape comes before the click. Reverse the loop at the console."
+    },
+    {
+      "id": "turn_key",
+      "room": "radio",
+      "trigger": {"verb":"use","args":["key","console"]},
+      "when": [{"op":"has","item":"key"}],
+      "effects": [{"op":"setFact","id":"unlocked","value":true},{"op":"cue","asset":"relay_click"}],
+      "success": "The key turns. The console requests two samples: local tape and a repeated message from the observation deck. A switch is labelled REVERSE LOOP.",
+      "blocked": "The key is signed out to the infirmary.",
+      "repeat": "Already unlocked. The key is back in your pocket."
+    },
+    {
+      "id": "correction",
+      "room": "radio",
+      "trigger": {"verb":"reverse","args":["loop"]},
+      "when": [
+        {
+          "op": "fact",
+          "id": "unlocked",
+          "value": true,
+          "blocked": "The console is locked. Use the brass key on it. The medic signed it out."
+        },
+        {"op":"fact","id":"echo","value":true,"blocked":"Local sample missing. Listen to the recorder first."},
+        {"op":"fact","id":"warning","value":true}
+      ],
+      "effects": [{"op":"setFact","id":"decoded","value":true},{"op":"cue","asset":"signal"}],
+      "success": "Two clicks. Mara, forwards: “Check that. I cut the warning. Thought Vale meant Elena. He was talking about a drill last winter. This fault plays twelve seconds of anything and stamps it LIVE.”\n“I'm going out with the tug. If we're late, trust her.” The array hatch opens north.",
+      "blocked": "No reference sample. Go south through the hub to the observation deck and read the terminal.",
+      "repeat": "Mara mistook an old drill for a live order. The fault log is safe on the console. The north hatch is open."
+    },
+    {
+      "id": "reciprocal",
+      "room": "array",
+      "trigger": {"verb":"examine","args":["beacon"]},
+      "when": [],
+      "effects": [{"op":"setFact","id":"bearing","value":true}],
+      "success": "Ivo's guide: “037° to the tug, give or take.” A line through it.\n“Check that, says Mara. The tug is measuring US. Add 180° for the reciprocal bearing. Set dish to that number. Then lock dish. No give or take.”",
+      "blocked": "Read the guide clipped to the beacon.",
+      "repeat": "The beacon reads 037° looking back at us. Add 180° and SET DISH TO the result. Then lock it."
+    },
+    {
+      "id": "aim_dish",
+      "room": "array",
+      "trigger": {"verb":"set","args":["dish","217"]},
+      "when": [{"op":"fact","id":"bearing","value":true}],
+      "effects": [{"op":"setFact","id":"aimed","value":true},{"op":"cue","asset":"servo"}],
+      "success": "The dish swings through the dark to 217°. A tiny spike climbs the dial, then flickers. Lock the dish to hold the signal.",
+      "blocked": "No reference bearing. Examine the beacon before you move the dish.",
+      "repeat": "The dial is already on 217°."
+    },
+    {
+      "id": "hold_signal",
+      "room": "array",
+      "trigger": {"verb":"lock","args":["dish"]},
+      "when": [{"op":"fact","id":"aimed","value":true}],
+      "effects": [{"op":"setFact","id":"aligned","value":true},{"op":"cue","asset":"signal"}],
+      "success": "The brake bites. The dish locks on 217°. A green point holds steady.\n“For the log …” No cough this time. “All three alive. Can you bring us in?”\nThe dock opens east of the observation deck.",
+      "blocked": "The lock slips. Examine the beacon and set the dish to the return bearing first.",
+      "repeat": "Locked at 217°. The return signal is steady. The dock is east of the deck."
+    },
+    {
+      "id": "last_charge",
+      "room": "dock",
+      "trigger": {"verb":"read","args":["manifest"]},
+      "when": [],
+      "effects": [{"op":"setFact","id":"manifest","value":true}],
+      "success": "Survey tug: Vale, Ivo, Mara. One charge. Other stations share this fault.\nSIGNAL TUG here guides all three home but erases the fault log.\nLAUNCH SHUTTLE here saves you alone. Contact with the tug will die.\nBROADCAST EVIDENCE in Radio warns Earth. The crew must wait for rescue.",
+      "blocked": "Read the page on the controls.",
+      "repeat": "One charge. SIGNAL TUG here saves all three but wipes the log. LAUNCH SHUTTLE here saves only you. BROADCAST EVIDENCE in Radio warns Earth but leaves the crew waiting for rescue."
+    },
+    {
+      "id": "guide_home",
+      "room": "dock",
+      "trigger": {"verb":"signal","args":["tug"]},
+      "when": [{"op":"fact","id":"manifest","value":true}],
+      "effects": [{"op":"cue","asset":"signal"},{"op":"end","id":"rescue"}],
+      "success": "You route the last charge into a landing pulse. The fault log fades a line at a time.",
+      "blocked": "Read the manifest first. You only have one charge."
+    },
+    {
+      "id": "leave_alone",
+      "room": "dock",
+      "trigger": {"verb":"launch","args":["shuttle"]},
+      "when": [{"op":"fact","id":"manifest","value":true}],
+      "effects": [{"op":"cue","asset":"power_up"},{"op":"end","id":"escape"}],
+      "success": "You turn the switch to LAUNCH. The seat closes over your shoulders. No room for a second suit.",
+      "blocked": "Read the manifest before taking the only seat."
+    },
+    {
+      "id": "send_record",
+      "room": "radio",
+      "trigger": {"verb":"broadcast","args":["evidence"]},
+      "when": [{"op":"fact","id":"manifest","value":true},{"op":"fact","id":"aligned","value":true}],
+      "effects": [{"op":"cue","asset":"signal"},{"op":"end","id":"expose"}],
+      "success": "You aim the last charge at Earth. A counter unwinds to zero. The tug's carrier fades.",
+      "blocked": "The console needs clearance from the manifest at the dock. Lock the dish to open the dock."
+    }
+  ],
+  "endings": {
+    "rescue": {
+      "title": "Home Signal",
+      "scene": "rescue",
+      "score": "resolution",
+      "confirm": "Guide Vale, Ivo and Mara home? The only copy of the fault log will be erased.",
+      "epilogue": "Three knocks on the hull. Through the port, Ivo holds up three gloved fingers. Mara is already reaching for her file. There is a warning to take down.",
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"confided","value":true}],
+          "text": "“All those calls,” Elena says. “One answer would have been enough. You gave me three.”"
+        },
+        {
+          "when": [],
+          "text": "Elena counts them in. “One. Two. Three. Stay with me. Let's take that photograph again.”"
+        }
+      ]
+    },
+    "escape": {
+      "title": "Last Seat",
+      "scene": "escape",
+      "score": "resolution",
+      "confirm": "Launch the one-seat shuttle? You will escape alone and lose contact with the tug.",
+      "epilogue": "The seat keeps you breathing all the way to the relay station. Nobody there can raise the tug. You come to know the length of twelve seconds without a clock.",
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"confided","value":true}],
+          "text": "Elena's last words follow you out. “You told me why they didn't answer. What do I tell them about you?”"
+        },
+        {
+          "when": [],
+          "text": "Your last receipt from the station is Elena, counting your breaths. “Stay with me. Nice and slow.”"
+        }
+      ]
+    },
+    "expose": {
+      "title": "The Record",
+      "scene": "expose",
+      "score": "resolution",
+      "confirm": "Warn Earth with the fault log? The tug must wait for outside rescue.",
+      "epilogue": "Hours later Earth confirms receipt. Eleven stations change their radios before the next shift. A rescue ship turns towards Neptune. It is a long way off.",
+      "variants": [
+        {
+          "when": [{"op":"fact","id":"confided","value":true}],
+          "text": "“You told me the truth when it cost nothing,” Elena says. “Now they know what it cost.” She takes the first watch."
+        },
+        {
+          "when": [],
+          "text": "“Stay with me,” Elena says. You take turns at the glass, watching for three small lights."
+        }
+      ]
+    }
+  },
+  "hints": [
+    {
+      "id": "jumper",
+      "when": [{"op":"fact","id":"jumper","value":false}],
+      "clues": [
+        "A blown fuse has cut power to two hatches. Look for something that conducts.",
+        "Go west from the hub to the workshop. Check the workbench.",
+        "In the workshop: TAKE JUMPER."
+      ]
+    },
+    {
+      "id": "diagram",
+      "when": [{"op":"fact","id":"circuit","value":false}],
+      "clues": [
+        "You need to know which contacts are safe to bridge.",
+        "Go north from the workshop. Check the diagram above the terminals.",
+        "In the power room: EXAMINE DIAGRAM."
+      ]
+    },
+    {
+      "id": "bridge",
+      "when": [{"op":"fact","id":"bypass_ready","value":false}],
+      "clues": [
+        "The painted line is a bridge around the fuse.",
+        "In the power room the jumper fits both black bypass terminals.",
+        "In the power room: USE JUMPER ON BYPASS."
+      ]
+    },
+    {
+      "id": "breaker",
+      "when": [{"op":"fact","id":"online","value":false}],
+      "clues": [
+        "The lamp has changed. Close the circuit.",
+        "The handle is above the terminals in the power room.",
+        "In the power room: PULL BREAKER."
+      ]
+    },
+    {
+      "id": "request",
+      "when": [{"op":"fact","id":"request","value":false}],
+      "clues": [
+        "Who is answering in real time? Start a conversation.",
+        "Find the medic on the infirmary monitor, east of the hub.",
+        "In the infirmary: TALK TO ELENA."
+      ]
+    },
+    {
+      "id": "verse",
+      "when": [{"op":"fact","id":"phrase","value":false}],
+      "clues": [
+        "Look for something only two people would remember.",
+        "The crew log is north of the infirmary, in crew quarters.",
+        "In crew quarters: READ LOG."
+      ]
+    },
+    {
+      "id": "test",
+      "when": [{"op":"fact","id":"verified","value":false}],
+      "clues": [
+        "Get an answer that no recording could contain.",
+        "Return to Elena in the infirmary and ask about your song.",
+        "In the infirmary: ASK ELENA ABOUT LULLABY."
+      ]
+    },
+    {
+      "id": "key",
+      "when": [{"op":"fact","id":"key","value":false}],
+      "clues": [
+        "She released something you need.",
+        "The glass drawer in the infirmary is open.",
+        "In the infirmary: TAKE KEY."
+      ]
+    },
+    {
+      "id": "recorder",
+      "when": [{"op":"fact","id":"echo","value":false}],
+      "clues": [
+        "One voice is running in the wrong direction.",
+        "Find the headphones on the recorder, in Radio north of the hub.",
+        "In the radio room: LISTEN TO RECORDER."
+      ]
+    },
+    {
+      "id": "unlock",
+      "when": [{"op":"fact","id":"unlocked","value":false}],
+      "clues": [
+        "The station records everything. Find a way into playback.",
+        "The radio console has a brass keyhole.",
+        "In the radio room: USE KEY ON CONSOLE."
+      ]
+    },
+    {
+      "id": "warning",
+      "when": [{"op":"fact","id":"warning","value":false}],
+      "clues": [
+        "You need a repeated transmission to compare with the tape.",
+        "The observation deck is south of the hub. Check the printer.",
+        "On the observation deck: READ TERMINAL."
+      ]
+    },
+    {
+      "id": "loop",
+      "when": [{"op":"fact","id":"decoded","value":false}],
+      "clues": [
+        "The click should come before the scrape.",
+        "The reverse switch is on the radio console.",
+        "In the radio room: REVERSE LOOP."
+      ]
+    },
+    {
+      "id": "beacon",
+      "when": [{"op":"fact","id":"bearing","value":false}],
+      "clues": [
+        "A pilot has left instructions outside.",
+        "Read the guide on the antenna platform, north of Radio.",
+        "On the antenna platform: EXAMINE BEACON."
+      ]
+    },
+    {
+      "id": "set",
+      "when": [{"op":"fact","id":"aimed","value":false}],
+      "clues": [
+        "Imagine looking back along the same line.",
+        "On the antenna platform add 180° to Ivo's 037°.",
+        "On the antenna platform: SET DISH TO 217."
+      ]
+    },
+    {
+      "id": "lock",
+      "when": [{"op":"fact","id":"aligned","value":false}],
+      "clues": [
+        "Hold the signal steady.",
+        "Find the brake beneath the dish on the antenna platform.",
+        "On the antenna platform: LOCK DISH."
+      ]
+    },
+    {
+      "id": "crew",
+      "when": [{"op":"fact","id":"manifest","value":false}],
+      "clues": [
+        "Follow the new docking signal.",
+        "Go south from the array three times, then east from the deck to the dock.",
+        "At the dock: READ MANIFEST."
+      ]
+    },
+    {
+      "id": "choice",
+      "when": [{"op":"fact","id":"manifest","value":true}],
+      "clues": [
+        "You know the cost. There isn't a fourth switch.",
+        "Two choices are at the dock. To warn Earth, return to Radio, north of the hub.",
+        "At the dock: SIGNAL TUG or LAUNCH SHUTTLE. In Radio: BROADCAST EVIDENCE. You can cancel before committing."
+      ]
+    }
+  ],
+  "presentation": {
+    "label": "03:17",
+    "credits": "Infinite Floppy  /  Echoes of Neptune   •   End of disk 01",
+    "genre": "Science fiction / Mystery",
+    "duration": "20–30 minutes",
+    "titleScene": "title",
+    "boxScene": "box",
+    "titleScore": "title",
+    "insertSound": "insert"
+  },
+  "assets": {
+    "scenes": {
+      "title": {
+        "file": "assets/title.png",
+        "alt": "Infinite Floppy. A blue floppy floats in a loop of starlight over a violet lunar range.",
+        "layers": [
+          {"kind":"glint","x":64,"y":8,"width":1,"color":"#fff2cb","period":4300},
+          {"kind":"glint","x":222,"y":41,"width":1,"color":"#fff2cb","period":6500},
+          {"kind":"glint","x":133,"y":79,"width":1,"color":"#fff2cb","period":5200}
+        ]
+      },
+      "box": {
+        "file": "assets/box.png",
+        "alt": "The Disk Box. A blue disk labelled Echoes of Neptune, beside a picture of the station.",
+        "layers": [
+          {"kind":"glint","x":282,"y":42,"width":1,"color":"#fff2cb","period":5900},
+          {"kind":"glint","x":19,"y":10,"width":1,"color":"#fff2cb","period":4300}
+        ]
+      },
+      "deck": {
+        "file": "assets/deck.png",
+        "alt": "An engineer at the observation glass. Neptune fills the sky. A terminal is printing.",
+        "layers": [
+          {"kind":"sweep","x":43,"y":70,"width":12,"color":"#3ce3d6","period":12000},
+          {"kind":"glint","x":65,"y":30,"width":1,"color":"#fff2cb","period":5700},
+          {"kind":"blink","x":291,"y":31,"width":6,"color":"#f74b35","period":2400}
+        ]
+      },
+      "deck_lit": {
+        "file": "assets/deck_lit.png",
+        "alt": "The observation deck is lit. Light spills over the engineer and the terminal.",
+        "layers": [
+          {"kind":"sweep","x":43,"y":70,"width":12,"color":"#3ce3d6","period":12000},
+          {"kind":"glint","x":65,"y":30,"width":1,"color":"#fff2cb","period":5700}
+        ]
+      },
+      "deck_open": {
+        "file": "assets/deck_open.png",
+        "alt": "A docking signal illuminates the east hatch.",
+        "layers": [
+          {"kind":"glint","x":65,"y":30,"width":1,"color":"#fff2cb","period":5700},
+          {"kind":"blink","x":291,"y":31,"width":6,"color":"#3ce3d6","period":2400}
+        ]
+      },
+      "hub": {
+        "file": "assets/hub.png",
+        "alt": "Emergency lights in an octagonal passage. The fuse cabinet smokes.",
+        "layers": [
+          {"kind":"blink","x":297,"y":45,"width":2,"color":"#f74b35","period":2400},
+          {"kind":"blink","x":158,"y":49,"width":4,"color":"#f74b35","period":5500}
+        ]
+      },
+      "hub_lit": {
+        "file": "assets/hub_lit.png",
+        "alt": "Blue lights guide the way along the powered hub to open hatches.",
+        "layers": []
+      },
+      "shop": {
+        "file": "assets/shop.png",
+        "alt": "A pool of lamplight on a workbench beneath a rack of tools.",
+        "layers": []
+      },
+      "power": {
+        "file": "assets/power.png",
+        "alt": "A dark generator room. A diagram hangs near the large red breaker.",
+        "layers": []
+      },
+      "power_lit": {
+        "file": "assets/power_lit.png",
+        "alt": "Power restored. The wheels of the generator gleam under the lamps.",
+        "layers": []
+      },
+      "med": {"file":"assets/med.png","alt":"Elena is on a video link in the empty infirmary.","layers":[]},
+      "bunks": {"file":"assets/bunks.png","alt":"A blue crew log by a bunk. The curtains are open.","layers":[]},
+      "radio": {
+        "file": "assets/radio.png",
+        "alt": "A radio console lit by oscilloscopes, beside an old tape machine.",
+        "layers": []
+      },
+      "array": {
+        "file": "assets/array.png",
+        "alt": "A white tracking dish towers above the engineer on an open platform.",
+        "layers": []
+      },
+      "array_locked": {
+        "file": "assets/array_locked.png",
+        "alt": "The dish has turned towards a green return signal. The lock is engaged.",
+        "layers": []
+      },
+      "dock": {
+        "file": "assets/dock.png",
+        "alt": "A waiting shuttle and empty mooring beside the launch controls.",
+        "layers": []
+      },
+      "rescue": {"file":"assets/rescue.png","alt":"The survey tug approaches the lit docking bay.","layers":[]},
+      "escape": {"file":"assets/escape.png","alt":"A small shuttle leaves Neptune behind.","layers":[]},
+      "expose": {"file":"assets/expose.png","alt":"An outgoing broadcast in the dark above Neptune.","layers":[]}
+    },
+    "sprites": {},
+    "sounds": {
+      "insert": {
+        "tempo": 180,
+        "stepsPerBeat": 12,
+        "loopStart": 0,
+        "loopEnd": 15,
+        "notes": [
+          {"voice":"noise","start":0,"duration":3,"pitch":44,"gain":0.19},
+          {"voice":"triangle","start":1,"duration":2,"pitch":45,"gain":0.4},
+          {"voice":"noise","start":4,"duration":1,"pitch":59,"gain":0.16},
+          {"voice":"triangle","start":5,"duration":2,"pitch":36,"gain":0.27},
+          {"voice":"noise","start":7,"duration":4,"pitch":47,"gain":0.09},
+          {"voice":"triangle","start":10,"duration":4,"pitch":29,"gain":0.26}
+        ]
+      },
+      "relay_click": {
+        "tempo": 180,
+        "stepsPerBeat": 12,
+        "loopStart": 0,
+        "loopEnd": 6,
+        "notes": [
+          {"voice":"noise","start":0,"duration":1,"pitch":79,"gain":0.16},
+          {"voice":"triangle","start":1,"duration":1,"pitch":55,"gain":0.31},
+          {"voice":"noise","start":2,"duration":2,"pitch":54,"gain":0.09}
+        ]
+      },
+      "echo_tick": {
+        "tempo": 160,
+        "stepsPerBeat": 8,
+        "loopStart": 0,
+        "loopEnd": 9,
+        "notes": [
+          {"voice":"pulse2","start":0,"duration":1,"pitch":82,"gain":0.08},
+          {"voice":"noise","start":1,"duration":1,"pitch":60,"gain":0.04},
+          {"voice":"pulse2","start":4,"duration":1,"pitch":82,"gain":0.04},
+          {"voice":"pulse2","start":8,"duration":1,"pitch":82,"gain":0.025}
+        ]
+      },
+      "signal": {
+        "tempo": 140,
+        "stepsPerBeat": 8,
+        "loopStart": 0,
+        "loopEnd": 14,
+        "notes": [
+          {"voice":"pulse1","start":0,"duration":2,"pitch":81,"gain":0.08},
+          {"voice":"pulse1","start":4,"duration":2,"pitch":81,"gain":0.085},
+          {"voice":"pulse1","start":8,"duration":5,"pitch":86,"gain":0.065}
+        ]
+      },
+      "power_up": {
+        "tempo": 180,
+        "stepsPerBeat": 8,
+        "loopStart": 0,
+        "loopEnd": 16,
+        "notes": [
+          {"voice":"noise","start":0,"duration":2,"pitch":53,"gain":0.11},
+          {"voice":"triangle","start":0,"duration":4,"pitch":38,"gain":0.22},
+          {"voice":"triangle","start":4,"duration":4,"pitch":45,"gain":0.24},
+          {"voice":"triangle","start":8,"duration":6,"pitch":50,"gain":0.22},
+          {"voice":"pulse2","start":6,"duration":4,"pitch":62,"gain":0.06},
+          {"voice":"pulse2","start":10,"duration":5,"pitch":69,"gain":0.065}
+        ]
+      },
+      "servo": {
+        "tempo": 150,
+        "stepsPerBeat": 8,
+        "loopStart": 0,
+        "loopEnd": 14,
+        "notes": [
+          {"voice":"noise","start":0,"duration":8,"pitch":54,"gain":0.05},
+          {"voice":"triangle","start":0,"duration":2,"pitch":39,"gain":0.15},
+          {"voice":"triangle","start":2,"duration":3,"pitch":44,"gain":0.15},
+          {"voice":"triangle","start":5,"duration":3,"pitch":49,"gain":0.15},
+          {"voice":"triangle","start":8,"duration":3,"pitch":44,"gain":0.15},
+          {"voice":"noise","start":11,"duration":2,"pitch":67,"gain":0.066}
+        ]
+      }
+    },
+    "scores": {
+      "title": {
+        "tempo": 116,
+        "stepsPerBeat": 4,
+        "loopStart": 0,
+        "loopEnd": 128,
+        "notes": [
+          {"voice":"pulse1","start":0,"duration":3,"pitch":74,"gain":0.09},
+          {"voice":"triangle","start":0,"duration":5,"pitch":38,"gain":0.15},
+          {"voice":"noise","start":0,"duration":1,"pitch":42,"gain":0.065},
+          {"voice":"pulse2","start":0,"duration":2,"pitch":57,"gain":0.028},
+          {"voice":"pulse2","start":2,"duration":2,"pitch":65,"gain":0.028},
+          {"voice":"pulse1","start":3,"duration":3,"pitch":81,"gain":0.09},
+          {"voice":"noise","start":4,"duration":1,"pitch":82,"gain":0.04},
+          {"voice":"pulse2","start":4,"duration":2,"pitch":69,"gain":0.028},
+          {"voice":"pulse1","start":6,"duration":2,"pitch":77,"gain":0.09},
+          {"voice":"triangle","start":6,"duration":3,"pitch":50,"gain":0.15},
+          {"voice":"pulse2","start":6,"duration":2,"pitch":65,"gain":0.028},
+          {"voice":"pulse1","start":8,"duration":6,"pitch":76,"gain":0.09},
+          {"voice":"pulse2","start":8,"duration":2,"pitch":57,"gain":0.028},
+          {"voice":"triangle","start":10,"duration":5,"pitch":45,"gain":0.15},
+          {"voice":"noise","start":10,"duration":1,"pitch":82,"gain":0.04},
+          {"voice":"pulse2","start":10,"duration":2,"pitch":65,"gain":0.028},
+          {"voice":"noise","start":12,"duration":1,"pitch":62,"gain":0.05},
+          {"voice":"pulse2","start":12,"duration":2,"pitch":69,"gain":0.028},
+          {"voice":"pulse2","start":14,"duration":2,"pitch":65,"gain":0.028},
+          {"voice":"pulse1","start":16,"duration":3,"pitch":74,"gain":0.09},
+          {"voice":"triangle","start":16,"duration":5,"pitch":34,"gain":0.15},
+          {"voice":"noise","start":16,"duration":1,"pitch":42,"gain":0.065},
+          {"voice":"pulse2","start":16,"duration":2,"pitch":53,"gain":0.028},
+          {"voice":"pulse2","start":18,"duration":2,"pitch":62,"gain":0.028},
+          {"voice":"pulse1","start":19,"duration":3,"pitch":81,"gain":0.09},
+          {"voice":"noise","start":20,"duration":1,"pitch":82,"gain":0.04},
+          {"voice":"pulse2","start":20,"duration":2,"pitch":69,"gain":0.028},
+          {"voice":"pulse1","start":22,"duration":2,"pitch":77,"gain":0.09},
+          {"voice":"triangle","start":22,"duration":3,"pitch":46,"gain":0.15},
+          {"voice":"pulse2","start":22,"duration":2,"pitch":62,"gain":0.028},
+          {"voice":"pulse1","start":24,"duration":7,"pitch":72,"gain":0.09},
+          {"voice":"pulse2","start":24,"duration":2,"pitch":53,"gain":0.028},
+          {"voice":"triangle","start":26,"duration":5,"pitch":41,"gain":0.15},
+          {"voice":"noise","start":26,"duration":1,"pitch":82,"gain":0.04},
+          {"voice":"pulse2","start":26,"duration":2,"pitch":62,"gain":0.028},
+          {"voice":"noise","start":28,"duration":1,"pitch":62,"gain":0.05},
+          {"voice":"pulse2","start":28,"duration":2,"pitch":69,"gain":0.028},
+          {"voice":"pulse2","start":30,"duration":2,"pitch":62,"gain":0.028},
+          {"voice":"pulse1","start":32,"duration":3,"pitch":70,"gain":0.09},
+          {"voice":"triangle","start":32,"duration":5,"pitch":41,"gain":0.15},
+          {"voice":"noise","start":32,"duration":1,"pitch":42,"gain":0.065},
+          {"voice":"pulse2","start":32,"duration":2,"pitch":57,"gain":0.028},
+          {"voice":"pulse2","start":34,"duration":2,"pitch":60,"gain":0.028},
+          {"voice":"pulse1","start":35,"duration":3,"pitch":77,"gain":0.09},
+          {"voice":"noise","start":36,"duration":1,"pitch":82,"gain":0.04},
+          {"voice":"pulse2","start":36,"duration":2,"pitch":67,"gain":0.028},
+          {"voice":"pulse1","start":38,"duration":2,"pitch":74,"gain":0.09},
+          {"voice":"triangle","start":38,"duration":3,"pitch":53,"gain":0.15},
+          {"voice":"pulse2","start":38,"duration":2,"pitch":60,"gain":0.028},
+          {"voice":"pulse1","start":40,"duration":5,"pitch":72,"gain":0.09},
+          {"voice":"pulse2","start":40,"duration":2,"pitch":57,"gain":0.028},
+          {"voice":"triangle","start":42,"duration":5,"pitch":48,"gain":0.15},
+          {"voice":"noise","start":42,"duration":1,"pitch":82,"gain":0.04},
+          {"voice":"pulse2","start":42,"duration":2,"pitch":60,"gain":0.028},
+          {"voice":"noise","start":44,"duration":1,"pitch":62,"gain":0.05},
+          {"voice":"pulse2","start":44,"duration":2,"pitch":67,"gain":0.028},
+          {"voice":"pulse1","start":46,"duration":2,"pitch":69,"gain":0.09},
+          {"voice":"pulse2","start":46,"duration":2,"pitch":60,"gain":0.028},
+          {"voice":"pulse1","start":48,"duration":6,"pitch":67,"gain":0.09},
+          {"voice":"triangle","start":48,"duration":5,"pitch":36,"gain":0.15},
+          {"voice":"noise","start":48,"duration":1,"pitch":42,"gain":0.065},
+          {"voice":"pulse2","start":48,"duration":2,"pitch":55,"gain":0.028},
+          {"voice":"pulse2","start":50,"duration":2,"pitch":64,"gain":0.028},
+          {"voice":"noise","start":52,"duration":1,"pitch":82,"gain":0.04},
+          {"voice":"pulse2","start":52,"duration":2,"pitch":67,"gain":0.028},
+          {"voice":"pulse1","start":54,"duration":2,"pitch":69,"gain":0.09},
+          {"voice":"triangle","start":54,"duration":3,"pitch":48,"gain":0.15},
+          {"voice":"pulse2","start":54,"duration":2,"pitch":64,"gain":0.028},
+          {"voice":"pulse1","start":56,"duration":7,"pitch":72,"gain":0.09},
+          {"voice":"pulse2","start":56,"duration":2,"pitch":55,"gain":0.028},
+          {"voice":"triangle","start":58,"duration":5,"pitch":43,"gain":0.15},
+          {"voice":"noise","start":58,"duration":1,"pitch":82,"gain":0.04},
+          {"voice":"pulse2","start":58,"duration":2,"pitch":64,"gain":0.028},
+          {"voice":"noise","start":60,"duration":1,"pitch":62,"gain":0.05},
+          {"voice":"pulse2","start":60,"duration":2,"pitch":67,"gain":0.028},
+          {"voice":"pulse2","start":62,"duration":2,"pitch":64,"gain":0.028},
+          {"voice":"pulse1","start":64,"duration":3,"pitch":74,"gain":0.09},
+          {"voice":"triangle","start":64,"duration":5,"pitch":38,"gain":0.15},
+          {"voice":"noise","start":64,"duration":1,"pitch":42,"gain":0.065},
+          {"voice":"pulse2","start":64,"duration":2,"pitch":57,"gain":0.028},
+          {"voice":"pulse2","start":66,"duration":2,"pitch":65,"gain":0.028},
+          {"voice":"pulse1","start":67,"duration":3,"pitch":81,"gain":0.09},
+          {"voice":"noise","start":68,"duration":1,"pitch":82,"gain":0.04},
+          {"voice":"pulse2","start":68,"duration":2,"pitch":72,"gain":0.028},
+          {"voice":"pulse1","start":70,"duration":2,"pitch":77,"gain":0.09},
+          {"voice":"triangle","start":70,"duration":3,"pitch":50,"gain":0.15},
+          {"voice":"pulse2","start":70,"duration":2,"pitch":65,"gain":0.028},
+          {"voice":"pulse1","start":72,"duration":6,"pitch":76,"gain":0.09},
+          {"voice":"pulse2","start":72,"duration":2,"pitch":57,"gain":0.028},
+          {"voice":"triangle","start":74,"duration":5,"pitch":45,"gain":0.15},
+          {"voice":"noise","start":74,"duration":1,"pitch":82,"gain":0.04},
+          {"voice":"pulse2","start":74,"duration":2,"pitch":65,"gain":0.028},
+          {"voice":"noise","start":76,"duration":1,"pitch":62,"gain":0.05},
+          {"voice":"pulse2","start":76,"duration":2,"pitch":72,"gain":0.028},
+          {"voice":"pulse1","start":78,"duration":2,"pitch":72,"gain":0.09},
+          {"voice":"pulse2","start":78,"duration":2,"pitch":65,"gain":0.028},
+          {"voice":"pulse1","start":80,"duration":3,"pitch":74,"gain":0.09},
+          {"voice":"triangle","start":80,"duration":5,"pitch":34,"gain":0.15},
+          {"voice":"noise","start":80,"duration":1,"pitch":42,"gain":0.065},
+          {"voice":"pulse2","start":80,"duration":2,"pitch":53,"gain":0.028},
+          {"voice":"pulse2","start":82,"duration":2,"pitch":62,"gain":0.028},
+          {"voice":"pulse1","start":83,"duration":3,"pitch":81,"gain":0.09},
+          {"voice":"noise","start":84,"duration":1,"pitch":82,"gain":0.04},
+          {"voice":"pulse2","start":84,"duration":2,"pitch":69,"gain":0.028},
+          {"voice":"pulse1","start":86,"duration":2,"pitch":77,"gain":0.09},
+          {"voice":"triangle","start":86,"duration":3,"pitch":46,"gain":0.15},
+          {"voice":"pulse2","start":86,"duration":2,"pitch":62,"gain":0.028},
+          {"voice":"pulse1","start":88,"duration":5,"pitch":84,"gain":0.09},
+          {"voice":"pulse2","start":88,"duration":2,"pitch":53,"gain":0.028},
+          {"voice":"triangle","start":90,"duration":5,"pitch":41,"gain":0.15},
+          {"voice":"noise","start":90,"duration":1,"pitch":82,"gain":0.04},
+          {"voice":"pulse2","start":90,"duration":2,"pitch":62,"gain":0.028},
+          {"voice":"noise","start":92,"duration":1,"pitch":62,"gain":0.05},
+          {"voice":"pulse2","start":92,"duration":2,"pitch":69,"gain":0.028},
+          {"voice":"pulse2","start":94,"duration":2,"pitch":62,"gain":0.028},
+          {"voice":"pulse1","start":96,"duration":3,"pitch":82,"gain":0.09},
+          {"voice":"triangle","start":96,"duration":5,"pitch":31,"gain":0.15},
+          {"voice":"noise","start":96,"duration":1,"pitch":42,"gain":0.065},
+          {"voice":"pulse2","start":96,"duration":2,"pitch":55,"gain":0.028},
+          {"voice":"pulse2","start":98,"duration":2,"pitch":62,"gain":0.028},
+          {"voice":"pulse1","start":99,"duration":3,"pitch":81,"gain":0.09},
+          {"voice":"noise","start":100,"duration":1,"pitch":82,"gain":0.04},
+          {"voice":"pulse2","start":100,"duration":2,"pitch":70,"gain":0.028},
+          {"voice":"pulse1","start":102,"duration":2,"pitch":77,"gain":0.09},
+          {"voice":"triangle","start":102,"duration":3,"pitch":43,"gain":0.15},
+          {"voice":"pulse2","start":102,"duration":2,"pitch":62,"gain":0.028},
+          {"voice":"pulse1","start":104,"duration":4,"pitch":79,"gain":0.09},
+          {"voice":"pulse2","start":104,"duration":2,"pitch":55,"gain":0.028},
+          {"voice":"triangle","start":106,"duration":5,"pitch":38,"gain":0.15},
+          {"voice":"noise","start":106,"duration":1,"pitch":82,"gain":0.04},
+          {"voice":"pulse2","start":106,"duration":2,"pitch":62,"gain":0.028},
+          {"voice":"pulse1","start":108,"duration":3,"pitch":76,"gain":0.09},
+          {"voice":"noise","start":108,"duration":1,"pitch":62,"gain":0.05},
+          {"voice":"pulse2","start":108,"duration":2,"pitch":70,"gain":0.028},
+          {"voice":"pulse2","start":110,"duration":2,"pitch":62,"gain":0.028},
+          {"voice":"pulse1","start":112,"duration":6,"pitch":74,"gain":0.09},
+          {"voice":"triangle","start":112,"duration":5,"pitch":36,"gain":0.15},
+          {"voice":"noise","start":112,"duration":1,"pitch":42,"gain":0.065},
+          {"voice":"pulse2","start":112,"duration":2,"pitch":55,"gain":0.028},
+          {"voice":"pulse2","start":114,"duration":2,"pitch":60,"gain":0.028},
+          {"voice":"noise","start":116,"duration":1,"pitch":82,"gain":0.04},
+          {"voice":"pulse2","start":116,"duration":2,"pitch":64,"gain":0.028},
+          {"voice":"pulse1","start":118,"duration":2,"pitch":72,"gain":0.09},
+          {"voice":"triangle","start":118,"duration":3,"pitch":48,"gain":0.15},
+          {"voice":"pulse2","start":118,"duration":2,"pitch":60,"gain":0.028},
+          {"voice":"pulse1","start":120,"duration":7,"pitch":69,"gain":0.09},
+          {"voice":"pulse2","start":120,"duration":2,"pitch":55,"gain":0.028},
+          {"voice":"triangle","start":122,"duration":5,"pitch":43,"gain":0.15},
+          {"voice":"noise","start":122,"duration":1,"pitch":82,"gain":0.04},
+          {"voice":"pulse2","start":122,"duration":2,"pitch":60,"gain":0.028},
+          {"voice":"noise","start":124,"duration":1,"pitch":62,"gain":0.05},
+          {"voice":"pulse2","start":124,"duration":2,"pitch":64,"gain":0.028},
+          {"voice":"pulse2","start":126,"duration":2,"pitch":60,"gain":0.028}
+        ]
+      },
+      "exploration": {
+        "tempo": 66,
+        "stepsPerBeat": 4,
+        "loopStart": 0,
+        "loopEnd": 128,
+        "notes": [
+          {"voice":"pulse1","start":0,"duration":5,"pitch":74,"gain":0.05},
+          {"voice":"triangle","start":0,"duration":14,"pitch":38,"gain":0.105},
+          {"voice":"pulse2","start":0,"duration":6,"pitch":65,"gain":0.022},
+          {"voice":"pulse1","start":6,"duration":5,"pitch":81,"gain":0.04},
+          {"voice":"pulse2","start":8,"duration":4,"pitch":57,"gain":0.022},
+          {"voice":"pulse1","start":12,"duration":3,"pitch":77,"gain":0.05},
+          {"voice":"noise","start":14,"duration":2,"pitch":64,"gain":0.008},
+          {"voice":"pulse1","start":16,"duration":9,"pitch":76,"gain":0.05},
+          {"voice":"triangle","start":16,"duration":14,"pitch":34,"gain":0.105},
+          {"voice":"pulse2","start":16,"duration":6,"pitch":62,"gain":0.022},
+          {"voice":"pulse2","start":19,"duration":7,"pitch":64,"gain":0.024},
+          {"voice":"pulse2","start":24,"duration":4,"pitch":53,"gain":0.022},
+          {"voice":"pulse2","start":28,"duration":4,"pitch":69,"gain":0.025},
+          {"voice":"noise","start":30,"duration":2,"pitch":64,"gain":0.008},
+          {"voice":"triangle","start":32,"duration":14,"pitch":41,"gain":0.105},
+          {"voice":"pulse2","start":32,"duration":6,"pitch":60,"gain":0.022},
+          {"voice":"pulse1","start":35,"duration":7,"pitch":72,"gain":0.045},
+          {"voice":"pulse2","start":40,"duration":4,"pitch":57,"gain":0.022},
+          {"voice":"pulse1","start":44,"duration":4,"pitch":69,"gain":0.04},
+          {"voice":"noise","start":46,"duration":2,"pitch":64,"gain":0.008},
+          {"voice":"triangle","start":48,"duration":14,"pitch":36,"gain":0.105},
+          {"voice":"pulse2","start":48,"duration":6,"pitch":64,"gain":0.022},
+          {"voice":"pulse1","start":50,"duration":9,"pitch":67,"gain":0.04},
+          {"voice":"pulse2","start":55,"duration":7,"pitch":60,"gain":0.03},
+          {"voice":"pulse2","start":56,"duration":4,"pitch":55,"gain":0.022},
+          {"voice":"noise","start":62,"duration":2,"pitch":64,"gain":0.008},
+          {"voice":"triangle","start":64,"duration":14,"pitch":38,"gain":0.105},
+          {"voice":"pulse2","start":64,"duration":6,"pitch":65,"gain":0.022},
+          {"voice":"pulse1","start":68,"duration":4,"pitch":62,"gain":0.045},
+          {"voice":"pulse2","start":72,"duration":4,"pitch":57,"gain":0.022},
+          {"voice":"pulse1","start":74,"duration":5,"pitch":69,"gain":0.055},
+          {"voice":"noise","start":78,"duration":2,"pitch":64,"gain":0.008},
+          {"voice":"pulse1","start":80,"duration":4,"pitch":65,"gain":0.045},
+          {"voice":"triangle","start":80,"duration":14,"pitch":34,"gain":0.105},
+          {"voice":"pulse2","start":80,"duration":6,"pitch":62,"gain":0.022},
+          {"voice":"pulse1","start":88,"duration":9,"pitch":64,"gain":0.045},
+          {"voice":"pulse2","start":88,"duration":4,"pitch":53,"gain":0.022},
+          {"voice":"pulse2","start":91,"duration":5,"pitch":67,"gain":0.022},
+          {"voice":"noise","start":94,"duration":2,"pitch":64,"gain":0.008},
+          {"voice":"triangle","start":96,"duration":14,"pitch":31,"gain":0.105},
+          {"voice":"pulse2","start":96,"duration":6,"pitch":62,"gain":0.022},
+          {"voice":"pulse2","start":104,"duration":4,"pitch":55,"gain":0.022},
+          {"voice":"pulse1","start":106,"duration":4,"pitch":67,"gain":0.04},
+          {"voice":"noise","start":110,"duration":2,"pitch":64,"gain":0.008},
+          {"voice":"pulse1","start":112,"duration":6,"pitch":69,"gain":0.048},
+          {"voice":"triangle","start":112,"duration":14,"pitch":36,"gain":0.105},
+          {"voice":"pulse2","start":112,"duration":6,"pitch":60,"gain":0.022},
+          {"voice":"pulse2","start":117,"duration":4,"pitch":76,"gain":0.03},
+          {"voice":"pulse1","start":120,"duration":6,"pitch":72,"gain":0.04},
+          {"voice":"pulse2","start":120,"duration":4,"pitch":55,"gain":0.022},
+          {"voice":"noise","start":126,"duration":2,"pitch":64,"gain":0.008}
+        ]
+      },
+      "signal": {
+        "tempo": 86,
+        "stepsPerBeat": 4,
+        "loopStart": 0,
+        "loopEnd": 64,
+        "notes": [
+          {"voice":"pulse1","start":0,"duration":2,"pitch":62,"gain":0.064},
+          {"voice":"triangle","start":0,"duration":6,"pitch":38,"gain":0.13},
+          {"voice":"pulse2","start":2,"duration":1,"pitch":57,"gain":0.04},
+          {"voice":"pulse1","start":3,"duration":3,"pitch":69,"gain":0.06},
+          {"voice":"noise","start":4,"duration":1,"pitch":82,"gain":0.04},
+          {"voice":"pulse2","start":5,"duration":2,"pitch":65,"gain":0.04},
+          {"voice":"pulse1","start":6,"duration":2,"pitch":65,"gain":0.06},
+          {"voice":"pulse1","start":8,"duration":3,"pitch":64,"gain":0.065},
+          {"voice":"triangle","start":8,"duration":4,"pitch":38,"gain":0.12},
+          {"voice":"pulse2","start":8,"duration":1,"pitch":69,"gain":0.04},
+          {"voice":"pulse2","start":10,"duration":3,"pitch":65,"gain":0.04},
+          {"voice":"noise","start":12,"duration":1,"pitch":76,"gain":0.03},
+          {"voice":"triangle","start":13,"duration":2,"pitch":50,"gain":0.09},
+          {"voice":"pulse1","start":16,"duration":2,"pitch":62,"gain":0.04},
+          {"voice":"triangle","start":16,"duration":6,"pitch":34,"gain":0.13},
+          {"voice":"pulse2","start":18,"duration":1,"pitch":53,"gain":0.04},
+          {"voice":"pulse1","start":19,"duration":3,"pitch":69,"gain":0.04},
+          {"voice":"noise","start":20,"duration":1,"pitch":82,"gain":0.04},
+          {"voice":"pulse2","start":21,"duration":2,"pitch":62,"gain":0.04},
+          {"voice":"pulse1","start":22,"duration":2,"pitch":65,"gain":0.04},
+          {"voice":"pulse1","start":24,"duration":3,"pitch":64,"gain":0.042},
+          {"voice":"triangle","start":24,"duration":4,"pitch":34,"gain":0.12},
+          {"voice":"pulse2","start":24,"duration":1,"pitch":69,"gain":0.04},
+          {"voice":"pulse2","start":26,"duration":3,"pitch":62,"gain":0.04},
+          {"voice":"noise","start":28,"duration":1,"pitch":76,"gain":0.03},
+          {"voice":"triangle","start":29,"duration":2,"pitch":46,"gain":0.09},
+          {"voice":"triangle","start":32,"duration":6,"pitch":41,"gain":0.13},
+          {"voice":"pulse2","start":34,"duration":1,"pitch":57,"gain":0.04},
+          {"voice":"pulse1","start":35,"duration":2,"pitch":65,"gain":0.045},
+          {"voice":"noise","start":36,"duration":1,"pitch":82,"gain":0.04},
+          {"voice":"pulse2","start":37,"duration":2,"pitch":60,"gain":0.04},
+          {"voice":"pulse1","start":38,"duration":2,"pitch":69,"gain":0.06},
+          {"voice":"pulse1","start":40,"duration":3,"pitch":72,"gain":0.055},
+          {"voice":"triangle","start":40,"duration":4,"pitch":41,"gain":0.12},
+          {"voice":"pulse2","start":40,"duration":1,"pitch":67,"gain":0.04},
+          {"voice":"pulse2","start":42,"duration":3,"pitch":60,"gain":0.04},
+          {"voice":"noise","start":44,"duration":1,"pitch":76,"gain":0.03},
+          {"voice":"triangle","start":45,"duration":2,"pitch":53,"gain":0.09},
+          {"voice":"pulse1","start":48,"duration":2,"pitch":70,"gain":0.055},
+          {"voice":"triangle","start":48,"duration":6,"pitch":36,"gain":0.13},
+          {"voice":"pulse2","start":50,"duration":1,"pitch":55,"gain":0.04},
+          {"voice":"noise","start":52,"duration":1,"pitch":82,"gain":0.04},
+          {"voice":"pulse2","start":53,"duration":2,"pitch":64,"gain":0.04},
+          {"voice":"pulse1","start":56,"duration":4,"pitch":69,"gain":0.06},
+          {"voice":"triangle","start":56,"duration":4,"pitch":36,"gain":0.12},
+          {"voice":"pulse2","start":56,"duration":1,"pitch":67,"gain":0.04},
+          {"voice":"pulse2","start":58,"duration":3,"pitch":64,"gain":0.04},
+          {"voice":"noise","start":60,"duration":1,"pitch":76,"gain":0.03},
+          {"voice":"triangle","start":61,"duration":2,"pitch":48,"gain":0.09},
+          {"voice":"pulse1","start":62,"duration":2,"pitch":65,"gain":0.045}
+        ]
+      },
+      "resolution": {
+        "tempo": 78,
+        "stepsPerBeat": 4,
+        "loopStart": 0,
+        "loopEnd": 128,
+        "notes": [
+          {"voice":"pulse1","start":0,"duration":5,"pitch":74,"gain":0.065},
+          {"voice":"triangle","start":0,"duration":11,"pitch":50,"gain":0.12},
+          {"voice":"pulse2","start":0,"duration":4,"pitch":57,"gain":0.04},
+          {"voice":"noise","start":0,"duration":2,"pitch":78,"gain":0.014},
+          {"voice":"pulse2","start":4,"duration":3,"pitch":65,"gain":0.04},
+          {"voice":"pulse1","start":6,"duration":5,"pitch":81,"gain":0.065},
+          {"voice":"pulse2","start":8,"duration":4,"pitch":69,"gain":0.04},
+          {"voice":"pulse1","start":12,"duration":4,"pitch":77,"gain":0.08},
+          {"voice":"triangle","start":12,"duration":3,"pitch":45,"gain":0.1},
+          {"voice":"pulse2","start":12,"duration":3,"pitch":65,"gain":0.04},
+          {"voice":"pulse1","start":16,"duration":11,"pitch":76,"gain":0.06},
+          {"voice":"triangle","start":16,"duration":11,"pitch":46,"gain":0.12},
+          {"voice":"pulse2","start":16,"duration":4,"pitch":53,"gain":0.04},
+          {"voice":"noise","start":16,"duration":2,"pitch":78,"gain":0.014},
+          {"voice":"pulse2","start":20,"duration":3,"pitch":62,"gain":0.04},
+          {"voice":"pulse2","start":24,"duration":4,"pitch":69,"gain":0.04},
+          {"voice":"pulse1","start":28,"duration":4,"pitch":74,"gain":0.09},
+          {"voice":"triangle","start":28,"duration":3,"pitch":41,"gain":0.1},
+          {"voice":"pulse2","start":28,"duration":3,"pitch":62,"gain":0.04},
+          {"voice":"pulse1","start":32,"duration":6,"pitch":72,"gain":0.07},
+          {"voice":"triangle","start":32,"duration":11,"pitch":53,"gain":0.12},
+          {"voice":"pulse2","start":32,"duration":4,"pitch":57,"gain":0.04},
+          {"voice":"noise","start":32,"duration":2,"pitch":78,"gain":0.014},
+          {"voice":"pulse2","start":36,"duration":3,"pitch":60,"gain":0.04},
+          {"voice":"pulse1","start":38,"duration":5,"pitch":77,"gain":0.07},
+          {"voice":"pulse2","start":40,"duration":4,"pitch":67,"gain":0.04},
+          {"voice":"pulse1","start":44,"duration":4,"pitch":74,"gain":0.09},
+          {"voice":"triangle","start":44,"duration":3,"pitch":48,"gain":0.1},
+          {"voice":"pulse2","start":44,"duration":3,"pitch":60,"gain":0.04},
+          {"voice":"pulse1","start":48,"duration":12,"pitch":72,"gain":0.055},
+          {"voice":"triangle","start":48,"duration":11,"pitch":48,"gain":0.12},
+          {"voice":"pulse2","start":48,"duration":4,"pitch":55,"gain":0.04},
+          {"voice":"noise","start":48,"duration":2,"pitch":78,"gain":0.014},
+          {"voice":"pulse2","start":52,"duration":3,"pitch":64,"gain":0.04},
+          {"voice":"pulse2","start":56,"duration":4,"pitch":67,"gain":0.04},
+          {"voice":"triangle","start":60,"duration":3,"pitch":43,"gain":0.1},
+          {"voice":"pulse2","start":60,"duration":3,"pitch":64,"gain":0.04},
+          {"voice":"pulse1","start":64,"duration":5,"pitch":70,"gain":0.09},
+          {"voice":"triangle","start":64,"duration":11,"pitch":50,"gain":0.12},
+          {"voice":"pulse2","start":64,"duration":4,"pitch":57,"gain":0.04},
+          {"voice":"noise","start":64,"duration":2,"pitch":78,"gain":0.014},
+          {"voice":"pulse2","start":68,"duration":3,"pitch":65,"gain":0.04},
+          {"voice":"pulse1","start":70,"duration":5,"pitch":77,"gain":0.09},
+          {"voice":"pulse2","start":72,"duration":4,"pitch":72,"gain":0.04},
+          {"voice":"pulse1","start":76,"duration":4,"pitch":74,"gain":0.09},
+          {"voice":"triangle","start":76,"duration":3,"pitch":45,"gain":0.1},
+          {"voice":"pulse2","start":76,"duration":3,"pitch":65,"gain":0.04},
+          {"voice":"pulse1","start":80,"duration":8,"pitch":72,"gain":0.065},
+          {"voice":"triangle","start":80,"duration":11,"pitch":46,"gain":0.12},
+          {"voice":"pulse2","start":80,"duration":4,"pitch":53,"gain":0.04},
+          {"voice":"noise","start":80,"duration":2,"pitch":78,"gain":0.014},
+          {"voice":"pulse2","start":84,"duration":3,"pitch":62,"gain":0.04},
+          {"voice":"pulse2","start":88,"duration":4,"pitch":69,"gain":0.04},
+          {"voice":"pulse1","start":92,"duration":4,"pitch":69,"gain":0.06},
+          {"voice":"triangle","start":92,"duration":3,"pitch":41,"gain":0.1},
+          {"voice":"pulse2","start":92,"duration":3,"pitch":62,"gain":0.04},
+          {"voice":"pulse1","start":96,"duration":8,"pitch":67,"gain":0.06},
+          {"voice":"triangle","start":96,"duration":11,"pitch":43,"gain":0.12},
+          {"voice":"pulse2","start":96,"duration":4,"pitch":55,"gain":0.04},
+          {"voice":"noise","start":96,"duration":2,"pitch":78,"gain":0.014},
+          {"voice":"pulse2","start":100,"duration":3,"pitch":62,"gain":0.04},
+          {"voice":"pulse1","start":104,"duration":5,"pitch":69,"gain":0.07},
+          {"voice":"pulse2","start":104,"duration":4,"pitch":70,"gain":0.04},
+          {"voice":"triangle","start":108,"duration":3,"pitch":38,"gain":0.1},
+          {"voice":"pulse2","start":108,"duration":3,"pitch":62,"gain":0.04},
+          {"voice":"pulse1","start":110,"duration":2,"pitch":72,"gain":0.09},
+          {"voice":"pulse1","start":112,"duration":13,"pitch":74,"gain":0.055},
+          {"voice":"triangle","start":112,"duration":11,"pitch":48,"gain":0.12},
+          {"voice":"pulse2","start":112,"duration":4,"pitch":55,"gain":0.04},
+          {"voice":"noise","start":112,"duration":2,"pitch":78,"gain":0.014},
+          {"voice":"pulse2","start":116,"duration":3,"pitch":60,"gain":0.04},
+          {"voice":"pulse2","start":120,"duration":4,"pitch":64,"gain":0.04},
+          {"voice":"triangle","start":124,"duration":3,"pitch":43,"gain":0.1},
+          {"voice":"pulse2","start":124,"duration":3,"pitch":60,"gain":0.04}
+        ]
+      }
+    }
+  }
+}
