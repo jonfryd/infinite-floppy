@@ -108,10 +108,17 @@ def create_app(studio=None):
         for path in (studio.root / "disks").glob("*/receipt.json"):
             try:
                 meta = json.loads(path.read_text(encoding="utf-8"))
+                if (
+                    meta["status"] != "ready"
+                    or meta["id"] != path.parent.name
+                    or not (path.parent / "play.html").is_file()
+                    or not (path.parent / "assets/box.png").is_file()
+                ):
+                    continue
                 disks.append(
                     {k: meta[k] for k in ("id", "title", "created", "elapsed_seconds")}
                 )
-            except (OSError, ValueError, KeyError):
+            except (OSError, ValueError, KeyError, TypeError):
                 continue
         return dict(
             disks=sorted(disks, key=lambda d: d["created"], reverse=True),
@@ -128,6 +135,10 @@ def create_app(studio=None):
         except Busy:
             raise HTTPException(
                 409, "The drive is busy. Finish or cancel the current disk first."
+            )
+        except OSError:
+            raise HTTPException(
+                503, "The disk library is unavailable. Check storage and permissions."
             )
         return job.snapshot()
 
@@ -158,8 +169,13 @@ def create_app(studio=None):
         if not (folder / "play.html").is_file():
             raise HTTPException(404)
         meta = studio.get(identifier)
+        if not meta or meta.get("status") != "ready":
+            raise HTTPException(404)
         html = (folder / "play.html").read_bytes()
-        entry = html.split(b'<script type="module">', 1)[1].split(b"</script>", 1)[0]
+        _, _, script = html.partition(b'<script type="module">')
+        entry, closer, _ = script.partition(b"</script>")
+        if not entry or not closer:
+            raise HTTPException(404)
         request.state.entry = base64.b64encode(hashlib.sha256(entry).digest()).decode()
         name = (
             re.sub("[^A-Za-z0-9-]+", "-", meta["title"]).strip("-") or "Infinite-Floppy"

@@ -49,7 +49,7 @@ def publish(folder: Path, draft, seed, artist, notify=report):
 
 def main():
     job = json.load(sys.stdin)
-    folder = Path(sys.argv[1])
+    folder = Path(sys.argv[1]).resolve()
     seed = job["seed"]
     report(stage="Loading the local author", progress=2)
     if not SERVER.is_file() or any(not (MODELS / name).is_file() for name in HASHES):

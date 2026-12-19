@@ -1,6 +1,7 @@
 """Supervise local generation. A disk becomes visible only after proof and packaging."""
 
 import asyncio
+import errno
 import json
 import os
 import signal
@@ -21,7 +22,7 @@ class Busy(Exception):
 
 
 class Job:
-    def __init__(self, prompt, seed, rate):
+    def __init__(self, prompt, seed, rate, budget=LIMIT_SECONDS):
         self.started = time.monotonic()
         self.status = {
             "id": uuid4().hex,
@@ -31,7 +32,7 @@ class Job:
             "status": "running",
             "stage": "Starting the drive",
             "progress": 0,
-            "limit_seconds": LIMIT_SECONDS,
+            "limit_seconds": budget,
             "model": BOOK,
             "server": LLAMA_BUILD,
             "illustrator": [BRUSH, PEN],
@@ -94,17 +95,24 @@ async def run_worker(job, folder):
         finally:
             # Descendants include llama-server and Vite. Cover cancellation
             # while either one owns GPU memory or an incomplete candidate.
+            # The worker may already have exited while its model server or
+            # compiler is still alive in the same process group.
+            try:
+                os.killpg(proc.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
             if proc.returncode is None:
-                try:
-                    os.killpg(proc.pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
                 await proc.wait()
 
 
 class Studio:
     def __init__(
-        self, root: Path = CACHE, rate=0.30, worker=run_worker, budget=LIMIT_SECONDS
+        self,
+        root: Path = CACHE,
+        rate=0.30,
+        worker=run_worker,
+        budget=LIMIT_SECONDS,
+        meter=Meter,
     ):
         self.root = root
         self.rate = rate
@@ -112,22 +120,42 @@ class Studio:
         self.budget = budget
         self.active = None
         self.task = None
+        self.last = None
+        self.meter = meter
 
     def submit(self, prompt, seed):
         if self.active:
             raise Busy
-        job = Job(prompt, seed, self.rate)
+        # A second launch on a different port should not load two copies of
+        # the model on the same board. The OS releases this lock on exit.
+        import fcntl
+
+        self.root.mkdir(parents=True, exist_ok=True)
+        drive = (self.root / "drive.lock").open("a")
+        try:
+            fcntl.flock(drive, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as error:
+            drive.close()
+            if error.errno in (errno.EAGAIN, errno.EACCES):
+                raise Busy from error
+            raise
+        job = Job(prompt, seed, self.rate, self.budget)
         self.active = job
-        self.task = asyncio.create_task(self.generate(job))
+        self.task = asyncio.create_task(self.generate(job, drive))
         return job
 
     def get(self, identifier):
         if self.active and self.active.status["id"] == identifier:
             return self.active.snapshot()
+        if self.last and self.last["id"] == identifier:
+            return self.last
         for directory in ("disks", "attempts"):
             path = self.root / directory / identifier / "receipt.json"
             if path.is_file():
-                return json.loads(path.read_text(encoding="utf-8"))
+                try:
+                    return json.loads(path.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    return None
         return None
 
     async def close(self):
@@ -136,16 +164,26 @@ class Studio:
         if self.task:
             await self.task
 
-    async def generate(self, job):
+    async def generate(self, job, drive):
+        try:
+            return await self.attempt(job)
+        finally:
+            drive.close()
+            self.last = job.status
+            self.active = None
+
+    async def attempt(self, job):
         meta = job.status
         identifier = meta["id"]
         attempt = self.root / "attempts" / identifier
         folder = attempt / "candidate"
         disk = self.root / "disks" / identifier
-        meter = Meter()
-        start = meter.millijoules()
-        meta["gpu"] = meter.name
+        meter = None
+        start = end = None
         try:
+            meter = await asyncio.to_thread(self.meter)
+            start = meter.millijoules()
+            meta["gpu"] = meter.name
             folder.mkdir(parents=True)
             disk.parent.mkdir(exist_ok=True)
             work = asyncio.create_task(self.worker(job, folder))
@@ -158,7 +196,7 @@ class Studio:
                 )
                 if cancel in done:
                     meta.update(status="cancelled", stage="Cancelled")
-                elif work not in done:
+                elif work not in done or job.elapsed() >= self.budget:
                     meta.update(status="timeout", stage="Time limit reached")
                 else:
                     await work
@@ -189,8 +227,9 @@ class Studio:
                 status="failed", error=str(exc), stage="Could not finish this disk"
             )
         finally:
-            end = meter.millijoules()
-            meter.close()
+            if meter is not None:
+                end = meter.millijoules()
+                meter.close()
             meta["cost"] = charge(start, end, job.rate)
             meta["elapsed_seconds"] = job.elapsed()
             try:
@@ -202,6 +241,10 @@ class Studio:
                 if meta["status"] == "ready":
                     # Atomic publication on the same filesystem.
                     folder.rename(disk)
-            finally:
-                self.active = None
+            except OSError:
+                meta.update(
+                    status="failed",
+                    stage="Could not save this disk",
+                    error="Check the free space and write permissions of the studio folder.",
+                )
         return meta
