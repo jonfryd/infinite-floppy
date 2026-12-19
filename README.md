@@ -30,6 +30,18 @@ Open the local address printed by Vite. In the production player, **Esc** during
 [![The Disk Box](docs/review/disk-box.png)](docs/review/disk-box.png)
 [![Opening scene on the observation deck](docs/review/deck.png)](docs/review/deck.png)
 
+## Write or play another disk
+
+The optional **[Disk Studio](docs/Generation.md)** runs separately on this branch. Start from any short English brief or edit a starter for a date on a pier, a high fantasy journey or Christmas Eve 2026. Generation uses a local GPU. Every finished disk is playable offline without a model, account or API key.
+
+To try the three generated adventures from the [benchmark](benchmarks/README.md), run this command after `npm ci`. No Python installation or GPU is necessary to build these examples.
+
+```sh
+npm run build:showcase
+```
+
+Open `playtest/Romance.html`, `playtest/High-Fantasy.html` or `playtest/Christmas-2026.html` in a desktop browser. Each has three endings and a personal variation of each ending. Press **Esc** on the title to skip straight to the opening. Use **HELP** to see available commands and **HINT** to ask for a nudge.
+
 ## Development
 
 | Command | Result |
@@ -42,6 +54,10 @@ Open the local address printed by Vite. In the production player, **Esc** during
 | `npm run check` | Strict TypeScript checks |
 | `npm test` | Package, parser, core, save, art, music and graph tests |
 | `npm run verify` | Compare reachable states, labeled transitions, saved routes and reference transcripts. Output contains spoilers. |
+| `npm run studio` | Rebuild the three samples and start Disk Studio at http://127.0.0.1:8318 |
+| `npm run test:studio` | Test Studio, the sample packages and offline play in three browser engines |
+| `npm run studio:benchmark` | Generate 15 new disks locally and measure the wait from click to first playable room |
+| `npm run studio:costs` | Read token counts, time and energy from the local generation receipts. Use `-- --json` for all fields |
 | `npm run test:browser` | Build and run Playwright against the production files |
 | `npm run acceptance` | Check generated types, run Node tests, verify both packages, build and run Playwright |
 
@@ -52,7 +68,7 @@ npx playwright install chromium firefox webkit
 npm run acceptance
 ```
 
-Playwright starts a local test server on port 4180. Screenshots, timing samples, failure traces and a JSON report go to `test-results/`. Generated builds and test output stay out of Git. The production build includes dependency notices in `dist/licenses.md`. Both single-file builds embed the notices.
+Playwright starts a local test server on port 4180. Screenshots, timing samples, failure traces and a JSON report go to `test-results/`. Generated builds and test output stay out of Git. The production build includes dependency notices in `dist/licenses.md`. The single-file builds embed the notices.
 
 ## How the disk works
 
@@ -61,8 +77,9 @@ Playwright starts a local test server on port 4180. Screenshots, timing samples,
 - [parser](packages/parser/src) resolves English commands against what the player can see or has learned.
 - [verify](packages/verify/src) runs that same parser and reducer under Node and compares Neptune to the independent design model.
 - [player](apps/player/src) owns the keyboard, HTML transcript, Canvas, Web Audio, IndexedDB and offline installation.
+- [studio](apps/studio) writes data, illustrations and music, and asks the same validator and verifier to certify the disk before publishing it locally.
 
-The two-room football fixture **The Trial** tests a change of genre using data alone. It has a separate `playtest/The-Trial.html` and starts in its first room. Only the Neptune adventure ships in the main Disk Box. Runtime generation and a public archive format are outside this PoC.
+The two-room football fixture **The Trial** tests a change of genre using data alone. It has a separate `playtest/The-Trial.html` and starts in its first room. The main player continues to ship with Neptune. The Studio keeps a separate local shelf. Games run entirely from their packages, with no inference during play.
 
 ## Review
 
