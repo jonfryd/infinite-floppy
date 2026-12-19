@@ -1,6 +1,7 @@
 """Translate a bounded set of story designs into ordinary v0.1 records."""
 
 import re
+from .naming import spellings
 from .stories import ROOMS
 
 # Each map keeps the supply and the first obstacle accessible in either order.
@@ -65,7 +66,7 @@ def names(name):
     noun = re.sub(r"^(?:an?|the) ", "", name.lower())
     words = noun.split()
     short = words[-1].strip(".,!?")
-    forms = [noun, short, noun.replace("-", " ")]
+    forms = [noun, short, noun.replace("-", " "), *spellings(noun)]
     if len(words) > 2:
         forms.append(" ".join(words[-2:]))
     if short.endswith("s") and len(short) > 4 and not short.endswith("ss"):

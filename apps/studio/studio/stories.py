@@ -199,7 +199,11 @@ def prepare(p, plan):
                 value[field] = plain(text)
             distinct(*value.values())
         elif key != "match":
-            p[key] = plain(value)
+            p[key] = (
+                first_name(value)
+                if key == "keeper" and plan["entry"] not in PHYSICAL
+                else plain(value)
+            )
             if (
                 key == "test"
                 and plan["trial"] == "clock"
@@ -221,7 +225,6 @@ def prepare(p, plan):
     if plan["entry"] in PHYSICAL:
         p["keeper"] = p["keeper"].lower()
     else:
-        p["keeper"] = first_name(p["keeper"])
         keeper = p["keeper"].lower()
         if any(keeper[-3:] == plan[k].lower()[-3:] for k in ("lead", "friend")):
             p["keeper"] = "Steward" if plan["focus"] == "oath" else "Attendant"

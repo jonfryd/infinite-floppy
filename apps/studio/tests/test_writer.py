@@ -102,6 +102,11 @@ def test_keep_canonical_parser_names():
 def test_character_names_and_placeholder_text():
     assert first_name("Jonas Bell") == "Jonas"
     assert first_name("alba") == "Alba"
+    assert first_name("bjørn Jensen") == "Bjørn"
+    assert first_name("a\u030ase") == "Åse"
+    assert set(names("Bjørn")) == {"bjørn", "bjorn", "bjoern"}
+    with pytest.raises(ValueError, match="twice"):
+        cast(dict(lead="Bjorn", friend="Bjørn"))
     for name in ("I", "Lead", "Player", "YOU", "N.P.C.", "1"):
         with pytest.raises(ValueError):
             first_name(name)
@@ -235,6 +240,7 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
         )
         p.pop("marks", None)
         if device == "photo booth":
+            plan.update(friend="Bjørn")
             p.update(item="film", token="worst holiday photo", souvenir="sketchbook")
             d["one"]["find"] = "A rusted film canister sits on the counter."
             d["two"]["offer"] = "You are offered a Polaroid."
@@ -257,6 +263,11 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
         const game = result.game;
         const { routes } = certify(game);
         if (game.entities.item.name === "film") {
+          assert.ok(routes.first.some(c => c.includes("bjørn")));
+          for (const spelling of ["bjorn", "bjoern"]) {
+            const latin = routes.first.map(c => c.replaceAll("bjørn", spelling));
+            assert.deepEqual(play(game, latin).state, play(game, routes.first).state);
+          }
           const route = routes.first.map(c => c.replace("take film", "get canister")
             .replace("take worst holiday photo", "take polaroid")
             .replace("draw curtain", "close curtain"));
