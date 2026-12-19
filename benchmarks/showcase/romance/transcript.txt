@@ -1,0 +1,160 @@
+The Worst Photo  /  QA transcript (spoilers)
+
+[Salted Promenade]
+You show up for your first date on August 31st, aiming to capture the worst holiday photo possible before summer ends. The carousel music skips on a cracked loop.
+Read the postcard.
+North → Rusted Junction
+
+› read postcard
+"I see the blueprint is just a ghost of us."
+You could TELL TOBY ABOUT BLUEPRINT.
+
+› go north
+[Rusted Junction]
+The wooden bench slats are warped from decades of salt air and heavy rain. Mira, your sister, taps her watch against the railing.
+South → Salted Promenade  ·  North → Faded Kiosk  ·  West → Ticket Archway  ·  East → Booth Alcove (locked)
+
+› go north
+[Faded Kiosk]
+The Formica counter is yellowed and peeling at the edges where hands have gripped it tightly. The yellowed season pass lies under the loose kiosk flap.
+South → Rusted Junction
+
+› take season pass
+You slide fingers under the card and lift it free.
+
+› go south
+[Rusted Junction]
+The wooden bench slats are warped from decades of salt air and heavy rain. Mira, your sister, taps her watch against the railing.
+South → Salted Promenade  ·  North → Faded Kiosk  ·  West → Ticket Archway  ·  East → Booth Alcove (locked)
+
+› go west
+[Ticket Archway]
+The metal turnstile groans loudly with every rotation, resisting the push of eager visitors. Leo stands by the gate, arms crossed, blocking the path to Carousel Plaza.
+East → Rusted Junction  ·  North → Carousel Plaza (locked)
+
+› talk to leo
+Leo says, "Show me the season pass. Without it, you are just another tourist haunting the pier."
+
+› show season pass to leo
+You hand the pass to Leo. He scans it and steps aside, nodding.  ·  Carousel Plaza is open.
+
+› go north
+[Carousel Plaza]
+The painted tiles of the plaza are cracked, revealing dark concrete beneath the cheerful patterns. You meet Toby, your date, a restoration carpenter you know from mutual friends, standing by the carousel.
+South → Ticket Archway  ·  West → Funhouse Corridor
+
+› go west
+[Funhouse Corridor]
+The funhouse mirror curves sharply, distorting your reflection into an elongated, impossible shape. The mural sits on the peeling brick wall near the broken ticket booth.
+East → Carousel Plaza
+
+› examine mural
+The paint chips reveal layers of faded red primer beneath the current blue coat.  ·  Ask Toby about a picture.  Square  /  Hammer  /  Nail
+
+› go east
+[Carousel Plaza]
+The painted tiles of the plaza are cracked, revealing dark concrete beneath the cheerful patterns. You meet Toby, your date, a restoration carpenter you know from mutual friends, standing by the carousel.
+South → Ticket Archway  ·  West → Funhouse Corridor
+
+› talk to toby
+Toby says, "Ready to create the most embarrassing photo in Oakhaven history? I'll start."  ·  JOIN TOBY
+
+› join toby
+You cross eyes and stick out tongues. The flash blinds you. You squint, laughing at the blurry, ugly result.
+You say, "That photo is a crime against geometry." Toby says, "I'm aiming for abstract disaster. Churro?"
+Toby says, "Go see the mural down at Funhouse Corridor. Look for the shape with four equal sides."
+
+› ask toby about square
+Toby says, "I fixed a wobbly chair once. The square frame made it solid. I realized then I wanted to build things that last, not just things that look pretty." He holds out a crumpled blueprint with the Tokyo Port Authority stamp visible in the corner.
+
+› take blueprint
+Toby says, "Show Mira the blueprint at Rusted Junction later. Just curious about her opinion on the design details."
+
+› go south
+[Ticket Archway]
+The iron gate clicks open, revealing dim carousel lights.
+East → Rusted Junction  ·  North → Carousel Plaza
+
+› go east
+[Rusted Junction]
+The wooden bench slats are warped from decades of salt air and heavy rain. Mira, your sister, taps her watch against the railing.
+South → Salted Promenade  ·  North → Faded Kiosk  ·  West → Ticket Archway  ·  East → Booth Alcove (locked)
+
+› talk to mira
+Mira says, "He looks like he forgot how to tie his shoes in a hurry."
+
+› show blueprint to mira
+Mira says, "Toby left this. Tokyo Port Authority. Lead carpenter starts tomorrow. He froze, couldn't tell you before the end."
+ASK TOBY ABOUT TOKYO
+
+› go west
+[Ticket Archway]
+The iron gate clicks open, revealing dim carousel lights.
+East → Rusted Junction  ·  North → Carousel Plaza
+
+› go north
+[Carousel Plaza]
+Toby stands alone, tracing the rust on the carousel pole.
+ASK TOBY ABOUT TOKYO.
+South → Ticket Archway  ·  West → Funhouse Corridor
+
+› ask toby about tokyo
+You say, "So you're leaving for Tokyo?" Toby says, "I took the job. You were laughing at my terrible photos. I couldn't ruin that moment."
+"Look at the photo booth strip."  ·  Booth Alcove is open.
+
+› go south
+[Ticket Archway]
+The iron gate clicks open, revealing dim carousel lights.
+East → Rusted Junction  ·  North → Carousel Plaza
+
+› go east
+[Rusted Junction]
+Mira, your sister, taps her watch against the railing.
+South → Salted Promenade  ·  North → Faded Kiosk  ·  West → Ticket Archway  ·  East → Booth Alcove
+
+› go east
+[Booth Alcove]
+The photo booth doors are sticky with residue, clinging to your fingers when you open them. The photo booth sits in the Booth Alcove with the diagram on the wall, the curtain hanging on the left, and the shutter button on the right.
+West → Rusted Junction  ·  South → Control Room (locked)
+
+› examine diagram
+Keep out the glare before taking a picture.
+Draw the curtain. Then press the shutter.
+
+› draw curtain
+The rings rattle along the rail. The last sliver of glare disappears.
+
+› press shutter
+The strip slides out. One extra picture. Toby stands alone, holding a single churro out with both hands, his eyes fixed on the empty seat beside him, waiting for a laugh that never comes.  ·  Control Room is open.
+
+› go south
+[Control Room]
+The control console buttons are worn smooth, their labels faded into illegible gray smudges. The panel bears the same mark as your blueprint. Both the pier and the port authority rely on structural blueprints to keep things standing.
+North → Booth Alcove  ·  East → Pier Edge (locked)
+
+› examine panel
+Three rusted metal panels stand side by side in the dim, salty air. Three emblems, Churro, Seagull, Bolt. Churro and seagull never touch. CHOOSE the last emblem. Compare the blueprint that Toby gave you.
+
+› examine blueprint
+In this light you can make out a mark on the blueprint. Two emblems joined by a tiny arrow. Bolt comes before seagull.
+
+› choose seagull
+The center panel swings open, revealing a clear path toward the wind-swept Pier Edge.  ·  Pier Edge is open.
+
+› go east
+[Pier Edge]
+The iron railing is cold and rough, covered in a layer of fine sea spray. You find the note. It has been waiting for you.
+West → Control Room
+
+› read note
+"The pier locks at midnight. Choose a kiss, a future date, or friendship now."
+PLAN ANOTHER DATE — See Toby again. Live with the wait.
+KISS GOODNIGHT — One kiss tonight. No second date.
+STAY FRIENDS — Keep in touch with Toby as friends. Let the romance go.
+
+› plan another date
+Plan another date? See Toby again. Live with the wait.
+[Confirmed]
+You trade the churro for a promise to meet in Tokyo, accepting that your next conversation will happen through a screen.
+Six months later, you stand on a Tokyo balcony. Toby hands you a sketch of Oakhaven Pier. The paper is crisp. You trace the rusting spires he drew from memory. The city hums below, loud and alive. You smile, knowing the distance is real but the connection holds.
+◆ Tokyo Sketch  /  The Worst Photo  /  Infinite Floppy Studio  /  Local edition
