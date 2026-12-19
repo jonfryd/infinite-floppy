@@ -8,6 +8,7 @@ import { compile, type Game } from "@floppy/format";
 import { parse } from "@floppy/parser";
 import { loadDirectory } from "../../packages/verify/src/fixture.ts";
 import { play } from "../../packages/verify/src/proof.ts";
+import { deduce } from "../../packages/verify/src/deduction.ts";
 import { certify } from "../../packages/verify/src/generated.ts";
 import { transcript } from "../../packages/verify/src/transcript.ts";
 
@@ -81,6 +82,15 @@ function edited(edit: (game: Game) => void) {
   assert.ok(result.ok, !result.ok ? JSON.stringify(result.errors) : "");
   return result.game;
 }
+
+test("Published clues need a mark and a unique solution", () => {
+  const clue = "Three emblems, star, blue moon, sun. Star and sun never touch. CHOOSE the last emblem.";
+  const mark = "Two emblems joined by a tiny arrow. Blue moon comes before star.";
+  assert.equal(deduce(clue + " " + mark).command, "choose star");
+  assert.throws(() => deduce(clue), /Missing emblem clues/);
+  assert.throws(() => deduce(clue + " " + mark.replace("star", "blue moon")), /one order/);
+  assert.throws(() => deduce("SET CLOCK TO the new hour."), /dots/);
+});
 
 test("A schema-valid game with a broken hint or no route to one ending is withheld", () => {
   assert.throws(

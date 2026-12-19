@@ -9,6 +9,7 @@ import { cpus, totalmem } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
+import { deduce } from "../packages/verify/src/deduction.ts";
 import { chromium } from "@playwright/test";
 
 const { values } = parseArgs({
@@ -100,6 +101,7 @@ async function exercise(page, folder) {
   assert.equal(Object.keys(routes).length, 6);
   let previous = [];
   const verified = [];
+  let puzzle;
   for (const [name, route] of Object.entries(routes)) {
     if (previous.length) {
       if (JSON.stringify(previous.slice(0, -1)) === JSON.stringify(route.slice(0, -1))) {
@@ -113,7 +115,16 @@ async function exercise(page, folder) {
       }
     }
     for (const command of previous.length ? route.slice(-1) : route) {
-      await page.keyboard.insertText(command);
+      let typed = command;
+      if (
+        /^(choose|set) /i.test(command) &&
+        (await page.locator('canvas[data-scene="trial"]').count())
+      ) {
+        const solution = deduce(await page.locator("#log").innerText());
+        puzzle = solution.puzzle;
+        typed = solution.command;
+      }
+      await page.keyboard.insertText(typed);
       await page.keyboard.press("Enter");
     }
     await page.waitForSelector('#heading:text-is("Final choice")');
@@ -123,7 +134,8 @@ async function exercise(page, folder) {
     previous = route;
     verified.push(name);
   }
-  return verified.length;
+  assert.ok(puzzle, "No puzzle deductions performed.");
+  return { routes_tested: verified.length, puzzle };
 }
 
 async function measure(entry, prompt) {
@@ -154,7 +166,14 @@ async function measure(entry, prompt) {
     const response = await submission;
     assert.equal(response.status(), 202, await response.text());
     row.id = (await response.json()).id;
-    await page.waitForSelector("#play:visible, #failed:visible", { timeout: 310000 });
+    await page.waitForSelector("#frame:visible, #play:visible, #failed:visible", { timeout: 310000 });
+    if (await page.isVisible("#frame")) {
+      await page.locator("#frame").evaluate((img) => img.decode());
+      row.preview_seconds = seconds(startTime);
+      await page.waitForSelector("#play:visible, #failed:visible", {
+        timeout: Math.max(1000, 310000 - row.preview_seconds * 1000),
+      });
+    }
     row.result_seconds = seconds(startTime);
     if (await page.isVisible("#play")) {
       await page.click("#play");
@@ -216,7 +235,7 @@ async function measure(entry, prompt) {
       .update(await readFile(join(folder, "game.json")))
       .digest("hex");
     await page.screenshot({ path: join(output, genre + "-" + seed + ".png") });
-    row.routes_tested = await exercise(page, folder);
+    Object.assign(row, await exercise(page, folder));
     assert.deepEqual(failures, []);
     row.status = row.playable_seconds <= 300 ? "passed" : "slow";
   } catch (err) {

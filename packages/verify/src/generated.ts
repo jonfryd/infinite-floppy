@@ -4,6 +4,7 @@ import { confirmation, hint, restore, save, step, undo, view, type State } from 
 import { parse } from "@floppy/parser";
 import type { CompiledGame } from "@floppy/format";
 import { Counterexample, explore } from "./explore.ts";
+import { deduce } from "./deduction.ts";
 import { play, prove } from "./proof.ts";
 
 export function certify(game: CompiledGame) {
@@ -56,6 +57,17 @@ export function certify(game: CompiledGame) {
       assert.ok(route, "Missing personal variant for " + id);
       assert.ok(route.length >= 28, "Shortcut bypasses the story.");
       const session = play(game, route);
+      const trial = session.entries.filter((e) => e.before.room === "trial" && e.intent.kind === "act");
+      const action = trial.at(-1)!;
+      const readings = trial
+        .slice(0, -1)
+        .flatMap((e) => e.events.flatMap((ev) => (ev.kind === "text" ? [ev.text] : [])));
+      const { command } = deduce(readings.join("\n"));
+      assert.deepEqual(
+        parse(command, view(game, action.before)),
+        action.intent,
+        "The printed clues lead to a different solution.",
+      );
       const last = session.entries.at(-1)!;
       assert.ok(confirmation(game, last.before, last.intent));
       assert.equal(session.state.ending, id);

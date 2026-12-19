@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { begin, view } from "@floppy/core";
 import { loadDirectory } from "../../packages/verify/src/fixture.ts";
+import { deduce } from "../../packages/verify/src/deduction.ts";
 import { play } from "../../packages/verify/src/proof.ts";
 import { type, run } from "../browser/support.ts";
 
@@ -37,6 +38,11 @@ for (const [genre, filename] of Object.entries({
       await expect(page.locator("canvas")).toHaveAttribute("data-scene", "arrival");
       let session = begin(game, 317);
       for (const [i, cmd] of route.entries()) {
+        // Derive the last solution from the actual displayed text.
+        if (session.state.room === "trial" && /^(choose|set) /i.test(cmd)) {
+          const { command } = deduce(await page.locator("#log").innerText());
+          expect(command).toBe(cmd.toLowerCase());
+        }
         await type(page, cmd);
         if (i === route.length - 1) {
           await expect(page.locator("#heading")).toHaveText("Final choice");
