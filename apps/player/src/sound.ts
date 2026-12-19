@@ -41,6 +41,7 @@ function synthesize(ctx: AudioContext, score: Score) {
 export class Sound {
   private ctx?: AudioContext;
   private track: Track | undefined;
+  private musicBus: GainNode | undefined;
   private requested: string | undefined;
   private readonly cache = new Map<Score, AudioBuffer>();
   private readonly effects = new Set<AudioBufferSourceNode>();
@@ -97,14 +98,23 @@ export class Sound {
     try {
       const now = ctx.currentTime;
       const previous = this.track;
+      if (!next) {
+        // A suspended context freezes fades too. Disconnect the whole score,
+        // including a previous crossfade, before sound effects can resume it.
+        this.musicBus?.disconnect();
+        this.musicBus = undefined;
+        previous?.source.stop();
+        this.track = undefined;
+        return;
+      }
       if (previous) {
+        const volume = previous.level.gain.value;
         previous.level.gain.cancelScheduledValues(now);
-        previous.level.gain.setValueAtTime(previous.level.gain.value, now);
+        previous.level.gain.setValueAtTime(volume, now);
         previous.level.gain.linearRampToValueAtTime(0, now + 0.5);
         previous.source.stop(now + 0.51);
         this.track = undefined;
       }
-      if (!next) return;
       const score = this.assets.scores[next];
       if (!score) return;
       const source = this.source(ctx, score);
@@ -114,7 +124,11 @@ export class Sound {
       source.loop = true;
       source.loopStart = (score.loopStart * 60) / (score.tempo * score.stepsPerBeat);
       source.loopEnd = source.buffer!.duration;
-      source.connect(level).connect(ctx.destination);
+      if (!this.musicBus) {
+        this.musicBus = ctx.createGain();
+        this.musicBus.connect(ctx.destination);
+      }
+      source.connect(level).connect(this.musicBus);
       source.onended = () => {
         source.disconnect();
         level.disconnect();

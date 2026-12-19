@@ -4,7 +4,8 @@ import { test, expect, startGame, run, type } from "./support.ts";
 
 test("U03 | warmed keydown to rendered text, 100 local commands", async ({ page, browser }, info) => {
   await startGame(page);
-  await run(page, ["l", "i", "x clock", "read terminal", "n", "s", "i", "l", "i", "x clock"]);
+  const lap = ["n", "w", "x rack", "n", "x breaker", "s", "e", "s", "x clock", "i"];
+  await run(page, ["read terminal", ...lap]);
   await page.evaluate(() => {
     let time = 0;
     window.addEventListener(
@@ -29,7 +30,7 @@ test("U03 | warmed keydown to rendered text, 100 local commands", async ({ page,
   });
   const samples: number[] = [];
   for (let i = 0; i < 100; i++) {
-    await type(page, i % 2 ? "i" : "x clock");
+    await type(page, lap[i % lap.length]!);
     const duration = await page.evaluate(
       () =>
         new Promise<number>((resolve) => {
@@ -163,6 +164,10 @@ test("U03 | score continuity across commands and load, crossfades, effects and t
   await hidden(true);
   await hidden(false);
   expect((await status()).state).toBe("suspended");
+  await type(page, "sound on");
+  await expect.poll(async () => (await status()).state).toBe("running");
+  const silent = await status();
+  expect(silent.loops - silent.stops).toBe(0);
   await type(page, "music on");
   await expect.poll(async () => (await status()).state).toBe("running");
   expect((await status()).loops).toBe(radio.loops + 1);

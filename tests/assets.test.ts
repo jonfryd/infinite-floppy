@@ -3,6 +3,47 @@ import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
 import { fixture } from "../packages/verify/src/fixture.ts";
 
+test("Four arrangements share the four-note motif and stay within the four voices", () => {
+  const { scores, sounds } = fixture("neptune").assets;
+  assert.deepEqual(Object.keys(scores).sort(), ["exploration", "resolution", "signal", "title"]);
+  const voices = ["pulse1", "pulse2", "triangle", "noise"];
+  for (const score of [...Object.values(scores), ...Object.values(sounds)]) {
+    for (const voice of voices) {
+      const notes = score.notes.filter((n) => n.voice === voice).sort((a, b) => a.start - b.start);
+      let end = 0;
+      for (const note of notes) {
+        assert.ok(note.start >= end, voice + " overlaps at step " + note.start);
+        end = note.start + note.duration;
+      }
+    }
+  }
+  for (const [id, score] of Object.entries(scores)) {
+    assert.deepEqual(new Set(score.notes.map((n) => n.voice)), new Set(voices));
+    const lead = score.notes.filter((n) => n.voice === "pulse1");
+    assert.deepEqual(
+      lead.slice(0, 4).map((n) => n.pitch % 12),
+      [2, 9, 5, 4],
+      id,
+    );
+    if (id === "signal") {
+      const echo = (score.tempo * score.stepsPerBeat * 12) / 60;
+      assert.equal(score.loopEnd, 4 * echo);
+      for (let i = 0; i < 4; i++) {
+        const notes = lead.filter((n) => n.start >= i * echo).slice(0, 4);
+        assert.deepEqual(
+          notes.map((n) => [n.start - i * echo, n.pitch]),
+          [
+            [0, 62],
+            [3, 69],
+            [6, 65],
+            [8, 64],
+          ],
+        );
+      }
+    }
+  }
+});
+
 test("Every plate is local, indexed and shares a single 32-color palette", () => {
   let palette: Buffer | undefined;
   for (const name of ["neptune", "trial"]) {
