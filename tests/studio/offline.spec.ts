@@ -13,6 +13,7 @@ async function open(page: Page, url: string) {
   await expect(page.locator("#enter")).toBeFocused();
   await page.keyboard.press("Escape");
   await expect(page.locator("#command")).toBeFocused();
+  await page.evaluate(() => document.fonts.ready);
 }
 
 for (const [genre, filename] of Object.entries({
@@ -62,11 +63,21 @@ for (const [genre, filename] of Object.entries({
         }
       }
       expect(session.state.ending).toBe(name.split("_")[0]);
-      await expect(page.locator("#log .credits")).toBeInViewport({ ratio: 0.99 });
-      await expect(page.locator("#log p").last()).toBeInViewport({ ratio: 0.99 });
-      await expect(page.locator("#command")).toBeFocused();
       if (browserName === "chromium" && name === "first")
         await page.screenshot({ path: info.outputPath(genre + ".png") });
+      for (const [width, height] of [
+        [1440, 900],
+        [1280, 720],
+        [1024, 768],
+        [1920, 1080],
+      ] as const) {
+        await page.setViewportSize({ width, height });
+        await expect(page.locator("#log .command + .text").last()).toBeInViewport({ ratio: 0.99 });
+        await expect(page.locator("#log .credits")).toBeInViewport({ ratio: 0.99 });
+        await expect(page.locator("#log p").last()).toBeInViewport({ ratio: 0.99 });
+        await expect(page.locator("#command")).toBeInViewport({ ratio: 0.99 });
+        await expect(page.locator("#command")).toBeFocused();
+      }
       await type(page, "undo");
       await expect(page.locator("canvas")).toHaveAttribute("data-scene", "finale");
       expect(traffic).toEqual([]);
@@ -77,7 +88,6 @@ for (const [genre, filename] of Object.entries({
   test(genre + " · offline command latency", async ({ page, context, browser }, info) => {
     await context.setOffline(true);
     await open(page, url);
-    await page.evaluate(() => document.fonts.ready);
     const [out, connection] = Object.entries(game.rooms[game.startRoom]!.exits)[0]!;
     const [back] = Object.entries(game.rooms[connection.target]!.exits).find(
       ([, exit]) => exit.target === game.startRoom,
