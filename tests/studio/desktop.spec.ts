@@ -1,0 +1,61 @@
+import { test, expect } from "@playwright/test";
+
+test("Studio · browse, edit, submit, reconnect and cancel without a GPU", async ({ page }) => {
+  // Only the GPU job is simulated here. The live benchmark drives this path
+  // with the real author, illustrator and worker.
+  let active: string | null = null;
+  let prompt = "";
+  const id = "a".repeat(32);
+  await page.route("**/api/studio", async (route) => {
+    const response = await route.fetch();
+    await route.fulfill({ response, json: { ...(await response.json()), installed: true, active } });
+  });
+  const reply = () => ({
+    id,
+    prompt,
+    status: active ? "running" : "cancelled",
+    stage: "Writing",
+    elapsed_seconds: 42,
+    progress: 35,
+  });
+  await page.route("**/api/jobs", async (route) => {
+    active = id;
+    prompt = route.request().postDataJSON().prompt;
+    await route.fulfill({ json: reply(), status: 202 });
+  });
+  await page.route("**/api/jobs/" + id, (route) => route.fulfill({ json: reply() }));
+  await page.route("**/api/jobs/" + id + "/cancel", (route) => {
+    active = null;
+    return route.fulfill({ json: { cancelling: true }, status: 202 });
+  });
+  await page.goto("/");
+  await expect(page.locator("#submit")).toBeEnabled();
+  await page.locator('[data-genre="christmas"]').click();
+  await expect(page.locator("#prompt")).toHaveValue(/Christmas Eve 2026/);
+  const custom = "A stranger on the last ferry. <strong>Independent.</strong>";
+  await page.locator("#prompt").fill(custom);
+  await page.keyboard.press("Control+Enter");
+  await expect(page.locator("#premise")).toHaveText(custom);
+  await expect(page.locator("#premise strong")).toHaveCount(0);
+  await expect(page.locator("#elapsed")).toHaveText("0:42");
+  await page.reload();
+  await expect(page.locator("#working")).toBeVisible();
+  await page.locator("#library").click();
+  await expect(page.locator("#shelf")).toBeVisible();
+  await page.locator("#new").click();
+  await page.locator("#cancel").click();
+  await expect(page.locator("#prompt")).toBeFocused();
+  await expect(page.locator("#prompt")).toHaveValue(custom);
+});
+
+test("Studio · starters and disk box fit a narrow screen", async ({ page }) => {
+  await page.goto("/");
+  for (const width of [320, 375, 760, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.evaluate(() => document.fonts.ready);
+    for (const id of ["new", "library"]) {
+      await page.locator("#" + id).click();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+  }
+});

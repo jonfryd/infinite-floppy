@@ -1,0 +1,264 @@
+"""Executable author/asset contracts. No network calls, models or CUDA."""
+
+import json
+import re
+import subprocess
+from collections import defaultdict
+from copy import deepcopy
+from itertools import permutations
+from pathlib import Path
+
+import pytest
+from PIL import Image
+
+from studio.art import palette, typeset
+from studio.author import Author, clean, schema
+from studio.compiler import Book
+from studio.editing import fair_clue, says
+from studio.selector import quality
+from studio.layout import MAPS, names, reserve_names
+from studio.models import HASHES, ROOT, sources
+from studio.music import soundtrack
+from studio.outline import DEVICES, ENCOUNTERS, STYLES
+from studio.stories import BRIEFS, prepare, roll_trial
+
+SAMPLES = ROOT / "benchmarks" / "showcase"
+DRAFT = Path(__file__).with_name("draft.json")
+
+
+def test_pinned_setup_manifest():
+    sources_by_name = dict(sources())
+    assert sources_by_name.keys() == HASHES.keys()
+    for name, url in sources_by_name.items():
+        assert re.search(r"/resolve/[0-9a-f]{40}/", url)
+        assert re.fullmatch(r"[a-f0-9]{64}", HASHES[name])
+
+
+def test_schema_retry_and_usage(monkeypatch):
+    seen = []
+    writer = Author("http://unused", "", 22, lambda **e: seen.append(e))
+    fields = {"character": {"name": "first name", "costume": ("black", "blue")}}
+
+    def fake(path, body, **opts):
+        assert path == "/v1/chat/completions"
+        assert body["response_format"]["json_schema"]["schema"] == schema(fields)
+        if seen:
+            assert "$.character.name" in body["messages"][-1]["content"]
+        content = json.dumps(
+            dict(character=dict(name="Jane" if seen else "", costume="blue"))
+        )
+        return dict(
+            choices=[dict(message=dict(content=content), finish_reason="stop")],
+            usage=dict(prompt_tokens=52, completion_tokens=13),
+        )
+
+    monkeypatch.setattr(writer, "request", fake)
+    assert writer.write("cast", {}, "write", fields)["character"] == dict(
+        name="Jane", costume="blue"
+    )
+    assert len(seen) == 2 and seen[0]["rejected"] and "rejected" not in seen[1]
+    assert sum(item["output_tokens"] for item in seen) == 26
+    with pytest.raises(ValueError):
+        clean({"x": "<script>"}, {"x": "text"})
+    with pytest.raises(ValueError):
+        clean("red", ("blue", "green"))
+
+
+def test_keep_canonical_parser_names():
+    table = {
+        "message": dict(aliases=names("note"), placement="arrival"),
+        "token": dict(
+            aliases=names("crumpled note"), placement="meeting", portable=True
+        ),
+        "other": dict(aliases=names("sheet music"), placement="square"),
+    }
+    reserve_names(table)
+    assert table["token"]["aliases"] == ["crumpled note"]
+    assert table["other"]["aliases"] == ["sheet music", "music"]
+    table["token"]["aliases"] = ["note"]
+    with pytest.raises(ValueError, match="same room"):
+        reserve_names(table)
+
+
+def test_puzzle_proofs_from_the_player_text():
+    # Recover the puzzle constraints from the actual displayed prose.
+    for seed in range(100):
+        for kind in ("symbols", "clock", "combination"):
+            props = dict(test="dial", marks=dict(a="owl", b="ash", c="rain"))
+            puzzle = roll_trial(dict(trial=kind), props, seed)
+            clue = puzzle["clue"]
+            dots = puzzle["stamp"].count("*")
+            if kind == "symbols":
+                ends = re.search(r"(\w+) and (\w+) never touch", clue.lower()).groups()
+                early, late = re.search(
+                    r"(\w+) comes before (\w+)", puzzle["stamp"].lower()
+                ).groups()
+                answers = [
+                    order[-1]
+                    for order in permutations(props["marks"].values())
+                    if order[1] not in ends and order.index(early) < order.index(late)
+                ]
+                assert answers == [puzzle["answer"]]
+            elif kind == "combination":
+                add, subtract = map(int, re.findall(r"\d+", clue))
+                result = f"{dots}{dots + add}{dots + add - subtract}"
+                assert len(result) == 3 and result == puzzle["answer"]
+            else:
+                start = int(re.search(r"\d+", clue).group())
+                assert (start + dots) % 12 == int(puzzle["answer"]) % 12
+
+
+@pytest.mark.parametrize("style", STYLES)
+def test_four_voice_score(style):
+    music = soundtrack(style, 11)
+    assert soundtrack(style, 11) == music != soundtrack(style, 12)
+    assert set(music["scores"]) == {"title", "walk", "tension", "resolution"}
+    for section in ("scores", "sounds"):
+        for song in music[section].values():
+            end = defaultdict(int)
+            for note in sorted(song["notes"], key=lambda n: n["start"]):
+                v = note["voice"]
+                assert note["start"] >= end[v]
+                end[v] = note["start"] + note["duration"]
+            if section == "scores":
+                assert set(end) == {"noise", "triangle", "pulse1", "pulse2"}
+            assert max(end.values()) <= song["loopEnd"]
+
+
+@pytest.mark.parametrize("genre", BRIEFS)
+def test_indexed_art(genre):
+    root = SAMPLES / genre
+    game = json.loads((root / "game.json").read_text())
+    ink = palette()
+    assert len(ink) == 32 * 3
+    images = set()
+    scenes = game["assets"]["scenes"]
+    for key, scene in scenes.items():
+        with Image.open(root / scene["file"]) as art:
+            assert art.mode == "P" and art.getpalette() == ink
+            assert art.size == (
+                320,
+                200 if key in ("title", "box", "drive", "inserted") else 120,
+            )
+            assert len(art.getcolors()) >= 8
+            for sparkle in scene.get("layers", []):
+                assert 0 <= sparkle["x"] < art.width and 0 <= sparkle["y"] < art.height
+            images.add(art.tobytes())
+    assert len(images) == len(scenes) == 19
+
+
+def test_title_label_boundaries():
+    for name in ("X", "Winter's Promise", "A" * 24, "The longest winter night"):
+        sticker = Image.new("P", (75, 42), 28)
+        typeset(sticker, name)
+        points = [
+            (x, y)
+            for x in range(sticker.width)
+            for y in range(sticker.height)
+            if sticker.getpixel((x, y)) == 0
+        ]
+        assert points and all(2 < x < 60 and 1 < y < 16 for x, y in points)
+
+
+def test_every_grammar_family_reaches_all_endings_in_m1():
+    # Rotate the mechanisms and map independently of the model. Reuse an
+    # actual writing pass and real art records. This is a structural test,
+    # never published or counted as a model-generated adventure.
+    source = json.loads(DRAFT.read_text())
+    assets = json.loads((SAMPLES / "romance" / "game.json").read_text())["assets"]
+    cases = []
+    for i, device in enumerate(DEVICES):
+        d = deepcopy(source)
+        plan = d["plan"]
+        p = d["props"]
+        plan.update(
+            device=device,
+            entry=("show", "give", "repair", "build")[i % 4],
+            map=list(MAPS)[i // 5],
+            meeting=list(ENCOUNTERS)[i % len(ENCOUNTERS)],
+            trial=("symbols", "combination", "clock")[(i // 2) % 3],
+        )
+        p.update(
+            letter="note",
+            token="crumpled note",
+            item="concert pass",
+            keeper="broken latch"
+            if plan["entry"] in ("repair", "build")
+            else "Augustine",
+        )
+        p.pop("marks", None)
+        if plan["trial"] == "symbols":
+            p.update(test="plate", marks=dict(a="owl", b="ash", c="rain"))
+        else:
+            p.update(test="dial")
+        prepare(p, plan)
+        d["trial"] = roll_trial(plan, p, i)
+        cases.append(Book(d, i).assemble(assets))
+    script = """
+      import { compile } from "@floppy/format";
+      import { certify } from "./packages/verify/src/generated.ts";
+      import fs from "node:fs";
+      for(const candidate of JSON.parse(fs.readFileSync(0,"utf8"))){
+        const result=compile(JSON.stringify(candidate));
+        if(!result.ok)throw Error(JSON.stringify(result.errors));
+        certify(result.game);
+      }"""
+    subprocess.run(
+        ["node", "--import", "tsx", "--input-type=module", "-e", script],
+        cwd=ROOT,
+        check=True,
+        input=json.dumps(cases),
+        text=True,
+    )
+
+
+def test_check_speaker_and_untrusted_output():
+    assert says("Sam", "Sam: Hello!") == 'Sam says, "Hello!"'
+    assert says("Pippa", "Wait, she whispers, shaking.") == 'Pippa says, "Wait."'
+    assert clean("‘Snow’ is blue‑white, 12 words.", "line") == "'Snow' is blue-white."
+    directions = "Give a name and a distinctive detail."
+    with pytest.raises(ValueError, match="copied"):
+        clean(directions, directions)
+
+
+def test_picture_clue_second_opinion_without_key():
+    class Reader:
+        seed = 4
+
+        def __init__(self, answer):
+            self.answer = answer
+
+        def write(self, name, context, task, fields, **kwargs):
+            assert name == "solve_picture"
+            assert set(context) == {"words", "choices"}
+            assert set(context["choices"]) == {"crescent", "skiff", "cauldron"}
+            assert context["words"] == "The one in the night sky."
+            return {"choice": self.answer}
+
+    props = dict(
+        topics=dict(true="crescent", other="skiff", last="cauldron"),
+        souvenir="mural",
+        places=dict(memory="Grotto"),
+    )
+    match = {"clue": "The one in the night sky."}
+    fair_clue(Reader("crescent"), props, match)
+    assert match["clue"] == "Look at the mural. The one in the night sky."
+    for clue in ("The one in the night sky.", "Guess the crescent!"):
+        for guess in ("ambiguous", "skiff"):
+            dialogue = {"clue": clue}
+            fair_clue(Reader(guess), props, dialogue)
+            assert "Grotto" in dialogue["clue"]
+            assert "crescent" not in dialogue["clue"]
+            assert len(set(dialogue["annotations"].values())) == 3
+
+
+def test_screen_out_flat_or_repeated_tiles():
+    # A fixture with the same contrast and repeating halves should score
+    # below a continuous picture of comparable overall luminance.
+    image = Image.open(SAMPLES / "fantasy/assets/arrival.png").convert("RGB")
+    tiled = Image.new("RGB", (image.width * 2, image.height))
+    tiled.paste(image, (0, 0))
+    tiled.paste(image, (image.width, 0))
+    assert (
+        quality(image) > quality(tiled) > quality(Image.new("RGB", (320, 120), "white"))
+    )

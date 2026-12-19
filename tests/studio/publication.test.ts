@@ -1,0 +1,126 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync, mkdtempSync, rmSync, mkdirSync, writeFileSync, symlinkSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { tmpdir } from "node:os";
+import { hint, step, view } from "@floppy/core";
+import { compile, type Game } from "@floppy/format";
+import { parse } from "@floppy/parser";
+import { loadDirectory } from "../../packages/verify/src/fixture.ts";
+import { play } from "../../packages/verify/src/proof.ts";
+import { certify } from "../../packages/verify/src/generated.ts";
+import { transcript } from "../../packages/verify/src/transcript.ts";
+
+const samples = "benchmarks/showcase/";
+const ids = new Set<string>();
+for (const genre of ["romance", "fantasy", "christmas"]) {
+  const dir = samples + genre;
+  const game = loadDirectory(dir);
+  const proof = JSON.parse(readFileSync(dir + "/proof.json", "utf8"));
+  const receipt = JSON.parse(readFileSync(dir + "/receipt.json", "utf8"));
+  test(genre + " · real M1 checks, graph, variants, transcript and receipt", () => {
+    assert.ok(!ids.has(game.gameId));
+    ids.add(game.gameId);
+    assert.deepEqual(certify(game), proof);
+    assert.equal(proof.lostEndings, 0);
+    assert.equal(transcript(game, proof.routes.first), readFileSync(dir + "/transcript.txt", "utf8"));
+    assert.deepEqual(Object.keys(proof.routes).sort(), [
+      "first",
+      "first_confided",
+      "second",
+      "second_confided",
+      "third",
+      "third_confided",
+    ]);
+    assert.equal(receipt.game_id, game.gameId);
+    assert.equal(receipt.cost.api_usd, 0);
+    assert.ok(receipt.elapsed_seconds < 300);
+    for (const k of ["input_tokens", "output_tokens"]) {
+      assert.equal(
+        receipt[k],
+        receipt.calls.reduce((sum: number, c: Record<string, number>) => sum + c[k]!, 0),
+      );
+    }
+  });
+
+  test(genre + " · both ways to present evidence and a wrong answer are safe", () => {
+    const route: string[] = proof.routes.first;
+    const session = play(game, route);
+    const index = session.entries.findIndex(
+      (e) => e.intent.kind === "act" && e.intent.verb === "show" && e.intent.args[0] === "token",
+    );
+    assert.ok(index >= 0);
+    const alternate = route.slice();
+    alternate[index] = route[index]!.replace(/^show /, "give ");
+    assert.deepEqual(play(game, alternate).state, session.state);
+    const i = session.entries.findIndex(
+      (e) => e.intent.kind === "act" && ["select", "set"].includes(e.intent.verb),
+    );
+    assert.ok(i >= 0);
+    const state = session.entries[i]!.before;
+    assert.equal(hint(game, state)?.id, "solved");
+    const wrongChoice = game.rules.find((r) => r.id.startsWith("try_"));
+    const text = wrongChoice
+      ? "choose " + game.entities[wrongChoice.trigger.args[0]!]!.name
+      : route[i]!.replace(/\d+$/, "999");
+    const intent = parse(text, view(game, state));
+    assert.equal(intent.kind, "act");
+    const result = step(game, state, intent);
+    assert.notEqual(result.status, "changed");
+    assert.equal(result.state, state);
+    assert.ok(result.events.some((e) => e.kind === "text" && e.text.length > 10));
+    assert.equal(hint(game, result.state)?.id, "solved");
+  });
+}
+
+const raw = readFileSync(samples + "romance/game.json", "utf8");
+function edited(edit: (game: Game) => void) {
+  const game: Game = JSON.parse(raw);
+  edit(game);
+  const result = compile(JSON.stringify(game));
+  assert.ok(result.ok, !result.ok ? JSON.stringify(result.errors) : "");
+  return result.game;
+}
+
+test("A schema-valid game with a broken hint or no route to one ending is withheld", () => {
+  assert.throws(
+    () =>
+      certify(
+        edited((g) => {
+          g.hints[0]!.clues[2] = "FIND THE HOLY GRAIL";
+        }),
+      ),
+    /Hint cannot advance the story.*\nShortest counterexample/,
+  );
+  assert.throws(
+    () =>
+      certify(
+        edited((g) => {
+          g.rules
+            .find((r) => r.id === "choose_second")!
+            .when.push({ op: "fact", id: "decided", value: false });
+        }),
+      ),
+    /Lost access to second.*\nShortest counterexample/,
+  );
+});
+
+test("Candidate files use exactly M1 diagnostics, including missing images, without following symlinks", () => {
+  const dir = mkdtempSync(join(tmpdir(), "floppy-reject-"));
+  try {
+    mkdirSync(join(dir, "assets"));
+    symlinkSync(resolve(samples + "romance/assets/arrival.png"), join(dir, "assets", "arrival.png"));
+    for (const candidate of [
+      raw,
+      raw.replace("assets/arrival.png", "../arrival.png"),
+      '{"bad":1,"bad":2}',
+    ]) {
+      const result = compile(candidate, new Set());
+      assert.equal(result.ok, false);
+      writeFileSync(join(dir, "game.json"), candidate);
+      assert.throws(() => loadDirectory(dir), { message: JSON.stringify(result.errors) });
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

@@ -1,0 +1,110 @@
+import { test, expect, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { begin, view } from "@floppy/core";
+import { loadDirectory } from "../../packages/verify/src/fixture.ts";
+import { play } from "../../packages/verify/src/proof.ts";
+import { type, run } from "../browser/support.ts";
+
+async function open(page: Page, url: string) {
+  await page.goto(url);
+  await expect(page.locator("#enter")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#command")).toBeFocused();
+}
+
+for (const [genre, filename] of Object.entries({
+  romance: "Romance.html",
+  fantasy: "High-Fantasy.html",
+  christmas: "Christmas-2026.html",
+})) {
+  const disk = "benchmarks/showcase/" + genre;
+  const game = loadDirectory(disk);
+  const proof = JSON.parse(readFileSync(disk + "/proof.json", "utf8")) as {
+    routes: Record<string, string[]>;
+  };
+  const url = pathToFileURL("playtest/" + filename).href;
+  for (const [name, route] of Object.entries(proof.routes)) {
+    test(genre + " · standalone · " + name, async ({ page, context, browserName }, info) => {
+      const traffic: string[] = [],
+        errors: string[] = [];
+      page.on("pageerror", (err) => errors.push(err.message));
+      page.on("request", (r) => {
+        if (![url].includes(r.url()) && !/^(data:|blob:)/.test(r.url())) traffic.push(r.url());
+      });
+      await context.setOffline(true);
+      await open(page, url);
+      await expect(page.locator("canvas")).toHaveAttribute("data-scene", "arrival");
+      let session = begin(game, 317);
+      for (const [i, cmd] of route.entries()) {
+        await type(page, cmd);
+        if (i === route.length - 1) {
+          await expect(page.locator("#heading")).toHaveText("Final choice");
+          await page.keyboard.press("Escape");
+          await expect(page.locator("#command")).toBeFocused();
+          await expect(page.locator("canvas")).toHaveAttribute("data-scene", "finale");
+          await type(page, cmd);
+          await page.keyboard.press("Enter");
+        }
+        session = play(game, [cmd], session);
+        const current = view(game, session.state);
+        await expect(page.locator("#room")).toHaveText(current.ending ?? current.name);
+        await expect(page.locator("canvas")).toHaveAttribute("data-scene", current.scene);
+        for (const e of session.entries.at(-1)!.events) {
+          if (e.kind === "text") await expect(page.locator("#log")).toContainText(e.text);
+        }
+      }
+      expect(session.state.ending).toBe(name.split("_")[0]);
+      await expect(page.locator("#log .credits")).toBeInViewport({ ratio: 0.99 });
+      await expect(page.locator("#command")).toBeFocused();
+      if (browserName === "chromium" && name === "first")
+        await page.screenshot({ path: info.outputPath(genre + ".png") });
+      await type(page, "undo");
+      await expect(page.locator("canvas")).toHaveAttribute("data-scene", "finale");
+      expect(traffic).toEqual([]);
+      expect(errors).toEqual([]);
+    });
+  }
+
+  test(genre + " · Studio download and separate manual save", async ({ page, context, browserName }) => {
+    const { id } = JSON.parse(readFileSync(disk + "/receipt.json", "utf8"));
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+    await page.goto("/");
+    await page.locator("#library").click();
+    await page.locator('#list button[data-id="' + id + '"]').click();
+    await expect(page.locator("#play")).toBeFocused();
+    await expect(page.locator("#price")).toContainText("GPU");
+    await expect(page.locator("#receipt")).toHaveAttribute("href", "/api/jobs/" + id);
+    await expect(page.locator("#package")).toHaveAttribute("href", "/disks/" + id + "/package.zip");
+    const archive = await page.request.get("/disks/" + id + "/package.zip");
+    expect(archive.headers()["content-type"]).toBe("application/zip");
+    expect((await archive.body()).includes(readFileSync(disk + "/game.json"))).toBe(true);
+    const file = await page.request.get("/disks/" + id + "/play.html?download=true");
+    expect(file.headers()["content-disposition"]).toContain("attachment");
+    expect((await file.body()).equals(readFileSync("playtest/" + filename))).toBe(true);
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#enter")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#disk")).toHaveText(game.title);
+    await page.keyboard.press("Enter");
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#command")).toBeFocused();
+    const prefix = proof.routes.first!.slice(0, 6);
+    await run(page, prefix);
+    await type(page, "save");
+    await expect(page.locator("#log")).toContainText("Saved to the manual slot.");
+    const fresh = await context.newPage();
+    await open(fresh, page.url());
+    await type(fresh, "load");
+    await expect(fresh.locator("#options button").first()).toHaveText(/Manual/);
+    await fresh.keyboard.press("Enter");
+    await fresh.keyboard.press("Enter");
+    const { state } = play(game, prefix);
+    await expect(fresh.locator("#room")).toHaveText(view(game, state).name);
+    await type(fresh, "hint");
+    await expect(fresh.locator("#log")).toContainText(/hint/i);
+    await fresh.close();
+    expect(errors, browserName).toEqual([]);
+  });
+}
