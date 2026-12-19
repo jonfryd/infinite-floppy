@@ -22,7 +22,7 @@ def first_act(writer, a, o):
     keeper, friend, lead = o["keeper"], a["friend"], a["lead"]
     living = a["entry"] not in PHYSICAL
     problem = (
-        f"How can you make the device requested in this brief? Explain that the {o['item']} will work when attached to the {keeper}. 16 words."
+        f"How do we build the device? Name the {o['item']} and the {keeper}. Explain what happens when you attach them together. 22 words."
         if a["entry"] == "build"
         else f"What exactly is wrong with the {keeper}? Why would the {o['item']} help? Explicitly name the {o['item']}. 20 words."
     )
@@ -38,6 +38,7 @@ def first_act(writer, a, o):
                 "friend",
                 "friendRole",
                 "task",
+                "promise",
             )
         },
         **start,
@@ -55,9 +56,13 @@ def first_act(writer, a, o):
             "find": f"Locate the {o['item']} here. Use that exact noun. You can take it freely. {LINE}",
             "item": f"Examining the {o['item']} up close hints at its use. {LINE}",
             "take": f"You pick up the {o['item']}. Only this item, no other discoveries. {LINE}",
-            "gate": f"Name {keeper} and the obstacle here, blocking access to {p['meeting']}. No solution yet. {LINE}",
+            "gate": (
+                f"You don't dare go any further without the device. Name the {keeper}. What's moving on the other side? {LINE}"
+                if a["entry"] == "build"
+                else f"Name {keeper} and the obstacle here, blocking access to {p['meeting']}. No solution yet. {LINE}"
+            ),
             "request": (
-                f"{keeper} explains exactly why you must {a['entry']} them the {o['item']}. {VOICE}"
+                f"Begin with '{a['entry'].capitalize()} me the {o['item']}'. {keeper} explains why this matters. {VOICE}"
                 if living
                 else problem
             ),
@@ -68,7 +73,12 @@ def first_act(writer, a, o):
     text.update(start)
     for k in ("talk", "ask", "friendMemory"):
         text[k] = says(friend, text[k])
-    if o["item"].lower() not in text["request"].lower():
+    # The first useful dialogue should suggest an action the parser knows.
+    request = text["request"].lower()
+    verbs = {"give": ("give", "bring", "offer", "hand"), "show": ("show", "present")}
+    if o["item"].lower() not in request or (
+        living and not any(verb in request.split() for verb in verbs[a["entry"]])
+    ):
         text["request"] = {
             "give": f"Bring me the {o['item']} and I'll let you through.",
             "show": f"Show me your {o['item']} first.",
@@ -189,7 +199,7 @@ def endings(writer, a, o, private, turn, encounter):
         return {
             "title": "Short poetic title. Up to four words.",
             "action": f"{intent} You choose to {d['command']}. Show what you actually do, in one vivid sentence. Keep agency with YOU.",
-            "epilogue": f"Consequence: {d['price']} Jump to a scene that makes both the gain and the cost real. Let something good happen in this ending. No dialogue. 40 to 65 words. End on a concrete image.",
+            "epilogue": f"Consequence: {intent} Be faithful to your action. Jump to a scene that makes both the gain and the cost real. Let something good happen in this ending. No dialogue. 40 to 65 words. End on a concrete image.",
             "callback": f"Required variant line for the private moment. A few personal words from {a['lead']} calling that phrase back in this new context. Spoken words only. 12-18 words.",
         }
 
@@ -205,6 +215,8 @@ def endings(writer, a, o, private, turn, encounter):
                     "leadRole",
                     "you",
                     "world",
+                    "custom",
+                    "promise",
                     "friend",
                     *FINALS,
                 )
@@ -256,6 +268,10 @@ def write_scenes(writer, disk):
     report(stage="Editing the dialogue", progress=55)
     tighten(writer, disk)
     label_choices(writer, disk)
-    report(stage="Scouting nine locations", progress=58)
+    report(
+        stage="Scouting nine locations",
+        progress=58,
+        preview={"place": o["places"]["arrival"], "line": disk["one"]["opening"]},
+    )
     paint_list(writer, disk)
     return disk

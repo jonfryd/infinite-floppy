@@ -18,7 +18,7 @@ def edit(writer, plan, props):
     # here on the fixed tangible props win over any earlier suggestions.
     events = {
         "spark": f"At {p['places']['arrival']}, alone with the {p['letter']}. It mentions {p['secret']}. The tiniest personal reference, a few words from someone shy or scared. How does it hint at the sign on the object without giving any news away?",
-        "task": f"Find the {p['item']} at {p['places']['supply']}, then {visit}. Explain ONLY why that opens the path to {hero}.",
+        "task": f"Find the {p['item']} at {p['places']['supply']}, then {visit}. Show the physical cause and effect. Why does that let you approach {hero}? If you build an alarm, tell us how your homemade contraption actually makes a racket.",
         "activity": f"Alone together at {p['places']['meeting']}. {ENCOUNTERS[plan['meeting']]} What do you actually do? Keep this the emotional centre of the brief.",
         "memory": f"The {p['souvenir']} elsewhere depicts {', '.join(p['topics'].values())}. Why does {p['topics']['true']} recall a particular moment for {hero}?",
         "reason": f"Why do you need the {plan['device']} at {p['places']['stage']}? {plan['sequence']} The {p['proof']} helps you understand it.",
@@ -31,6 +31,9 @@ def edit(writer, plan, props):
         "you",
         "lead",
         "leadRole",
+        "promise",
+        "custom",
+        "task",
         "friend",
         "friendRole",
         "spark",
@@ -75,7 +78,16 @@ STAKES = {
 def choices(writer, plan, props):
     context = {
         k: plan[k]
-        for k in ("brief", "direction", "you", "lead", "leadRole", "turn", "dilemma")
+        for k in (
+            "brief",
+            "direction",
+            "you",
+            "lead",
+            "leadRole",
+            "turn",
+            "custom",
+            "dilemma",
+        )
     }
     paths = STAKES.get(
         plan["focus"],
@@ -109,7 +121,7 @@ def choices(writer, plan, props):
         "decision",
         context,
         f"""You have ALREADY met {plan["lead"]} and heard the full story. The issue now is what you do about that. Don't suggest opening or closing a door or investigating any further. What could you do at {props["places"]["finale"]} right now? Three EQUALLY compelling and mutually exclusive directions for the main relationship. Follow the exact brief.
-Imagine tomorrow morning. What did your choice change? Write what you're committing to. Example 'Catch the train' costs 'You go home for your sister’s wedding. Someone else gets the part.' Invent your own. Let the cost be some small thing happening now. Never predict the whole future or talk about abstract pain or loss. Concrete and unambiguous. Something you can actually DO in this moment. The cost cannot be money unless the premise is about money. Choose plain words for your actions, for example "Book a ticket", "Call Dad", "Take the blame". Never use abstract actions like preserve, delay or forge. Different commands starting with different verbs.""",
+Imagine tomorrow morning. What did your choice change? Write what you're committing to. Example 'Catch the train' costs 'You go home for your sister’s wedding. Someone else gets the part.' Invent your own. Let the cost be some small thing happening now. Never predict the whole future or talk about abstract pain or loss. Concrete and unambiguous. Something you can actually DO in this moment. Keep BOTH the gain and the sacrifice about the relationship in this story. No arbitrary loss of possessions, fare payments or sleeping arrangements. Don't invent another opportunity to miss. If the person must leave tomorrow, that still happens in every ending. The cost cannot be money unless the premise is about money. Choose plain words for your actions, for example "Book a ticket", "Call Dad", "Take the blame". Never use abstract actions like preserve, delay or forge. Different commands starting with different verbs.""",
         {k: action(goal) for k, goal in zip(FINALS, paths, strict=True)},
         check=check,
         temperature=0.7,

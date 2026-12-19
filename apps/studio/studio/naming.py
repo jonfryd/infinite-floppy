@@ -22,9 +22,33 @@ def distinct(*words):
         seen.add(word.lower())
 
 
+def first_name(value):
+    name = plain(value).split(" ")[0]
+    reserved = {
+        "i",
+        "me",
+        "you",
+        "he",
+        "she",
+        "they",
+        "we",
+        "lead",
+        "friend",
+        "player",
+        "protagonist",
+        "none",
+        "npc",
+        "unknown",
+        "name",
+    }
+    if not re.fullmatch(r"[a-zA-Z][a-zA-Z'-]{1,15}", name) or name.lower() in reserved:
+        raise ValueError(
+            f"{name!r} must be a full first name of 2-16 letters, never an initial, role or pronoun."
+        )
+    return name[0].upper() + name[1:]
+
+
 def cast(story):
     for k in ("lead", "friend"):
-        story[k] = plain(story[k]).split(" ")[0]
+        story[k] = first_name(story[k])
     distinct(story["lead"], story["friend"])
-    if any(len(story[k]) > 16 for k in ("lead", "friend")):
-        raise ValueError("Give each character one short first name.")

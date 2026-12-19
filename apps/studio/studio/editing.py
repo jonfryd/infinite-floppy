@@ -114,6 +114,8 @@ def core(plan):
             "you",
             "lead",
             "leadRole",
+            "promise",
+            "custom",
             "friend",
             "friendRole",
             "direction",
@@ -147,7 +149,7 @@ Invent your own. Be specific.""",
             "object": o["secret"],
             "situation": scene["opening"],
         },
-        f"""A {o["letter"]} has been left for you. It's a personal, funny or poignant confession about the {o["secret"]}, from someone you haven't seen today. A short handwritten line we will remember. No orders, errands, directions, or signature. For example 'I lied about the violin. I still play it.' or 'There's frosting on my shirt already.' Invent your own. Include the word {o["secret"]}.""",
+        f"""A {o["letter"]} has been left for you. It's a personal, funny or poignant confession about the {o["secret"]}, from someone you haven't seen today. A short handwritten line we will remember. Write from the sender to YOU. Don't use their own name as a greeting. No orders, errands, directions, or signature. For example 'I lied about the violin. I still play it.' or 'There's frosting on my shirt already.' Invent your own. Include the word {o["secret"]}.""",
         {
             "message": "Begin with I. An observation in the first person, under 14 words."
         },

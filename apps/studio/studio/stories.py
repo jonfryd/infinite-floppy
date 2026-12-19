@@ -6,9 +6,17 @@ import re
 
 from .author import Author
 from .continuity import edit
-from .naming import distinct, plain
+from .naming import distinct, first_name, plain
 from .outline import FINALS as FINALS
-from .outline import DEVICES, PHYSICAL, FOCUS, direction, mechanics, treatment
+from .outline import (
+    DEVICES,
+    PHYSICAL,
+    FOCUS,
+    direction,
+    makes_alarm,
+    mechanics,
+    treatment,
+)
 
 BRIEFS = {
     "romance": (
@@ -54,6 +62,15 @@ def evidence(writer, brief, story):
             raise ValueError("The token must be one or two short words.")
 
     lead = story["lead"]
+    keepsake = plain(story["keepsake"]).lower()
+    named = (
+        keepsake
+        and keepsake != "none"
+        and len(keepsake.split()) <= 3
+        and len(keepsake) <= 30
+        and keepsake[0].isalpha()
+        and re.search(r"\b" + re.escape(keepsake) + r"\b", brief, re.I)
+    )
     return writer.write(
         "evidence",
         dict(
@@ -68,24 +85,40 @@ def evidence(writer, brief, story):
                     "friendRole",
                     "world",
                     "turn",
+                    "promise",
+                    "custom",
                 )
             },
         ),
-        f"""{FOCUS[story["focus"]]} What is the one thing that {lead} cannot bear to tell you? What small, tangible thing gives it away? Distil the exact central revelation requested by the brief. If the brief names a keepsake or an object a character carries, you MUST use that exact object for the token. If free to invent it, pick something mundane and VERY specific to {lead}'s life or occupation, such as a skater's medal, a chipped tooth or a pilot's badge. Avoid keys, maps, compasses and letters. The token must give a clue to the news. Realistic mystery, no extra subplots. For example a sprinter hasn't told you she's quitting. She offers you her running shoes and someone sees the hospital tag still tied to the laces. Invent your own.""",
+        f"""{FOCUS[story["focus"]]} What is the one thing that {lead} cannot bear to tell you? Keep this story about the central problem in the brief, without unrelated careers, childhood traumas or new people. If family members are reconnecting, make this a simple act of kindness after a long silence. Use the specific custom of this world. What small, tangible thing gives it away? Distil the exact central revelation requested by the brief. If the brief names a keepsake or an object a character carries, you MUST use that exact object for the token. If free to invent it, pick something mundane and VERY specific to {lead}'s life or occupation, such as a skater's medal, a chipped tooth or a pilot's badge. Avoid keys, maps, compasses and letters. The token must give a clue to the news. Realistic mystery, no extra subplots. For example a sprinter hasn't told you she's quitting. She offers you her running shoes and someone sees the hospital tag still tied to the laces. Invent your own.""",
         {
             "turn": f"The central news. In one sentence, what has {lead} done, and why? Begin with the name {lead}.",
-            "token": f"The object that {lead} hands you. One or two words. Omit the article.",
+            "token": (keepsake,)
+            if named
+            else f"The object that {lead} hands you. One or two words. Omit the article.",
             "sign": "What is physically marked on the object? A short exact inscription like a flight date, a nickname or a maker's crest. Something obviously confirming the news. No explanation.",
-            "occasion": "In one short sentence, why you are here alone just before the meeting. Name YOUR role and the occasion. Include the year and both peoples if given.",
+            "occasion": "One short sentence in the second person. Your role and the specific incident that put you here alone before anyone arrives. Include any cause named in the brief, the occasion and year.",
         },
         check=validate,
         temperature=0.82,
     )
 
 
+def deduction(technology, seed):
+    # The author decides what belongs in this world. A seeded draw avoids
+    # always choosing the same kind of device for otherwise different tales.
+    available = {
+        "ancient": ("symbols",),
+        "clockwork": ("symbols", "clock"),
+        "modern": ("symbols", "clock", "combination"),
+    }
+    return random.Random(f"trial:{seed}").choice(available[technology])
+
+
 def design(writer: Author, brief: str):
     story = treatment(writer, brief)
     chosen = direction(writer, brief, story)
+    chosen["trial"] = deduction(chosen.pop("technology"), writer.seed)
     # Anchor the mechanics in tangible facts. Keep the evidence, its owner
     # and the dramatic news together for every subsequent writer.
     story.update(evidence(writer, brief, story))
@@ -94,6 +127,7 @@ def design(writer: Author, brief: str):
             chosen[k] = chosen[k][: n + 1].rsplit(" ", 1)[0][:n]
     v1, one, v2, two, effect = DEVICES[chosen["device"]]
     plan = dict(brief=brief, **story, **chosen)
+    plan.pop("keepsake")
     plan["direction"] = FOCUS[story["focus"]]
     if plan["focus"] == "oath" and plan["meeting"] == "investigate":
         plan["meeting"] = random.Random(writer.seed + 7).choice(
@@ -159,7 +193,7 @@ def prepare(p, plan):
     if plan["entry"] in PHYSICAL:
         p["keeper"] = p["keeper"].lower()
     else:
-        p["keeper"] = p["keeper"].split()[0].capitalize()
+        p["keeper"] = first_name(p["keeper"])
         if p["keeper"].lower() in (plan["lead"].lower(), plan["friend"].lower()):
             p["keeper"] = "Attendant"
     while p["secret"] in [v.lower() for v in p["topics"].values()]:
@@ -216,6 +250,20 @@ def props(writer, plan):
         prepare(items, plan)
 
     human = plan["entry"] not in PHYSICAL
+    item = "Thing you pick up for the initial task. Different noun from token. " + NOUN
+    if plan["entry"] == "show":
+        item = "An appropriate admission ticket or practical pass. " + NOUN
+    if makes_alarm(plan):
+        # The part has to make a sound by itself when the door moves.
+        noises = (
+            "bells",
+            "spoons",
+            "measuring cups",
+            "wind chimes",
+            "tin cans",
+            "keys",
+        )
+        item = tuple(x for x in noises if x.split()[-1] != plan["token"].split()[-1])
     return writer.write(
         "props",
         plan,
@@ -247,14 +295,11 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
                 "notice",
             ),
             "secret": "One mundane object in the message to discuss with LEAD. A common noun. Keep the central news secret.",
-            "item": (
-                "An appropriate admission ticket or practical pass. "
-                if plan["entry"] == "show"
-                else "Thing you pick up for the initial task. Different noun from token. "
-            )
-            + NOUN,
+            "item": item,
             "keeper": "Attendant. New first name only."
             if human
+            else ("doorknob", "door handle", "door latch")
+            if makes_alarm(plan)
             else (
                 "Fixed object to build onto. "
                 if plan["entry"] == "build"
@@ -339,9 +384,11 @@ def roll_trial(plan, props, seed):
         case "symbols":
             marks = list(props["marks"].values())
             first, center, end = rng.sample(marks, k=3)
+            left, right = rng.sample([first, end], k=2)
+            early, late = rng.choice([(first, center), (center, end)])
             return dict(
-                clue=f"Three emblems, {', '.join(rng.sample(marks, k=3))}. {end.capitalize()} and {first.lower()} never touch.",
-                stamp=f"Two emblems joined by a tiny arrow. {first.capitalize()} comes before {center.lower()}.",
+                clue=f"Three emblems, {', '.join(rng.sample(marks, k=3))}. {left.capitalize()} and {right.lower()} never touch.",
+                stamp=f"Two emblems joined by a tiny arrow. {early.capitalize()} comes before {late.lower()}.",
                 instruction="CHOOSE the last emblem.",
                 wrong=f"{end.capitalize()} and {first.lower()} go at opposite ends. Which comes after {center.lower()}?",
                 answer=end,

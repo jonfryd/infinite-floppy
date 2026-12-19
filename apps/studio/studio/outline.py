@@ -146,53 +146,13 @@ FOCUS = {
 PHYSICAL = ("repair", "build")
 
 
+def makes_alarm(plan):
+    return plan["entry"] == "build" and "alarm" in plan["brief"].lower()
+
+
 def treatment(writer, brief):
     rng = Random(writer.seed)
     lead, ally = rng.sample("ABCDEFGHIJKLMNPRSTVWYZ", k=2)
-    texture = rng.choice(
-        (
-            "thread",
-            "waves",
-            "ticket stubs",
-            "bad handwriting",
-            "a left shoe",
-            "a torn seam",
-            "odd socks",
-            "a burn mark",
-            "a bent spoon",
-            "a broken tooth",
-            "sticky fingers",
-            "a half-finished song",
-            "a badly packed bag",
-            "a name worn away",
-            "a stray feather",
-            "an old stain",
-        )
-    )
-    craft = rng.choice(
-        (
-            "music",
-            "medicine",
-            "food",
-            "birds",
-            "the sea",
-            "wine",
-            "stagecraft",
-            "forests",
-            "games",
-            "horses",
-            "photography",
-            "dancing",
-            "racing",
-            "plants",
-            "bread",
-            "archaeology",
-            "sports",
-            "animals",
-            "ships",
-            "glass",
-        )
-    )
     colour = rng.choice(
         (
             "rust red",
@@ -212,7 +172,7 @@ def treatment(writer, brief):
         "treatment",
         {
             "pitch": brief,
-            "optionalInspiration": f"One visual motif of {texture}. Give the main supporting character a job involving {craft} and a {colour} garment if it fits the pitch.",
+            "costume": f"A {colour} garment suits this character, if it fits the pitch.",
         },
         """Write the spine of a small personal adventure. Follow the pitch literally. The revelation IS the central news specified in it. Build the whole story round the object in the pitch if it names one. Play it straight. No secret missions, inheritance, relocation or crime subplot unless requested. Follow the pitch closely. What we see and hear. Extremely specific details. Sharp, surprising dialogue. Straight to the point. Keep the style intimate and conversational. Show emotions through actions. If it's a comedy put a real joke in it.
 For example 'You arrive twenty minutes early. So has he. Neither of you mentions it.'
@@ -221,15 +181,18 @@ Or 'You recognise the shield pattern. You taught him to paint it.'
 It's all about precise details, like finding your own handwriting on a ransom note. Come up with your own! Make the player care in the very first line. Include the requested key scenes. Include the year and occasion if given. One evening, a small setting. The two people you meet are LEAD (the main relationship, even if they are called a friend or a family member in the pitch) and FRIEND (a second opinion). You're the protagonist. No name for you.""",
         {
             "focus": tuple(FOCUS),
+            "keepsake": "If a character carries or brings an object in the pitch, copy its exact noun from the pitch. Otherwise type none.",
+            "promise": "State the two or three concrete things a reader of this pitch would expect to experience. Include the premise and physical actions. No abstractions.",
+            "custom": "One unusual rule of this world. For an oath write the EXACT law of magic, who is bound by it and the concrete price of breaking it. Otherwise a private joke or an intimate habit. 20 words.",
             "you": "Your role and age in the story, 10 words.",
-            "lead": f"First name of the person you came to meet, or your unexpected visitor. Start with {lead} if possible.",
-            "leadRole": "A specific occupation, relationship to YOU, age, species if relevant, one distinctive garment, hair and a personal ambition. 24 words.",
+            "lead": f"Full given name for your visitor or the person you came to meet. At least 3 letters. Start with the letter {lead} if possible.",
+            "leadRole": "Begin with their exact name. A specific occupation, relationship to YOU, age, species if relevant, one distinctive garment, hair and a personal hope rooted in this relationship. No unrelated career or backstory. 24 words.",
             "friend": f"A third party who saw something. First name starting with {ally} unless specified.",
-            "friendRole": "How they know you, their age and distinctive clothes. 18 words.",
+            "friendRole": "Begin with their exact name. How they know you, their age and distinctive clothes. 18 words.",
             "world": "Specific place name, geography, date, time and weather. Keep all events here.",
             "opening": "You have just arrived ALONE. Why are you here? What has suddenly gone very wrong? Start before you meet anyone. No spoilers. 32 words.",
             "spark": "A short, puzzling message about an odd everyday object. Quote it. No spoilers.",
-            "scene": "A moment with LEAD. A gesture and two lines of dialogue that work only in this particular encounter, 55 words.",
+            "scene": "A moment with the person named earlier. Use their exact name. A gesture and two lines of dialogue that work only in this particular encounter, 55 words.",
             "turn": "What exactly do we learn about LEAD, and how? Stick to the pitch. One sentence.",
             "decision": "What decision must you make by tonight? A deadline that makes sense. No artificial stakes. Three possible ways to act.",
         },
@@ -245,16 +208,16 @@ def direction(writer, brief, story):
         f"""Choose the best structure for this story. Keep the cast, situation and dilemma exactly as given. Use specific, plain language.
 {FOCUS[story["focus"]]}
 First you earn access to meet {story["lead"]}. Choose 'show' to show an attendant a pass, 'give' for a human favour or trade with an attendant, or 'build' if the brief includes building a device or alarm, or 'repair' to use a tool on a jammed device or broken gate. For a first date pick join and a photo booth where possible. For an investigation favour the camera or radio. For a home choose build if something needs making, or repair, plus a security camera or power cut. Favour witness or challenge when two peoples have a disagreement. Never reference modern technology in a pre-industrial world. Then choose a personal encounter from {ENCOUNTERS}.
-After learning the truth from {story["friend"]}, use a two-action mechanism to reach the last area. Choose one plausible for this genre and period. Then use an ordinary, practical way of finding your way. 'symbols' is picking one of three ordered emblems e.g. on a seal, map, menu or prize display. 'clock' is setting a real 12-hour clock, choose this only if it serves a practical purpose. 'combination' means three digits on a modern lock. These actions must lead directly to a final readable document presenting the choice.""",
+After learning the truth from {story["friend"]}, use a two-action mechanism to reach the last area. Choose one plausible for this genre and period. Finally you find your way past a locked obstacle. Describe what technology is plausible in this world. Pick 'modern' for contemporary settings and later, 'clockwork' for historical settings with mechanical clocks and 'ancient' for older or magical settings without clocks.""",
         {
-            "title": "Memorable title inspired by a specific place or incident. Max 20 characters. Avoid secrets, shadows, echoes and whispers.",
+            "title": "Memorable title inspired by a main event of the pitch. Use words that actually occur in this story. Max 20 characters. Avoid secrets, shadows, echoes and whispers.",
             "label": "In-world time or date for status bar. Max 8 characters.",
             "genre": "Two words of genre, at most 22 characters.",
             "music": STYLES,
             "entry": ("show", "give", "repair", "build"),
             "meeting": tuple(ENCOUNTERS),
             "device": tuple(DEVICES),
-            "trial": ("symbols", "combination", "clock"),
+            "technology": ("modern", "clockwork", "ancient"),
             "dilemma": "One practical reason the three possible choices are mutually exclusive. Be specific.",
             "cover": VISUAL
             + " A dramatic close-up of the central relationship against this setting.",
@@ -267,9 +230,11 @@ def mechanics(writer, plan):
     entry = {
         "show": "Find an appropriate pass or paper and show it to an attendant.",
         "give": "Find a gift or needed supply and give it to the attendant.",
-        "build": "Find a missing part to build something useful, like an alarm at a gate. Use that part on a fixed object to set it up. It immediately works, allowing you to proceed.",
+        "build": "Build the device the premise asks for. Name ONE portable component and ONE stationary object you attach it to. Explain the physics. A home alarm can be as ridiculous as cutlery dangling from a moving doorknob to strike a frying pan.",
         "repair": "Find a small tool and use it to get a gate, door or first route open.",
     }[plan["entry"]]
+    if makes_alarm(plan):
+        entry = "An improvised door chime. Suspend something comically noisy from a moving doorknob. What rattles when someone tries the door? Use ordinary items and no electricity."
     trial = {
         "clock": "A twelve hour clock, stopped. A written correction tells you how many hours to advance the hands.",
         "combination": "A three digit lock with a short mathematical clue. No numbers in your prose, those come later.",
@@ -282,7 +247,7 @@ def mechanics(writer, plan):
         f"""Make a continuity sheet. Every scene must fit this ONE evening. Keep things literal. Describe how each physical action causes the next part of the story. Stick to this exact order. No new actors, items or events.
 1. {entry} This is a practical problem, never a metaphor. You start empty-handed.
 2. {ENCOUNTERS[plan["meeting"]]} A specific physical activity. Look at an illustrated object in a nearby room for a clue to a memory. Ask about it and receive a separate personal item.
-3. Show that item to {plan["friend"]} to learn the truth. That person tells you how to operate the {plan["device"]}. At the {plan["device"]} you {v1} the {one} then {v2} the {two}. {effect}
+3. Show that item to {plan["friend"]} to learn the truth. Return to {plan["lead"]} to ask about it. That person sends you to the {plan["device"]}. At the {plan["device"]} you {v1} the {one} then {v2} the {two}. {effect}
 4. {trial} Make it appropriate to the time and place. Finally read one document before deciding. Each mechanism opens a different path, no second opening of the same thing.""",
         {
             "task": "Name the tool or offering, who or what needs it, and why that opens the path to your meeting.",

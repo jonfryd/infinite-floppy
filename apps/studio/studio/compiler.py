@@ -17,7 +17,7 @@ from .layout import (
     verb,
     vocabulary,
 )
-from .outline import FINALS, PHYSICAL
+from .outline import FINALS, PHYSICAL, makes_alarm
 
 
 class Book:
@@ -126,6 +126,20 @@ class Book:
             parts.append(record["aliases"][0] if record else key)
         return " ".join(parts)
 
+    def alternative(self, identifier, action, args):
+        # Alternate phrasings share a fact, so the two rules together can
+        # only fire once. Both preserve the same inventory and story history.
+        rule = self.rules[-1]
+        rule["once"] = False
+        rule["when"].insert(0, fact(rule["id"], False, blocked=rule.pop("repeat")))
+        self.rules.append(
+            {
+                **rule,
+                "id": identifier,
+                "trigger": dict(verb=action, args=args),
+            }
+        )
+
     def opening(self):
         a, o, p = self.plan, self.props, self.places
         one = self.draft["one"]
@@ -201,7 +215,9 @@ class Book:
             ),
         )
         if a["entry"] == "build":
-            self.verbs["use"]["phrases"].extend(["attach", "fit", "fasten", "tie"])
+            self.verbs["use"]["phrases"].extend(
+                ["attach", "fit", "fasten", "tie", "hang", "hook"]
+            )
         action = "use" if physical else a["entry"]
         self.rule(
             "opened",
@@ -221,6 +237,18 @@ class Book:
                 f"{action.capitalize()} the {o['item']} {'on' if physical else 'to'} {keeper}.",
             ),
         )
+
+        if makes_alarm(a):
+            self.verbs["build_alarm"] = verb(
+                [
+                    "build alarm",
+                    "make alarm",
+                    "rig alarm",
+                    "build the alarm",
+                    "make the alarm",
+                ]
+            )
+            self.alternative("built", "build_alarm", [])
 
     def relationship(self):
         a, o = self.plan, self.props
@@ -386,17 +414,7 @@ class Book:
         )
         # A player may offer the evidence instead of explicitly showing it.
         # The two phrasings must lead to the same history and inventory.
-        show = self.rules[-1]
-        show["once"] = False
-        show["when"].append(fact("revealed", False, blocked=response))
-        show.pop("repeat")
-        self.rules.append(
-            {
-                **show,
-                "id": "offered",
-                "trigger": dict(verb="give", args=["token", "friend"]),
-            }
-        )
+        self.alternative("offered", "give", ["token", "friend"])
         self.rule(
             "answered",
             "meeting",
