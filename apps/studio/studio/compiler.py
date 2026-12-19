@@ -270,7 +270,11 @@ class Book:
             effects=[dict(op="setFact", id="confided", value=True), cue("pickup")],
             repeat=f"You've trusted {lead} with that story.",
         )
-        topics = list(o["topics"].values())
+        annotations = two.get("annotations", {})
+        topics = [
+            f"{value} ({annotations[key]})" if key in annotations else value
+            for key, value in o["topics"].items()
+        ]
         random.Random(self.seed).shuffle(topics)
         for key, word in o["topics"].items():
             self.topic(key, word, "remembered")

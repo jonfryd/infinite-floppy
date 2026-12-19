@@ -135,7 +135,7 @@ ENCOUNTERS = {
 # All locations, individuals, stakes, dialogue and outcomes come from the brief.
 FOCUS = {
     "first date": "It is your very first date. Nobody owes anyone anything. Chemistry, wit, a joke you invent together, an awkward discovery. Let one ending include an actual kiss, a happy surprise for you both. The choice is the future of this connection. Leave both careers intact. You might agree to a second date, to friendship, or to treasure just this evening.",
-    "reunion": "The unexpected visitor IS the lead. The object they give you reveals why they're here. The reunion happens halfway through the story. You still have to decide what you owe one another. The setting is a normal home. The stakes are small and emotional. Keep the plot about the family, with no heists, debts or hidden treasure. Lean into practical family comedy.",
+    "reunion": "The unexpected visitor IS the lead. The object they give you reveals why they're here. The reunion happens halfway through the story. You still have to decide what you owe one another. The stakes are small and emotional. The secret is a thoughtful act or family ritual. Leave careers, money and property out of it. Lean into practical family comedy.",
     "oath": "The oath-breaker is the lead. Specify the exact words of one strange law and the price of breaking it. Give us people on both sides worth saving. Show an old friend's disloyalty through an object you recognize, and let us understand why they did it.",
     "investigation": "A mundane detail throws a different light on a crime or mystery. There must be a consequence to letting a secret out.",
     "rescue": "An urgent, physical crisis. The people you care about are in immediate danger. Every solution has human consequences.",
@@ -149,10 +149,72 @@ PHYSICAL = ("repair", "build")
 def treatment(writer, brief):
     rng = Random(writer.seed)
     lead, ally = rng.sample("ABCDEFGHIJKLMNPRSTVWYZ", k=2)
+    texture = rng.choice(
+        (
+            "thread",
+            "waves",
+            "ticket stubs",
+            "bad handwriting",
+            "a left shoe",
+            "a torn seam",
+            "odd socks",
+            "a burn mark",
+            "a bent spoon",
+            "a broken tooth",
+            "sticky fingers",
+            "a half-finished song",
+            "a badly packed bag",
+            "a name worn away",
+            "a stray feather",
+            "an old stain",
+        )
+    )
+    craft = rng.choice(
+        (
+            "music",
+            "medicine",
+            "food",
+            "birds",
+            "the sea",
+            "wine",
+            "stagecraft",
+            "forests",
+            "games",
+            "horses",
+            "photography",
+            "dancing",
+            "racing",
+            "plants",
+            "bread",
+            "archaeology",
+            "sports",
+            "animals",
+            "ships",
+            "glass",
+        )
+    )
+    colour = rng.choice(
+        (
+            "rust red",
+            "forest green",
+            "indigo",
+            "violet",
+            "sky blue",
+            "snow white",
+            "orange",
+            "burgundy",
+            "plum",
+            "copper",
+            "teal",
+        )
+    )
     return writer.write(
         "treatment",
-        {"pitch": brief},
-        """Write the spine of a small personal adventure. Follow the pitch literally. The revelation IS the central news specified in it. Build the whole story round the object in the pitch if it names one. No crime subplot, stolen fortunes or secret missions unless requested. Follow the pitch closely. What we see and hear. Extremely specific details. Sharp, surprising dialogue. Straight to the point. Keep the style intimate and conversational. Show emotions through actions. If it's a comedy put a real joke in it.
+        {
+            "pitch": brief,
+            "optionalInspiration": f"One visual motif of {texture}. Give the main supporting character a job involving {craft} and a {colour} garment if it fits the pitch.",
+        },
+        """Write the spine of a small personal adventure. Follow the pitch literally. The revelation IS the central news specified in it. Build the whole story round the object in the pitch if it names one. Play it straight. No secret missions, inheritance, relocation or crime subplot unless requested. Follow the pitch closely. What we see and hear. Extremely specific details. Sharp, surprising dialogue. Straight to the point. Keep the style intimate and conversational. Show emotions through actions. If it's a comedy put a real joke in it.
 For example 'You arrive twenty minutes early. So has he. Neither of you mentions it.'
 Or 'There are two mugs by the sink. You live alone.'
 Or 'You recognise the shield pattern. You taught him to paint it.'
@@ -161,12 +223,12 @@ It's all about precise details, like finding your own handwriting on a ransom no
             "focus": tuple(FOCUS),
             "you": "Your role and age in the story, 10 words.",
             "lead": f"First name of the person you came to meet, or your unexpected visitor. Start with {lead} if possible.",
-            "leadRole": "Occupation, relationship to YOU, age, species if relevant, one distinctive garment, hair and a personal ambition. 24 words.",
+            "leadRole": "A specific occupation, relationship to YOU, age, species if relevant, one distinctive garment, hair and a personal ambition. 24 words.",
             "friend": f"A third party who saw something. First name starting with {ally} unless specified.",
             "friendRole": "How they know you, their age and distinctive clothes. 18 words.",
             "world": "Specific place name, geography, date, time and weather. Keep all events here.",
             "opening": "You have just arrived ALONE. Why are you here? What has suddenly gone very wrong? Start before you meet anyone. No spoilers. 32 words.",
-            "spark": "A short, puzzling message from LEAD in their own voice. One sentence. No greeting or spoilers. Quote it.",
+            "spark": "A short, puzzling message about an odd everyday object. Quote it. No spoilers.",
             "scene": "A moment with LEAD. A gesture and two lines of dialogue that work only in this particular encounter, 55 words.",
             "turn": "What exactly do we learn about LEAD, and how? Stick to the pitch. One sentence.",
             "decision": "What decision must you make by tonight? A deadline that makes sense. No artificial stakes. Three possible ways to act.",

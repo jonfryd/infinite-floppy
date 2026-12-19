@@ -67,15 +67,15 @@ def evidence(writer, brief, story):
                     "friend",
                     "friendRole",
                     "world",
-                    "scene",
+                    "turn",
                 )
             },
         ),
-        f"""What is the one thing that {lead} cannot bear to tell you? What small, tangible thing gives it away? Distil the exact central revelation requested by the brief. If the brief names a keepsake or an object a character carries, you MUST use that exact object for the token. If free to invent it, pick something mundane and VERY specific to {lead}'s life or occupation, such as a skater's medal, a chipped tooth or a pilot's badge. Avoid keys, maps, compasses and letters. The token must give a clue to the news. Realistic mystery, no extra subplots. For example a sprinter hasn't told you she's quitting. She offers you her running shoes and someone sees the hospital tag still tied to the laces. Invent your own.""",
+        f"""{FOCUS[story["focus"]]} What is the one thing that {lead} cannot bear to tell you? What small, tangible thing gives it away? Distil the exact central revelation requested by the brief. If the brief names a keepsake or an object a character carries, you MUST use that exact object for the token. If free to invent it, pick something mundane and VERY specific to {lead}'s life or occupation, such as a skater's medal, a chipped tooth or a pilot's badge. Avoid keys, maps, compasses and letters. The token must give a clue to the news. Realistic mystery, no extra subplots. For example a sprinter hasn't told you she's quitting. She offers you her running shoes and someone sees the hospital tag still tied to the laces. Invent your own.""",
         {
             "turn": f"The central news. In one sentence, what has {lead} done, and why? Begin with the name {lead}.",
             "token": f"The object that {lead} hands you. One or two words. Omit the article.",
-            "sign": "One tiny, unmistakable visible detail on that object that gives away the news to someone who knows them. Why?",
+            "sign": "What is physically marked on the object? A short exact inscription like a flight date, a nickname or a maker's crest. Something obviously confirming the news. No explanation.",
             "occasion": "In one short sentence, why you are here alone just before the meeting. Name YOUR role and the occasion. Include the year and both peoples if given.",
         },
         check=validate,
@@ -164,7 +164,7 @@ def prepare(p, plan):
             raise ValueError(
                 f"The gate must be staffed by a new person. Never use {plan['lead']} or {plan['friend']}."
             )
-    if p["secret"] in [v.lower() for v in p["topics"].values()]:
+    while p["secret"] in [v.lower() for v in p["topics"].values()]:
         p["secret"] = "old " + p["secret"]
     if p["letter"] == p["decision"]:
         p["decision"] = "sealed " + p["decision"]
@@ -179,7 +179,7 @@ def prepare(p, plan):
         p[k] for k in ("letter", "keeper", "souvenir", "proof", "test", "decision")
     )
     for key, prefix in (("item", "spare"), ("token", "keepsake")):
-        if p[key] in [name.lower() for name in fixed]:
+        while p[key] in [name.lower() for name in fixed]:
             p[key] = prefix + " " + p[key]
         fixed.append(p[key])
     for key, room in p["places"].items():
@@ -202,6 +202,16 @@ def prepare(p, plan):
 
 
 def props(writer, plan):
+    def validate(items):
+        if (
+            plain(items["item"]).lower().split(" ")[-1]
+            == plan["token"].lower().split(" ")[-1]
+        ):
+            raise ValueError(
+                f"{plan['token']} is reserved for later. Invent a different first item, with a different noun."
+            )
+        prepare(items, plan)
+
     human = plan["entry"] not in PHYSICAL
     return writer.write(
         "props",
@@ -212,7 +222,7 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
             "places": {
                 "arrival": "Atmospheric starting place.",
                 "square": "A small hub where FRIEND waits.",
-                "supply": "Room with your first item.",
+                "supply": "Where you find your first item.",
                 "gate": "First physical obstacle, a person or device.",
                 "meeting": "Where you and LEAD have a personal encounter.",
                 "memory": "A space with an illustrated memento, near the encounter.",
@@ -233,11 +243,11 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
                 "map",
                 "notice",
             ),
-            "secret": "One private topic in that message to discuss with LEAD. A noun.",
+            "secret": "One mundane object in the message to discuss with LEAD. A common noun. Keep the central news secret.",
             "item": (
                 "An appropriate admission ticket or practical pass. "
                 if plan["entry"] == "show"
-                else "Thing you pick up for the initial task. "
+                else "Thing you pick up for the initial task. Different noun from token. "
             )
             + NOUN,
             "keeper": "Attendant. New first name only."
@@ -277,10 +287,10 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
                 "drawing",
             ),
             **stage_props(plan["trial"]),
-            "decision": "Final written document. Different from the opening message, first tool or personal item. "
+            "decision": "One ordinary readable object asking for an answer tonight, like a menu, invitation or note. Keep it personal. No contracts. "
             + NOUN,
         },
-        check=lambda p: prepare(p, plan),
+        check=validate,
         temperature=0.69,
     )
 

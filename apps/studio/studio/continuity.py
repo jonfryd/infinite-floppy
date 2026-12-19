@@ -17,12 +17,12 @@ def edit(writer, plan, props):
     # The first draft proposed actions before their objects were cast. From
     # here on the fixed tangible props win over any earlier suggestions.
     events = {
-        "spark": f"At {p['places']['arrival']}, alone with the {p['letter']}. Who wrote it? It mentions {p['secret']}. What does it say? What do you (plausibly) misunderstand?",
+        "spark": f"At {p['places']['arrival']}, alone with the {p['letter']}. It mentions {p['secret']}. The tiniest personal reference, a few words from someone shy or scared. How does it hint at the sign on the object without giving any news away?",
         "task": f"Find the {p['item']} at {p['places']['supply']}, then {visit}. Explain ONLY why that opens the path to {hero}.",
         "activity": f"Alone together at {p['places']['meeting']}. {ENCOUNTERS[plan['meeting']]} What do you actually do? Keep this the emotional centre of the brief.",
         "memory": f"The {p['souvenir']} elsewhere depicts {', '.join(p['topics'].values())}. Why does {p['topics']['true']} recall a particular moment for {hero}?",
         "reason": f"Why do you need the {plan['device']} at {p['places']['stage']}? {plan['sequence']} The {p['proof']} helps you understand it.",
-        "testReason": f"At {p['places']['trial']}, the {p['test']} has a {plan['trial']} problem. What useful thing can you do as a result that helps you find the {p['decision']}?",
+        "testReason": f"At {p['places']['trial']}, the {p['test']} has a {plan['trial']} problem. Solve it without a separate tool. What path does that open to the {p['decision']}?",
         "dilemma": f"At {p['places']['finale']}, reading the {p['decision']} gives you a choice. Why now? Stick to the original decision and present ALL three viable courses.",
     }
     source_keys = (
@@ -55,9 +55,9 @@ def edit(writer, plan, props):
 # never a command, character, place, line of dialogue or ending in a disk.
 STAKES = {
     "first date": (
-        "Pursue a second date at a distance. An actual plan to see each other. Both continue their careers.",
-        "A goodbye kiss with no promises. Enjoy what remains of this night.",
-        "Choose friendship or a creative partnership instead of romance.",
+        "Arrange a second date. Risk a long wait or a long journey. Both continue their careers.",
+        "Kiss goodnight. A happy one-night memory. No second date.",
+        "Choose friendship. A promise to swap jokes, photos or letters as friends. No romance.",
     ),
     "reunion": (
         "Welcome the visitor to stay privately. Miss the call from the rest of the family.",
@@ -88,8 +88,8 @@ def choices(writer, plan, props):
 
     def action(goal):
         return {
-            "command": f"{goal} Give a natural imperative of two or three words. E.g. 'Book passage'. Avoid ask, tell, take, give, show and go.",
-            "price": f"Follow this exact choice. {goal} What happens next? One benefit, one concrete cost. 15 words in second person.",
+            "command": f"{goal} What verb and object would a person naturally type? Two or three words. E.g. 'Book passage'. Avoid ask, tell, take, give, show and go.",
+            "price": f"{goal} A gain and sacrifice. One concrete short sentence beginning 'You'. What exactly do you give up TONIGHT?",
         }
 
     if plan["focus"] in STAKES:
@@ -109,7 +109,7 @@ def choices(writer, plan, props):
         "decision",
         context,
         f"""What could you do at {props["places"]["finale"]} right now? Three EQUALLY compelling and mutually exclusive directions for the main relationship. Follow the exact brief.
-Imagine tomorrow morning. What did your choice change? Write what you're committing to. Example 'Catch the train' costs 'You go home for your sister’s wedding. Someone else gets the part.' Invent your own. Let the cost be some small thing happening now. Never predict the whole future or talk about abstract pain or loss. Concrete and unambiguous. Something you can actually DO in this moment. Choose plain words for your actions, for example "Book a ticket", "Call Dad", "Take the blame". Never use abstract actions like preserve, delay or forge. Different commands starting with different verbs.""",
+Imagine tomorrow morning. What did your choice change? Write what you're committing to. Example 'Catch the train' costs 'You go home for your sister’s wedding. Someone else gets the part.' Invent your own. Let the cost be some small thing happening now. Never predict the whole future or talk about abstract pain or loss. Concrete and unambiguous. Something you can actually DO in this moment. The cost cannot be money unless the premise is about money. Choose plain words for your actions, for example "Book a ticket", "Call Dad", "Take the blame". Never use abstract actions like preserve, delay or forge. Different commands starting with different verbs.""",
         {k: action(goal) for k, goal in zip(FINALS, paths, strict=True)},
         check=check,
         temperature=0.7,

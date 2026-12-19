@@ -53,6 +53,12 @@ def clean(data, fields, path="$"):
     ):
         raise ValueError(f"{path} must be plain text, without formatting or tags.")
     text = " ".join(data.split()).translate(str.maketrans("’‘“”‑‐", "''\"\"--"))
+    text = re.sub(
+        r"^(?:narration|consequence|dialogue|action|epilogue|voice|spoken words):\s+",
+        "",
+        text,
+        flags=re.I,
+    )
     return re.sub(r"[, (]+\d+(?:[-–]\d+)? words?\)?[.]?$", ".", text, flags=re.I)
 
 
