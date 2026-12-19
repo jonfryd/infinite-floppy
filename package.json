@@ -20,7 +20,9 @@
     "build:playtest": "node tools/playtest.mjs && node tools/playtest.mjs trial",
     "preview": "vite preview apps/player",
     "test:browser": "npm run build && playwright test",
-    "acceptance": "npm run types -- --check && npm test && npm run verify && npm run test:browser"
+    "acceptance": "npm run types -- --check && npm test && npm run verify && npm run test:browser",
+    "studio": "cd apps/studio && python3 -m studio serve",
+    "studio:setup": "cd apps/studio && python3 -m studio setup"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",

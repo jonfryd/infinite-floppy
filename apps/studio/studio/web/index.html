@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#060626" />
+    <link rel="icon" type="image/svg+xml" href="/assets/floppy.svg" />
+    <link rel="stylesheet" href="/assets/studio.css" />
+    <title>Infinite Floppy · Disk Studio</title>
+    <script type="module" src="/assets/studio.js"></script>
+  </head>
+  <body>
+    <main>
+      <div class="poster">
+        <img
+          src="/assets/studio.png"
+          width="1122"
+          height="1402"
+          alt="Infinite Floppy. A disk flies above a castle, a couple on a pier and a snowbound home."
+        />
+        <i></i><i></i><i></i>
+      </div>
+      <div class="desk">
+        <header>
+          <span class="stripes" aria-hidden="true"></span>
+          <h1>Disk Studio</h1>
+          <span id="drive">A:</span>
+        </header>
+        <nav aria-label="Studio">
+          <button id="new" aria-pressed="true">
+            <span class="icon" aria-hidden="true"></span><span id="tab">New disk</span>
+          </button>
+          <button id="library" aria-pressed="false">Disk box <span id="count"></span></button>
+        </nav>
+        <div id="error" role="alert" hidden></div>
+        <form id="compose">
+          <h2><label for="prompt">Your adventure</label></h2>
+          <p>Describe a world, a character, or a moment that changes everything.</p>
+          <div class="input">
+            <textarea
+              id="prompt"
+              rows="5"
+              required
+              minlength="3"
+              maxlength="1000"
+              placeholder="The last train arrives with a letter from my future self…"
+              aria-describedby="counter"
+            ></textarea>
+            <span id="counter">0 / 1000</span>
+          </div>
+          <div id="examples" aria-label="Story starters" role="group">
+            <button type="button" data-genre="romance">Romance</button>
+            <button type="button" data-genre="fantasy">High fantasy</button>
+            <button type="button" data-genre="christmas">Christmas ’26</button>
+          </div>
+          <button id="submit" class="primary" type="submit">
+            <span>Write disk</span><kbd>Ctrl + Enter</kbd>
+          </button>
+        </form>
+        <section id="working" hidden>
+          <h2 id="writing">Writing disk</h2>
+          <p id="premise"></p>
+          <div class="meter">
+            <div>
+              <span id="phase" role="status">Starting the drive</span><time id="elapsed">0:00</time>
+            </div>
+            <progress id="progress" max="100" value="0" aria-label="Writing progress"></progress>
+            <div class="meta"><span id="tokens"></span><span>5 min limit</span></div>
+          </div>
+          <button class="secondary" id="cancel">Cancel generation</button>
+        </section>
+        <section id="shelf" hidden>
+          <h2>Your disks</h2>
+          <div id="list"></div>
+          <p id="empty">The box is empty. Write your first disk to start a collection.</p>
+        </section>
+        <section id="result" hidden>
+          <h2 id="title"></h2>
+          <div id="overview">
+            <img alt="" id="cover" width="320" height="200" />
+            <div>
+              <p id="summary"></p>
+              <p id="time"></p>
+            </div>
+          </div>
+          <p id="price"></p>
+          <div class="row">
+            <a id="download" download>Save offline HTML</a
+            ><a id="receipt" target="_blank" rel="noopener">View receipt</a>
+          </div>
+          <a id="play" class="primary">Play adventure</a>
+        </section>
+        <section id="failed" hidden>
+          <h2 id="reason"></h2>
+          <p id="problem"></p>
+          <button id="retry" class="primary">Back to prompt</button>
+        </section>
+        <footer>
+          <span id="power"></span><span id="status">Local generation</span><span>v0.1</span>
+        </footer>
+      </div>
+    </main>
+  </body>
+</html>

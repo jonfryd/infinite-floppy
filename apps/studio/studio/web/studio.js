@@ -1,0 +1,213 @@
+const el = (id) => document.getElementById(id);
+const show = (name) => {
+  for (const id of ["compose", "working", "shelf", "result", "failed"]) el(id).hidden = name !== id;
+  for (const [tab, page] of [
+    ["library", "shelf"],
+    ["new", active ? "working" : "compose"],
+  ]) {
+    el(tab).setAttribute("aria-pressed", String(name === page));
+  }
+  el("tab").textContent = active ? "Writing disk" : "New disk";
+  el("error").hidden = true;
+};
+let examples = {};
+let active = null;
+let poll = 0;
+const clock = (n) => Math.floor(n / 60) + ":" + String(Math.floor(n % 60)).padStart(2, "0");
+const announce = (message) => {
+  el("error").hidden = false;
+  el("error").textContent = message;
+};
+async function request(path, body) {
+  const res = await fetch(
+    path,
+    body
+      ? {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }
+      : {},
+  );
+  const data = await res.json();
+  if (!res.ok)
+    throw new Error(typeof data.detail === "string" ? data.detail : "Check the prompt and try again.");
+  return data;
+}
+
+function writing(data) {
+  el("elapsed").textContent = clock(data.elapsed_seconds);
+  el("writing").textContent = data.title || "Writing disk";
+  el("premise").textContent = data.prompt;
+  el("progress").value = data.progress;
+  el("tokens").textContent = data.output_tokens
+    ? data.output_tokens.toLocaleString("en") + " tokens written"
+    : "On this computer";
+  const stage =
+    data.stage + (data.stage === "Illustrating the disk" ? " " + data.image + "/" + data.images : "");
+  if (stage !== el("phase").textContent) el("phase").textContent = stage;
+}
+
+function ready(data) {
+  const folder = "/disks/" + data.id + "/";
+  el("title").textContent = data.title;
+  el("cover").src = folder + "cover.png";
+  el("summary").textContent = data.rooms + " rooms · " + data.endings + " endings";
+  el("time").textContent = "Written in " + clock(data.elapsed_seconds);
+  const cost = data.cost;
+  el("price").textContent =
+    "No API charges. " +
+    (cost.gpu_wh === null
+      ? "GPU energy was unavailable."
+      : "GPU used " +
+        cost.gpu_wh.toFixed(2) +
+        " Wh, about $" +
+        cost.estimated_gpu_usd.toFixed(5) +
+        " at $" +
+        cost.usd_per_kwh.toFixed(2) +
+        "/kWh.");
+  el("play").href = folder + "play.html";
+  el("download").href = el("play").href + "?download=true";
+  el("receipt").href = "/api/jobs/" + data.id;
+  show("result");
+  el("play").focus();
+}
+
+async function watch(id) {
+  clearTimeout(poll);
+  if (active !== id) return;
+  try {
+    const data = await request("/api/jobs/" + id);
+    if (active !== id) return;
+    if (data.status === "running") {
+      el("error").hidden = true;
+      writing(data);
+      poll = setTimeout(() => watch(id), 500);
+      return;
+    }
+    active = null;
+    el("cancel").disabled = false;
+    if (data.status === "ready") {
+      ready(data);
+    } else if (data.status === "cancelled") {
+      compose();
+    } else {
+      el("reason").textContent = data.stage;
+      el("problem").textContent =
+        data.error || "The drive stopped after five minutes. Your prompt is saved here.";
+      show("failed");
+      el("retry").focus();
+    }
+    await refresh(false);
+  } catch {
+    announce("Connection lost. Reconnecting to the drive…");
+    poll = setTimeout(() => watch(id), 2000);
+  }
+}
+
+async function refresh(resume = true) {
+  const data = await request("/api/studio");
+  examples = data.examples;
+  el("submit").disabled = !data.installed;
+  el("status").textContent = data.installed
+    ? "Local generation · Offline play"
+    : "Install models to start writing";
+  el("count").textContent = "(" + data.disks.length + ")";
+  el("empty").hidden = data.disks.length !== 0;
+  el("list").replaceChildren(
+    ...data.disks.map((disk) => {
+      const button = document.createElement("button");
+      const picture = document.createElement("img");
+      picture.loading = "lazy";
+      picture.src = "/disks/" + disk.id + "/cover.png";
+      picture.alt = "";
+      button.append(picture, disk.title);
+      button.onclick = async () => {
+        try {
+          ready(await request("/api/jobs/" + disk.id));
+        } catch (e) {
+          announce(e.message);
+        }
+      };
+      return button;
+    }),
+  );
+  if (data.active && resume) {
+    active = data.active;
+    show("working");
+    await watch(active);
+  }
+}
+
+function count() {
+  const prompt = el("prompt").value;
+  el("counter").textContent = prompt.length + " / 1000";
+  for (const button of document.querySelectorAll("[data-genre]")) {
+    button.setAttribute("aria-pressed", String(examples[button.dataset.genre] === prompt));
+  }
+}
+
+function compose() {
+  show(active ? "working" : "compose");
+  if (!active) el("prompt").focus();
+}
+el("new").onclick = compose;
+el("retry").onclick = compose;
+el("library").onclick = () => {
+  show("shelf");
+  refresh(false).catch((e) => announce(e.message));
+};
+el("prompt").oninput = count;
+for (const button of document.querySelectorAll("[data-genre]")) {
+  button.onclick = () => {
+    const prompt = el("prompt");
+    prompt.value = examples[button.dataset.genre] ?? prompt.value;
+    prompt.focus();
+    prompt.setSelectionRange(0, 0);
+    prompt.scrollTop = 0;
+    count();
+  };
+}
+el("prompt").onkeydown = (event) => {
+  if (
+    (event.ctrlKey || event.metaKey) &&
+    event.key === "Enter" &&
+    !event.isComposing &&
+    !el("submit").disabled
+  ) {
+    event.preventDefault();
+    el("compose").requestSubmit();
+  }
+};
+el("compose").onsubmit = async (event) => {
+  event.preventDefault();
+  if (active || el("submit").disabled) return;
+  const prompt = el("prompt").value.trim();
+  if (prompt.length < 3) return announce("Give the story a few more letters.");
+  el("submit").disabled = true;
+  try {
+    const data = await request("/api/jobs", { prompt });
+    active = data.id;
+    writing(data);
+    show("working");
+    watch(active);
+  } catch (e) {
+    announce(e.message);
+    await refresh();
+  } finally {
+    el("submit").disabled = false;
+  }
+};
+el("cancel").onclick = async () => {
+  el("cancel").disabled = true;
+  try {
+    await request("/api/jobs/" + active + "/cancel", {});
+  } catch (e) {
+    el("cancel").disabled = false;
+    announce(e.message);
+  }
+};
+refresh().catch((e) => announce(e.message));
+window.addEventListener("pageshow", (e) => {
+  if (e.persisted) refresh().catch((err) => announce(err.message));
+});

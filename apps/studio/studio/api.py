@@ -1,0 +1,173 @@
+"""Loopback HTTP surface. Only a fixed set of verified artifacts is readable."""
+
+import base64
+import hashlib
+import json
+import math
+import os
+import re
+import secrets
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Annotated
+
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from starlette.middleware.trustedhost import TrustedHostMiddleware
+
+from .jobs import Busy, Studio
+from .models import HASHES, MODELS, ROOT, SERVER
+from .stories import BRIEFS
+
+WEB = Path(__file__).with_name("web")
+FONTS = ROOT / "node_modules" / "@fontsource"
+
+
+class Brief(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    prompt: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=3, max_length=1000)
+    ]
+    seed: int = Field(default_factory=lambda: secrets.randbits(32), ge=0, le=2**32 - 1)
+
+
+def disk_id(identifier):
+    if not re.fullmatch("[a-f0-9]{32}", identifier):
+        raise HTTPException(404, "Disk not found.")
+    return identifier
+
+
+def create_app(studio=None):
+    if studio is None:
+        rate = float(os.getenv("FLOPPY_USD_PER_KWH", "0.30"))
+        if rate < 0 or not math.isfinite(rate):
+            raise ValueError("Provide a non-negative electricity price in USD/kWh.")
+        studio = Studio(rate=rate)
+
+    @asynccontextmanager
+    async def lifetime(app):
+        yield
+        await studio.close()
+
+    app = FastAPI(title="Infinite Floppy Studio", openapi_url=None, lifespan=lifetime)
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+
+    @app.middleware("http")
+    async def local_only(request: Request, call_next):
+        origin = request.headers.get("origin")
+        if origin and origin != f"http://{request.headers.get('host')}":
+            return JSONResponse(
+                {"detail": "Open the local studio to write a disk."}, status_code=403
+            )
+        if request.method == "POST":
+            if (
+                request.headers.get("content-type", "").split(";")[0]
+                != "application/json"
+            ):
+                return JSONResponse({"detail": "Send a JSON request."}, status_code=415)
+            length = request.headers.get("content-length", "")
+            if not length.isdecimal() or int(length) > 16384:
+                return JSONResponse(
+                    {"detail": "The prompt is too long."}, status_code=413
+                )
+        response = await call_next(request)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Cache-Control"] = "no-store"
+        policy = "default-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; "
+        if hasattr(request.state, "entry"):
+            # Only the bundled player runs. Ajv compiles the fixed M1 schema at startup.
+            policy += "img-src data:; font-src data:; style-src 'unsafe-inline'; "
+            policy += f"script-src 'sha256-{request.state.entry}' 'unsafe-eval'"
+        else:
+            policy += "img-src 'self'; font-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'"
+        response.headers["Content-Security-Policy"] = policy
+        return response
+
+    @app.get("/")
+    async def page():
+        return FileResponse(WEB / "index.html")
+
+    @app.get("/assets/{name}")
+    async def static(name: str):
+        if name in ("studio.png", "studio.css", "studio.js"):
+            return FileResponse(WEB / name)
+        if name in ("jersey-15", "press-start-2p"):
+            return FileResponse(
+                FONTS / name / "files" / (name + "-latin-400-normal.woff2"),
+                media_type="font/woff2",
+            )
+        if name == "floppy.svg":
+            return FileResponse(ROOT / "apps/player/src/floppy.svg")
+        raise HTTPException(404)
+
+    @app.get("/api/studio")
+    async def library():
+        disks = []
+        for path in (studio.root / "disks").glob("*/receipt.json"):
+            try:
+                meta = json.loads(path.read_text(encoding="utf-8"))
+                disks.append(
+                    {k: meta[k] for k in ("id", "title", "created", "elapsed_seconds")}
+                )
+            except (OSError, ValueError, KeyError):
+                continue
+        return dict(
+            disks=sorted(disks, key=lambda d: d["created"], reverse=True),
+            active=studio.active.status["id"] if studio.active else None,
+            examples=BRIEFS,
+            installed=SERVER.is_file()
+            and all((MODELS / name).is_file() for name in HASHES),
+        )
+
+    @app.post("/api/jobs", status_code=202)
+    async def generate(brief: Brief):
+        try:
+            job = studio.submit(brief.prompt, brief.seed)
+        except Busy:
+            raise HTTPException(
+                409, "The drive is busy. Finish or cancel the current disk first."
+            )
+        return job.snapshot()
+
+    @app.get("/api/jobs/{identifier}")
+    async def status(identifier: str):
+        result = studio.get(disk_id(identifier))
+        if not result:
+            raise HTTPException(404, "Unknown generation.")
+        return result
+
+    @app.post("/api/jobs/{identifier}/cancel", status_code=202)
+    async def cancel(identifier: str):
+        if not studio.active or studio.active.status["id"] != disk_id(identifier):
+            raise HTTPException(409, "This generation is no longer active.")
+        studio.active.cancel.set()
+        return dict(cancelling=True)
+
+    @app.get("/disks/{identifier}/cover.png")
+    async def cover(identifier: str):
+        file = studio.root / "disks" / disk_id(identifier) / "assets" / "box.png"
+        if not file.is_file():
+            raise HTTPException(404)
+        return FileResponse(file)
+
+    @app.get("/disks/{identifier}/play.html")
+    async def player(identifier: str, request: Request, download: bool = False):
+        folder = studio.root / "disks" / disk_id(identifier)
+        if not (folder / "play.html").is_file():
+            raise HTTPException(404)
+        meta = studio.get(identifier)
+        html = (folder / "play.html").read_bytes()
+        entry = html.split(b'<script type="module">', 1)[1].split(b"</script>", 1)[0]
+        request.state.entry = base64.b64encode(hashlib.sha256(entry).digest()).decode()
+        name = (
+            re.sub("[^A-Za-z0-9-]+", "-", meta["title"]).strip("-") or "Infinite-Floppy"
+        )
+        return FileResponse(
+            folder / "play.html",
+            media_type="text/html",
+            filename=name + ".html" if download else None,
+        )
+
+    return app
