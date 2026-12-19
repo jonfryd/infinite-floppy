@@ -26,6 +26,8 @@
     "studio": "cd apps/studio && python3 -m studio serve",
     "studio:setup": "cd apps/studio && python3 -m studio setup",
     "studio:costs": "cd apps/studio && python3 -m studio costs",
+    "studio:compare": "node --import tsx tools/compare.mjs",
+    "studio:layouts": "node tools/check-displays.mjs",
     "studio:benchmark": "node tools/benchmark.mjs",
     "test:studio:python": "cd apps/studio && python3 -m pytest -q",
     "test:studio": "npm run check && npm run test:studio:python && tsx --test tests/studio/*.test.ts && npm run build:showcase && playwright test --config playwright.studio.config.ts"
