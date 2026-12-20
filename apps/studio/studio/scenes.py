@@ -3,6 +3,7 @@
 from .continuity import choices, guard_gate, on_stage
 from .finish import decision_scene, endings, reminisce
 from .editing import prologue, encounter, revelation, fair_clue, says
+from .naming import mentions
 from .outline import PHYSICAL, anonymous
 from .stories import plan_disk
 from .visuals import paint_list
@@ -110,6 +111,7 @@ def relationship(writer, a, o, act1):
     }
     story.update(
         earlierMessage=act1["letter"],
+        greeting=scene["invitation"],
         conversation=scene["exchange"],
         origin=a["origin"],
     )
@@ -119,12 +121,13 @@ def relationship(writer, a, o, act1):
         STYLE
         + f"""Continue the conversation. You are alone with {lead} at {p["meeting"]}. A {o["souvenir"]} elsewhere at {p["memory"]} shows {", ".join(t.values())}. {lead} should suggest you go look at it. They remember the picture of the {t["true"]}. Give a precise fair clue to that one without naming it. When you ask about it, they offer their {o["token"]}. No other quest items. The observer is absent. Respect the specified origin, never an inference about what the object proves. It is too soon to know or confess the truth. Give no explanation of the mark yet. Do not ask us to do anything else yet. Stay focused on the goal in this situation. Give the player a concrete reason to connect this picture to the object. Each field is printed in response to a different action, sometimes in different orders.""",
         {
+            "response": f"{lead}'s immediate reply to our last words. Why must we identify a picture first? One short line of uncertainty or curiosity. No new facts, answer, metaphor or named picture. Under 14 words.",
             "clue": f"{lead} asks you to look at the {o['souvenir']} at {p['memory']}, and describes a well-known characteristic of a {t['true']} that neither of the others has. The player has ONLY the names of the pictures. No invented visual details. Don't use that word. {VOICE}",
             "souvenir": f"Where the {o['souvenir']} sits at {p['memory']}, far from {lead}. {LINE}",
             "details": f"On closer inspection of the {o['souvenir']}, a detail of its material or origin. DON'T describe the three pictures. The reader sees these separately. {LINE}",
             "other": f"{lead} reacts to your guess of {t['other']}, giving an indirect hint toward the right picture without naming it. {VOICE}",
             "last": f"{lead} reacts to your guess of {t['last']}, explaining why that picture does not fit. {VOICE}",
-            "reply": f"Right! You ask about {t['true']}. {lead} explains why this picture matters and how it relates to the {o['token']}. Refer to the known origin of the object. No proof, deduction or revelation yet. Write their own words, 24-32 words. Do not speak for YOU.",
+            "reply": f"You ask about {t['true']}. {lead} tells us the literal connection from memory. What does the picture identify and how does that help locate the {o['token']}? Use the known origin. No comparisons, metaphors, claims of proof or conclusions yet. Spoken words only. 22 words.",
             "offer": f"{lead} holds out a {o['token']}. You haven't taken it yet. Include the exact noun. {LINE}",
             "present": f"Describe the {o['token']} with this exact physical detail: {a['sign']}. No text or inscriptions. {LINE}",
             "later": f"An ongoing gesture of {lead} still at {p['meeting']}, alone and empty-handed. Name {lead}. {LINE}",
@@ -140,6 +143,11 @@ def relationship(writer, a, o, act1):
     if o["token"] in texts["later"].lower() or lead not in texts["later"]:
         texts["later"] = f"{lead} is still here."
     texts.update(scene)
+    # Only reply once the reason for looking at the picture is known.
+    # A reply that names the right picture would spoil the deduction.
+    response = texts.pop("response")
+    if not any(mentions(response, word) for word in t.values()):
+        texts["exchange"] += " " + says(lead, response)
     fair_clue(writer, o, texts)
     for name in ("other", "last", "clue"):
         texts[name] = says(lead, texts[name])

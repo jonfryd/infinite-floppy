@@ -51,15 +51,15 @@ def is_person(name, cast):
     }
 
 
-def account(writer, brief, protagonist):
+def account(writer, brief, protagonist, question):
     """Explain how we got here before planning what the player can do about it."""
     return writer.write(
         "account",
-        {"request": brief, "protagonist": protagonist},
-        """Give a simple, believable explanation of the events of this brief. Freeze time at the opening. The protagonist has not acted. Honour any answer the request gives away. Look at it as someone who knows this setting well. What is the most ordinary explanation that accounts for all the facts? No stunt, coincidence, blame, new subplot or elaborate contraption. If there is a mystery, solve it here. Give the perpetrator, motive and method, including the order of events. If it is a practical problem, show exactly what went wrong or which existing resource still works, while respecting the physical limits, equipment and period. Distinguish people's wishes from what is actually possible. Leave the final decision open. No names.""",
+        {"request": brief, "protagonist": protagonist, "must_address": question},
+        """Give away the answer to the story request. Preserve the kind of story promised and all given facts. Work out the actual sequence of events up to the opening. The protagonist has not acted. If the request calls for someone responsible, identify that specific person by role, their motive and exactly what they did. Do not substitute an accident or a misunderstanding for a deliberate act. If something changed, say what was true before and what caused the change. If a situation calls for practical help, identify a useful fact or resource without removing any obstacle. Honour the setting, physical limits and technology. No new subplot, coincidence, stunt, elaborate device or invented deadline. Leave future choices open. Use roles, no names.""",
         {
-            "proposal": "The missing fact that explains how or why. Specific people by role. Past events only. 30 words.",
-            "limits": "What still stands in the protagonist's way? Preserve physical constraints and the actual goal. No action, speculation or solution. 16 words.",
+            "proposal": "The answer in one plain sentence. Include the missing details of who, how and why. Under 35 words.",
+            "limits": "What still stands in the protagonist's way? Only limits given in the request. Under 16 words.",
         },
         temperature=0.46,
         deliberate=True,
@@ -96,23 +96,24 @@ def evidence(writer, brief, story):
             "you": story["roles"]["you"],
             "lead": [lead, story["roles"]["lead"]],
             "observer": [friend, story["roles"]["friend"]],
+            "question": story["question"],
             "proposed_answer": story["proposal"],
             "remaining_obstacles": story["limits"],
             "constraints": story["constraints"],
             **({"local_rule": story["custom"]} if story["custom"] else {}),
         },
-        f"""Check the idea against the original request, then give us the facts in the form of TWO eyewitness accounts. Discard anything inconsistent. Keep a practical problem focused on a way forward, not who caused it. Solve a mystery completely. Both witnesses must between them supply EVERY fact needed for the solution. The reader needs to understand every link in the chain, including who is involved, what each person did, when and above all WHY. Preserve timing, relationships and physical limits. Treat every obstacle as real. Do not make it weaker or harmless. Use ordinary means, no stunts or elaborate mechanisms. Where someone caused harm, include a real motive and a clear ordinary method. Where there is a practical problem, show a feasible way forward without solving it yet. The protagonist hasn't acted. The current situation is exactly as in the request.
-{friend} and {lead} are here to help. Keep their jobs straight. Both are alive, well and free to speak. Do not confuse them with other people, especially people out of reach. Refer to anyone else by role. Each person tells something known to them firsthand. If either is implicated, give them a chance to explain their own actions. Distinguish what someone saw from what they inferred. Together they make the answer clear to an ordinary reader. Tell us what they actually saw or did. Write as a third person narrator. Use names and roles in place of pronouns.
-Choose a small object {lead} lends the protagonist to show {friend}. Use the exact thing specified by the pitch if any. Otherwise something directly involved that both people can recognize. The object can be a reminder, never proof on its own.""",
+        f"""Answer the question in this pitch. The proposal is just a suggestion. Correct anything that conflicts with the original facts or physical limits. No stunt, coincidence or elaborate mechanism. A practical problem needs a feasible way forward, not someone to blame. A mystery needs the actual culprit, the order of events, method and motive. If anything changed, what was true before and what made it change? Preserve any explicit reason given by the pitch. The protagonist has not acted. Leave their choice open.
+Now split this answer between TWO people who were there. Only their two accounts will reach the reader. Both people are alive and able to talk. Keep their jobs straight. Keep them separate from people out of reach. Refer to anyone else by role. Neither knows the other's thoughts. Each must say what they saw, did or heard firsthand. Give each a different essential fact. Between them they MUST supply the complete answer including the reason. No assumptions. Use names and roles in place of pronouns. Narrate in third person.
+Choose a small object {lead} has had all along and can lend us to show {friend}. Use the exact thing specified by the pitch if any. Otherwise, a personal possession involved in the incident, which both can recognize. Keep it with {lead} the whole time. No other owners or handovers. It jogs the memory, never proof on its own.""",
         {
-            "observation": f"Narration beginning with the name {friend}. What exactly did {friend} personally see or hear? Identify WHO did what WHEN by name. No conclusions. One sentence.",
-            "confirmation": f"Narration beginning with the name {lead}. What else does {lead} know firsthand? Include the missing reason and complete the explanation. No repetition. 24 words.",
-            "turn": "One clear conclusion supported by both accounts, before anyone has taken action or left. No options or guesses. Give the solution. If there is a culprit, identify them and explain exactly how they did it and why. Use names and roles. 26 words.",
+            "turn": "The simple explanation in full, including who did what, in what order and WHY. Respect the cast and the point in time. State the key discovery, no future actions. 32 words.",
+            "observation": f"Start with {friend}. What exactly did {friend} personally see or hear? Identify WHO did what WHEN by name. One sentence. No conclusions.",
+            "confirmation": f"Start with {lead}. What else does {lead} know firsthand? Complete the answer. Say WHY it happened, even if it is embarrassing. 25 words.",
             "token": (keepsake,)
             if named
             else "The small object. One or two words. Omit the article.",
             "sign": "One distinctive visible detail on that object. A noun phrase including the article. Under 5 words.",
-            "origin": f"How {lead} has this object before our meeting. Whose is it? One sentence.",
+            "origin": f"Why {lead} carries this and how {friend} would recognize it. One sentence.",
         },
         check=validate,
         temperature=0.42,
@@ -137,7 +138,7 @@ def design(writer: Author, brief: str):
     chosen["trial"] = deduction(chosen["technology"], writer.seed)
     # Anchor the mechanics in tangible facts. Keep the evidence, its owner
     # and the dramatic news together for every subsequent writer.
-    story.update(account(writer, brief, story["roles"]["you"]))
+    story.update(account(writer, brief, story["roles"]["you"], story["question"]))
     story.update(evidence(writer, brief, story))
     for k, n in (("label", 12), ("genre", 24)):
         if len(chosen[k]) > n:
@@ -380,7 +381,8 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
                 "guidebook",
             ),
             "topics": {
-                "true": "Connected to the encounter. " + SYMBOL,
+                "true": f"Something that belongs with the {plan['token']} or its owner. A literal connection. "
+                + SYMBOL,
                 "other": "A very different shape. " + SYMBOL,
                 "last": "A third distinct shape. " + SYMBOL,
             },

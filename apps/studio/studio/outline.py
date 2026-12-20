@@ -71,8 +71,8 @@ For invent_rule pick the sentence number ONLY if the writer is explicitly asked 
             },
             "identity": ("known", "withheld"),
             "subject": "One ordinary concrete noun from the known opening situation. A safe topic for the opening message. No names, places, secret news or identity. Just one word.",
-            "constraints": "Quote exact phrases from the pitch which limit what the player can do. Remember physical realities and timing. Direct quotations only. Under 30 words.",
-            "question": "What does this protagonist want to find out or decide? Repeat the actual request. No assumptions. 18 words.",
+            "constraints": "What do these facts make impossible? State the limits every outcome must respect. Include physical barriers, relationships and timing. Use the actual constraints in the request only. 30 words.",
+            "question": "What must we learn or decide to fulfil this exact request? Phrase it as a concrete question from the protagonist's point of view. If the cause is known focus on what to do. 22 words.",
             "direction": "Requested tone, scale, stakes and pace. 12 words.",
         },
         temperature=0.18,
@@ -154,7 +154,7 @@ def direction(writer, brief, story):
 First earn access to meet {story["lead"]}. Use show for a pass, give for a needed object, build to attach one part to a fixture (especially if construction is requested), repair to clear a blockage or fix something with one tool. Pick the most apt meeting from {ENCOUNTERS}.
 The last obstacle depends on local technology. Choose ancient when mechanical clocks would be out of place, clockwork if they exist but keypads don't, modern if both are credible.""",
         {
-            "label": "In-world time or date for status bar. Max 8 characters.",
+            "label": "In-world time, date or period. Use the stated date if given. No invented deadline or countdown. Max 8 characters.",
             "genre": "Two words of genre, at most 22 characters.",
             "music": STYLES,
             "entry": ("show", "give", "repair", "build"),

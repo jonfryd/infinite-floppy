@@ -95,18 +95,23 @@ def test_first_exchange_uses_the_final_room_and_the_revised_activity():
             assert name == "encounter"
             assert context["activity"] == "Compare our maps."
             assert context["meetingPlace"] == "The Jetty"
+            assert context["left_elsewhere"] == {
+                props["souvenir"]: props["places"]["memory"]
+            }
             assert "Obsolete" not in json.dumps(context)
             return dict(
                 entrance="Pip is here.",
                 invitation="Did you get my note?",
                 activity="The two maps overlap.",
                 quip="Has the tide turned?",
-                answer="It looks like it.",
             )
 
     result = encounter(Reader(), plan, props, disk["one"])
     assert "tide" in result["invitation"]
     assert "Has the tide turned?" in result["exchange"]
+    disk["one"]["letter"] = '"Has the tide turned?"'
+    result = encounter(Reader(), plan, props, disk["one"])
+    assert result["exchange"] == "The two maps overlap."
 
 
 def test_last_puzzle_response_uses_the_actual_answer_and_document():
@@ -218,6 +223,7 @@ def test_revised_witness_cannot_change_speakers_or_use_an_absent_topic():
         "I saw you board the ferry.",
         "I saw your ship leave.",
         "It was you, Pip. You did it!",
+        "I went out. Pip, that was a mistake.",
     ):
         result = discovery(plan, props, dict(news=words, topic="keys"))
         assert result["topic"] == "truth"
@@ -429,8 +435,8 @@ def test_promises_survive_through_confirmation_in_any_setting():
                 k: dict(
                     title=k,
                     action="You move.",
-                    epilogue="A fresh start.",
-                    callback="Remember?",
+                    epilogue="You walk home.",
+                    closing="She waves from the window.",
                 )
                 for k in fields
             }
@@ -438,6 +444,9 @@ def test_promises_survive_through_confirmation_in_any_setting():
     reader = Reader()
     choices(reader, plan, props, scenes=disk)
     disk["endings"] = endings(reader, disk)
+    # Optional callbacks are attached after every unconditional ending.
+    for key in promises:
+        disk["endings"][key]["callback"] = "Remember?"
     book = Book(disk, 7)
     book.finale()
     menu = next(r["success"] for r in book.rules if r["id"] == "decided")
@@ -445,6 +454,9 @@ def test_promises_survive_through_confirmation_in_any_setting():
     assert len(promises) == 3
     for key, promise in promises.items():
         assert book.endings[key]["title"] == key
+        assert (
+            book.endings[key]["epilogue"] == "You walk home. She waves from the window."
+        )
         assert promise in menu
         assert promise in book.endings[key]["confirm"]
 

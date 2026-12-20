@@ -104,6 +104,7 @@ def test_planning_sees_the_premise_without_game_objects_and_bills_all_tokens(
             assert json.loads(raw) == {
                 "request": "A lost kite.",
                 "protagonist": "tailor",
+                "must_address": "What took the kite?",
             }
             result = dict(
                 proposal="Wind tore the string.", limits="It is out of reach."
@@ -116,6 +117,7 @@ def test_planning_sees_the_premise_without_game_objects_and_bills_all_tokens(
             assert context["proposed_answer"] == "Wind tore the string."
             assert context["remaining_obstacles"] == "It is out of reach."
             assert context["constraints"] == "A lost kite."
+            assert context["question"] == "What took the kite?"
             assert "local_rule" not in context
             result = dict(
                 turn="The wind caught the kite.",
@@ -143,7 +145,8 @@ def test_planning_sees_the_premise_without_game_objects_and_bills_all_tokens(
         roles=dict(lead="carpenter", friend="baker", you="tailor"),
         custom="",
         constraints=pitch,
-        **account(writer, pitch, "tailor"),
+        question="What took the kite?",
+        **account(writer, pitch, "tailor", "What took the kite?"),
     )
     assert evidence(writer, pitch, story)["turn"] == "The wind caught the kite."
     assert [row["output_tokens"] for row in events] == [330, 460]
@@ -600,6 +603,9 @@ def test_picture_clue_second_opinion_without_key():
             assert "Grotto" in dialogue["clue"]
             assert "crescent" not in dialogue["clue"]
             assert len(set(dialogue["annotations"].values())) == 3
+            for key in ("other", "last"):
+                assert dialogue["annotations"][key] in dialogue[key]
+                assert "crescent" not in dialogue[key]
 
 
 def test_screen_out_flat_or_repeated_tiles():

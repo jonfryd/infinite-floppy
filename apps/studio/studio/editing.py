@@ -122,6 +122,11 @@ def fair_clue(writer, o, dialogue):
     )
     dialogue["clue"] = f"Look at the {o['souvenir']} at {o['places']['memory']}. {clue}"
     dialogue["annotations"] = dict(true=mark, other=left, last=right)
+    # Any follow-up hint was written for the discarded clue. Answer a
+    # wrong guess with a detail that is actually on the revised page.
+    for key in ("other", "last"):
+        detail = dialogue["annotations"][key]
+        dialogue[key] = f"The {topics[key]} has {detail}. {clue}"
 
 
 def prologue(writer, a, o):
@@ -137,10 +142,10 @@ def prologue(writer, a, o):
         "prologue",
         setting,
         f"""Write the opening scene for someone who has never seen the pitch. The room heading already says {o["places"]["arrival"]}. Locate the protagonist there and nowhere else. They have not yet met anyone or crossed an obstacle. Adapt the facts in occasion to second person present. The protagonist is free to move and starts empty-handed. Keep the time, location, cause and who is in trouble exactly right. Make the specific central problem and goal obvious. Ordinary spoken English in complete sentences with articles and verbs. One memorable detail. No first names, story spoilers or dialogue.
-There is also a short {o["letter"]} about the {o["secret"]} from someone you will meet. One question or doubt we share about the opening. It is an invitation to talk, without any new facts. No names or instructions.""",
+There is also a short {o["letter"]} about the {o["secret"]} from someone you will meet. Write what that person would actually leave for you to read. A short invitation to talk about the central problem, without any new facts. No names, riddles or instructions.""",
         {
             "opening": f"Begin with You. Name the setting, the role {a['roles']['you']} and the central difficulty. Preserve all facts of the occasion but no instructions about writing. What has just happened? Who needs what? 35-48 words.",
-            "letter": f"A question that mentions the {o['secret']}. Use only facts from the opening. No extra information or instructions. Under 13 words.",
+            "letter": f"A personal note that mentions the {o['secret']}. Use only facts from the opening. Plain everyday words. Under 12 words.",
         },
         temperature=0.56,
     )
@@ -177,27 +182,31 @@ def encounter(writer, a, o, one):
             "earlier": one["opening"],
             "message": one["letter"],
             "meetingPlace": place,
+            "left_elsewhere": {o["souvenir"]: o["places"]["memory"]},
             "activity": a["activity"],
             "speaker": a["leadRole"],
         },
-        f"""You have left the starting area. The scene heading says {place}. You and {lead} are face to face here, alone. They wrote the message to you. Nobody else is present. No objects change hands. Write a real conversation in this particular time and culture. Respond directly to each other. Perform the activity right here. If urgent stay on task. If lighthearted let us enjoy a joke. This is only the first encounter. No spoilers or mention of anything they might lend you. Don't assume a resolution or settle the final question.
+        f"""You have left the starting area. The scene heading says {place}. You and {lead} are face to face here, alone. They wrote the message to you. Nobody else is present. Anything left_elsewhere is out of sight. Nobody shows or hands over an object. Write a real conversation in this particular time and culture. Respond directly to each other. Perform the activity right here. If urgent stay on task. If lighthearted let us enjoy a joke. This is only the first encounter. No spoilers or mention of anything they might lend you. Don't assume a resolution or settle the final question.
 Each dialogue field is JUST the spoken words, no quotation marks or descriptions of speaking. No 'she said'. No other characters, instructions or change of location. In narration call the player YOU. In dialogue the player can say I.""",
         {
             "entrance": f"Narration. You meet {lead}. Name {lead}, their role {a['roles']['lead']}, relationship to you and a posture. No other location or directions. 20 words.",
             "invitation": f"Voice of {lead}. {invitation} One short sentence.",
             "activity": "Narration. Do the planned activity right now. One physical detail. No dialogue, at most 18 words.",
-            "quip": f"Your voice. {response} 12 words.",
-            "answer": f"{lead} speaking as the {a['roles']['lead']}. Answer what the player just said. Which specific detail here matters to you? No new facts or instructions. 16 words.",
+            "quip": f"Your voice. {response} Don't repeat what the message said. 12 words.",
         },
         temperature=0.63,
     )
     if a["meeting"] == "investigate" and not mentions(result["invitation"], subject):
         result["invitation"] = f"Did you get my {o['letter']} about the {subject}?"
+    exchange = result["activity"]
+    reply = spoken(result["quip"])
+    if reply.casefold() != spoken(one["letter"]).casefold():
+        exchange += f"\nYou say, {line(reply)}"
     return {
         "entrance": result["entrance"],
         "invitation": says(lead, result["invitation"]),
         "activity": result["activity"],
-        "exchange": f"{result['activity']}\nYou say, {line(spoken(result['quip']))} {says(lead, result['answer'])}",
+        "exchange": exchange,
     }
 
 
@@ -213,7 +222,7 @@ def reported(words, speaker, absent, fallback, introduction):
         mentions(speech, speaker)
         or not quote.startswith(f"{speaker} says, ")
         or re.search(r"\b(?:you|yours?|yourself)\b", speech, re.I)
-        or re.search(r"(?:^|, )" + re.escape(absent) + r"(?:,|[.!?])", speech, re.I)
+        or re.search(r"(?:^|[.!?,]\s+)" + re.escape(absent) + r"[,.!?]", speech, re.I)
     ):
         return f"{introduction}\n{fallback}"
     return quote
@@ -266,6 +275,8 @@ def revelation(writer, disk):
         "message": disk["one"]["letter"],
         "whatLeadSaid": two["reply"],
         "object_in_your_hands": two["present"],
+        "origin": a["origin"],
+        "question": a["question"],
         "draft": a["turn"],
         "observation": a["observation"],
         "confirmation": a["confirmation"],
@@ -274,12 +285,12 @@ def revelation(writer, disk):
         "recognition",
         context,
         f"""Write the crucial exchange for a reader who has ONLY seen the opening, the message and what {lead} said. Use the private draft for ideas but correct anything that conflicts with the request, the timeline or common sense. Keep {lead} and {friend} separate from people who are absent or out of reach. Make it clear how the new facts change what we understood. Keep the stakes in proportion to this story.
-The unnamed player is the {a["roles"]["you"]}. Neither speaker has this role. Never address a person directly or use "you" or "your". Use their names. Say "I" for yourself. Include all the actual facts of observation and confirmation without changing the details, people or motives.
+The unnamed player is the {a["roles"]["you"]}. Neither speaker has this role. Never address a person directly or use "you" or "your". Use their names. Say "I" for yourself. Include the facts of observation and confirmation. Together they must explain the draft in full, including the act itself, its reason and how it came about. The reader needs to know precisely what happened without having to guess. Do not change people, motives or facts.
 First {friend} recognizes the {o["token"]} and tells you what they know from personal experience. Later you report this to {lead}, who fills in the missing piece. They speak to you separately. Never speak for the other person. Use names before using pronouns. Give the actual spoken words only. No labels or narration. Let them sound human, in natural complete sentences. Each line should give us a new fact or say something personal that matters.""",
         {
-            "news": f"{friend} the {a['roles']['friend']} speaking. Say exactly what observation says in your own words. Use I for yourself and the name {lead} for the {a['roles']['lead']}. No deduction or inference. Under 28 words.",
+            "news": f"{friend} speaking. Say how the {o['token']} is familiar, then give the actual observation. Use I for yourself. No inference. Under 32 words.",
             "topic": "One concrete noun from the spoken line. Neither a name nor a pronoun.",
-            "answer": f"{lead} the {a['roles']['lead']} replies honestly to the news. State the confirmation in your own words. Use I for yourself and the name {friend} for the {a['roles']['friend']}. Why did it happen? Under 32 words.",
+            "answer": f"{lead} the {a['roles']['lead']} replies honestly to the news. State the confirmation in your own words. Use I for yourself. Do not speak to {friend}. Include the reason, so the reader knows WHY. Under 32 words.",
         },
         temperature=0.52,
     )
