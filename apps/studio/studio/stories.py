@@ -58,18 +58,21 @@ def account(writer, brief, story):
         {
             "request": brief,
             "protagonist": story["roles"]["you"],
-            "people": {story[k]: story["roles"][k] for k in ("lead", "friend")},
+            "talking_to_me_now": {
+                story[k]: story["roles"][k] for k in ("lead", "friend")
+            },
             "question": story["question"],
             "limits": story["constraints"],
             **({"local_rule": story["custom"]} if story["custom"] else {}),
         },
-        """Find the smallest missing piece of information that answers THIS question. Give the author the full answer. Preserve what is already known. Avoid a new problem, culprit, motive, subplot, deadline or condition unless the request needs it. What can we discover from the people we actually meet?
-Where people need help, find an ordinary way to help within the existing limits. Focus on the available options, not blame. Where the story is about another person, keep their real hopes and reasons in mind. Where the request asks us to solve something that happened, explain the entire event. Identify the person responsible, their motive and method, in time order. Give a deliberate act a deliberate cause. Consider the ordinary access available in each person's role. Events can occur far apart in time. No tricks, makeshift devices or hidden machinery. Use the names of the two people when referring to their roles. Give no one else a name. Nobody has chosen what to do next.""",
+        f"""What simple discovery answers the question? Work backwards from the actual request. What would one of these people be able to do as part of their normal routine? Use ordinary means as intended. No tricks, coincidences, new machinery, subplot, punishment or extra complication. Both people talking to me are alive and here now. Anyone absent or out of reach is a different person.
+If someone needs help, find an ordinary way of helping them within the limits. Do not mistake someone else's wish for the protagonist's objective. When the question is what happened, explain the whole event in time order. Give a deliberate act one cause and a name. Include the person's motivation and what made the event possible as well as anything that seemed puzzling. Stop before the protagonist decides what to do next.
+Write the actual passage the reader will see. {story["lead"]} tells us the answer. What does this person know at first hand? Third person narration. No quotations or stage directions. Names and everyday English.""",
         {
-            "need": "What is the question actually asking? Name just the missing piece of information. 12 words.",
-            "proposal": "Tell us exactly what we discover and how that answers the question. Use named roles in the cast and pitch. 36 words.",
+            "opportunity": "One routine thing someone here can do. Who can normally do this and what means are already at their disposal? 16 words.",
+            "confirmation": f"Begin with {story['lead']}. Give the complete explanation. Include who, why, how. This passage must answer the entire question on its own. Two sentences, 42 words.",
         },
-        temperature=0.46,
+        temperature=0.38,
         deliberate=True,
     )
 
@@ -105,17 +108,14 @@ def evidence(writer, brief, story):
             "lead": [lead, story["roles"]["lead"]],
             "observer": [friend, story["roles"]["friend"]],
             "question": story["question"],
-            "proposed_answer": story["proposal"],
-            "need": story["need"],
+            "later_explanation": story["confirmation"],
             "constraints": story["constraints"],
             **({"local_rule": story["custom"]} if story["custom"] else {}),
         },
-        f"""The player visits {friend} and {lead} in turn. Write the two passages that will actually appear in the story. These are our only sources of information. Together they must give a clear and complete answer to the question, making sense of the facts. Use the proposed idea if consistent with the pitch, otherwise fix it. No tricks, elaborate contraptions, coincidences or added subplots. Preserve every constraint. Keep {lead} and {friend} separate from other people, especially those out of reach. Keep the protagonist's actions and decisions in the future.
-Each person relates only what they saw, heard or did themselves. Keep the central action, its reason and the order of events explicit. The first gives a useful clue. The second completes the explanation, including who is responsible and how the first clue fits. If they give us a way to help, it must work in the actual circumstances. The narrator reports what they tell us. Plain human sentences with articles and verbs. Third person with actual names. No quotations or stage directions.
+        f"""The reader will visit {friend} and {lead} in turn. We have already written the later explanation. Write the clue that comes just before it. Give the reader a fair chance to work something out before hearing the explanation. What did {friend} see or hear that links a particular person to a particular action, or shows a way forward? State the connection clearly. Keep it literal and simple. Do not introduce any other explanation, actors, subplot, times or dates. No conclusions or orders. Third person with actual names. No quotations or stage directions.
 {lead} lends us a small object to show {friend}. Use the exact thing in the pitch where specified. Otherwise use something present in the events above that {friend} would recognize. It can jog the memory. Never proof on its own. It stays in {lead}'s possession until the lending.""",
         {
-            "observation": f"Begin with {friend}. What was the clue? Who did {friend} see doing exactly what? Refer to the people by NAME. One sentence, 20 words.",
-            "confirmation": f"Begin with {lead}. Tell the whole answer here. What does {lead} reveal from personal knowledge? Include exactly who did WHAT, HOW and WHY, not just how it was discovered or concealed. Respect all constraints. No orders to the reader. Two short sentences. 36 words.",
+            "observation": f"Begin with {friend}. The specific detail they noticed that now matters. Refer to people by name. One sentence. 20 words.",
             "token": (keepsake,)
             if named
             else "The small object. One or two words. Omit the article.",
@@ -124,7 +124,6 @@ Each person relates only what they saw, heard or did themselves. Keep the centra
         },
         check=validate,
         temperature=0.42,
-        deliberate=True,
     )
 
 
@@ -145,8 +144,8 @@ def design(writer: Author, brief: str):
     chosen["trial"] = deduction(chosen["technology"], writer.seed)
     # Anchor the mechanics in tangible facts. Keep the evidence, its owner
     # and the dramatic news together for every subsequent writer.
-    proposal = account(writer, brief, story)
-    story.update(evidence(writer, brief, {**story, **proposal}))
+    story["confirmation"] = account(writer, brief, story)["confirmation"]
+    story.update(evidence(writer, brief, story))
     for k, n in (("label", 12), ("genre", 24)):
         if len(chosen[k]) > n:
             chosen[k] = chosen[k][: n + 1].rsplit(" ", 1)[0][:n]

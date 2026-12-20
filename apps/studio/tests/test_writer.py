@@ -104,32 +104,34 @@ def test_planning_sees_the_premise_without_game_objects_and_bills_all_tokens(
             assert json.loads(raw) == {
                 "request": "A lost kite.",
                 "protagonist": "tailor",
-                "people": {"Pat": "carpenter", "Ann": "baker"},
+                "talking_to_me_now": {"Pat": "carpenter", "Ann": "baker"},
                 "question": "What took the kite?",
                 "limits": "A lost kite.",
             }
             result = dict(
-                proposal="Wind tore the string.", need="How did the string break?"
+                opportunity="Pat can inspect the broken string.",
+                confirmation="Pat explains that the wind tore the frayed string.",
             )
             count = 330
         else:
             assert step == "evidence"
-            assert body["chat_template_kwargs"] == {"enable_thinking": True}
+            assert body["chat_template_kwargs"] == {"enable_thinking": False}
             context = json.loads(raw)
-            assert context["proposed_answer"] == "Wind tore the string."
-            assert context["need"] == "How did the string break?"
+            assert (
+                context["later_explanation"]
+                == "Pat explains that the wind tore the frayed string."
+            )
+            assert "opportunity" not in context
             assert context["constraints"] == "A lost kite."
             assert context["question"] == "What took the kite?"
             assert "local_rule" not in context
             result = dict(
                 observation="A gust took the kite.",
-                confirmation="The line frayed last week.",
                 token="string",
                 sign="a knot",
                 origin="Offcut from the spool.",
             )
-            # Usage includes all the tokens spent checking the proposal.
-            count = 460
+            count = 131
         return dict(
             choices=[
                 dict(message=dict(content=json.dumps(result)), finish_reason="stop")
@@ -148,11 +150,11 @@ def test_planning_sees_the_premise_without_game_objects_and_bills_all_tokens(
         constraints=pitch,
         question="What took the kite?",
     )
-    proposal = account(writer, pitch, story)
-    answer = evidence(writer, pitch, {**story, **proposal})
-    assert answer["confirmation"] == "The line frayed last week."
-    assert "turn" not in answer and "proposal" not in answer
-    assert [row["output_tokens"] for row in events] == [330, 460]
+    story["confirmation"] = account(writer, pitch, story)["confirmation"]
+    clues = evidence(writer, pitch, story)
+    assert clues["observation"] == "A gust took the kite."
+    assert "confirmation" not in clues
+    assert [row["output_tokens"] for row in events] == [330, 131]
 
 
 def test_external_word_counts_do_not_change_punctuation():
@@ -781,9 +783,12 @@ def test_narrative_subjects_do_not_become_inventory():
 
 def test_named_keepsake_must_be_an_object_before_forcing_an_enum():
     class Reader:
-        def write(self, name, context, task, fields, *, check, temperature, deliberate):
+        def write(
+            self, name, context, task, fields, *, check, temperature, deliberate=False
+        ):
             assert name == "evidence"
-            assert deliberate
+            assert not deliberate
+            assert context["later_explanation"] == "The river rose."
             with pytest.raises(ValueError, match="inanimate"):
                 check(dict(token="refugees"))
             return fields["token"]
@@ -807,9 +812,7 @@ def test_named_keepsake_must_be_an_object_before_forcing_an_enum():
         friend="Nel",
         keepsake="refugees",
         roles=dict(lead="visitor", friend="scout", you="guard"),
-        proposal="The river rose.",
-        need="What blocked the ford?",
-        observation="The bridge is gone.",
+        confirmation="The river rose.",
     )
     brief = "An orc brings refugees to the fire. His ring bears a mark."
     assert isinstance(evidence(Reader(), brief, story), str)
