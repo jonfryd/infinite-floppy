@@ -83,6 +83,28 @@ def test_puzzle_motives_reach_the_scenes_that_explain_them():
     assert contexts["final_scene"]["events"]["greeting"] == disk["one"]["talk"]
 
 
+def test_only_in_world_inferences_follow_the_actual_discovery():
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            if name == "discovery":
+                return {"insight": self.insight}
+            return dict.fromkeys(fields, "The shelf holds two tickets.")
+
+    reader = Reader()
+    disk = story()
+    for reader.insight in (
+        "The protagonist can leave.",
+        "The reader knows where the boat is.",
+        "I, too, thought so.",
+        "This is for you.",
+    ):
+        reveal(reader, disk)
+        assert disk["three"]["second"] == "The shelf holds two tickets."
+    reader.insight = "Both tickets are still here."
+    reveal(reader, disk)
+    assert disk["three"]["second"].endswith(reader.insight)
+
+
 def test_first_exchange_uses_the_final_room_and_the_revised_activity():
     disk = story()
     plan, props = disk["plan"], disk["props"]

@@ -1,5 +1,7 @@
 """A writing pass per dramatic beat. Fix speaker attribution in the compiler."""
 
+import re
+
 from .continuity import choices, guard_gate, on_stage
 from .finish import decision_scene, endings, reminisce
 from .editing import prologue, encounter, revelation, fair_clue, says
@@ -222,7 +224,13 @@ Next is the {o["test"]} at {p["trial"]}. Follow testReason. The engine supplies 
         },
         temperature=0.38,
     )["insight"]
-    if not any(w in insight.lower().split() for w in ("you", "your", "i")):
+    # This optional summary follows the actual observation. Omit an
+    # aside addressed to the reader or describing the fiction from outside.
+    if not re.search(
+        r"\b(?:i|you|your|protagonist|narrator|player|reader|storyline|plot twist)\b",
+        insight,
+        re.I,
+    ):
         texts["second"] += "\n" + insight
     three.update(texts)
 

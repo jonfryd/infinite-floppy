@@ -764,10 +764,13 @@ def test_narrative_subjects_do_not_become_inventory():
     class Reviewer:
         def write(self, name, context, task, fields, **kwargs):
             assert name == "inventory_review"
-            assert set(context) == {"item", "token"}
+            assert context == {
+                "item": "trust",
+                "token": {"name": "refugees", "visible_detail": "carrying bundles"},
+            }
             return {"item": "idea", "token": "object"}
 
-    plan = dict(**cast, entry="show", token="refugees")
+    plan = dict(**cast, entry="show", token="refugees", sign="carrying bundles")
     objects = dict(item="trust", keeper="keeper", token="refugees", letter="pass")
     inventory_review(Reviewer(), plan, objects)
     assert objects["item"] == "ticket"

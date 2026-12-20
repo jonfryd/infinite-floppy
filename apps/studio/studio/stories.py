@@ -484,8 +484,11 @@ def inventory_review(writer, plan, objects):
     options = ("object", "living", "place", "idea", "oversized")
     kinds = writer.write(
         "inventory_review",
-        {k: objects[k] for k in keys},
-        f"""Classify each English noun phrase FOR THE THING IT ACTUALLY NAMES. Use object for an inanimate thing a person could carry. A blueprint or photograph is an object. In a magical setting a fallen star can also be a handheld object. People, groups and animals are living. Locations are places. Actions, jobs, promises and memories are ideas. Buildings and full-size statues are oversized. This is the setting: {plan.get("genre", "fiction")}.""",
+        {
+            "item": objects["item"],
+            "token": {"name": objects["token"], "visible_detail": plan["sign"]},
+        },
+        f"""Classify each English noun phrase FOR THE THING IT ACTUALLY NAMES. Use object for an inanimate thing a person could carry. A handwritten or printed document is an object even when it records an abstract agreement. Use the visible detail to tell which sense of a word is meant. In a magical setting a fallen star can also be a handheld object. People, groups and animals are living. Locations are places. Actions, jobs, promises and memories are ideas. Buildings and full-size statues are oversized. This is the setting: {plan.get("genre", "fiction")}.""",
         {k: options for k in keys},
         temperature=0.1,
     )
