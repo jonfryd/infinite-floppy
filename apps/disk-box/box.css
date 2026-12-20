@@ -214,9 +214,13 @@ footer p {
 footer a:hover {
   text-decoration: underline;
 }
-.repo {
+footer nav {
+  display: flex;
+  gap: 0.75rem;
   margin-left: auto;
   white-space: nowrap;
+}
+footer nav a {
   color: var(--paper);
 }
 @media (max-width: 800px) {
@@ -234,7 +238,7 @@ footer a:hover {
   footer div {
     flex: 1 1 70%;
   }
-  .repo {
+  footer nav {
     margin: auto;
   }
 }

@@ -63,7 +63,8 @@ async def write_files(job, folder):
         json.dumps(dict(endings=3, nonterminal=40, routes={"a": ["go north"]}))
     )
     (folder / "play.html").write_text(
-        '<html><script type="module">"test"</script></html>'
+        '<html><script type="module">"test"</script>'
+        '<script type="text/plain" id="licenses"># Licenses\nExisting dependency</script></html>'
     )
     (folder / "assets").mkdir()
     (folder / "assets/box.png").write_bytes(b"cover")
@@ -113,6 +114,17 @@ def test_receipt_and_offline_player(tmp_path):
             prefix = "/disks/" + identifier + "/"
             html = await session.get(prefix + "play.html")
             assert html.status_code == 200
+            assert b"Existing dependency" in html.content
+            assert html.content.count(b"MIT License") == 1
+            assert b"CC BY 4.0" in html.content
+            original = tmp_path / "disks" / identifier / "play.html"
+            assert b"MIT License" not in original.read_bytes()
+            assert (
+                await session.get(prefix + "play.html?download=true")
+            ).content == html.content
+            licenses = (await session.get("/licenses.txt")).text
+            assert "MIT License" in licenses and "CC BY 4.0" in licenses
+            assert "Press Start 2P" in licenses and "Soft Type" in licenses
             assert "sha256-" in html.headers["Content-Security-Policy"]
             assert "attachment" not in html.headers.get("Content-Disposition", "")
             assert (await session.get(prefix + "play.html?download=true")).headers[
@@ -128,7 +140,13 @@ def test_receipt_and_offline_player(tmp_path):
                 == 'attachment; filename="An-Evening-Out.zip"'
             )
             with ZipFile(BytesIO(response.content)) as archive:
-                assert archive.namelist() == ["game.json", "assets/box.png"]
+                assert archive.namelist() == [
+                    "game.json",
+                    "assets/box.png",
+                    "LICENSES.txt",
+                ]
+                assert b"CC BY 4.0" in archive.read("LICENSES.txt")
+                assert b"a dinner date" not in archive.read("LICENSES.txt")
                 assert archive.read("assets/box.png") == b"cover"
                 assert archive.read("game.json") == (disk / "game.json").read_bytes()
             (disk / "assets/box.png").unlink()

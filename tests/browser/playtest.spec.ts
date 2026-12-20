@@ -44,7 +44,12 @@ test("U01/S01 | open the single HTML file offline, finish and move a save to the
   await page.goto(playtestURL);
   await expect(page.locator("#enter")).toBeFocused();
   await page.evaluate(() => document.fonts.ready);
-  expect(await page.locator("#licenses").textContent()).toContain("OFL-1.1");
+  const notices = await page.locator("#licenses").textContent();
+  expect(notices).toContain("OFL-1.1");
+  expect(notices).toContain(await readFile("LICENSE", "utf8"));
+  // HTML parsing normalizes CRLF in third-party license text.
+  const installed = await readFile("dist/licenses.md", "utf8");
+  expect(notices).toBe(installed.replaceAll("\r\n", "\n"));
   await page.keyboard.press("Enter");
   await page.keyboard.press("Enter");
   await page.keyboard.press("Escape");

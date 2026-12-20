@@ -1,5 +1,5 @@
 // Publish only the two standalone players and the assets used by the Disk Box.
-import { copyFile, mkdir } from "node:fs/promises";
+import { copyFile, mkdir, readFile, writeFile } from "node:fs/promises";
 
 await mkdir("_site", { recursive: true });
 const assets = {
@@ -15,3 +15,15 @@ const assets = {
   "the-worst-photo.html": "playtest/Romance.html",
 };
 for (const [file, source] of Object.entries(assets)) await copyFile(source, "_site/" + file);
+
+const notices = [
+  "LICENSE",
+  "CONTENT-LICENSE.md",
+  "TRADEMARKS.md",
+  "THIRD-PARTY-NOTICES.md",
+  assets["font-license.txt"],
+];
+await writeFile(
+  "_site/licenses.txt",
+  (await Promise.all(notices.map((path) => readFile(path, "utf8")))).join("\n"),
+);
