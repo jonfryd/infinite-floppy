@@ -4,6 +4,12 @@
 
 *One disk. Infinite adventures.* Play illustrated text adventures with pixel art, original music and three endings per game. Type a command, follow the clues and decide who to trust. All you need is a browser and a keyboard.
 
+## Project status
+
+I made Infinite Floppy for fun and I’m sharing it as-is. I might come back to it when inspiration strikes. I don’t provide support or commit to maintenance, bug fixes or future releases.
+
+Issues and pull requests are closed. If you have an idea, you’re welcome to fork the project, remix the adventures and take it in your own direction. Enjoy the games!
+
 [![Open the Disk Box with Echoes of Neptune and The Worst Photo](docs/review/public-disk-box.png)](https://jonfryd.github.io/infinite-floppy/)
 
 ## Pick a disk
@@ -50,7 +56,7 @@ For the Neptune player with offline caching, run `npm run build` then `npm run p
 
 ## How the public demo updates
 
-The [Disk Box workflow](.github/workflows/pages.yml) builds from the two checked-in adventure packages. Pull requests to `main` run type checks, Node tests and Chromium playthroughs. Each push to `main`, including a merge, runs those checks and deploys the successful build to [GitHub Pages](https://jonfryd.github.io/infinite-floppy/). [Check a deployment](https://github.com/jonfryd/infinite-floppy/actions/workflows/pages.yml) or rerun it on `main` from Actions.
+The [Disk Box workflow](.github/workflows/pages.yml) builds from the two checked-in adventure packages. Each push to `main` runs type checks, Node tests and Chromium playthroughs. The workflow deploys a successful build to [GitHub Pages](https://jonfryd.github.io/infinite-floppy/). [Check a deployment](https://github.com/jonfryd/infinite-floppy/actions/workflows/pages.yml) or rerun it on `main` from Actions.
 
 The landing page lives in [apps/disk-box](apps/disk-box). The [packager](tools/pages.mjs) copies just the public assets and the two standalone games into `_site/`. The demo never runs Studio or reads a local library. A new clone needs no generated files. For a fork, select **GitHub Actions** as the Pages source and update the project URLs in the landing page and documentation.
 
