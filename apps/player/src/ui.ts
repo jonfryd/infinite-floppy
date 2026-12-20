@@ -148,11 +148,19 @@ export class Panel {
         this.onCancel();
         return;
       }
-      const buttons = [...this.dialog.querySelectorAll("button:not(:disabled)")] as HTMLButtonElement[];
-      if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      const buttons = [...this.dialog.querySelectorAll<HTMLButtonElement>("button:not(:disabled)")];
+      const vertical = e.key === "ArrowUp" || e.key === "ArrowDown";
+      if (vertical || e.key === "ArrowLeft" || e.key === "ArrowRight") {
+        const current = document.activeElement;
+        if (!(current instanceof HTMLButtonElement)) return;
         e.preventDefault();
-        const i = buttons.indexOf(document.activeElement as HTMLButtonElement);
-        buttons[(i + (e.key === "ArrowUp" ? -1 : 1) + buttons.length) % buttons.length]?.focus();
+        // Follow the rendered grid so disabled slots and responsive layouts
+        // don't shift columns. In a single row or column both axes work.
+        const axis = vertical ? "offsetLeft" : "offsetTop";
+        const line = buttons.filter((button) => button[axis] === current[axis]);
+        const choices = line.length > 1 ? line : buttons;
+        const step = e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 1;
+        choices[(choices.indexOf(current) + step + choices.length) % choices.length]?.focus();
       } else if (!e.repeat && e.key.length === 1) {
         const match = buttons.find((b) => b.dataset.key === e.key.toLowerCase());
         if (match) {

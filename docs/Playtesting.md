@@ -20,7 +20,7 @@ Read the scene and type a short action at the gold prompt. Press **Enter** after
 | Undo a turn | `UNDO`, including just after an ending |
 | Pause or change settings | **Esc** for the menu, **F2** for sound, music, font, motion and CRT options |
 
-Use **Tab** and **Shift+Tab** to move between controls. Confirm a selection with **Enter**. You can finish the game with the sound off.
+Use **← ↑ ↓ →** in menus or **Tab** and **Shift+Tab** between controls. Press **Enter** to choose the gold item. You can finish the game with the sound off.
 
 ## Picking up later
 

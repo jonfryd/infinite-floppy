@@ -2,6 +2,58 @@ import { test, expect, openDisk, startGame, run, type } from "./support.ts";
 import type { Page } from "@playwright/test";
 import proof from "../../games/neptune/proof.json" with { type: "json" };
 
+test("U02 | menu arrows follow the grid with only one gold choice under a parked pointer", async ({
+  page,
+}) => {
+  await startGame(page);
+  const key = (k: string) => page.keyboard.press(k);
+  const selected = page.locator("#options button:focus");
+  await key("Escape");
+  await page.getByRole("button", { name: "Export JSON" }).hover();
+  await key("ArrowRight");
+  await expect(selected).toHaveText("Field guide");
+  const gold = await selected.evaluate((el) => getComputedStyle(el).backgroundColor);
+  await expect(
+    page
+      .locator("#options button")
+      .evaluateAll(
+        (buttons, color) =>
+          buttons.filter((b) => getComputedStyle(b).backgroundColor === color).map((b) => b.textContent),
+        gold,
+      ),
+  ).resolves.toEqual(["Field guide"]);
+  await key("ArrowDown");
+  await expect(selected).toHaveText("History");
+  await key("ArrowLeft");
+  await expect(selected).toHaveText("Undo");
+  await key("ArrowUp");
+  await expect(selected).toHaveText("Resume");
+  await key("ArrowUp");
+  await expect(selected).toHaveText("Settings");
+  await key("Enter");
+  await expect(page.locator("#heading")).toHaveText("Settings");
+  await key("Escape");
+  await page.setViewportSize({ width: 420, height: 720 });
+  await key("ArrowRight");
+  await expect(selected).toHaveText("Field guide");
+  await key("ArrowLeft");
+  await expect(selected).toHaveText("Resume");
+  await key("Enter");
+  await expect(page.locator("#command")).toBeFocused();
+});
+
+test("U02 | vertical menu navigation skips disabled cells without changing columns", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await startGame(page);
+  await page.keyboard.press("F2");
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#options button:focus")).toHaveText(/CRT scanlines/);
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#options button:focus")).toHaveText(/Music/);
+});
+
 test("U01 | disk moves into the drive, Escape cancels every pending frame and cue", async ({ page }) => {
   await openDisk(page);
   await page.evaluate(() => {

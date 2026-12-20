@@ -29,7 +29,7 @@ Read the scene. Type a short action at the gold prompt, then press **Enter**. Tr
 | Change your mind | `UNDO` works even after an ending |
 | Pause or adjust the sound, font, motion or CRT effect | **Esc** for the menu, **F2** for settings |
 
-Use **Tab** and **Shift+Tab** to move between controls and **Enter** to confirm. You can finish every adventure with the sound off.
+Use **← ↑ ↓ →** in menus or **Tab** and **Shift+Tab** between controls. Press **Enter** to choose the gold item. You can finish every adventure with the sound off.
 
 Use `SAVE` to keep a manual slot and `LOAD` to resume. Each adventure also keeps its own autosave if your browser permits it. To move to another browser, type `EXPORT` and then `IMPORT` in the same edition of the same adventure.
 

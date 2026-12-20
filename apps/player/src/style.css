@@ -430,7 +430,7 @@ header {
   color: var(--cream);
   background: #161955;
 }
-#options button:hover:not(:disabled),
+/* Gold marks the one action Enter will activate, even under a parked pointer. */
 #options button:focus {
   color: var(--ink);
   background: var(--gold);
