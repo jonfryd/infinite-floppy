@@ -80,6 +80,9 @@ def names(name):
 # Scoped to props, never to people, topics, destinations or final choices.
 EQUIVALENTS = [
     ("photo", "photograph", "polaroid", "snapshot", "picture"),
+    ("cloth", "rag"),
+    ("flashlight", "torch"),
+    ("play button", "play"),
     ("ornament", "bauble", "christmas ornament", "decoration"),
     ("pass key", "passkey", "key"),
     ("doorknob", "knob", "door handle", "handle"),
@@ -131,6 +134,27 @@ def prop_names(label, text):
         for match in re.finditer(pattern, text, re.I):
             result.append(match[1].lower())
     return list(dict.fromkeys(result))
+
+
+def kinship(introduction):
+    """Offer familiar forms only after a character is introduced as family."""
+    relationship = re.search(
+        r"\byour (?:\w+ ){0,2}(mother|mom|mum|father|dad|brother|sister|uncle|aunt|cousin|sibling)\b(?!'s)",
+        introduction,
+        re.I,
+    )
+    if not relationship:
+        return []
+    noun = relationship[1].lower()
+    family = next(
+        (
+            group
+            for group in (("mother", "mom", "mum"), ("father", "dad"))
+            if noun in group
+        ),
+        (noun,),
+    )
+    return [prefix + word for prefix in ("", "my ") for word in family]
 
 
 def reserve_names(table):

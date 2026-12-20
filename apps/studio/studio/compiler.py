@@ -2,6 +2,7 @@
 
 import hashlib
 import random
+import re
 
 from .author import compact
 from .layout import (
@@ -11,6 +12,7 @@ from .layout import (
     dynamic_verb,
     fact,
     move,
+    kinship,
     names,
     prop_names,
     reserve_names,
@@ -267,7 +269,12 @@ class Book:
             ["item", "keeper"],
             one["opened"] + f"  ·  {p['meeting']} is open.",
             needs=[
-                fact("requested", blocked=one["gate"]),
+                fact(
+                    "requested",
+                    blocked=f"Examine the {keeper} first."
+                    if physical
+                    else f"Talk to {keeper} first.",
+                ),
                 dict(op="has", item="item", blocked=f"Look in {p['supply']}."),
             ],
             effects=[] if action == "show" else [move("item", "offstage")],
@@ -295,7 +302,13 @@ class Book:
         a, o = self.plan, self.props
         two = self.draft["two"]
         lead = a["lead"]
-        self.object("lead", "meeting", two["entrance"], name=lead)
+        self.object(
+            "lead",
+            "meeting",
+            two["entrance"],
+            name=lead,
+            aliases=kinship(two["entrance"]),
+        )
         action, args = self.encounter(a["meeting"])
         invitation = two["invitation"] + "  ·  " + self.command(action, args).upper()
         # Naming the writer of the message would spoil a surprise visitor.
@@ -378,7 +391,11 @@ class Book:
                 ],
             )
         offer = two["offer"]
-        if o["token"].lower() not in offer.lower():
+        # The keepsake is evidence. Don't promise it unlocks a room that
+        # the player has already visited, such as the study with the picture.
+        if o["token"].lower() not in offer.lower() or re.search(
+            r"\b(?:enter|unlock|access|open|reach)\b", offer, re.I
+        ):
             offer = f"{lead} holds out the {o['token']}."
         self.rule(
             "invited",
@@ -678,7 +695,22 @@ class Book:
         for room, details in self.draft["rooms"].items():
             feature = details["feature"]
             if not any(feature.lower() in e["aliases"] for e in self.entities.values()):
-                self.object("scenery_" + room, room, details["detail"], name=feature)
+                # The writer may name a group in the room and give us a
+                # singular noun in the scenery list, e.g. a bell and bells.
+                plural = feature + "s"
+                description = self.rooms[room]["description"]
+                forms = (
+                    [plural]
+                    if re.search(r"\b" + re.escape(plural) + r"\b", description, re.I)
+                    else []
+                )
+                self.object(
+                    "scenery_" + room,
+                    room,
+                    details["detail"],
+                    name=feature,
+                    aliases=forms,
+                )
         reserve_names(self.entities)
         reserve_names(self.topics)
         reference = "the visitor" if surprise_visitor(self.plan) else self.plan["lead"]

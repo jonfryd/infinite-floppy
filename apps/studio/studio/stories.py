@@ -190,6 +190,23 @@ def stage_props(kind):
     }
 
 
+def separate_symbols(p):
+    """Keep puzzle emblems distinct from the things the player can carry.
+
+    "Mitten" must still work for a portable "red mitten". If there were
+    also a mitten emblem, the player would have to disambiguate both.
+    """
+    marks = p.get("marks", {})
+    objects = {p[k].lower().split()[-1] for k in ("item", "token")}
+    used = objects | {p["test"].lower(), *(s.lower() for s in marks.values())}
+    spare = (
+        m for m in ("sun", "moon", "leaf", "fox", "oak", "owl", "bee") if m not in used
+    )
+    for key, name in marks.items():
+        if name.lower() in objects:
+            marks[key] = next(spare)
+
+
 def prepare(p, plan):
     # Normalize before writing any prose, so the exact same names drive text,
     # aliases, testing and rendering. Invented names never become package IDs.
@@ -235,6 +252,7 @@ def prepare(p, plan):
     if p["souvenir"] == p["token"].split()[-1]:
         p["souvenir"] = "sketchbook" if p["souvenir"] == "album" else "album"
     if "marks" in p:
+        separate_symbols(p)
         distinct(p["test"], *p["marks"].values())
     v1, one, v2, two, _ = DEVICES[plan["device"]]
     if p["proof"] in (one, two):

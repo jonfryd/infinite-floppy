@@ -24,6 +24,7 @@ from studio.layout import (
     names,
     reserve_names,
     prop_names,
+    kinship,
     dynamic_verb,
     choice_phrases,
     vocabulary,
@@ -35,6 +36,7 @@ from studio.stories import (
     BRIEFS,
     prepare,
     roll_trial,
+    separate_symbols,
     deduction,
     inventory_review,
     evidence,
@@ -554,3 +556,27 @@ def test_named_keepsake_must_be_an_object_before_forcing_an_enum():
     assert isinstance(evidence(Reader(), brief, story), str)
     story["keepsake"] = "ring"
     assert evidence(Reader(), brief, story) == ("ring",)
+
+
+def test_ordinary_words_for_people_props_and_pictures():
+    assert "rag" in prop_names("cloth", "A gray rag lies on the rim.")
+    assert "play" in prop_names("play button", "Press play.")
+    assert "torch" in prop_names("flashlight", "")
+    assert {"mum", "my mom"} <= set(
+        kinship("Pernille, your mother, holds two shopping bags.")
+    )
+    assert "brother" in kinship("Gavin is your estranged brother.")
+    assert not kinship("She carries your mother's locket.")
+    assert not kinship("Your neighbor waves.")
+    props = dict(
+        item="cloth",
+        token="red mitten",
+        test="seal",
+        marks=dict(a="leaf", b="mitten", c="owl"),
+    )
+    separate_symbols(props)
+    assert len(set(props["marks"].values())) == 3
+    assert "mitten" not in props["marks"].values()
+    puzzle = roll_trial(dict(trial="symbols"), props, 3)
+    assert puzzle["answer"] in props["marks"].values()
+    assert "mitten" not in puzzle["clue"]
