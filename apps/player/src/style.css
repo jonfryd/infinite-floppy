@@ -288,7 +288,8 @@ header {
   background: var(--gold);
 }
 .ended #play {
-  /* Leave room for a closing scene, a remembered line and the credits. */
+  /* At 4x this leaves nine whole lines, including the replay commands. */
+  padding-block: 0.4cqw 0.5cqw;
   --type: clamp(20px, min(2.12cqw, calc(var(--type-cap) * 0.76)), 50px);
   --line: 1;
   letter-spacing: normal;
