@@ -348,6 +348,10 @@ input.onkeydown = (e) => {
   }
 };
 document.addEventListener("pointerdown", () => audio.unlock());
+// Retry on release for browsers that leave Web Audio suspended on keydown.
+document.addEventListener("keyup", (e) => {
+  if (!e.isComposing && (e.key === "Enter" || e.key === "Escape")) audio.unlock();
+});
 document.addEventListener(
   "keydown",
   (e) => {
@@ -358,6 +362,15 @@ document.addEventListener(
     }
     audio.unlock();
     if (panel.open) return;
+    // Opening a local file or clicking the artwork can leave focus on the
+    // document. Keep Return usable while respecting Tab to Load, Settings or Back.
+    if (e.key === "Enter" && (screen === "title" || screen === "box")) {
+      const primary = byId(screen === "title" ? "enter" : "start");
+      if (e.target instanceof HTMLButtonElement && e.target !== primary) return;
+      e.preventDefault();
+      primary.click();
+      return;
+    }
     if (e.key === "Escape") {
       e.preventDefault();
       if (screen === "intro" || screen === "title") play();

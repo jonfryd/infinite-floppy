@@ -16,6 +16,43 @@ async function open(page: Page, url: string) {
   await page.evaluate(() => document.fonts.ready);
 }
 
+test("standalone Return starts the disk and music even when the page loses button focus", async ({
+  page,
+  context,
+}) => {
+  await context.setOffline(true);
+  await page.addInitScript(() => {
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      if (this.loop) Object.assign(window, { score: this.context });
+      return start.apply(this, args);
+    };
+  });
+  await page.goto(pathToFileURL("playtest/Romance.html").href);
+  const blur = () => page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await expect(page.locator("#enter")).toBeFocused();
+  await blur();
+  await page.keyboard.down("Enter");
+  await page.keyboard.down("Enter");
+  await page.keyboard.up("Enter");
+  await expect(page.locator("#box")).toBeVisible({ timeout: 1500 });
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const ctx = (window as Window & { score?: AudioContext }).score;
+        return ctx?.state === "running" && ctx.currentTime > 0;
+      }),
+    )
+    .toBe(true);
+  await page.locator("#box-settings").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#panel")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await blur();
+  await page.keyboard.press("NumpadEnter");
+  await expect(page.locator("#command")).toBeFocused();
+});
+
 for (const [genre, filename] of Object.entries({
   romance: "Romance.html",
   fantasy: "High-Fantasy.html",
