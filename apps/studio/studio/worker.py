@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from .author import local_author
@@ -47,6 +48,13 @@ def publish(folder: Path, draft, seed, artist, notify=report):
     )
 
 
+def import_illustrator():
+    # Keep the CLI and the CPU-only test suite independent of the ML stack.
+    from .illustrator import Illustrator
+
+    return Illustrator
+
+
 def main():
     job = json.load(sys.stdin)
     folder = Path(sys.argv[1]).resolve()
@@ -56,18 +64,22 @@ def main():
         raise RuntimeError("Run the studio setup to install the local models.")
     os.environ["HF_HUB_OFFLINE"] = "1"
     os.environ["TOKENIZERS_PARALLELISM"] = "false"
-    with local_author(seed, report) as author:
+    # Import the Python libraries during writing. Loading weights or touching
+    # CUDA here would compete with the author for the same 16 GiB device.
+    with (
+        ThreadPoolExecutor(max_workers=1) as imports,
+        local_author(seed, report) as author,
+    ):
+        illustrator = imports.submit(import_illustrator)
         report(stage="Designing the story", progress=7)
         draft = write_disk(author, job["prompt"], seed)
         (folder.parent / "story.json").write_text(
             json.dumps(draft, ensure_ascii=False, indent=2), encoding="utf-8"
         )
 
-    # Release the language model before loading the illustrator. One 16 GiB
-    # device can handle both passes without offloading a live model to disk.
+    # The author has released the GPU. Only now construct the pipeline.
     report(stage="Loading the illustrator", progress=63)
-    from .illustrator import Illustrator
-
+    Illustrator = illustrator.result()
     publish(folder, draft, seed, Illustrator())
 
 

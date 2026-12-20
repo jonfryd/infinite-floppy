@@ -1,21 +1,20 @@
 """Local, revision-pinned diffusion. No downloads or image calls at play time."""
 
+import torch
+from accelerate import init_empty_weights
+from diffusers import (
+    EulerDiscreteScheduler,
+    StableDiffusionXLPipeline,
+    UNet2DConditionModel,
+)
+from safetensors.torch import load_file
+
 from .selector import Selector
 from .models import BRUSH, MODELS, PEN
 
 
 class Illustrator:
     def __init__(self):
-        # Keep the CLI, API tests and disk reader independent of the CUDA stack.
-        import torch
-        from accelerate import init_empty_weights
-        from diffusers import (
-            EulerDiscreteScheduler,
-            StableDiffusionXLPipeline,
-            UNet2DConditionModel,
-        )
-        from safetensors.torch import load_file
-
         if not torch.cuda.is_available():
             raise RuntimeError("The illustrator needs a CUDA GPU.")
         base = MODELS / "sdxl"
