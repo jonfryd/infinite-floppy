@@ -6,6 +6,9 @@ from pathlib import Path
 
 from studio.compiler import Book
 from studio.continuity import choices
+from studio.editing import revelation
+from studio.finish import edit_date_outcomes, label_choices, reprise
+from studio.scenes import endings, reveal
 from studio.personal import icebreaker, personal, align_date_dialogue
 from studio.voices import discovery
 from studio.staging import visitor, stage_business, empty_hands
@@ -13,6 +16,30 @@ from studio.staging import visitor, stage_business, empty_hands
 
 def story():
     return json.loads(Path(__file__).with_name("draft.json").read_text())
+
+
+def test_puzzle_motives_reach_the_scenes_that_explain_them():
+    disk = story()
+    plan = disk["plan"]
+    plan.update(custom="Worst selfie wins.", promise="A first date at the pier.")
+    contexts = {}
+
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            contexts[name] = context
+            return dict.fromkeys(fields, "News")
+
+    writer = Reader()
+    disk["three"] = reveal(writer, plan, disk["props"], disk["one"], disk["two"])
+    revelation(writer, disk)
+    reprise(writer, disk)
+
+    # The lead can point us to the device without knowing the final puzzle.
+    assert contexts["reckoning"]["reason"] == plan["reason"]
+    assert "testReason" not in contexts["reckoning"]
+    for stage in ("revelation", "second_look"):
+        assert contexts[stage]["reason"] == plan["reason"]
+        assert contexts[stage]["testReason"] == plan["testReason"]
 
 
 def test_early_speakers_and_later_memory():
@@ -293,6 +320,60 @@ def test_keep_the_visitor_unknown_while_restoring_the_incident():
 
     visitor(Reader(), disk)
     assert "train" in disk["one"]["opening"]
+
+
+def test_first_date_invitation_and_promises_survive_through_confirmation():
+    disk = story()
+    plan, props = disk["plan"], disk["props"]
+    plan.update(focus="first date", custom="Worst selfie wins.", promise="A first date.")
+    invitation = "I still want a rematch. How about you?"
+    promises = {}
+
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            if name == "date_outcomes":
+                assert "private detail" not in json.dumps(context)
+                assert context["already_discussed"] == disk["three"]["ask"]
+                edited = {"invitation": invitation}
+                for key, reply in context["replies"].items():
+                    assert reply["promise"] == promises[key]
+                    assert reply["action"] == disk["endings"][key]["action"]
+                    assert reply["illustration"] == disk["endings"][key]["visual"]
+                    edited[key] = dict(title=key, scene="A fitting reply.")
+                return edited
+            assert name == "endings"
+            for key in ("first", "second", "third"):
+                promises[key] = context[key]["price"]
+                assert promises[key] in fields[key]["action"]
+                assert promises[key] in fields[key]["epilogue"]
+            return {**disk["endings"], "dilemma": "An early draft."}
+
+    disk["two"]["confide"] = "A private detail."
+    reader = Reader()
+    choices(reader, plan, props)
+    disk["endings"] = endings(
+        reader,
+        plan,
+        props,
+        disk["two"]["confide"],
+        disk["three"]["show"],
+        disk["two"]["exchange"],
+    )
+    label_choices(reader, disk)
+    edit_date_outcomes(reader, disk)
+    book = Book(disk, 7)
+    book.finale()
+    menu = next(r["success"] for r in book.rules if r["id"] == "decided")
+    assert menu.startswith(f'"{invitation}"')
+    assert "Leave future plans open" in promises["second"]
+    for key, promise in promises.items():
+        assert book.endings[key]["title"] == key
+        assert promise in menu
+        assert promise in book.endings[key]["confirm"]
+
+    invitation = "Pip asks you to choose before midnight."
+    edit_date_outcomes(reader, disk)
+    assert disk["endings"]["dilemma"].endswith('see me again?"')
 
 
 def test_open_choice_uses_the_mandatory_dialogue_not_the_draft_or_confidence():

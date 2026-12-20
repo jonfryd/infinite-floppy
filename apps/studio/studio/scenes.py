@@ -1,7 +1,7 @@
 """A writing pass per dramatic beat. Fix speaker attribution in the compiler."""
 
 from .continuity import SCENE_CHOICES, STAKES, choices, guard_gate
-from .finish import tighten, label_choices
+from .finish import edit_date_outcomes, tighten, label_choices
 from .editing import prologue, encounter, revelation, fair_clue, says, line
 from .outline import FINALS, PHYSICAL, DEVICES, surprise_visitor
 from .stories import plan_disk
@@ -169,6 +169,8 @@ def reveal(writer, a, o, one, two):
             "turn",
             "sign",
             "sequence",
+            "reason",
+            "testReason",
         )
     }
     story.update(message=one["letter"], object=two["present"], local_custom=a["custom"])
@@ -188,7 +190,7 @@ You go to {p["stage"]} and use the {a["device"]}. {a["sequence"]} You have no to
             "instrument": f"What the {o['instrument']} looks like and why it's there. {LINE}",
             "signal": f"Examine the {o['signal']}. Why must you {o['firstVerb']} the {o['instrument']} first? {LINE}",
             "first": f"You {o['firstVerb']} the {o['instrument']}. Immediate sensory result, one sentence. 13 words.",
-            "second": f"You {o['secondVerb']} the {o['signal']}. This tells you why you need to go to {p['trial']}. 25 words.",
+            "second": f"You {o['secondVerb']} the {o['signal']}. Show the result and explain in plain words why it sends you to {p['trial']}. Follow the planned reason and testReason. 25 words.",
             "after": f"The changed scene here after your success. {LINE}",
             "link": f"Why would the {o['token']} fit a puzzle on the {o['test']} here? A plausible shared tradition, game or real-world system from THIS setting. Explain the link in one short, playful sentence. No numbers, symbols, instructions or actions.",
             "instruction": f"What the {o['test']} looks like. No actions, solutions, symbols, numbers, commands or other objects. 12 words.",
@@ -200,18 +202,39 @@ You go to {p["stage"]} and use the {a["device"]}. {a["sequence"]} You have no to
 
 
 def endings(writer, a, o, private, turn, encounter):
+    date = a["focus"] == "first date"
+    stakes = STAKES.get(a["focus"])
+
     def choice(key):
         d = a[key]
-        intent = STAKES.get(a["focus"], [a[n]["price"] for n in FINALS])[
-            FINALS.index(key)
-        ]
+        intent = stakes[FINALS.index(key)] if stakes else d["price"]
+        action = "Perform the chosen action itself, not a symbolic gesture with the document."
+        consequence = "Show how the action brings about the stated gain and cost."
+        if date:
+            if key == "second":
+                action = "Ask for a kiss, hear an enthusiastic yes, then kiss. Show that order explicitly."
+            consequence = {
+                "first": "Agree on one specific, practical plan for the next date that fits the news.",
+                "second": "The kiss was mutual. Share a small joke afterwards. Leave tomorrow open.",
+                "third": "Acknowledge the boundary kindly and suggest a friendly way to keep in touch.",
+            }[key] + " Show the immediate response. No gifts, vows, new props or changes of career."
         return {
             "title": "Short poetic title. Up to four words.",
-            "action": f"{intent} You choose to {d['command']}. Show what you actually do, literally, in one vivid sentence. Keep agency with YOU.",
-            "epilogue": f"Consequence: {intent} Be faithful to your action. Jump to a scene that makes both the gain and the cost real. Let something good happen in this ending. No dialogue. 40 to 65 words. End on a concrete image.",
+            "action": f"{intent} You choose to {d['command']}. Begin with You. {action} One short line.",
+            "epilogue": f"Consequence: {intent} {consequence} No summary or predictions. 40 to 65 words. End on a concrete image.",
             "callback": f"Required variant line for the private moment. A few personal words from {a['lead']} calling that phrase back in this new context. Spoken words only. 12-18 words.",
         }
 
+    dilemma = (
+        f"A short first-person message from {a['lead']} to you. Recall the shared joke and ask one open question about us. No options, demands or countdown. 20 words."
+        if date
+        else f"Exact words on the {o['decision']}. Show the stakes without listing choices or inventing deadlines. 20 words."
+    )
+    arrival = (
+        f"{a['lead']} is waiting here and hands you the {o['decision']}. Name both. {LINE}"
+        if date
+        else f"Introduce the {o['decision']} by name. Suggest its importance. {LINE}"
+    )
     family = (
         "If the family is away they stay away. A call means an actual phone call. "
         if a["focus"] == "reunion"
@@ -241,15 +264,17 @@ def endings(writer, a, o, private, turn, encounter):
         },
         STYLE
         + family
-        + f"""Give this adventure three equally compelling endings. You already met {a["lead"]} and talked face to face at {o["places"]["meeting"]}. No more entrances or actions involving door locks. You are now at {o["places"]["finale"]}. You must read the {o["decision"]} to make a decision. Quote what it says. The personal deadline must be apparent. Write something the characters would actually read, even if it's just one line. For modern stories a final message from {a["lead"]} in their actual voice is best. No formal contracts or officials. The engine lists all three commands and prices. Then write THREE ALTERNATIVE FUTURES, each picking up from the SAME moment. Be faithful to each choice's gain and sacrifice. Show what happened to the people we care about. Unsentimental, specific, human. No preaching or summaries of the moral. Use second person present, even in a flash forward. Each callback must be DIFFERENT, a specific answer to what you've chosen, in the moment of choosing. Only the callback may refer to the private moment. Make the three closing images visually distinct. Stay faithful to the brief. No new names or characters. Finish on an image that calls back to the encounter. Capture the joy, relief or humour of getting the thing you wanted, as well as the price. Avoid years of solitude, watching a screen go dark, permanent exile, or melodramatic suffering. These are three VALID choices.
+        + f"""Give this adventure three equally compelling endings. You already met {a["lead"]} and talked face to face at {o["places"]["meeting"]}. No more entrances or actions involving door locks. You are now at {o["places"]["finale"]}. You must read the {o["decision"]} to make a decision. Quote what it says. Let the news give a new meaning to the encounter. Write something the characters would actually read, even if it's just one line. For modern stories a final message from {a["lead"]} in their actual voice is best. No formal contracts or officials. The engine lists the options separately. Then write THREE ALTERNATIVE FUTURES, each picking up from the SAME moment. Deliver exactly what the chosen command promises. No extra penalties. Show what happened to the people we care about. Unsentimental, specific, human. No preaching or summaries of the moral. Use second person present, even in a flash forward. Each callback must be DIFFERENT, a specific answer to what you've chosen, in the moment of choosing. Only the callback may refer to the private moment. Make the three closing images visually distinct. Stay faithful to the brief. No new names or characters. Finish on an image that calls back to the encounter. Capture the joy, relief or humour of getting the thing you wanted. Avoid years of solitude, watching a screen go dark, permanent exile, or melodramatic suffering. These are three VALID choices.
 Keep it intimate. Avoid all summaries. Close on an action we can see. Stay in the time and place of the brief.""",
         {
-            "arrival": f"Introduce the {o['decision']} by name. Suggest its importance. {LINE}",
-            "dilemma": f"Exact words on the {o['decision']}. A personal deadline, no commands. 20 words.",
+            "arrival": arrival,
+            "dilemma": dilemma,
             **{name: choice(name) for name in FINALS},
         },
         temperature=0.82,
     )
+    if date:
+        text["dilemma"] = line(text["dilemma"])
     for k in FINALS:
         text[k]["callback"] = says(a["lead"], text[k]["callback"])
     return text
@@ -314,4 +339,5 @@ def write_scenes(writer, disk):
     if a["focus"] == "first date":
         icebreaker(writer, disk)
         align_date_dialogue(writer, disk)
+        edit_date_outcomes(writer, disk)
     return disk

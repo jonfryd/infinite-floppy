@@ -57,6 +57,11 @@ Invent your own. No poetry, symbolism, grand statements or advice. Never define 
 def echoes(writer, disk):
     a, y, e = (disk[k] for k in ("plan", "two", "endings"))
     lead = a["lead"]
+    tone = (
+        "Keep all three replies kind. Tease the situation, never the person. No insults, sadness or rejection. "
+        if a["focus"] == "first date"
+        else ""
+    )
     letters = writer.write(
         "echoes",
         {
@@ -65,7 +70,8 @@ def echoes(writer, disk):
             "confidence": y["confide"],
             "choices": {k: (a[k]["command"], a[k]["price"]) for k in FINALS},
         },
-        f"""A short flashback after the ending: the narrator remembers {lead}'s last words to them, just as their choice was made. Reward the player for having shared their confidence. {lead} remembers one detail of that exact little story and brings it up in a new light. Reach back to what they actually said to each other. A warm, sly or aching line that works as a private joke. The same personal reference lands differently in three alternate futures. No props changing hands, actions, advice or moral. Even after a tragic outcome the memory of that conversation is with us. Real, simple words anyone could say without sounding like a poet. No speaker labels, quotes or descriptions. Use contractions in contemporary English.""",
+        tone
+        + f"""A short flashback after the ending: the narrator remembers {lead}'s last words to them, just as their choice was made. Reward the player for having shared their confidence. {lead} remembers one detail of that exact little story and brings it up in a new light. Reach back to what they actually said to each other. A warm, sly or aching line that works as a private joke. The same personal reference lands differently in three alternate futures. No props changing hands, actions, advice or moral. Even after a tragic outcome the memory of that conversation is with us. Real, simple words anyone could say without sounding like a poet. No speaker labels, quotes or descriptions. Use contractions in contemporary English.""",
         {
             k: f"{lead}'s own words at the moment you choose to {a[k]['command'].lower()}. A fresh response to your confidence. Under twelve words."
             for k in FINALS

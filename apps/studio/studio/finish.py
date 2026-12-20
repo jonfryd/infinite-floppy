@@ -173,11 +173,13 @@ def reprise(writer, disk):
             joke=two["answer"],
             news=three["show"],
             theirAnswer=three["ask"],
+            reason=a["reason"],
+            testReason=a["testReason"],
         ),
-        f"""We have already met {hero}. We know the news and had a frank talk. Now an earlier moment at the {a["device"]} comes to light. {scene} Make this the moment we understand how much they care. Close observation and one telling detail. No new objects, names, errands, clues or instructions. They are utterly alone. They cannot see YOU, touch you or speak to you in this image.  The player goes to the {a["device"]} alone.""",
+        f"""We have already met {hero}. We know the news and had a frank talk. Now an earlier moment at the {a["device"]} comes to light. {scene} Make this the moment we understand how much they care. Use the planned reasons for going there and moving on, keeping the timeline above. No new objects, names, errands or instructions. They are utterly alone. They cannot see YOU, touch you or speak to you in this image.  The player goes to the {a["device"]} alone.""",
         {
-            "request": f"{hero} asks us to go look. One very short sentence in their own voice. Mention the {a['device']}. Keep the surprise.",
-            "image": f"Begin with {hero}. What EXACTLY is {hero} doing, alone in this picture? One physical gesture that changes everything. Use third person. 24 words.",
+            "request": f"{hero} says why we should look. One short sentence in their own voice. Mention the {a['device']}. Keep the surprise.",
+            "image": f"Begin with {hero}. What EXACTLY is {hero} doing, alone in this picture? Show a telling gesture and a visible detail linking this moment to {o['places']['trial']}, the next stop. Use third person. 24 words.",
         },
         temperature=0.75,
         check=check_replay,
@@ -191,9 +193,61 @@ def reprise(writer, disk):
     three["second"] = surface[a["device"]] + " " + result["image"]
 
 
+def edit_date_outcomes(writer, disk):
+    """Match the closing text to the final dialogue without revealing optional memories."""
+    a, e = disk["plan"], disk["endings"]
+    lead = a["lead"]
+    context = {
+        "lead": lead,
+        "shared_joke": disk["two"]["exchange"],
+        "already_discussed": disk["three"]["ask"],
+        "arrival": e["arrival"],
+        "replies": {
+            k: dict(promise=a[k]["price"], action=e[k]["action"], illustration=e[k]["visual"])
+            for k in FINALS
+        },
+    }
+    edited = writer.write(
+        "date_outcomes",
+        context,
+        f"""Edit three alternate endings to a first date. {lead} has already told you the news.
+One natural invitation before any reply. Mention the activity you enjoyed together.
+Then write each scene to follow its own action literally. The action is already printed on screen. Start AFTER it. Never repeat the action or quote it.
+Keep the visible details for the illustration. Use second person present. Give each scene a
+small human response, not a moral or a prediction. No new facts, deadlines or gifts.
+For a planned date confirm the arrangement. After the kiss leave plans open.
+For friendship include a concrete plan to keep in touch as friends. No breakup.""",
+        {
+            "invitation": f"Speak as {lead} directly to me. Ask if I want to see you again. Use I and you. End with a question mark. No narration, names or labels. 16 words.",
+            **{
+                k: {
+                    "scene": (
+                        f"Begin with {lead} replying to your suggestion. Show how the two of you plan to keep in touch as friends. 35 to 50 words."
+                        if k == "third"
+                        else "The immediate response, 35 to 50 words. End on a concrete action."
+                    ),
+                    "title": "Name one visible object in the illustration. No dates, times or metaphors. Up to four words.",
+                }
+                for k in FINALS
+            },
+        },
+        temperature=0.46,
+    )
+    question = spoken(edited["invitation"])
+    if not question.endswith("?") or lead.lower() in question.lower().split():
+        question = "I had a good time tonight. Would you like to see me again?"
+    e["dilemma"] = line(question)
+    for k in FINALS:
+        e[k].update(title=edited[k]["title"], epilogue=edited[k]["scene"])
+
+
 def label_choices(writer, disk):
     """Explain the actual three futures before asking for a commitment."""
     a, o, endings = disk["plan"], disk["props"], disk["endings"]
+    if a["focus"] == "first date":
+        # The invitation was written alongside its replies. A second pass
+        # asking for a deadline turns it into an ultimatum.
+        return
     context = {
         **core(a),
         "news": disk["three"]["show"],
@@ -214,11 +268,6 @@ def label_choices(writer, disk):
     # commitment up front rather than making players infer it from a mood.
     lead = a["lead"]
     promises = {
-        "first date": (
-            f"See {lead} again. Live with the wait.",
-            "One kiss tonight. No second date.",
-            f"Keep in touch with {lead} as friends. Let the romance go.",
-        ),
         "reunion": (
             f"A quiet night with {lead}. Miss the family call.",
             f"Bring everyone together on screen. No time alone with {lead}.",
@@ -238,7 +287,7 @@ def label_choices(writer, disk):
         f"""Read the end of this game. We're at {o["places"]["finale"]} just after the conversation. We've done everything except make our decision. We find a {o["decision"]}. Before committing, the reader must know what they are doing and what they are giving up in EACH of the three outcomes. {instructions} Literal and specific. No abstractions or moral judgements. Don't spoil how it will play out. What exactly do YOU commit to right now?""",
         {
             "arrival": f"Name the {o['decision']}. Where do you see it? One arresting detail, 12 words. No metaphors.",
-            "deadline": "The actual text we read. Why must we decide right now? Name what's at stake. No introductions, quotes or speaker labels. 18 words.",
+            "deadline": "The actual text we read. Give the established reason to act. Never invent urgency or list the options. No introductions, quotes or speaker labels. 18 words.",
             **(
                 {}
                 if promises
