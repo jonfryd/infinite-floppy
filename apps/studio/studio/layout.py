@@ -83,7 +83,7 @@ EQUIVALENTS = [
     ("cloth", "rag"),
     ("flashlight", "torch"),
     ("play button", "play"),
-    ("ornament", "bauble", "christmas ornament", "decoration"),
+    ("ornament", "bauble", "decoration"),
     ("pass key", "passkey", "key"),
     ("doorknob", "knob", "door handle", "handle"),
     ("footage", "video", "recording", "tape"),

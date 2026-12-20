@@ -32,8 +32,8 @@ from studio.layout import (
 from studio.models import HASHES, ROOT, sources
 from studio.music import soundtrack
 from studio.outline import DEVICES, ENCOUNTERS, STYLES
+from studio.examples import BRIEFS
 from studio.stories import (
-    BRIEFS,
     prepare,
     roll_trial,
     separate_symbols,
@@ -42,7 +42,7 @@ from studio.stories import (
     evidence,
     is_person,
 )
-from studio.naming import both_requested, cast, first_name, identity
+from studio.naming import cast, first_name, mentions
 from studio.staging import introduce
 
 SAMPLES = ROOT / "benchmarks" / "showcase"
@@ -124,43 +124,41 @@ def test_character_names_and_placeholder_text():
         cast(dict(lead="Orin", friend="Orin Vale"))
 
 
-def test_fantasy_cast_in_the_story_and_the_portraits():
-    assert identity("shelf in the orchard") is None
-    assert both_requested("Elfs and orcs. No magic.")
-    assert not both_requested("A valley of elves without orcs.")
-    assert not both_requested("An orc scout. The elves have vanished.")
-    brief = "An adventure with elves and orcs, old songs and a lost kingdom."
+@pytest.mark.parametrize("role", ["orc scout", "diver", "copper smith"])
+def test_premise_roles_in_the_cast_and_introductions(role):
+    assert not mentions("shelf in the orchard", "elf")
     story = dict(
-        brief=brief,
+        roles={"you": "bard", "lead": "mentor", "friend": role},
         you="A wandering bard",
         lead="Haelen",
         friend="Yara",
         leadRole="Haelen, elf mentor, knows the old orc songs.",
         friendRole="Yara, local guide.",
     )
-    with pytest.raises(ValueError, match="elf AND an orc"):
-        cast(story, brief)
-    story["friendRole"] = "Yara, orc scout and local guide."
-    cast(story, brief)
+    with pytest.raises(ValueError, match=role):
+        cast(story)
+    story["friendRole"] = f"Yara, {role} and local guide."
+    cast(story)
     original = "Yara sharpens a dagger."
     assert (
-        introduce(None, story, "lead", "Haelen is your elven mentor.")
-        == "Haelen is your elven mentor."
+        introduce(None, story, "lead", "Haelen is your mentor.")
+        == "Haelen is your mentor."
     )
-    assert introduce(None, story, "you", "You hum.") == "You hum."
+    assert introduce(None, story, "you", "You hum, a bard.") == "You hum, a bard."
 
     class Writer:
+        result = original
+
         def write(self, name, context, task, fields, **args):
             assert context["original"] == original
-            with pytest.raises(ValueError):
-                args["check"]({"line": original})
-            with pytest.raises(ValueError):
-                args["check"]({"line": "An orc sharpens a dagger."})
-            result = {"line": "Yara, the orc scout, sharpens a dagger."}
-            args["check"](result)
-            return result
+            assert context["role"] == role
+            return {"line": self.result}
 
-    assert "orc scout" in introduce(Writer(), story, "friend", original)
+    writer = Writer()
+    writer.result = f"A {role} sharpens a dagger."
+    assert introduce(writer, story, "friend", original) == original
+    writer.result = f"Yara, the {role}, sharpens a dagger."
+    assert introduce(writer, story, "friend", original) == writer.result
 
 
 def test_puzzles_vary_within_the_setting():
@@ -301,12 +299,12 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
         plan.update(
             device=device,
             entry=("show", "give", "repair", "build")[i % 4],
-            map=list(MAPS)[i // 5],
+            map=list(MAPS)[(i // 5) % len(MAPS)],
             meeting=list(ENCOUNTERS)[i % len(ENCOUNTERS)],
             trial=("symbols", "combination", "clock")[(i // 2) % 3],
         )
         if plan["entry"] == "build":
-            plan["brief"] = "Build an alarm."
+            plan["construction"] = "alarm" if i == 3 else "kite"
         p.update(
             letter="note",
             token="crumpled note",
@@ -359,11 +357,12 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
             assert.ok(route.includes(command), command);
           assert.deepEqual(play(game, route).state, play(game, routes.first).state);
         }
-        if (game.verbs.build_alarm) {
-          const index = routes.first.findIndex(line => line.startsWith("use ") || game.verbs.build_alarm.phrases.includes(line));
+        if (game.verbs.construct) {
+          assert.ok(game.verbs.construct.phrases.some(p => /^build (alarm|kite)$/.test(p)));
+          const index = routes.first.findIndex(line => line.startsWith("use ") || game.verbs.construct.phrases.includes(line));
           assert.ok(index >= 0);
           const before = play(game, routes.first.slice(0, index));
-          for (const command of [...game.verbs.build_alarm.phrases, "hang concert pass on broken latch", "tape concert pass to broken latch", "wrap concert pass around broken latch"]) {
+          for (const command of [...game.verbs.construct.phrases, "hang concert pass on broken latch", "tape concert pass to broken latch", "wrap concert pass around broken latch"]) {
             const alt = play(game, [command], before);
             assert.deepEqual(alt.state, play(game, routes.first.slice(0, index + 1)).state);
           }
@@ -480,8 +479,11 @@ def test_gate_never_consumes_the_later_gift_in_its_description():
 def test_portrait_uses_the_correct_character_sheet():
     draft = json.loads(DRAFT.read_text())
     draft["plan"].update(
-        leadRole="Arv, your oldest orc friend.",
-        friendRole="Mae, an elf scout in blue.",
+        roles={"lead": "orc guide", "friend": "elf scout"},
+        portraits={
+            "lead": "Orc with green skin",
+            "friend": "An elf with long pointed ears",
+        },
         palette="mountain winter snow",
     )
     friend = panel_for("square", "A young orc with a sword.", draft)
@@ -549,9 +551,19 @@ def test_named_keepsake_must_be_an_object_before_forcing_an_enum():
 
     story = {
         k: "background"
-        for k in ("you", "leadRole", "friendRole", "world", "turn", "promise", "custom")
+        for k in (
+            "you",
+            "leadRole",
+            "friendRole",
+            "world",
+            "turn",
+            "promise",
+            "custom",
+            "constraints",
+            "question",
+        )
     }
-    story.update(lead="Oran", friend="Nel", focus="oath", keepsake="refugees")
+    story.update(lead="Oran", friend="Nel", keepsake="refugees")
     brief = "An orc brings refugees to the fire. His ring bears a mark."
     assert isinstance(evidence(Reader(), brief, story), str)
     story["keepsake"] = "ring"

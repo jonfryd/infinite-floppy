@@ -91,48 +91,17 @@ def first_name(value):
     return name[0].upper() + name[1:]
 
 
-# The illustrator and the writer share the same reading of the cast. Use
-# word boundaries so e.g. "orchard" and "shelf" never count as characters.
-SPECIES = re.compile(r"\b(?:orc(?:ish|s)?|elves|elfs?|elven|elvish)\b", re.I)
+def mentions(text, word):
+    return bool(re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", text, re.I))
 
 
-def people(text):
-    return {
-        "orc" if m[0].lower().startswith("o") else "elf" for m in SPECIES.finditer(text)
-    }
-
-
-def identity(role):
-    # A description can also mention the other side. The illustrator uses
-    # the first identifier on the character sheet for a portrait.
-    first = SPECIES.search(role)
-    if first:
-        return "orc" if first[0].lower().startswith("o") else "elf"
-    return None
-
-
-def both_requested(brief):
-    requested = set()
-    for clause in re.split(r"[.,;!?\n]", brief):
-        # A pitch may deliberately leave a group absent or in the past.
-        if not re.search(
-            r"\b(?:no|not|never|without|avoid|except|neither|exclude|extinct|vanished|gone)\b",
-            clause,
-            re.I,
-        ):
-            requested.update(people(clause))
-    return len(requested) == 2
-
-
-def cast(story, brief=""):
+def cast(story):
     for k in ("lead", "friend"):
         story[k] = first_name(story[k])
     distinct(story["lead"], story["friend"])
-    if both_requested(brief):
-        # A mention in the setting, the title or the artist's notes doesn't
-        # put a character in the cast. Ask the same writer to recast the scene.
-        roles = {identity(story[k]) for k in ("you", "leadRole", "friendRole")}
-        if not {"elf", "orc"} <= roles:
-            raise ValueError(
-                "The cast must include an elf AND an orc. Explicitly put the word 'elf' in one role and 'orc' in a different role among you, leadRole and friendRole. Follow the roles in the pitch."
-            )
+    # These are concrete roles inferred from this premise before names were
+    # chosen. They must be present in the cast, not just in the landscape.
+    for person, role in (("you", "you"), ("lead", "leadRole"), ("friend", "friendRole")):
+        tag = story.get("roles", {}).get(person)
+        if tag and not mentions(story[role], tag):
+            raise ValueError(f"Use the exact role '{tag}' in {role}. Keep each role on its assigned person.")

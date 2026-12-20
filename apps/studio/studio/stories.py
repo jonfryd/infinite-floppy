@@ -11,33 +11,10 @@ from .outline import FINALS as FINALS
 from .outline import (
     DEVICES,
     PHYSICAL,
-    FOCUS,
     direction,
-    makes_alarm,
     mechanics,
     treatment,
 )
-
-BRIEFS = {
-    "romance": (
-        "A tender, funny first date between adults at a fading amusement pier on the final night "
-        "of summer. Compete to take the worst holiday photo together. Your date just got a dream job "
-        "abroad and hasn't worked out how to tell you. Let the joke lead to a possible first kiss. "
-        "Will there be a second date? Nobody should have to give up that job."
-    ),
-    "fantasy": (
-        "An original northern high fantasy epic. You are an elven keeper of a mountain pass. "
-        "Your oldest friend is an orc who has broken a sacred oath by bringing refugees here. "
-        "The first snow is falling and the last refuge was promised to the elves. Give both peoples "
-        "honour, grief and a claim to safety. Invent a strange law of magic that governs the shelter."
-    ),
-    "christmas": (
-        "Christmas Eve 2026. A mix-up at the airport leaves you, the youngest adult sibling, home alone. "
-        "The doorbell camera shows someone sneaking up the snowy driveway. Build a ridiculous homemade alarm. "
-        "The visitor turns out to be your estranged sibling carrying a familiar Christmas ornament. "
-        "A neighbour knows why they came back. A realistic family comedy-drama. Whom will you spend tonight with?"
-    ),
-}
 
 ROOMS = (
     "arrival",
@@ -57,7 +34,7 @@ SYMBOL = "A concrete object or animal. One short common noun you could draw."
 PEOPLE = frozenset(
     """
     people person refugee refugees child children kid kids infant infants family families
-    clan clans tribe tribes elder elders orc orcs elves elf stranger strangers companion
+    clan clans tribe tribes elder elders stranger strangers companion
     companions friend friends sister sisters brother brothers sibling siblings father
     mother baby babies cousin cousins guest guests passenger passengers survivor survivors
     men women girls boys man woman girl boy orphan orphans villagers crowd army warriors
@@ -112,18 +89,21 @@ def evidence(writer, brief, story):
                     "world",
                     "turn",
                     "promise",
+                    "constraints",
+                    "question",
                     "custom",
                 )
             },
         ),
-        f"""{FOCUS[story["focus"]]} What is the one thing that {lead} cannot bear to tell you? Keep this story about the central problem in the brief, without unrelated careers, childhood traumas or new people. If family members are reconnecting, make this a simple act of kindness after a long silence. Use the specific custom of this world. What small, tangible thing gives it away? Distil the exact central revelation requested by the brief. The token is a small inanimate object that fits in one hand. If the brief names such a keepsake, use it. If someone carries another person, invent a small possession of theirs instead. If free to invent it, pick something mundane and VERY specific to {lead}'s life or occupation, such as a skater's medal, a chipped tooth or a pilot's badge. Avoid keys, maps, compasses and letters. The token must give a clue to the news. Realistic mystery, no extra subplots. For example a sprinter hasn't told you she's quitting. She offers you her running shoes and someone sees the hospital tag still tied to the laces. Invent your own.""",
+        f"""Give the proposed truth a chain of evidence. Preserve the cause of the original incident, what remains possible and all fixed events in the pitch. Answer the main question logically. The truth might concern the setting, another person, or {lead}. Don't manufacture guilt or deception. Explain both the mechanism and the motive. No new subplot.
+At the meeting, {lead} freely hands you an ordinary object. It bears a short mark. Seeing that mark, {story["friend"]} can tell you one decisive fact from direct experience. The mark should let a sharp reader suspect the truth, not state it. {lead} then helps you check the story.""",
         {
-            "turn": f"The central news. In one sentence, what has {lead} done, and why? Begin with the name {lead}.",
             "token": (keepsake,)
             if named
             else f"The object that {lead} hands you. One or two words. Omit the article.",
-            "sign": "The object bears a telltale inscription, up to 5 words. Copy the exact inscription ONLY. A flight date, an affectionate dedication, an official seal. No description or interpretation.",
-            "occasion": "One short sentence in the second person. Your role and the specific incident that put you here alone before anyone arrives. Include any cause named in the brief, the occasion and year.",
+            "sign": "Short inscription visible on this object. Actual text ONLY, up to 5 words. Avoid new names.",
+            "observation": "What does the witness know first-hand that explains this mark? One concrete observation. 22 words.",
+            "turn": "The underlying truth worth discovering. Who did what, how and why? Resolve every part of the central puzzle without deciding the outcome. Plain language, 40 words.",
         },
         check=validate,
         temperature=0.82,
@@ -148,28 +128,19 @@ def design(writer: Author, brief: str):
     # Anchor the mechanics in tangible facts. Keep the evidence, its owner
     # and the dramatic news together for every subsequent writer.
     story.update(evidence(writer, brief, story))
-    for k, n in (("title", 24), ("label", 12), ("genre", 24)):
+    for k, n in (("label", 12), ("genre", 24)):
         if len(chosen[k]) > n:
             chosen[k] = chosen[k][: n + 1].rsplit(" ", 1)[0][:n]
     v1, one, v2, two, effect = DEVICES[chosen["device"]]
     plan = dict(brief=brief, **story, **chosen)
     plan.pop("keepsake")
-    plan["direction"] = FOCUS[story["focus"]]
-    if plan["focus"] == "oath" and plan["meeting"] == "investigate":
-        plan["meeting"] = random.Random(writer.seed + 7).choice(
-            ("challenge", "witness")
-        )
     plan["map"] = random.Random(writer.seed).choice(("courtyard", "terraces", "quays"))
     plan["sequence"] = f"{v1.title()} the {one} then {v2} the {two}. {effect}"
-    year = re.search(r"\b(?:19|20)[0-9]{2}\b", brief)
-    if re.search(r"\bfirst snow\b", brief, re.I):
-        plan["label"] = "FIRST SNOW"
-    if year:
-        plan["label"] = (
-            year.group()
-            if not re.search("christmas", brief, re.I)
-            else "DEC " + year.group()
-        )
+    # Don't invent a calendar date. A single explicit year is useful even
+    # when the era is too far in the past for a contemporary calendar.
+    years = set(re.findall(r"\b[1-9]\d{3}\b", brief))
+    if len(years) == 1 and next(iter(years)) in story["occasion"]:
+        plan["label"] = years.pop()
     plan.update(mechanics(writer, plan))
     return plan
 
@@ -244,7 +215,7 @@ def prepare(p, plan):
     else:
         keeper = p["keeper"].lower()
         if any(keeper[-3:] == plan[k].lower()[-3:] for k in ("lead", "friend")):
-            p["keeper"] = "Steward" if plan["focus"] == "oath" else "Attendant"
+            p["keeper"] = "Attendant"
     while p["secret"] in [v.lower() for v in p["topics"].values()]:
         p["secret"] = "old " + p["secret"]
     if p["letter"] == p["decision"]:
@@ -255,8 +226,8 @@ def prepare(p, plan):
         separate_symbols(p)
         distinct(p["test"], *p["marks"].values())
     v1, one, v2, two, _ = DEVICES[plan["device"]]
-    if p["proof"] in (one, two):
-        p["proof"] = "diagram"
+    if p["proof"] in (one, two, p["souvenir"]):
+        p["proof"] = "instructions"
     p.update(firstVerb=v1, instrument=one, secondVerb=v2, signal=two)
     fixed = [plan["lead"], plan["friend"], one, two, *p.get("marks", {}).values()]
     fixed.extend(
@@ -308,18 +279,9 @@ def props(writer, plan):
     human = plan["entry"] not in PHYSICAL
     item = "Thing you pick up for the initial task. Different noun from token. " + NOUN
     if plan["entry"] == "show":
-        item = "An appropriate admission ticket or practical pass. " + NOUN
-    if makes_alarm(plan):
-        # The part has to make a sound by itself when the door moves.
-        noises = (
-            "bells",
-            "spoons",
-            "measuring cups",
-            "wind chimes",
-            "tin cans",
-            "keys",
+        item = (
+            "An appropriate admission ticket or practical pass from the task. " + NOUN
         )
-        item = tuple(x for x in noises if x.split()[-1] != plan["token"].split()[-1])
     return writer.write(
         "props",
         plan,
@@ -334,9 +296,7 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
                 "meeting": "Where you and LEAD have a personal encounter.",
                 "memory": "A space with an illustrated memento, near the encounter.",
                 "stage": f"Location of the {plan['device']}.",
-                "trial": "A separate attraction where visitors play a game together. Public access, no staff areas."
-                if plan["focus"] == "first date"
-                else "A separate place the protagonist would normally use, with the last small obstacle.",
+                "trial": "A separate place the protagonist would normally use, with the last small obstacle.",
                 "finale": "Where you face your decision.",
             },
             "letter": (
@@ -356,8 +316,6 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
             "item": item,
             "keeper": "Attendant. New first name only."
             if human
-            else ("doorknob", "door handle", "door latch")
-            if makes_alarm(plan)
             else (
                 "Fixed object to build onto. "
                 if plan["entry"] == "build"
@@ -375,6 +333,10 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
                 "album",
                 "banner",
                 "tile",
+                "diagram",
+                "chart",
+                "sketch",
+                "plan",
                 "print",
                 "guidebook",
             ),
@@ -393,9 +355,7 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
                 "drawing",
             ),
             **stage_props(plan["trial"]),
-            "decision": ("message", "note", "postcard", "card")
-            if plan["focus"] == "first date"
-            else (
+            "decision": (
                 "invitation",
                 "letter",
                 "pledge",
@@ -409,6 +369,10 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
                 "schedule",
                 "telegram",
                 "postcard",
+                "report",
+                "log",
+                "record",
+                "display",
             ),
         },
         check=validate,
@@ -472,12 +436,6 @@ def inventory_review(writer, plan, objects):
         "repair": ("wedge", "file", "pick"),
         "build": ("bells", "wire", "chain"),
     }
-    keepsakes = {
-        "rescue": ("name tag", "badge", "whistle"),
-        "investigation": ("receipt", "ticket", "photograph"),
-        "first date": ("print", "photo strip", "ticket"),
-        "reunion": ("locket", "ornament", "bracelet"),
-    }
     # The next continuity pass and all dialogue see only the final names.
     for key in keys:
         if kinds[key] == "object" and not is_person(objects[key], plan):
@@ -485,9 +443,7 @@ def inventory_review(writer, plan, objects):
         candidates = (
             choices[plan["entry"]]
             if key == "item"
-            else keepsakes.get(
-                plan.get("focus"), ("brooch", "locket", "medal", "bracelet")
-            )
+            else ("brooch", "locket", "medal", "bracelet")
         )
         used = {value.lower() for value in objects.values() if isinstance(value, str)}
         used.update(name.lower() for name in objects.get("marks", {}).values())

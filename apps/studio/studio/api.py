@@ -20,7 +20,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from .jobs import Busy, Studio
 from .models import CACHE, HASHES, MODELS, ROOT, SERVER
-from .stories import BRIEFS
+from .examples import BRIEFS
 
 WEB = Path(__file__).with_name("web")
 FONTS = ROOT / "node_modules" / "@fontsource"

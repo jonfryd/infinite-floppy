@@ -21,7 +21,8 @@ from .layout import (
     verb,
     vocabulary,
 )
-from .outline import FINALS, PHYSICAL, makes_alarm, surprise_visitor
+from .outline import FINALS, PHYSICAL, anonymous
+from .naming import plain
 
 
 class Book:
@@ -164,7 +165,7 @@ class Book:
         a, o, p = self.plan, self.props, self.places
         one = self.draft["one"]
         friend, lead = a["friend"], a["lead"]
-        surprise = surprise_visitor(a)
+        surprise = anonymous(a)
         self.object(
             "letter", "arrival", one["letter"], inspect="read", aliases=("message",)
         )
@@ -230,7 +231,7 @@ class Book:
             ["keeper"],
             one["request"],
             hint=(
-                "What stands between you and the visitor?"
+                "What blocks your way to the meeting?"
                 if surprise
                 else f"What's stopping you from meeting {lead}?",
                 f"Inspect the {keeper}." if physical else f"Talk to {keeper}.",
@@ -286,17 +287,19 @@ class Book:
             ),
         )
 
-        if makes_alarm(a):
-            self.verbs["build_alarm"] = verb(
-                [
-                    "build alarm",
-                    "make alarm",
-                    "rig alarm",
-                    "build the alarm",
-                    "make the alarm",
-                ]
-            )
-            self.alternative("built", "build_alarm", [])
+        # Give a player following the brief a literal BUILD <thing>
+        # shortcut. It shares all prerequisites and effects with USE.
+        if a["entry"] == "build":
+            product = plain(a["construction"]).lower()
+            if product:
+                self.verbs["construct"] = verb(
+                    [
+                        f"{v} {article}{product}"
+                        for v in ("build", "make", "rig")
+                        for article in ("", "the ")
+                    ]
+                )
+                self.alternative("built", "construct", [])
 
     def relationship(self):
         a, o = self.plan, self.props
@@ -311,8 +314,8 @@ class Book:
         )
         action, args = self.encounter(a["meeting"])
         invitation = two["invitation"] + "  ·  " + self.command(action, args).upper()
-        # Naming the writer of the message would spoil a surprise visitor.
-        surprise = surprise_visitor(a)
+        # Keep even the optional command free of spoilers.
+        surprise = anonymous(a)
         if surprise:
             invitation += self.confidence()
         if a["meeting"] != "investigate":
@@ -713,7 +716,7 @@ class Book:
                 )
         reserve_names(self.entities)
         reserve_names(self.topics)
-        reference = "the visitor" if surprise_visitor(self.plan) else self.plan["lead"]
+        reference = "the person you met" if anonymous(self.plan) else self.plan["lead"]
         connect(
             self.rooms,
             self.plan["map"],
