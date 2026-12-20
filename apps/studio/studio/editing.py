@@ -141,7 +141,7 @@ def prologue(writer, a, o):
     scene = writer.write(
         "prologue",
         {k: a[k] for k in ("world", "occasion", "you", "opening")},
-        f"""Write the FIRST three lines a player will read. One tiny scene. You are alone at {o["places"]["arrival"]}. Nothing has happened yet. We have no context beyond the title. Say who 'you' are, what you were expecting and what's happening instead. Name the occasion. Anchor the situation in a concrete, slightly odd detail. Use second person present and spare, natural English. End just as the problem arrives.
+        f"""Write the FIRST three lines a player will read. One tiny scene. You are alone at {o["places"]["arrival"]}. Nothing has happened yet. We have no context beyond the title. Say who 'you' are, what you were expecting and what's happening instead. Name the occasion. Make your immediate goal clear using a concrete detail. Use second person present and spare, natural English. End just as the problem arrives.
 Examples of rhythm:
 'Your own face looks back at you from the wanted poster. You got a better shave than that for your wedding.'
 'You arrive twenty minutes early for a blind date. Both tables have a single red carnation.'
@@ -267,9 +267,10 @@ This witness knows both of you well. Give them one intimate detail that lets the
             "theTruth": a["turn"],
             "whatYouJustHeard": three["show"],
             "nextStep": a["sequence"],
+            "reason": a["reason"],
         },
         f"""We have returned to {lead} at {o["places"]["meeting"]}. {friend} has stayed behind. The topic is {topic}. Let us ask {lead} about the news and hear their side. The news is true. What held them back from saying so? Make them brave, complicated and human. Don't retell the news. Let a detail from the earlier encounter take on new meaning. Keep all future decisions open.
-Then {lead} asks you to do something very specific. You're to go to {o["places"]["stage"]} alone to use the {a["device"]}. Give an urgent and personal reason, something you couldn't do just by talking. Never suggest checking their identity, you've already met in person. Give dialogue only, without names of speakers, quotation marks or explanations.""",
+Then {lead} asks you to do something very specific. You're to go to {o["places"]["stage"]} alone to use the {a["device"]}. Say what I can find out there and why it matters to us. Keep the outcome a surprise. Never suggest checking their identity, you've already met in person. Give dialogue only, without names of speakers, quotation marks or explanations.""",
         {
             "question": f"Your question to {lead} about {topic}. Eight words.",
             "answer": f"{lead} speaking to you in the first person. A personal admission in two short sentences, no instructions.",

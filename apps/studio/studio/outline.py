@@ -186,7 +186,7 @@ def treatment(writer, brief):
     return writer.write(
         "treatment",
         setting,
-        """Write the spine of a small personal adventure. Follow the pitch literally. The revelation IS the central news specified in it. Build the whole story round the object in the pitch if it names one. Play it straight. No secret missions, inheritance, relocation or crime subplot unless requested. Follow the pitch closely. What we see and hear. Extremely specific details. Sharp, surprising dialogue. Straight to the point. Keep the style intimate and conversational. Show emotions through actions. If it's a comedy put a real joke in it.
+        """Write the spine of a small personal adventure. Follow the pitch literally. The revelation IS the central news specified in it. Build the whole story round the object in the pitch if it names one. Play it straight. No secret missions, inheritance, relocation or crime subplot unless requested. Give YOU one concrete goal a newcomer can explain in a sentence. Let the news complicate that goal and the final choice settle it. Match the stakes to the pitch. An awkward date can stay an awkward date. Keep the style intimate and conversational. Show emotions through actions. If it's a comedy put a real joke in it.
 For example 'You arrive twenty minutes early. So has he. Neither of you mentions it.'
 Or 'There are two mugs by the sink. You live alone.'
 Or 'You recognise the shield pattern. You taught him to paint it.'
@@ -202,11 +202,11 @@ It's all about precise details, like finding your own handwriting on a ransom no
             "friend": f"A third party who saw something. First name starting with {ally} unless specified.",
             "friendRole": "Begin with their exact name. How they know you, their age and distinctive clothes. 18 words.",
             "world": "Specific place name, geography, date, time and weather. Keep all events here.",
-            "opening": "You have just arrived ALONE. Why are you here? What has suddenly gone very wrong? Start before you meet anyone. No spoilers. 32 words.",
-            "spark": "A short, puzzling message about an odd everyday object. Quote it. No spoilers.",
+            "opening": "You have just arrived ALONE. Why are you here? What do you want to do now, and what gets in the way? Start before you meet anyone. No spoilers. 32 words.",
+            "spark": "A short personal message about something you expect to see or use here. Quote it. No spoilers.",
             "scene": "A moment with the person named earlier. Use their exact name. A gesture and two lines of dialogue that work only in this particular encounter, 55 words.",
             "turn": "What exactly do we learn about LEAD, and how? Stick to the pitch. One sentence.",
-            "decision": "What decision must you make by tonight? A deadline that makes sense. No artificial stakes. Three possible ways to act.",
+            "decision": "What question naturally arises from what you learn? Give three ways to respond. Only use a deadline already in the premise.",
         },
         check=lambda story: cast(story, brief),
         temperature=0.92,
@@ -230,7 +230,7 @@ After learning the truth from {story["friend"]}, use a two-action mechanism to r
             "meeting": tuple(ENCOUNTERS),
             "device": tuple(DEVICES),
             "technology": ("modern", "clockwork", "ancient"),
-            "dilemma": "One practical reason the three possible choices are mutually exclusive. Be specific.",
+            "dilemma": "What makes these three responses different in this moment? Avoid forced trade-offs.",
             "cover": VISUAL
             + " A dramatic close-up of the central relationship against this setting.",
         },

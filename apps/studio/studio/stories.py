@@ -323,7 +323,7 @@ def props(writer, plan):
     return writer.write(
         "props",
         plan,
-        f"""Set the exact story just described. This is a simple inventory of short, concrete, distinct nouns. No articles, no descriptions, no punctuation. Invent nine atmospheric location names of two words apiece. Do not echo the JSON field names. Use a different last noun for every prop and name every place differently. The rest of the names are already fixed. All characters stay put, only you move between rooms.
+        f"""Set the exact story just described. This is a simple inventory of short, concrete, distinct nouns. No articles, no descriptions, no punctuation. Name nine places in two words each. Use familiar terms for places you would naturally find together here. Make their purpose easy to recognise. Do not echo the JSON field names. Use a different last noun for every prop and name every place differently. The rest of the names are already fixed. All characters stay put, only you move between rooms.
 The opening message is readable. Your first item enables access at GATE. At MEMORY a flat object clearly shows three pictures. The one correct image is directly related to {plan["lead"]}'s experience. Make all three choices pictures of real physical things, easy to name and distinguish. At MEETING you learn about an entirely separate token. You take it to SQUARE to show {plan["friend"]}. At STAGE use the {plan["device"]}. Finally deal with the {plan["trial"]} at TRIAL and read the document at FINALE. Do not mix up the four obstacles.""",
         {
             "places": {
@@ -334,7 +334,9 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
                 "meeting": "Where you and LEAD have a personal encounter.",
                 "memory": "A space with an illustrated memento, near the encounter.",
                 "stage": f"Location of the {plan['device']}.",
-                "trial": "A separate place with the last small obstacle.",
+                "trial": "A separate attraction where visitors play a game together. Public access, no staff areas."
+                if plan["focus"] == "first date"
+                else "A separate place the protagonist would normally use, with the last small obstacle.",
                 "finale": "Where you face your decision.",
             },
             "letter": (
@@ -350,7 +352,7 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
                 "map",
                 "notice",
             ),
-            "secret": "One mundane object in the message to discuss with LEAD. A common noun. Keep the central news secret.",
+            "secret": "A familiar object from the promised activity to discuss with LEAD. A common noun a newcomer would understand. Keep the central news secret.",
             "item": item,
             "keeper": "Attendant. New first name only."
             if human
@@ -391,7 +393,9 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
                 "drawing",
             ),
             **stage_props(plan["trial"]),
-            "decision": (
+            "decision": ("message", "note", "postcard", "card")
+            if plan["focus"] == "first date"
+            else (
                 "invitation",
                 "letter",
                 "pledge",

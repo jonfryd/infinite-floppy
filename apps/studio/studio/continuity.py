@@ -61,8 +61,8 @@ def edit(writer, plan, props):
         "task": f"Find the {p['item']} at {p['places']['supply']}, then {visit}. Show the physical cause and effect. Why does that let you approach {hero}? If you build an alarm, tell us how your homemade contraption actually makes a racket.",
         "activity": f"Alone together at {p['places']['meeting']}. {ENCOUNTERS[plan['meeting']]} What do you actually do? Keep this the emotional centre of the brief.",
         "memory": f"The {p['souvenir']} elsewhere depicts {', '.join(p['topics'].values())}. Why does {p['topics']['true']} recall a particular moment for {hero}?",
-        "reason": f"Why do you need the {plan['device']} at {p['places']['stage']}? {plan['sequence']} The {p['proof']} helps you understand it.",
-        "testReason": f"At {p['places']['trial']}, the {p['test']} has a {plan['trial']} problem. Solve it without a separate tool. What path does that open to the {p['decision']}?",
+        "reason": f"What question about {hero} is still open after the news? Why use the {plan['device']} at {p['places']['stage']} to answer it? {plan['sequence']} The {p['proof']} helps you understand it.",
+        "testReason": f"At {p['places']['trial']}, the {p['test']} has a {plan['trial']} problem. Why is it here in everyday use? How does the previous discovery lead here and solving this without tools get you to the {p['decision']}?",
         "dilemma": f"At {p['places']['finale']}, reading the {p['decision']} gives you a choice. Why now? Stick to the original decision and present ALL three viable courses.",
     }
     if plan["focus"] in SCENE_CHOICES:
@@ -104,11 +104,6 @@ def edit(writer, plan, props):
 # Three directions for a relationship. Each is a constraint for the author,
 # never a command, character, place, line of dialogue or ending in a disk.
 STAKES = {
-    "first date": (
-        "Ask for a second date. Accept a wait or a long journey to see them again. Just ONE date. No life decisions.",
-        "Kiss goodnight with mutual delight. Make this your last date. No second meeting.",
-        "Choose friendship. Keep in touch as friends. No kiss and no romance.",
-    ),
     "reunion": (
         "Sit down for a private talk with the visitor. Let the family call go unanswered.",
         "Make a video call to the family together. Give up the chance of a private talk.",
@@ -122,14 +117,9 @@ STAKES = {
 }
 
 
-# Keep commands literal for two recurring choices. A metaphor like
+# Keep commands literal for recurring choices. A metaphor like
 # "Switch lenses" is hard to discover and might mean a change of scene.
 ACTIONS = {
-    "first date": (
-        ("Plan another date", "Meet again", "Ask for another date"),
-        ("Kiss goodnight", "Share a kiss", "Kiss goodbye"),
-        ("Stay friends", "Choose friendship", "Be friends"),
-    ),
     "reunion": (
         ("Talk privately", "Stay together", "Sit together"),
         ("Call the family", "Make a video call", "Phone home"),
@@ -143,7 +133,21 @@ ACTIONS = {
 SCENE_CHOICES = {"investigation", "other"}
 
 
+# These are different answers to the same invitation. Use the same promise
+# for writing the scene, displaying the option and confirming the command.
+DATE_CHOICES = (
+    ("Plan another date", "Agree on when to see each other again."),
+    ("Kiss goodnight", "Share a kiss. Leave future plans open."),
+    ("Choose friendship", "Say you would like to stay in touch as friends."),
+)
+
+
 def choices(writer, plan, props, *, scenes=None):
+    if plan["focus"] == "first date":
+        for key, (command, promise) in zip(FINALS, DATE_CHOICES, strict=True):
+            plan[key] = dict(command=command, price=promise)
+        return
+
     context = {
         k: plan[k]
         for k in (
