@@ -2,18 +2,70 @@
 
 *One disk. Infinite adventures.*
 
-Infinite Floppy is a keyboard-driven adventure engine for the browser. The first planned adventure, **Echoes of Neptune**, opens on an observation deck where the station clock has stopped at 03:17.
+The station clock says 03:17. Every twelve seconds the terminal prints another message. Something is wrong with the voices coming through the radio.
 
-## Project status
+**Echoes of Neptune** is a complete keyboard adventure with nine rooms, four puzzles and three endings. It runs locally, including its English parser, indexed pixel art, four original musical arrangements and save system. No account, key or remote service is needed to play.
 
-The [technical specification](docs/Infinite-Floppy-Spec-v0.1.md) describes the engine, game format and browser player. This initial commit includes an executable model of the puzzles. The playable game is still ahead.
+[![The title screen with a blue floppy in a loop of starlight](docs/review/title.png)](docs/Playtesting.md)
 
-## Check the puzzle design
+## Play
 
-Run the following command from the repository root with Node.js. No package installation is required.
+If you have the single-file build, open **Infinite-Floppy.html** in a desktop browser. Press **Enter** for the Disk Box, then **Enter** to insert the disk. **Esc** on the title jumps to the opening scene. Read the [spoiler-free player sheet](docs/Playtesting.md) for the controls.
+
+To make that file from a clean checkout, use Node.js 22.18 or newer and npm in the repository root. Development and acceptance testing used Node 24.21.0.
 
 ```sh
-node tools/Neptune-Model.mjs
+npm ci
+npm run build
 ```
 
-The check verifies that all three endings remain reachable from every unfinished state in the model. Its output includes spoilers for each ending.
+Open `playtest/Infinite-Floppy.html` directly, or serve the production build locally.
+
+```sh
+npm run preview -- --host 127.0.0.1
+```
+
+Open the local address printed by Vite. In the production player, **Esc** during play opens the menu. **Ready offline** appears after the service worker installs the shell, art, fonts and scores. The first visit needs access to the server. Keep the same address to use the same saves and cache. Close all game tabs to pick up a waiting release.
+
+[![The Disk Box](docs/review/disk-box.png)](docs/review/disk-box.png)
+[![Opening scene on the observation deck](docs/review/deck.png)](docs/review/deck.png)
+
+## Development
+
+| Command | Result |
+| --- | --- |
+| `npm run dev` | Vite development server without an offline worker |
+| `npm run dev -- --mode trial` | Same browser code with the football fixture |
+| `npm run play` or `npm run play -- trial` | Interactive Node runner. Type one command per line, answer confirmations with `y`, and use Ctrl+D to quit. |
+| `npm run build:playtest` | Two separate offline HTML files in `playtest/` |
+| `npm run types` | Regenerate TypeScript types from JSON Schema |
+| `npm run check` | Strict TypeScript checks |
+| `npm test` | Package, parser, core, save, art, music and graph tests |
+| `npm run verify` | Compare reachable states, labeled transitions, saved routes and reference transcripts. Output contains spoilers. |
+| `npm run test:browser` | Build and run Playwright against the production files |
+| `npm run acceptance` | Check generated types, run Node tests, verify both packages, build and run Playwright |
+
+For the browser suite, install the Playwright engines once after `npm ci`. On Linux, add `--with-deps` if system libraries are missing. The native zoom test uses full Chromium.
+
+```sh
+npx playwright install chromium firefox webkit
+npm run acceptance
+```
+
+Playwright starts a local test server on port 4180. Screenshots, timing samples, failure traces and a JSON report go to `test-results/`. Generated builds and test output stay out of Git. The production build includes dependency notices in `dist/licenses.md`. Both single-file builds embed the notices.
+
+## How the disk works
+
+- [format](packages/format/src) reads data, validates the schema and references, and freezes the result.
+- [core](packages/core/src) computes the visible world, legal state changes, events, undo and replay. It has no browser or server dependency.
+- [parser](packages/parser/src) resolves English commands against what the player can see or has learned.
+- [verify](packages/verify/src) runs that same parser and reducer under Node and compares Neptune to the independent design model.
+- [player](apps/player/src) owns the keyboard, HTML transcript, Canvas, Web Audio, IndexedDB and offline installation.
+
+The two-room football fixture **The Trial** tests a change of genre using data alone. It has a separate `playtest/The-Trial.html` and starts in its first room. Only the Neptune adventure ships in the main Disk Box. Runtime generation and a public archive format are outside this PoC.
+
+## Review
+
+The automated M0–M2 checks pass. **First-time playtesting and a manual Safari check on macOS remain open.** The 20–30 minutes printed on the disk is the design target.
+
+The [QA report](docs/QA.md), [technical specification](docs/Infinite-Floppy-Spec-v0.1.md), [package notes](docs/Packages.md), and [art and source prompts](docs/Art.md) include spoilers. Keep them separate from a first playthrough.

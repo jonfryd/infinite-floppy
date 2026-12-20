@@ -1,0 +1,8 @@
+**/game.generated.ts
+**/game.schema.json
+games/
+package-lock.json
+dist
+playtest
+playwright-report
+test-results

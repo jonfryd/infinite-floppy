@@ -1,0 +1,13 @@
+{
+  "name": "@floppy/player",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@floppy/core": "*",
+    "@floppy/format": "*",
+    "@floppy/parser": "*",
+    "@fontsource/jersey-15": "^5.3.1",
+    "@fontsource/press-start-2p": "^5.3.1"
+  }
+}

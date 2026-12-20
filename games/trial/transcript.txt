@@ -1,0 +1,20 @@
+The Trial  /  QA transcript (spoilers)
+
+[Locker Room]
+Rain drums on the roof. Coach Reyes waits by the door. Your boots are still clean. Talk to the coach or head north to the pitch.
+North → Pitch
+
+› talk to coach
+“Look up,” says Reyes. “When Kim has a hand up, pass to Kim.” You feel a little steadier.
+
+› go north
+[Pitch]
+One last chance in front of the scouts. The keeper leans left. Kim is free on the far post. You can practice before taking the shot.
+South → Locker Room
+
+› pass to kim
+Set up Kim?
+[Confirmed]
+You thread the ball between two defenders.
+Kim taps it home. The scout circles two names.
+◆ Assist  /  The Trial

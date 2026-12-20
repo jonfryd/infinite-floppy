@@ -1,0 +1,157 @@
+Echoes of Neptune  /  QA transcript (spoilers)
+
+[Observation Deck]
+Neptune turns below the glass. You wake from maintenance sleep.
+The clock is stuck at 03:17. The terminal prints every twelve seconds.
+Someone has carved DON'T TRUST ELENA into the casing.
+Read the terminal or examine the scratches.
+North → Central Hub  ·  East → Dock (locked)
+
+› read terminal
+Three messages from Captain Vale. Same time stamp. Same cough.
+“For the log …” Twelve seconds. “For the log …” Twelve more.
+“If Elena calls, don't answer.” Under the last line the printer has stamped LIVE.
+
+› go north
+[Central Hub]
+Your call light blinks. MAINTENANCE ENGINEER TO HUB. A smell of burnt sugar leads to the fuse cabinet. A map glows on reserve power. Two hatches are dark.
+West → Workshop  ·  North → Radio Room (locked)  ·  East → Infirmary (locked)  ·  South → Observation Deck
+
+› go west
+[Workshop]
+Someone has laid a single copper jumper on the workbench, ready to take. On the tool rack, each spanner has a painted shadow. A thick cable leads north.
+North → Power Room  ·  East → Central Hub
+
+› take jumper
+You pocket the copper jumper. A tag on one clip reads “Check the wiring diagram in Power. Twice.”
+
+› go north
+[Power Room]
+The flywheel coasts in the dark. A wiring diagram hangs above a pair of black bypass terminals. A red breaker stands proud of its socket.
+South → Workshop
+
+› examine diagram
+You trace the circuit. The fuse is gone. Mara drew a bridge between the two black terminals: “Use jumper on bypass. Then pull breaker. Count your fingers first.”
+
+› use jumper on bypass
+One clip, then the other. The jumper seats with a click. The breaker lamp turns amber.
+
+› pull breaker
+The handle fights, then gives. The flywheel sings. Lights come up on the deck and in the hub.
+Two seals release: Infirmary and Radio. A woman's voice cuts in. “Can you hear me?”
+
+› go south
+[Workshop]
+A clean patch in the dust marks the jumper's place. The tool rack rattles as you pass. Heavy cables run north to the power room.
+North → Power Room  ·  East → Central Hub
+
+› go east
+[Central Hub]
+Ceiling lights race down the spine of the hub. North and east are open. A woman's voice filters out of the infirmary. The radio room answers in her voice, twelve seconds late.
+West → Workshop  ·  North → Radio Room  ·  East → Infirmary  ·  South → Observation Deck
+
+› go east
+[Infirmary]
+Empty cots. A brass key behind glass. On the medical monitor, Elena leans close to the camera in isolation.
+“Can you hear me? Talk to me. Please.”
+North → Crew Quarters  ·  West → Central Hub
+
+› go north
+[Crew Quarters]
+Four bunks, all made. Someone has clipped a crew photograph to a blue logbook. The strap is worn soft where a thumb would rest.
+South → Infirmary
+
+› read log
+Night shift. You and Elena made up a lullaby for the broken sleep pods.
+“Little boat, little bone, what can steer a sleeper home?”
+The second line is blank. You never recorded it. Ask Elena about the lullaby.
+
+› go south
+[Infirmary]
+Empty cots. A brass key behind glass. On the medical monitor, Elena leans close to the camera in isolation.
+“Can you hear me? Talk to me. Please.”
+North → Crew Quarters  ·  West → Central Hub
+
+› talk to elena
+“Stay with me. I thought those pulses meant the three in the survey tug were safe. Then they missed the same beat.”
+Elena touches her wrist. “Find our song in the crew log north of here. Ask me for the missing line. If you know why no one answers, tell me.”
+
+› ask elena about lullaby
+You sing the wrong last word on purpose. “What can steer a sleeper … west?”
+“Home,” she corrects you, laughing. “Two small knocks against my chest.” She taps twice, then adds a third.
+She's live. The drawer clicks open. “Take the key. You'll need it in Radio.”
+
+› take key
+You take the brass radio key. “Stay with me,” Elena says. “Try it on the console. And listen to what Mara left on the recorder.”
+
+› go west
+[Central Hub]
+Ceiling lights race down the spine of the hub. North and east are open. A woman's voice filters out of the infirmary. The radio room answers in her voice, twelve seconds late.
+West → Workshop  ·  North → Radio Room  ·  East → Infirmary  ·  South → Observation Deck
+
+› go north
+[Radio Room]
+The recorder reels jerk backwards at the same spot. Headphones dangle from a hook. The loop console has a brass keyhole. Beyond it a ladder rises to a sealed hatch.
+South → Central Hub  ·  North → Antenna Platform (locked)
+
+› listen to recorder
+Headphones on. A scrape, then the click that should come first. Mara's voice: “.pool eht esreveR” Two clicks. Then, forwards: “Check that.”
+She's running backwards. The console can reverse the loop.
+
+› use key on console
+The key turns. The console requests two samples: local tape and a repeated message from the observation deck. A switch is labelled REVERSE LOOP.
+
+› reverse loop
+Two clicks. Mara, forwards: “Check that. I cut the warning. Thought Vale meant Elena. He was talking about a drill last winter. This fault plays twelve seconds of anything and stamps it LIVE.”
+“I'm going out with the tug. If we're late, trust her.” The array hatch opens north.
+
+› go north
+[Antenna Platform]
+Under your boots, a storm wider than Earth. The dish points into the dark. A beacon flashes beside a guide in Ivo's cramped hand.
+South → Radio Room
+
+› examine beacon
+Ivo's guide: “037° to the tug, give or take.” A line through it.
+“Check that, says Mara. The tug is measuring US. Add 180° for the reciprocal bearing. Set dish to that number. Then lock dish. No give or take.”
+
+› set dish to 217
+The dish swings through the dark to 217°. A tiny spike climbs the dial, then flickers. Lock the dish to hold the signal.
+
+› lock dish
+The brake bites. The dish locks on 217°. A green point holds steady.
+“For the log …” No cough this time. “All three alive. Can you bring us in?”
+The dock opens east of the observation deck.
+
+› go south
+[Radio Room]
+The recorder has gone still. The console holds Mara's correction and the fault log. The north hatch to the antenna platform stands open.
+South → Central Hub  ·  North → Antenna Platform
+
+› go south
+[Central Hub]
+Ceiling lights race down the spine of the hub. North and east are open. A woman's voice filters out of the infirmary. The radio room answers in her voice, twelve seconds late.
+West → Workshop  ·  North → Radio Room  ·  East → Infirmary  ·  South → Observation Deck
+
+› go south
+[Observation Deck]
+Neptune turns below the glass. One light moves against the stars. A docking signal! The east hatch has opened. The terminal is still printing.
+North → Central Hub  ·  East → Dock
+
+› go east
+[Dock]
+One shuttle. One empty cradle for the survey tug. The transmitter hums, hot enough to smell. A folded manifest covers the two launch controls. Read it first.
+West → Observation Deck
+
+› read manifest
+Survey tug: Vale, Ivo, Mara. One charge. Other stations share this fault.
+SIGNAL TUG here guides all three home but erases the fault log.
+LAUNCH SHUTTLE here saves you alone. Contact with the tug will die.
+BROADCAST EVIDENCE in Radio warns Earth. The crew must wait for rescue.
+
+› signal tug
+Guide Vale, Ivo and Mara home? The only copy of the fault log will be erased.
+[Confirmed]
+You route the last charge into a landing pulse. The fault log fades a line at a time.
+Three knocks on the hull. Through the port, Ivo holds up three gloved fingers. Mara is already reaching for her file. There is a warning to take down.
+Elena counts them in. “One. Two. Three. Stay with me. Let's take that photograph again.”
+◆ Home Signal  /  Infinite Floppy  /  Echoes of Neptune   •   End of disk 01
