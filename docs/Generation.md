@@ -118,7 +118,11 @@ Studio shows progress, time and the number of generated text tokens. As soon as 
 
 ![The disk box with three measured sample adventures](review/studio.png)
 
-**Play adventure** opens the disk on the local server. **Offline HTML** saves a single file containing the player, game, fonts, art, sound and notices. **Game data** downloads a ZIP containing only `game.json` and the referenced PNGs. **Receipt** includes the private prompt and timing information. Keep receipts and QA transcripts away from first-time players. Each game has its own ID. Saves are local to the browser and origin. Use the player's export and import for moving a save between browsers or machines.
+**Play adventure** opens the disk on the local server. **Offline HTML** saves a single file containing the player, game, fonts, art, sound and notices. **Game data** downloads a ZIP containing `game.json`, the referenced PNGs and `LICENSES.txt`. **Receipt** includes the private prompt and timing information. Keep receipts and QA transcripts away from first-time players. Each game has its own ID. Saves are local to the browser and origin. Use the player's export and import for moving a save between browsers or machines.
+
+### Sharing a game
+
+Send the standalone HTML file to a friend or host it on a static website. You can choose a license for your own contributions. Keep the included credits and notices for the player, fonts and shared art, and check any restrictions on the material you used. If you shared an older export, download it again from the updated Studio for a copy with the new notices. See the [licensing guide](../README.md#licensing).
 
 ### Local settings
 
@@ -192,7 +196,7 @@ curl -sS -H 'Content-Type: application/json' \
 | `POST /api/jobs/<id>/cancel` | Send an empty JSON object to request cancellation |
 | `GET /disks/<id>/play.html` | Play in the browser. Add `?download=true` to save a copy |
 | `GET /disks/<id>/cover.png` | Disk box art |
-| `GET /disks/<id>/package.zip` | Data-only M1 package |
+| `GET /disks/<id>/package.zip` | M1 package and notices, without the player |
 
 ## Tests and measurement
 
