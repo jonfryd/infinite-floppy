@@ -553,7 +553,7 @@ class Book:
         o, p = self.props, self.places
         three, puzzle = self.draft["three"], self.draft["trial"]
         evidence = (
-            f"In this light you can make out a mark on the {o['token']}. "
+            f"In this light you see a second mark on the back of the {o['token']}. "
             + puzzle["stamp"]
         )
         examine = f"Compare the {o['token']} that {self.plan['lead']} gave you."

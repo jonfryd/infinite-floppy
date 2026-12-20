@@ -30,8 +30,12 @@ def decision_scene(writer, disk):
                 for k in ("brief", "world", "you", "question", "constraints", "payoff")
             },
             "events": on_stage(disk),
+            "people_elsewhere": {
+                a["lead"]: o["places"]["meeting"],
+                a["friend"]: o["places"]["square"],
+            },
         },
-        f"""You have reached {o["places"]["finale"]}. The only thing left to do is read the {o["decision"]} and decide how to respond. Give it a credible source. What would it say, in language appropriate for the setting? Let it clarify what is still possible or settle the last uncertainty. The actual events so far outweigh any proposed payoff. Preserve the cause of the incident, the timeline, the people and what the player can do. No new subplot, shock reversal, invented deadline, threats or list of options. No presumption that you have acted yet.""",
+        f"""You have reached {o["places"]["finale"]}. The only thing left to do is read the {o["decision"]} and decide how to respond. Give it a credible source. What would it say, in language appropriate for the setting? Nobody has come with you. Let it clarify what is still possible or settle the last uncertainty. A document already here can only say what its writer knew at the time. The actual events so far outweigh any proposed payoff. Preserve the cause of the incident, the timeline, the people and what the player can do. No new subplot, shock reversal, invented deadline, threats or list of options. No presumption that you have acted yet.""",
         {
             "arrival": f"Introduce the {o['decision']} by name. How did it get here or who wrote it? One sentence under 16 words.",
             "document": f"Exact words of the {o['decision']}. One concrete fact the protagonist can act on now. Under 28 words.",
@@ -59,6 +63,7 @@ def endings(writer, disk):
             )
         },
         "history": on_stage(disk),
+        "must_resolve": plan["progress"],
         "last_scene": [three["arrival"], three["document"]],
         "commitments": {k: plan[k] for k in FINALS},
     }
@@ -70,7 +75,7 @@ def endings(writer, disk):
             k: {
                 "title": "Short title from a concrete image in this ending. Up to four words.",
                 "action": f"You choose to {plan[k]['command']}. Do that specific thing. Begin with You. One line.",
-                "epilogue": f"Deliver this outcome: {plan[k]['price']} Show the immediate response and follow it to a satisfying resolution. 40-60 words.",
+                "epilogue": f"Deliver this outcome: {plan[k]['price']} Show the immediate response and follow it to the planned outcome. Resolve must_resolve explicitly. 40-60 words.",
             }
             for k in FINALS
         },

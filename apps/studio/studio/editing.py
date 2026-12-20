@@ -179,10 +179,11 @@ def encounter(writer, a, o, one):
             "arrival": one["opening"],
             "message": one["letter"],
             "meetingPlace": o["places"]["meeting"],
-            "incident": a["activity"],
+            "incident": a["scene"],
             "speaker": a["leadRole"],
+            "public_goal": a["goal"],
         },
-        f"""You and {lead} are face to face, alone. Write this bit of the story as a real conversation in this particular time and culture. Deliver the requested activity right here, before the discovery. Let one physical detail do the work. This is only the first encounter. Do not explain anything yet. No spoilers or mention of what they will lend you later. The other person wrote the message to you. Don't change locations, take anything, assume a resolution or settle the final question. Use the tone of the brief. If lighthearted let us enjoy a joke. If urgent, keep us on task.
+        f"""You and {lead} are face to face, alone. Nobody else is present. No objects change hands. Write this bit of the story as a real conversation in this particular time and culture. Perform the requested activity right here. If it is an urgent situation face the problem without a diversion. Let one physical detail do the work. This is only the first encounter. Do not explain anything yet. No spoilers or mention of what they will lend you later. The other person wrote the message to you. Don't change locations, take anything, assume a resolution or settle the final question. Use the tone of the brief. If lighthearted let us enjoy a joke. If urgent, keep us on task.
 Each dialogue field is JUST the spoken words, no quotation marks or descriptions of speaking. No 'she said'. No other characters, instructions or change of location. In narration call the player YOU. In dialogue the player can say I.""",
         {
             "entrance": f"Narration. You meet {lead}. Name {lead}, their role {a['roles']['lead']}, relationship to you and a posture. No exchange of objects or change in the scene. 20 words.",
@@ -195,8 +196,13 @@ Each dialogue field is JUST the spoken words, no quotation marks or descriptions
             ),
             "answer": f"{lead} speaking. Answer the exact question, remark or challenge. 16 words.",
         },
-        temperature=0.78,
+        temperature=0.72,
     )
+    # The author of the opening note is fixed. Keep this direction of
+    # address even when the writer swaps first and second person.
+    if a["meeting"] == "investigate":
+        result["invitation"] = f"Did you read my {o['letter']} about the {o['secret']}?"
+        result["quip"] = f"What did you mean about the {o['secret']}?"
     return {
         "entrance": result["entrance"],
         "invitation": says(lead, result["invitation"]),
@@ -258,7 +264,7 @@ def revelation(writer, disk):
     news = writer.write(
         "recognition",
         context,
-        f"""Two separate conversations. First {lead} asks you to show their {o["token"]} to {friend}. Later you do. {lead} is absent. {friend} recognizes the actual mark. For the first time we learn the key observation. Establish what {friend} saw first hand and what that means. Let the reader put two and two together. Respect the cause of the original incident. Don't assign blame unless warranted. No subplots, new names or new events. Give only the words each person says. No quote marks or speaker labels.""",
+        f"""Two separate conversations. First {lead} asks you to show their {o["token"]} to {friend}. Later you do. {lead} is absent. {friend} recognizes the actual mark. For the first time we learn the key observation. Establish what {friend} saw first hand and what that means. Let the reader put two and two together. Respect the cause of the original incident. Don't assign blame unless warranted. No subplots, new names or new events. Each speaker is addressing the unnamed player. Say the other person’s name when referring to what they did. Never say YOU for another character. Give only the words each person says. No quote marks or speaker labels.""",
         {
             "carry": f"{lead}'s own words. Ask you to SHOW the {o['token']} to {friend} at {o['places']['square']}. A plausible reason. 16 words.",
             "news": f"{friend} to the unnamed reader, first person. Explain the sign on the {o['token']}. What do you know and HOW? Speak plainly. 35 words.",
@@ -267,14 +273,12 @@ def revelation(writer, disk):
         temperature=0.54,
     )
     carry = spoken(news["carry"])
-    if not all(mentions(carry, word) for word in (friend, o["token"])) or mentions(
-        carry, lead
-    ):
-        carry = (
-            f"Could you show the {o['token']} to {friend} at {o['places']['square']}?"
+    if (
+        not all(mentions(carry, word) for word in (friend, o["token"]))
+        or mentions(carry, lead)
+        or re.match(
+            r"^(?:he|she|they) (?:asks?|wants?|says?|tells?|insists?)\b", carry, re.I
         )
-    if re.match(
-        r"^(?:he|she|they) (?:asks?|wants?|says?|tells?|insists?)\b", carry, re.I
     ):
         carry = (
             f"Could you show the {o['token']} to {friend} at {o['places']['square']}?"
@@ -292,7 +296,7 @@ def revelation(writer, disk):
         f"""You return to {lead} at {o["places"]["meeting"]}. {friend} has stayed behind. Ask {lead} about the discovery and get an honest answer. Between what you just heard and this answer, make the WHOLE truth understandable now, even to someone new to this world. What happened, how and why? Pay off the earlier message. State the actual facts of any revelation. No new complication, people or motives. Keep future decisions open.
 Then {lead} asks you to check one fact or take the next step alone. Say what can be done there and why it matters. Stay faithful to the concrete effects of the device. Spoken words only, no quotes or labels.""",
         {
-            "question": f"Your question to {lead} about {three['topic']}. Eight words.",
+            "question": f"An open question about {three['topic']} based ONLY on whatYouJustHeard. You cannot know any of the truth yet. Eight words.",
             "answer": f"{lead} answers you in the first person. State the missing facts and explain why they matter. Up to 38 words.",
             "order": f"{lead} asks you to use the {a['device']} at {o['places']['stage']}. Why? No more than 18 words.",
         },

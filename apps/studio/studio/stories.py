@@ -73,35 +73,29 @@ def evidence(writer, brief, story):
         and keepsake[0].isalpha()
         and re.search(r"\b" + re.escape(keepsake) + r"\b", brief, re.I)
     )
+    friend = story["friend"]
     return writer.write(
         "evidence",
-        dict(
-            brief=brief,
-            **{
-                k: story[k]
-                for k in (
-                    "you",
-                    "lead",
-                    "leadRole",
-                    "friend",
-                    "friendRole",
-                    "world",
-                    "turn",
-                    "constraints",
-                    "question",
-                    "custom",
-                )
-            },
-        ),
-        f"""Give the proposed truth a chain of evidence. Preserve the cause of the original incident, what remains possible and all fixed events in the pitch. Answer the main question logically. The truth might concern the setting, another person, or {lead}. Don't manufacture guilt or deception. Explain both the mechanism and the motive. No new subplot.
-At the meeting, {lead} freely hands you an ordinary object. It bears a short mark. Seeing that mark, {story["friend"]} can tell you one decisive fact from direct experience. The mark should let a sharp reader suspect the truth, not state it. {lead} then helps you check the story.""",
         {
+            "pitch": brief,
+            "setting": story["world"],
+            "you": story["you"],
+            "lead": [lead, story["leadRole"]],
+            "observer": [friend, story["friendRole"]],
+            "question": story["question"],
+            "constraints": story["constraints"],
+            "public_fact": story["custom"],
+        },
+        f"""Write the factual heart of this story. Your design must stand up to a skeptical reader. We need ONE discovery that lets the protagonist respond to the specific problem in the pitch. Preserve all facts, positions, relationships, times and causes. Reuse any revelation specified by the pitch. Answer each question it asks except for the protagonist's choice. Keep the stakes in proportion. Prefer a simple ordinary cause. The protagonist can meet {lead} and {friend} in two different places. They are accessible and stay put. Anyone else remains where the pitch placed them. No extra characters, secret conspiracies, unrequested sacrifices or gratuitous blame. If a situation seems impossible, explain the actual sequence of events that makes it possible.
+You meet {lead}, who lends you an everyday object bearing a mark. You take it to {friend}. Seeing that mark, {friend} tells you something they actually saw or heard. A useful fact, not a deduction. That testimony must support the discovery in plain language. The mark identifies an object, it does not magically prove what happened. Avoid technical speculation, abstract themes and vague symbolism. If the pitch specified a small inanimate object brought by {lead}, use that one.""",
+        {
+            "turn": "Explain the discovery or the entire solution. What happened, who did it, how and why? Concise complete sentences in chronological order. 52 words.",
             "token": (keepsake,)
             if named
-            else f"The object that {lead} hands you. One or two words. Omit the article.",
-            "sign": "A tiny recognizable inscription or mark. Actual wording only. Distinct from the secret. Three words.",
-            "observation": "What did the witness personally see or hear that explains why this mark matters? A concrete event. No deductions. 24 words.",
-            "turn": "State the full solution clearly. What exactly happened and why? Explain how it was possible. Support it with that observation. Keep the original incident and motive. 52 words.",
+            else "The object the lead is willing to lend you face to face, related to this account. One or two words. Omit the article.",
+            "sign": "A real identifying mark on that object. As seen. Under 4 words.",
+            "observation": "One concrete fact the observer can personally attest to and why they recognize that exact mark. 25 words.",
+            "progress": "Whose fate or which question from the pitch must EVERY ending explicitly address? List the obligations, not a particular action or outcome. 24 words.",
         },
         check=validate,
         temperature=0.44,

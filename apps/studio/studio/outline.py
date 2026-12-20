@@ -147,15 +147,14 @@ def treatment(writer, brief):
     return writer.write(
         "treatment",
         {"pitch": brief, **reading},
-        """Outline a short story in one continuous stretch of time. Stay literal. The pitch is authoritative. Keep the cast and the other people separate. You can walk to LEAD and FRIEND. They stay at two different accessible places. Everyone else stays where the pitch put them. Preserve the difference between a fact, a claim and a wish.
-Work backwards from a single simple answer to the main question. If the premise already gives the answer use it exactly. Otherwise invent ONE clear and physically credible discovery. Describe the sequence of events in order. Say how the apparent impossibility is actually possible. A witness has a good reason to know one important fact. An object can corroborate that fact but cannot reveal intent on its own. Prefer an ordinary explanation over extra drama. Don't turn a helper into a villain without a reason. Do not decide the player's response.""",
+        """Set up a short story in one continuous stretch of time. Stay literal and true to the pitch. Keep the three cast members separate from any other people. You can walk to LEAD and FRIEND. They stay at two different accessible places. Everyone else stays where the pitch put them. Preserve the difference between a fact, a claim and a wish. Do not invent the solution yet. The public cast descriptions must be safe to show a reader right after their introduction. Give each a distinct point of view.""",
         {
             "world": "Specific place, scale, period, weather and light. Keep the stated time. 16 words.",
-            "you": "First person as the protagonist. Your role and purpose. No name. No biography. 12 words.",
+            "you": "Your role, age and reason for being here. No name, no backstory. 12 words.",
             "lead": f"One given name for LEAD, starting with {lead} if possible. Respect any name requested.",
-            "leadRole": "Start with name. Exact role, adult age, relationship to you and motive. Keep any secret separate. 18 words.",
+            "leadRole": "Role, adult age and relationship to you. No secrets. 14 words.",
             "friend": f"One given name for FRIEND, starting with {ally} unless specified.",
-            "friendRole": "Start with name. Exact role, adult age, how they know you, what they can recognize. 18 words.",
+            "friendRole": "Role, adult age and relationship to you. No secrets. 14 words.",
             "portraits": {
                 k: "One person. Species if relevant, distinctive facial features, hair, adult age, period dress and colour. No names. 12 words."
                 for k in ("you", "lead", "friend")
@@ -164,8 +163,6 @@ Work backwards from a single simple answer to the main question. If the premise 
             "custom": "An established public fact or habit that matters throughout. Invent a rule only if expressly requested, and then give its exact terms. 18 words.",
             "keepsake": "If the pitch specifies a small INANIMATE thing the lead brings, copy its exact noun. Otherwise none.",
             "scene": "You and LEAD alone at first meeting, before you learn the truth. What do you actually do? Deliver any requested activity here. No other characters. 24 words.",
-            "turn": "Answer every part of the central mystery or give the discovery. Write the actual sequence of events. Who did what, how, when, why? Keep it physically possible. 52 words.",
-            "decision": "The open question in practical terms. Who has the authority and what decisions are in the player’s hands? 20 words.",
         },
         check=validate,
         temperature=0.6,
@@ -228,7 +225,7 @@ def operation(writer, plan):
             )
         },
         """Invent a practical two-step action to check the discovery or get nearer to your goal, right where the story takes place. Simpler is better. Use ordinary things already there. Everything must be possible with the technology, conditions, permission and time you actually have.
-You are alone and empty-handed except for the token. Both targets must be DIFFERENT immovable parts or surfaces here, never the token, something to pick up or something in another location. One verb on one noun at a time. The first action makes the second possible. What useful thing will the player see or reach as a result? No new puzzle, mystery, person or machine invented just for this. You have not yet made your final decision.""",
+You are alone and empty-handed except for the token. Both targets must be DIFFERENT immovable parts or surfaces here, never the token, something to pick up or something in another location. One verb on one noun at a time. The first action makes the second possible. Keep both targets here. Do not find, borrow or touch an item you already have, including the token. What useful thing will the player see or reach as a result? No new puzzle, mystery, person or machine invented just for this. You have not yet made your final decision.""",
         {
             "device": "What you work on. A real feature of this setting. Two words, no article.",
             "purpose": "What do I hope to see or reach here? One sentence.",
@@ -237,7 +234,7 @@ You are alone and empty-handed except for the token. Both targets must be DIFFER
             "secondVerb": ACTIONS,
             "signal": "A DIFFERENT fixed part you act on second. A specific, concrete noun. No article.",
             "instruction": "One short plain sentence explaining the physical need for that order. No outcome. 14 words.",
-            "effect": "A concrete result that follows from the actions, useful to the player. No new facts or guesses. 18 words.",
+            "effect": "What objectively changes? One visible result of the action. Keep the final decision open. No claims of proof. 20 words.",
         },
         check=validate,
         temperature=0.56,
@@ -281,7 +278,7 @@ def mechanics(writer, plan):
 1. {entry} It gets you to the encounter. Don't use the token yet.
 2. {ENCOUNTERS[plan["meeting"]]} A nearby illustrated object shows three pictures. One reminds them of something that explains why they offer you the {plan["token"]}.
 3. {plan["sequence"]} This MUST serve your original goal, either by corroborating the news or by opening the path ahead.
-4. {trial} Integrate this into a normal activity in the setting. The token must have a plausible link to this system. A test can be a custom, a game or a practical task. Never introduce a separate quest, character or second secret. Finally read one document before deciding.""",
+4. {trial} The mark for this puzzle is a DIFFERENT mark, a little reminder left on the reverse of the token by its owner. This is simply a way of finding or accessing the final document. It has no bearing on the truth of the story. Give it a modest purpose in the setting. Never introduce a separate quest, character or second secret. Finally read one document before deciding.""",
         {
             "task": "Which component or object, what it acts on, why it is needed and the immediate result. 24 words.",
             **(

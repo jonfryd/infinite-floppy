@@ -20,6 +20,7 @@ def story():
     plan.update(
         roles={"you": "photographer", "lead": "artist", "friend": "boatman"},
         goal="Meet at the pier.",
+        progress="Answer the invitation.",
         public="Meet at the pier.",
         instruction="This keeps the glare out.",
         effect="You get the picture.",

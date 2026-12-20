@@ -59,7 +59,7 @@ def edit(writer, plan, props):
         "activity": f"At {p['places']['meeting']}. {ENCOUNTERS[plan['meeting']]} What do you actually do? Keep the central action of the brief. BEFORE obtaining evidence. No items change hands. No mention of the device, token or truth yet.",
         "memory": f"The {p['souvenir']} elsewhere depicts {', '.join(p['topics'].values())}. Connect the picture of the {p['topics']['true']} to why {hero} gives you the {p['token']}.",
         "reason": f"You showed {ally} the {p['token']}. Why does {hero} send you to the {plan['device']} at {p['places']['stage']} after that? {plan['sequence']} What purpose does this serve? Keep this result exactly: {plan['effect']}",
-        "testReason": f"At {p['places']['trial']}, the {p['test']} has a {plan['trial']} problem. What explains its link to the mark on the {p['token']}? Why does solving it lead to the {p['decision']}?",
+        "testReason": f"At {p['places']['trial']}, the {p['test']} has a {plan['trial']} problem. A secondary mark on the {p['token']} is a reminder of how to get to the {p['decision']}. Who put it there? This is ONLY about access.",
         "payoff": f"At {p['places']['finale']} what must you finally know from the {p['decision']} to act on your original goal? Give the answer and how we know it.",
     }
     source_keys = (
@@ -78,7 +78,7 @@ def edit(writer, plan, props):
         "turn",
         "observation",
         "sign",
-        "decision",
+        "progress",
         "task",
         "activity",
         "reason",
@@ -108,6 +108,7 @@ def on_stage(scenes):
         "note": one["letter"],
         "entry": one["opened"],
         "meeting": two["entrance"],
+        "invitation": two["invitation"],
         "together": two["exchange"],
         "clue": two["reply"],
         "evidence": two["present"],
@@ -153,12 +154,12 @@ def choices(writer, plan, props, *, scenes):
     final = writer.write(
         "decision",
         context,
-        f"""At {props["places"]["finale"]} you have read the last document. Answer the question raised by the premise. Consider ONLY what is still in your power, from the facts you've learned. You are the protagonist, not the other people. What are three genuinely different, useful things you could do NOW? Respect your role, the setting and physical limits. Don't undo established events, predict someone else's choice or change a fact to fit a branch.
-Offer a genuine choice of priorities. Each option leads somewhere different and answers the SAME question. Do not offer extra inspections or busywork after the answer is known. Include the most natural direct response first. Then give two equally plausible alternatives, not synonyms. Match any requested outcomes. A small choice can stay small. A real risk should be visible before committing. No artificial penalties, surprise villains, extra resources, instructions to read another clue, invented deadlines or arbitrary opposites. Only consequential trade-offs. Keep every option intelligible on its own.""",
+        f"""You have read the last document at {props["places"]["finale"]}. Design the last three choices for a player who has seen all these scenes and is ready to act. Start from the outcomes. Each must directly address the main question of the pitch with a different priority, and make sense from the same facts. Give three honest, useful responses you might actually want to choose in that situation. Consider which actions are within the protagonist's power. Include the most natural direct option and all options expressly requested. Respect other people's agency, established relationships, physical constraints and the player's goal. Keep the scale right. Harmless fun can stay light. Be specific. Don't force heroics or sacrifices. No busywork like checking one more thing. No new facts, options that only differ by delay, reversals, punishments or invented deadlines. An option is a commitment, not a prediction.""",
         {
             k: {
-                "command": "A short literal action you can take. Imperative verb and object. Two or three words. Different verb for each.",
-                "price": "What exactly do I commit to? State the action and why I could want to do it, or one concrete opportunity I forgo. Plain words, under 14 words. No ending spoilers.",
+                "outcome": "One concrete and believable consequence that resolves the story, distinct from the others. Explain how the choice gets us there. 25 words.",
+                "price": "What exactly will I do and why? In second person, the specific intent or opportunity cost. No predictions or outcome spoilers. 12 words.",
+                "command": "A natural imperative verb and object. Two or three words.",
             }
             for k in FINALS
         },

@@ -305,7 +305,7 @@ def rooms_for(disk):
         "stage": anchored(
             three["stage"], props["proof"], props["instrument"], props["signal"]
         ),
-        "trial": f"The {props['test']} bears the same mark as your {props['token']}. "
+        "trial": f"The {props['test']} bears a mark like the one on the back of your {props['token']}. "
         + three.get("link", ""),
         "finale": anchored(endings["arrival"], props["decision"]),
     }
