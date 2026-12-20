@@ -97,11 +97,31 @@ def mentions(text, word):
 
 def cast(story):
     for k in ("lead", "friend"):
-        story[k] = first_name(story[k])
+        # A writer may supply "Title Firstname". The parser needs a name
+        # that still works if another person shares this occupation.
+        name = first_name(story[k])
+        role = story.get("roles", {}).get(k, "")
+        if role and name.casefold() == role.split()[-1].casefold():
+            rest = re.sub(
+                r"^(?:the )?" + re.escape(name) + r"\b",
+                "",
+                story[k].strip(),
+                flags=re.I,
+            ).strip()
+            if not rest:
+                raise ValueError(f"{name} is the role. Give {k} a personal name.")
+            name = first_name(rest)
+        story[k] = name
     distinct(story["lead"], story["friend"])
     # These are concrete roles inferred from this premise before names were
     # chosen. They must be present in the cast, not just in the landscape.
-    for person, role in (("you", "you"), ("lead", "leadRole"), ("friend", "friendRole")):
+    for person, role in (
+        ("you", "you"),
+        ("lead", "leadRole"),
+        ("friend", "friendRole"),
+    ):
         tag = story.get("roles", {}).get(person)
         if tag and not mentions(story[role], tag):
-            raise ValueError(f"Use the exact role '{tag}' in {role}. Keep each role on its assigned person.")
+            raise ValueError(
+                f"Use the exact role '{tag}' in {role}. Keep each role on its assigned person."
+            )

@@ -137,6 +137,20 @@ def test_keep_canonical_parser_names():
         reserve_names(table)
 
 
+def test_cast_uses_the_given_name_when_the_role_is_also_supplied():
+    story = dict(
+        lead="Mentor Ada",
+        friend="Cora",
+        roles={"lead": "mentor"},
+        leadRole="Your mentor",
+    )
+    cast(story)
+    assert story["lead"] == "Ada"
+    story["lead"] = "Mentor"
+    with pytest.raises(ValueError, match="personal name"):
+        cast(story)
+
+
 def test_character_names_and_placeholder_text():
     assert first_name("Jonas Bell") == "Jonas"
     assert first_name("alba") == "Alba"
@@ -656,6 +670,8 @@ def test_narrative_subjects_do_not_become_inventory():
     inventory_review(Reviewer(), plan, objects)
     assert objects["item"] == "ticket"
     assert objects["token"] == plan["token"] == "brooch"
+    assert "brooch" in plan["origin"] and "Yarrok" in plan["origin"]
+    assert plan["sign"]
 
 
 def test_named_keepsake_must_be_an_object_before_forcing_an_enum():

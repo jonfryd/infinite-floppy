@@ -492,7 +492,11 @@ def inventory_review(writer, plan, objects):
             name = "old " + name
         objects[key] = name
         if key == "token":
-            plan[key] = objects[key]
+            # Never attribute the rejected object's appearance or history
+            # to its replacement. All conversations are still unwritten.
+            plan["origin"] = f"{plan['lead']} has brought a {name}."
+            plan["sign"] = "a nick along the edge"
+    plan["token"] = objects["token"]
 
 
 def plan_disk(writer, brief, seed):

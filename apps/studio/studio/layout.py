@@ -80,6 +80,7 @@ def names(name):
 # Scoped to props, never to people, topics, destinations or final choices.
 EQUIVALENTS = [
     ("photo", "photograph", "polaroid", "snapshot", "picture"),
+    ("film", "film roll", "roll of film", "film canister"),
     ("cloth", "rag"),
     ("flashlight", "torch"),
     ("play button", "play"),
@@ -104,12 +105,7 @@ def prop_names(label, text):
     for group in EQUIVALENTS:
         if group[0] in words or base in group:
             result.extend(group)
-    if "film" in base.split():
-        result.extend(
-            ("film", "film roll", "roll of film", "roll", "film canister", "canister")
-        )
-    # A common expansion of e.g. 'film' to 'film canister' or 'photo'
-    # to 'photo strip'. Accept exactly the phrase the reader just saw.
+    # Also accept the container alone if the prose describes a packaged item.
     for container in (
         "case",
         "box",

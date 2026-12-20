@@ -24,7 +24,7 @@ def paint_list(writer, disk):
     disk["rooms"] = writer.write(
         "locations",
         context,
-        """Give each of the nine locations in this small walkable world a sense of place. One memorable, HUMAN detail of permanent scenery to examine in each place. Give only static surroundings. No player actions, clues, messages, effects, puzzles, claims about the plot or other people. People and story props are described elsewhere. Don't mention anyone by name or introduce objects the player would want to pick up. Be specific. For instance, for 'railing' the room sentence might be 'The railing is sticky with candy floss.' and closer inspection 'Two sets of initials share a crooked heart. One set has been scratched out recently.' Invent your own. No new locations or directions. No metaphor, no general statements about the air or about memories.""",
+        """Give each of the nine locations in this small walkable world a sense of place. One memorable, HUMAN detail of permanent scenery to examine in each place. Give only static surroundings. No player actions, clues, messages, effects, puzzles, claims about the plot or other people. People and story props are described elsewhere. Don't mention anyone by name or introduce objects the player would want to pick up. Be specific. For instance, for 'railing' the room sentence might be 'The railing is worn smooth at one end.' and closer inspection 'Only the underside still has flecks of paint.' Invent your own. No new locations or directions. No metaphor, no general statements about the air or about memories.""",
         {
             k: {
                 "feature": "Something already named in first_impression, one concrete noun. No article."
