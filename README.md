@@ -1,57 +1,65 @@
 # Infinite Floppy
 
-*One disk. Infinite adventures.*
+**[▶ Play in your browser](https://jonfryd.github.io/infinite-floppy/)** · [Create an adventure](docs/Generation.md) · [Player guide](docs/Playtesting.md) · [Benchmarks](benchmarks/README.md)
 
-The station clock says 03:17. Every twelve seconds the terminal prints another message. Something is wrong with the voices coming through the radio.
+*One disk. Infinite adventures.* Play illustrated text adventures with pixel art, original music and three endings per game. Type a command, follow the clues and decide who to trust. All you need is a browser and a keyboard.
 
-**Echoes of Neptune** is a complete keyboard adventure with nine rooms, four puzzles and three endings. It runs locally, including its English parser, indexed pixel art, four original musical arrangements and save system. No account, key or remote service is needed to play.
+[![Open the Disk Box with Echoes of Neptune and The Worst Photo](docs/review/public-disk-box.png)](https://jonfryd.github.io/infinite-floppy/)
 
-[![The title screen with a blue floppy in a loop of starlight](docs/review/title.png)](docs/Playtesting.md)
+## Pick a disk
 
-## Play
+| Play now | Your first few minutes |
+| --- | --- |
+| [Echoes of Neptune](https://jonfryd.github.io/infinite-floppy/echoes-of-neptune.html?play) | A space station, a stopped clock and a message that keeps arriving. Start with `READ TERMINAL`. |
+| [The Worst Photo](https://jonfryd.github.io/infinite-floppy/the-worst-photo.html?play) | A first date on the pier, one last summer sunset and a contest to take the worst holiday picture. Start with `LOOK`. |
 
-If you have the single-file build, open **Infinite-Floppy.html** in a desktop browser. Press **Enter** for the Disk Box, then **Enter** to insert the disk. **Esc** on the title jumps to the opening scene. Read the [spoiler-free player sheet](docs/Playtesting.md) for the controls.
+At the gold prompt, type one action and press **Enter**. Try `ACTIONS` for verbs that work here, `VERBS` for special commands discovered so far, or **F1** for the Field Guide. `HINT` gives a nudge. Repeat it for stronger clues. **Esc** opens the menu. You can `UNDO` even after an ending.
 
-To make that file from a clean checkout, use Node.js 22.18 or newer and npm in the repository root. Development and acceptance testing used Node 24.21.0.
+**Play offline.** Choose **Download** in the [Disk Box](https://jonfryd.github.io/infinite-floppy/) and open the saved HTML file in a desktop browser. Press **Enter** twice or **Esc** to skip the intro. Each file includes the entire game. Neither adventure needs an account, API key or GPU.
+
+**Resume.** Type `SAVE` to keep a manual slot and `LOAD` to choose that slot or your autosave. Browser saves are local. Use **Export save** and **Import save** to move progress between the website and a downloaded copy of the same edition.
+
+## Make your own adventure in about 3 minutes with local ML
+
+Give **[Disk Studio](docs/Generation.md)** a few sentences in English. For example, try this premise.
+
+> The last ferry brings a letter from my future self. My sister is on the quay with a suitcase, and the letter says I must keep her here until dawn.
+
+A local language model writes the story and dialogue. A diffusion model illustrates it, a procedural composer scores it and the engine checks that all three endings are reachable. Download a single HTML file to share the result. The models run only during creation.
+
+**[Set up Studio on Linux →](docs/Generation.md#install-studio-on-a-new-system)**
+
+On one RTX 5080 with 16 GB of VRAM, [30 measured adventures](benchmarks/README.md) took **175.2 seconds at the median** and **181.5 seconds at the slowest** from **Write disk** to the first playable room. That excludes the one-time setup and model downloads. Times vary with hardware. GPU electricity averaged about $0.0038 per disk at $0.30/kWh.
+
+[![Write a new adventure in Disk Studio](docs/review/write-disk.png)](docs/Generation.md)
+
+## Run locally
+
+Install Git, Node.js 22.18 or newer and npm. Development and deployment use Node 24. From a terminal, run
 
 ```sh
+git clone https://github.com/jonfryd/infinite-floppy.git
+cd infinite-floppy
 npm ci
-npm run build
+npm run build:pages
 ```
 
-Open `playtest/Infinite-Floppy.html` directly, or serve the production build locally.
+Open `_site/index.html` for the two-game Disk Box. For the other generated examples, run `npm run build:showcase` and open `playtest/Romance.html`, `playtest/High-Fantasy.html` or `playtest/Christmas-2026.html`. See the [Studio player guide](docs/StudioPlaytesting.md).
 
-```sh
-npm run preview -- --host 127.0.0.1
-```
+For the Neptune player with offline caching, run `npm run build` then `npm run preview -- --host 127.0.0.1`. Open the address printed by Vite. **Ready offline** appears in the pause menu once the service worker caches the game. Keep the same address for saves and cache. Close all game tabs to pick up a waiting release.
 
-Open the local address printed by Vite. In the production player, **Esc** during play opens the menu. **Ready offline** appears after the service worker installs the shell, art, fonts and scores. The first visit needs access to the server. Keep the same address to use the same saves and cache. Close all game tabs to pick up a waiting release.
+## How the public demo updates
 
-[![The Disk Box](docs/review/disk-box.png)](docs/review/disk-box.png)
-[![Opening scene on the observation deck](docs/review/deck.png)](docs/review/deck.png)
+The [Disk Box workflow](.github/workflows/pages.yml) builds from the two checked-in adventure packages. Pull requests to `main` run type checks, Node tests and Chromium playthroughs. Each push to `main`, including a merge, runs those checks and deploys the successful build to [GitHub Pages](https://jonfryd.github.io/infinite-floppy/). [Check a deployment](https://github.com/jonfryd/infinite-floppy/actions/workflows/pages.yml) or rerun it on `main` from Actions.
 
-## Write or play another disk
-
-The optional **[Disk Studio](docs/Generation.md)** runs separately from the player. Start from any short English brief or edit a starter for a date on a pier, a high fantasy journey or Christmas Eve 2026. Generation uses a local GPU. Every finished disk is playable offline without a model, account or API key.
-
-To try the three generated adventures from the [benchmark](benchmarks/README.md), run this command after `npm ci`. No Python installation or GPU is necessary to build these examples.
-
-```sh
-npm run build:showcase
-```
-
-Open `playtest/Romance.html`, `playtest/High-Fantasy.html` or `playtest/Christmas-2026.html` in a desktop browser. Each has three endings and a personal variation of each ending. Press **Esc** on the title to skip straight to the opening.
-
-Use **HELP** or **F1** for the Field Guide. **ACTIONS** suggests verbs you can try here and leaves you to choose the targets. **VERBS** recalls special commands that became available on your journey or appeared in instructions you uncovered. Both are free and follow the current save and undo history. **HINT** offers a nudge if you need more help.
-
-See the [spoiler-free Studio player sheet](docs/StudioPlaytesting.md) for all three adventures.
-
-[![Disk Studio with illustrated covers for all three samples](docs/review/studio.png)](docs/Generation.md)
+The landing page lives in [apps/disk-box](apps/disk-box). The [packager](tools/pages.mjs) copies just the public assets and the two standalone games into `_site/`. The demo never runs Studio or reads a local library. A new clone needs no generated files. For a fork, select **GitHub Actions** as the Pages source and update the project URLs in the landing page and documentation.
 
 ## Development
 
 | Command | Result |
 | --- | --- |
+| `npm run build:pages` | Build the public landing page and both offline files |
+| `npm run test:pages` | Test the built site, downloads, keyboard controls and all ending paths in three browsers |
 | `npm run dev` | Vite development server without an offline worker |
 | `npm run dev -- --mode trial` | Same browser code with the football fixture |
 | `npm run play` or `npm run play -- trial` | Interactive Node runner. Type one command per line, answer confirmations with `y`, and use Ctrl+D to quit. |
@@ -75,9 +83,11 @@ For the browser suite, install the Playwright engines once after `npm ci`. On Li
 ```sh
 npx playwright install chromium firefox webkit
 npm run acceptance
+npm run build:pages
+npm run test:pages
 ```
 
-Playwright starts a local test server on port 4180. Screenshots, timing samples, failure traces and a JSON report go to `test-results/`. Generated builds and test output stay out of Git. The production build includes dependency notices in `dist/licenses.md`. The single-file builds embed the notices.
+The player tests use port 4180 and the Disk Box uses 4182. Run the suites one at a time. Screenshots, timing samples, failure traces and a JSON report go to `test-results/`. Generated builds and test output stay out of Git. The production build includes dependency notices in `dist/licenses.md`. The single-file builds embed the notices.
 
 ## How the disk works
 
