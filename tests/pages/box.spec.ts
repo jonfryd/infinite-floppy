@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import neptune from "../../games/neptune/proof.json" with { type: "json" };
-import romance from "../../benchmarks/showcase/romance/proof.json" with { type: "json" };
+import carousel from "../../games/carousel/proof.json" with { type: "json" };
 import { run } from "../browser/support.ts";
 
 test("Disk Box fits small screens and supports keyboard selection", async ({ page }) => {
@@ -26,9 +26,15 @@ test("Disk Box fits small screens and supports keyboard selection", async ({ pag
   await expect(page.locator("canvas")).toHaveAttribute("data-scene", "arrival");
 });
 
+test("Old romance links open the new adventure", async ({ page }) => {
+  await page.goto("the-worst-photo.html?play");
+  await expect(page).toHaveTitle("Infinite Floppy · Carousel Deck Sunset");
+  await expect(page.locator("#command")).toBeFocused();
+});
+
 for (const [title, slug, proof] of [
   ["Echoes of Neptune", "echoes-of-neptune", neptune],
-  ["The Worst Photo", "the-worst-photo", romance],
+  ["Carousel Deck Sunset", "carousel-deck-sunset", carousel],
 ] as const) {
   test(title + " downloads the offline edition", async ({ page }) => {
     await page.goto("./");
