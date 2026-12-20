@@ -198,16 +198,26 @@ def test_puzzle_proofs_from_the_player_text():
                 assert (start + dots) % 12 == int(puzzle["answer"]) % 12
 
 
+def test_two_disks_with_the_same_jingle_have_distinct_answers():
+    # The Blue Ornament and Marble Hall Watch shared key, motif and tempo.
+    ornament, gallery = (soundtrack("nocturne", seed) for seed in (31713, 31805))
+    assert ornament["sounds"]["insert"] == gallery["sounds"]["insert"]
+    for part in ornament["scores"]:
+        assert ornament["scores"][part] != gallery["scores"][part]
+
+
 @pytest.mark.parametrize("style", STYLES)
-def test_four_voice_score(style):
-    music = soundtrack(style, 11)
-    assert soundtrack(style, 11) == music != soundtrack(style, 12)
+@pytest.mark.parametrize("seed", [11, 12, 38, 42])  # Every response rhythm.
+def test_four_voice_score(style, seed):
+    music = soundtrack(style, seed)
+    assert soundtrack(style, seed) == music != soundtrack(style, seed + 1)
     assert set(music["scores"]) == {"title", "walk", "tension", "resolution"}
     for section in ("scores", "sounds"):
         for song in music[section].values():
             end = defaultdict(int)
             for note in sorted(song["notes"], key=lambda n: n["start"]):
                 v = note["voice"]
+                assert note["duration"] > 0
                 assert note["start"] >= end[v]
                 end[v] = note["start"] + note["duration"]
             if section == "scores":

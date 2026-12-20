@@ -28,6 +28,19 @@ def soundtrack(style, seed):
         [[0, 2, 4, 1], [4, 2, 3, 0], [0, 4, 3, 2], [2, 0, 1, 4], [4, 3, 1, 2]]
     )
     pulse = rng.randint(-3, 3)
+    # Keep the insertion jingle as the call. Its answer recurs in all four
+    # movements, with a different pickup and resolution for each arrangement.
+    opening, second, third, last = motif
+    answer = rng.choice(
+        [
+            [opening, third, second, 0],
+            [4, last, 1, 0],
+            [2, opening, 3, 2],
+            [0, second, 5, 4],
+            [4, 2, opening, 0],
+        ]
+    )
+    rhythm = rng.choice([(0, 3, 5, 8), (0, 2, 5, 8), (2, 4, 6, 8), (0, 4, 6, 8)])
     bar = beats * 4
 
     def pitch(degree):
@@ -75,10 +88,14 @@ def soundtrack(style, seed):
                     )
                 )
             if measure % 4 in (0, 2) or (part == "title" and measure % 4 == 1):
-                line = motif if measure % 4 == 0 else [motif[0], motif[2], motif[1], 0]
-                for i, (time, step) in enumerate(zip((0, 3, 5, 8), line)):
+                call = measure % 4 == 0
+                line = motif if call else answer
+                times = (0, 3, 5, 8) if call else rhythm
+                for i, (time, step) in enumerate(zip(times, line)):
                     at = time + (1 if style == "swing" and i == 2 else 0)
                     length = (3, 2, 2, bar - 9)[i]
+                    if i < 3:
+                        length = min(length, times[i + 1] - at)
                     notes.append(
                         note("pulse1", start + at, length, pitch(degree + step), 0.046)
                     )
