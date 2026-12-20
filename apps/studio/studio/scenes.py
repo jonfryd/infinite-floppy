@@ -8,7 +8,7 @@ from .stories import plan_disk
 from .visuals import paint_list
 from .voices import discovery, rehearse
 from .personal import personal, icebreaker, align_date_dialogue
-from .staging import stage_business, visitor, introduce
+from .staging import stage_business, visitor, introduce, empty_hands
 
 VOICE = "Spoken words only. No narration, quotes or speaker label. 12-18 words."
 LINE = "One crisp sentence, 8 to 16 words."
@@ -289,6 +289,7 @@ def write_scenes(writer, disk):
     # Keep the story preview consistent with the final opening. A surprise
     # visitor gets a separate check for premature identification.
     def preview():
+        empty_hands(writer, disk)
         disk["one"]["opening"] = introduce(writer, a, "you", disk["one"]["opening"])
         report(
             preview={"place": o["places"]["arrival"], "line": disk["one"]["opening"]}

@@ -3,10 +3,11 @@
 import json
 from pathlib import Path
 
+
 from studio.compiler import Book
 from studio.personal import icebreaker, personal, align_date_dialogue
 from studio.voices import discovery
-from studio.staging import visitor, stage_business
+from studio.staging import visitor, stage_business, empty_hands
 
 
 def story():
@@ -224,3 +225,70 @@ def test_witness_uses_only_unambiguous_references_already_in_the_story():
     disk["plan"]["memory"] = "He left the key."
     disk["one"]["ask"] = 'Ivy says, "He likes you."'
     align_date_dialogue(None, disk)
+
+
+def test_first_room_cannot_grant_a_later_pickup():
+    disk = story()
+    disk["plan"].update(focus="first date", brief="A cold evening with a dog.")
+    disk["props"].update(item="brass key", token="wool scarf")
+    disk["one"]["opening"] = "You arrive at the dock, clutching a borrowed scarf."
+
+    class Reader:
+        owner = "dog"
+        opening = "On the dock you see a dog shaking rain from a borrowed scarf."
+
+        def write(self, name, context, task, fields, **options):
+            assert name == "empty_hands"
+            assert context["later"] == ["brass key", "wool scarf"]
+            assert "looking for a borrowed scarf" in context["opening"]
+            return {"owner": self.owner, "opening": self.opening}
+
+    reader = Reader()
+    empty_hands(reader, disk)
+    assert disk["one"]["opening"] == reader.opening
+    empty_hands(None, disk)
+    for reader.opening in (
+        "You clutch the scarf as a dog runs by.",
+        "A dog sleeps in the snow.",
+        "You wait for the wrong stranger.",
+    ):
+        disk["one"]["opening"] = "You arrive at the dock, clutching a borrowed scarf."
+        empty_hands(reader, disk)
+        assert "looking for a borrowed scarf" in disk["one"]["opening"]
+    for line in (
+        "You hold your breath. A scarf floats downriver.",
+        "You see a dog wearing a scarf.",
+    ):
+        disk["one"]["opening"] = line
+        empty_hands(None, disk)
+        assert disk["one"]["opening"] == line
+
+
+def test_opening_edit_does_not_name_the_person_outside():
+    disk = story()
+    disk["plan"].update(focus="reunion", lead="Pip", brief="Pip comes home.")
+    disk["props"].update(item="key", token="scarf")
+    disk["one"]["opening"] = "You grasp the key."
+    empty_hands(None, disk)
+    assert disk["one"]["opening"] == "You seek the key."
+
+
+def test_keep_the_visitor_unknown_while_restoring_the_incident():
+    disk = story()
+    disk["plan"].update(
+        focus="reunion",
+        lead="Pip",
+        brief="A storm has stopped the last train.",
+        opening="The last train was cancelled. Pip waits in the garden.",
+    )
+
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            assert context["original_incident"] == "The last train was cancelled"
+            return {
+                "arrival": "The last train is cancelled. A figure waves.",
+                "talk": "Did you see it?",
+            }
+
+    visitor(Reader(), disk)
+    assert "train" in disk["one"]["opening"]
