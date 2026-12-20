@@ -1,0 +1,17 @@
+// Publish only the two standalone players and the assets used by the Disk Box.
+import { copyFile, mkdir } from "node:fs/promises";
+
+await mkdir("_site", { recursive: true });
+const assets = {
+  "index.html": "apps/disk-box/index.html",
+  "box.css": "apps/disk-box/box.css",
+  "floppy.svg": "apps/player/src/floppy.svg",
+  "title.png": "games/neptune/assets/title.png",
+  "deck.png": "games/neptune/assets/deck.png",
+  "pier.png": "benchmarks/showcase/romance/assets/arrival.png",
+  "jersey.woff2": "node_modules/@fontsource/jersey-15/files/jersey-15-latin-400-normal.woff2",
+  "font-license.txt": "node_modules/@fontsource/jersey-15/LICENSE",
+  "echoes-of-neptune.html": "playtest/Infinite-Floppy.html",
+  "the-worst-photo.html": "playtest/Romance.html",
+};
+for (const [file, source] of Object.entries(assets)) await copyFile(source, "_site/" + file);

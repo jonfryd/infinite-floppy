@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Infinite Floppy · The Disk Box</title>
+    <meta
+      name="description"
+      content="Play two illustrated keyboard adventures. Investigate a mystery above Neptune or take a chance on a first date at the pier. Download either game to play offline."
+    />
+    <meta name="theme-color" content="#060626" />
+    <link rel="icon" href="floppy.svg" />
+    <link rel="stylesheet" href="box.css" />
+  </head>
+  <body>
+    <header>
+      <h1><img src="title.png" alt="Infinite Floppy" width="320" height="200" /></h1>
+      <p>One disk. Infinite adventures.</p>
+    </header>
+    <main>
+      <h2>The Disk Box</h2>
+      <div class="shelf">
+        <article>
+          <img
+            src="deck.png"
+            width="320"
+            height="120"
+            alt="An engineer looks out at Neptune from a deserted observation deck."
+          />
+          <div class="label">
+            <div class="genre">Disk 01 <span>Science fiction / Mystery</span></div>
+            <h3>Echoes of Neptune</h3>
+            <p>
+              It’s 03:17. Every twelve seconds, the station prints another message. Why do the voices all
+              have the same cough?
+            </p>
+            <div class="buttons">
+              <a class="play" href="echoes-of-neptune.html?play" aria-label="Play Echoes of Neptune"
+                >Play adventure</a
+              >
+              <a
+                download
+                href="echoes-of-neptune.html"
+                aria-label="Download Echoes of Neptune for offline play"
+                >Download</a
+              >
+            </div>
+          </div>
+        </article>
+        <article>
+          <img
+            src="pier.png"
+            width="320"
+            height="120"
+            alt="Sunset lights up the amusement pier and its reflection in the sea."
+          />
+          <div class="label">
+            <div class="genre">Disk 02 <span>Romance / Comedy</span></div>
+            <h3>The Worst Photo</h3>
+            <p>
+              It’s the last night of summer. You and your date have one mission on the pier. Who can take
+              the worst holiday photo?
+            </p>
+            <div class="buttons">
+              <a class="play" href="the-worst-photo.html?play" aria-label="Play The Worst Photo"
+                >Play adventure</a
+              >
+              <a
+                download
+                href="the-worst-photo.html"
+                aria-label="Download The Worst Photo for offline play"
+                >Download</a
+              >
+            </div>
+          </div>
+        </article>
+      </div>
+      <p class="tip">
+        Type a command and press <kbd>Enter</kbd>. Try <kbd>ACTIONS</kbd> or press <kbd>F1</kbd> for the
+        Field Guide.
+      </p>
+    </main>
+    <footer>
+      <img src="floppy.svg" alt="" width="44" height="44" />
+      <div>
+        <a href="https://github.com/jonfryd/infinite-floppy/blob/main/docs/Generation.md"
+          >Create your own adventure →</a
+        >
+        <p>
+          Disk Studio uses local ML to write and illustrate a game in about 3 minutes on an RTX 5080.
+        </p>
+      </div>
+      <a class="repo" href="https://github.com/jonfryd/infinite-floppy">GitHub ↗</a>
+    </footer>
+    <script>
+      const disks = Array.from(document.querySelectorAll(".play"));
+      document.addEventListener("keydown", (event) => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+          event.preventDefault();
+          const from = document.activeElement.closest("article")?.querySelector(".play");
+          const index = from ? 1 - disks.indexOf(from) : event.key === "ArrowRight" ? 0 : 1;
+          disks[index].focus();
+        } else if (event.key === "Enter" && event.target === document.body && !event.repeat) {
+          disks[0].click();
+        }
+      });
+    </script>
+  </body>
+</html>

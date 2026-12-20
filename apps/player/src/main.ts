@@ -404,6 +404,7 @@ window.addEventListener("resize", () => fit());
 window.visualViewport?.addEventListener("resize", () => fit());
 reduceMotion.addEventListener("change", applyPreferences);
 applyPreferences();
-if (ui.titleScene && ui.boxScene) title();
+if (new URLSearchParams(location.search).has("play") && ui.driveScene) intro();
+else if (ui.titleScene && ui.boxScene) title();
 else play();
 void cacheDisk();
