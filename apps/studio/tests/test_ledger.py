@@ -66,3 +66,42 @@ def test_unfinished_write_and_publication_takeover(tmp_path, monkeypatch, capsys
     disk.write_text(json.dumps(dict(pending, status="ready", elapsed_seconds=4.2)))
     [entry] = list(costs(tmp_path))
     assert entry["status"] == "ready" and entry["seconds"] == 4.2
+
+
+def test_benchmark_costs_and_price_projection_are_read_only(tmp_path, capsys):
+    first = {
+        "id": "a" * 32,
+        "seed": 731,
+        "title": "Snow",
+        "status": "passed",
+        "elapsed_seconds": 172.6,
+        "playable_seconds": 173.255,
+        "cost": {
+            "gpu_wh": 11.25,
+            "usd_per_kwh": 0.3,
+            "estimated_gpu_usd": 0.003375,
+            "api_usd": 0,
+        },
+    }
+    report = {
+        "start": "2026-01-02",
+        "prompts": {"romance": "Private"},
+        "results": [
+            first,
+            {"id": "b" * 32, "seed": 732, "status": "failed", "error": "Private"},
+        ],
+    }
+    raw = json.dumps(report)
+    file = tmp_path / "results.json"
+    file.write_text(raw)
+    show(True, [tmp_path, file], 0.5)
+    output = capsys.readouterr().out
+    assert "Private" not in output
+    paid, missing = json.loads(output)
+    assert paid["projection"]["estimated_gpu_usd"] == 0.005625
+    assert paid["estimated_gpu_usd"] == 0.003375
+    assert missing["projection"]["estimated_gpu_usd"] is None
+    show(False, [file], 0)
+    summary = capsys.readouterr().out
+    assert "1/2" in summary and "0.0000000" in summary and "173.255" in summary
+    assert file.read_text() == raw

@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 
-from .models import CACHE
+from .models import CACHE, ROOT
 
 
 def costs(root: Path):
@@ -41,26 +41,78 @@ def costs(root: Path):
             }
 
 
-def show(as_json):
-    root = Path(os.environ.get("FLOPPY_LIBRARY", CACHE)).resolve()
-    entries = sorted(costs(root), key=lambda r: r["created"])
+def measurements(paths):
+    """Project the same cost columns from a saved schedule, never its prompts."""
+    files = [ROOT / path for path in paths] or sorted(
+        (ROOT / "benchmarks" / "runs").glob("*.json")
+    )
+    seen = set()
+    for path in files:
+        if path.is_dir():
+            path = path / "results.json"
+        report = json.loads(path.read_text(encoding="utf-8"))
+        for row in report["results"]:
+            if row.get("id") in seen:
+                continue
+            if row.get("id"):
+                seen.add(row["id"])
+            cost = row.get("cost", {})
+            yield {
+                "id": row.get("id", ""),
+                "created": row.get("created", report["start"]),
+                "seed": row["seed"],
+                "status": row["status"],
+                "title": row.get("title", ""),
+                "seconds": row.get("elapsed_seconds"),
+                "playable_seconds": row.get("playable_seconds"),
+                "input_tokens": row.get("input_tokens"),
+                "output_tokens": row.get("output_tokens"),
+                "retries": row.get("retries"),
+                "api_usd": cost.get("api_usd"),
+                "gpu_wh": cost.get("gpu_wh"),
+                "usd_per_kwh": cost.get("usd_per_kwh"),
+                "estimated_gpu_usd": cost.get("estimated_gpu_usd"),
+            }
+
+
+def show(as_json, benchmark=None, rate=None):
+    if benchmark is None:
+        root = Path(os.environ.get("FLOPPY_LIBRARY", CACHE)).resolve()
+        source = costs(root)
+    else:
+        source = measurements(benchmark)
+    entries = sorted(source, key=lambda r: r["created"])
+    if rate is not None:
+        for record in entries:
+            wh = record["gpu_wh"]
+            record["projection"] = {
+                "usd_per_kwh": rate,
+                "estimated_gpu_usd": None if wh is None else round(wh * rate / 1000, 7),
+            }
     if as_json:
         print(json.dumps(entries, indent=2, ensure_ascii=False))
         return
-    print("Job       Status      Seconds     GPU Wh    GPU USD    API USD  Title")
+    if rate is not None:
+        print(f"GPU estimates at USD {rate:g} per kWh, using recorded watt-hours.")
+    duration = "To play" if benchmark is not None else "Seconds"
+    print(
+        f"Job            Seed  Status      {duration}     GPU Wh    GPU USD    API USD  Title"
+    )
     total = 0.0
     known = 0
     for r in entries:
         wh = r["gpu_wh"]
-        usd = r["estimated_gpu_usd"]
+        usd = r.get("projection", r)["estimated_gpu_usd"]
         label = "unavailable"
         if wh is not None and usd is not None:
             total += usd
             known += 1
             label = f"{wh:8.4f}  {usd:9.7f}"
-        elapsed = "—" if r["seconds"] is None else f"{r['seconds']:.3f}"
+        elapsed = r.get("playable_seconds", r["seconds"])
+        seconds = "—" if elapsed is None else f"{elapsed:.3f}"
+        api = "—" if r["api_usd"] is None else f"{r['api_usd']:.2f}"
         print(
-            f"{r['id'][:8]}  {r['status']:<10} {elapsed:>8}  {label:>19}  {r['api_usd']:9.2f}  {r['title']}"
+            f"{r['id'][:8]:<8} {r['seed']:>10}  {r['status']:<10} {seconds:>8}  {label:>19}  {api:>9}  {r['title']}"
         )
     print(
         f"GPU electricity estimate for {known}/{len(entries)} attempts with readings is USD {total:.7f}."

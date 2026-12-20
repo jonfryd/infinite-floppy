@@ -1,6 +1,7 @@
 """Run from apps/studio, or use the convenience npm scripts at the root."""
 
 import argparse
+import math
 
 
 def main():
@@ -14,6 +15,15 @@ def main():
         help="List local generation costs including failed or cancelled attempts",
     )
     costs.add_argument("--json", action="store_true", help="Output a JSON array")
+    costs.add_argument(
+        "--benchmark",
+        nargs="*",
+        metavar="RUN",
+        help="Read benchmark files or directories relative to the repository. No paths selects the published runs.",
+    )
+    costs.add_argument(
+        "--rate", type=float, help="Recalculate GPU estimates at this USD per kWh"
+    )
     web = sub.add_parser("serve", help="Launch the loopback disk studio")
     web.add_argument("--port", default=8318, type=int)
     args = parser.parse_args()
@@ -24,7 +34,12 @@ def main():
     if args.command == "costs":
         from .ledger import show
 
-        show(args.json)
+        if args.rate is not None and (not math.isfinite(args.rate) or args.rate < 0):
+            costs.error("--rate must be a non-negative, finite amount")
+        try:
+            show(args.json, args.benchmark, args.rate)
+        except (OSError, KeyError, TypeError, ValueError) as error:
+            costs.error(f"Cannot read costs: {error}")
     if args.command == "serve":
         import uvicorn
 
