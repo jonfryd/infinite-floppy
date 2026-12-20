@@ -104,10 +104,12 @@ def test_planning_sees_the_premise_without_game_objects_and_bills_all_tokens(
             assert json.loads(raw) == {
                 "request": "A lost kite.",
                 "protagonist": "tailor",
-                "must_address": "What took the kite?",
+                "people": {"Pat": "carpenter", "Ann": "baker"},
+                "question": "What took the kite?",
+                "limits": "A lost kite.",
             }
             result = dict(
-                proposal="Wind tore the string.", limits="It is out of reach."
+                proposal="Wind tore the string.", need="How did the string break?"
             )
             count = 330
         else:
@@ -115,12 +117,11 @@ def test_planning_sees_the_premise_without_game_objects_and_bills_all_tokens(
             assert body["chat_template_kwargs"] == {"enable_thinking": True}
             context = json.loads(raw)
             assert context["proposed_answer"] == "Wind tore the string."
-            assert context["remaining_obstacles"] == "It is out of reach."
+            assert context["need"] == "How did the string break?"
             assert context["constraints"] == "A lost kite."
             assert context["question"] == "What took the kite?"
             assert "local_rule" not in context
             result = dict(
-                turn="The wind caught the kite.",
                 observation="A gust took the kite.",
                 confirmation="The line frayed last week.",
                 token="string",
@@ -146,9 +147,11 @@ def test_planning_sees_the_premise_without_game_objects_and_bills_all_tokens(
         custom="",
         constraints=pitch,
         question="What took the kite?",
-        **account(writer, pitch, "tailor", "What took the kite?"),
     )
-    assert evidence(writer, pitch, story)["turn"] == "The wind caught the kite."
+    proposal = account(writer, pitch, story)
+    answer = evidence(writer, pitch, {**story, **proposal})
+    assert answer["confirmation"] == "The line frayed last week."
+    assert "turn" not in answer and "proposal" not in answer
     assert [row["output_tokens"] for row in events] == [330, 460]
 
 
@@ -374,7 +377,7 @@ def test_new_action_pairs_are_bounded_and_use_different_local_targets():
         world="Post office",
         you="sorter",
         goal="Find a letter.",
-        turn="The post is late.",
+        confirmation="The post is late.",
         token="stamp",
         lead="Ana",
         friend="Jo",
@@ -643,6 +646,16 @@ def test_separate_narration_and_quote_punctuation():
     assert reminisce("Parker", "I remember it.") == 'Parker says, "I remember it."'
 
 
+def test_gatekeeper_cannot_be_mistaken_for_the_observer():
+    draft = json.loads(DRAFT.read_text())
+    plan, p = draft["plan"], draft["props"]
+    plan.update(entry="show", friend="Jo", roles={"friend": "gallery attendant"})
+    p.pop("match")  # Historical draft note, no longer a prop.
+    p["keeper"] = "Jo"
+    with pytest.raises(ValueError, match="different first name"):
+        prepare(p, plan)
+
+
 def test_gate_never_consumes_the_later_gift_in_its_description():
     draft = json.loads(DRAFT.read_text())
     plan, p, text = draft["plan"], draft["props"], draft["one"]
@@ -792,7 +805,7 @@ def test_named_keepsake_must_be_an_object_before_forcing_an_enum():
         keepsake="refugees",
         roles=dict(lead="visitor", friend="scout", you="guard"),
         proposal="The river rose.",
-        limits="The ford is impassable.",
+        need="What blocked the ford?",
         observation="The bridge is gone.",
     )
     brief = "An orc brings refugees to the fire. His ring bears a mark."

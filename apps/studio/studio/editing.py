@@ -210,34 +210,19 @@ Each dialogue field is JUST the spoken words, no quotation marks or descriptions
     }
 
 
-def reported(words, speaker, absent, fallback, introduction):
-    """Keep the interviewee, the absent person and the reader distinct.
-
-    These two statements concern third parties. If a voice addresses
-    someone elsewhere, use its original attributed observation instead.
-    """
-    speech = spoken(words)
-    quote = says(speaker, speech)
-    if (
-        mentions(speech, speaker)
-        or not quote.startswith(f"{speaker} says, ")
-        or re.search(r"\b(?:you|yours?|yourself)\b", speech, re.I)
-        or re.search(r"(?:^|[.!?,]\s+)" + re.escape(absent) + r"[,.!?]", speech, re.I)
-    ):
-        return f"{introduction}\n{fallback}"
-    return quote
-
-
 def discovery(plan, props, news):
-    """The witness speaks to you about someone who is elsewhere."""
+    """The reaction belongs to the witness. The observation stays verbatim."""
     witness, lead = plan["friend"], plan["lead"]
-    text = reported(
-        news["news"],
-        witness,
-        lead,
-        plan["observation"],
-        f"{witness} studies the {props['token']} and tells you what happened.",
-    )
+    reaction = spoken(news["news"])
+    text = says(witness, reaction)
+    if (
+        mentions(reaction, witness)
+        or re.search(r"(?:^|[.!?,]\s+)" + re.escape(lead) + r"[,.!?]", reaction, re.I)
+        or not text.startswith(f"{witness} says, ")
+        or re.search(r"\b(?:you|yours?|yourself)\b", reaction, re.I)
+    ):
+        text = f"{witness} studies the {props['token']}."
+    text += "\n" + plan["observation"]
     reserved = {
         props["secret"].lower(),
         lead.lower(),
@@ -267,45 +252,29 @@ def discovery(plan, props, news):
 def revelation(writer, disk):
     a, o, two = (disk[k] for k in ("plan", "props", "two"))
     lead, friend = a["lead"], a["friend"]
-    context = {
-        "request": a["brief"],
-        "protagonist": a["roles"]["you"],
-        "speakers": {lead: a["roles"]["lead"], friend: a["roles"]["friend"]},
-        "opening": disk["one"]["opening"],
-        "message": disk["one"]["letter"],
-        "whatLeadSaid": two["reply"],
-        "object_in_your_hands": two["present"],
-        "origin": a["origin"],
-        "question": a["question"],
-        "draft": a["turn"],
-        "observation": a["observation"],
-        "confirmation": a["confirmation"],
-    }
+    # The answer is already written. Give the witness a voice and
+    # choose a topic without a second telling that could change the facts.
     news = writer.write(
         "recognition",
-        context,
-        f"""Write the crucial exchange for a reader who has ONLY seen the opening, the message and what {lead} said. Use the private draft for ideas but correct anything that conflicts with the request, the timeline or common sense. Keep {lead} and {friend} separate from people who are absent or out of reach. Make it clear how the new facts change what we understood. Keep the stakes in proportion to this story.
-The unnamed player is the {a["roles"]["you"]}. Neither speaker has this role. Never address a person directly or use "you" or "your". Use their names. Say "I" for yourself. Include the facts of observation and confirmation. Together they must explain the draft in full, including the act itself, its reason and how it came about. The reader needs to know precisely what happened without having to guess. Do not change people, motives or facts.
-First {friend} recognizes the {o["token"]} and tells you what they know from personal experience. Later you report this to {lead}, who fills in the missing piece. They speak to you separately. Never speak for the other person. Use names before using pronouns. Give the actual spoken words only. No labels or narration. Let them sound human, in natural complete sentences. Each line should give us a new fact or say something personal that matters.""",
         {
-            "news": f"{friend} speaking. Say how the {o['token']} is familiar, then give the actual observation. Use I for yourself. No inference. Under 32 words.",
-            "topic": "One concrete noun from the spoken line. Neither a name nor a pronoun.",
-            "answer": f"{lead} the {a['roles']['lead']} replies honestly to the news. State the confirmation in your own words. Use I for yourself. Do not speak to {friend}. Include the reason, so the reader knows WHY. Under 32 words.",
+            "speaker": a["roles"]["friend"],
+            "opening": disk["one"]["opening"],
+            "object": two["present"],
+            "origin": a["origin"],
+            "next_sentence": a["observation"],
         },
-        temperature=0.52,
+        f"""You're {friend}. You recognize the {o["token"]} shown to you. Speak one line in your own voice about how you know it, just before next_sentence. Don't repeat that sentence or draw conclusions. Use I for yourself. No names, quotations, narration, instructions or new information.""",
+        {
+            "news": "Your actual words. A short personal reaction about the object. 10 words.",
+            "topic": "One concrete noun copied from next_sentence. Neither a name nor a pronoun.",
+        },
+        temperature=0.56,
     )
     two["carry"] = says(
         lead, f"Could you show the {o['token']} to {friend} at {o['places']['square']}?"
     )
     three = discovery(a, o, news)
-    reply = reported(
-        news["answer"],
-        lead,
-        friend,
-        a["confirmation"],
-        f"{lead} fills in the missing piece.",
-    )
-    three["ask"] = f"You tell {lead} what {friend} said. {reply}"
+    three["ask"] = f"You tell {lead} what {friend} said. {a['confirmation']}"
     # A separate request can point the player onward but cannot change
     # either account, teach the last puzzle or undo the exchange of objects.
     words = writer.write(

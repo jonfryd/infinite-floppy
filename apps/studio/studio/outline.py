@@ -200,7 +200,7 @@ def operation(writer, plan):
                     "world",
                     "you",
                     "goal",
-                    "turn",
+                    "confirmation",
                     "token",
                     "observation",
                     "constraints",

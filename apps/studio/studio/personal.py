@@ -85,7 +85,7 @@ def align_dialogue(writer, disk):
 
     notes = [
         mentioned(plan.get(field, ""))
-        for field in ("leadRole", "scene", "turn", "activity", "memory")
+        for field in ("leadRole", "scene", "confirmation", "activity", "memory")
     ]
     consistent = set().union(*notes)
     if len(consistent) != 1 or sum(bool(note) for note in notes) < 2:

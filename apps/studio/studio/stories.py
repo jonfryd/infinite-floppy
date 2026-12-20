@@ -51,15 +51,23 @@ def is_person(name, cast):
     }
 
 
-def account(writer, brief, protagonist, question):
-    """Explain how we got here before planning what the player can do about it."""
+def account(writer, brief, story):
+    """What does the player need to learn before deciding how to act?"""
     return writer.write(
         "account",
-        {"request": brief, "protagonist": protagonist, "must_address": question},
-        """Give away the answer to the story request. Preserve the kind of story promised and all given facts. Work out the actual sequence of events up to the opening. The protagonist has not acted. If the request calls for someone responsible, identify that specific person by role, their motive and exactly what they did. Do not substitute an accident or a misunderstanding for a deliberate act. If something changed, say what was true before and what caused the change. If a situation calls for practical help, identify a useful fact or resource without removing any obstacle. Honour the setting, physical limits and technology. No new subplot, coincidence, stunt, elaborate device or invented deadline. Leave future choices open. Use roles, no names.""",
         {
-            "proposal": "The answer in one plain sentence. Include the missing details of who, how and why. Under 35 words.",
-            "limits": "What still stands in the protagonist's way? Only limits given in the request. Under 16 words.",
+            "request": brief,
+            "protagonist": story["roles"]["you"],
+            "people": {story[k]: story["roles"][k] for k in ("lead", "friend")},
+            "question": story["question"],
+            "limits": story["constraints"],
+            **({"local_rule": story["custom"]} if story["custom"] else {}),
+        },
+        """Find the smallest missing piece of information that answers THIS question. Give the author the full answer. Preserve what is already known. Avoid a new problem, culprit, motive, subplot, deadline or condition unless the request needs it. What can we discover from the people we actually meet?
+Where people need help, find an ordinary way to help within the existing limits. Focus on the available options, not blame. Where the story is about another person, keep their real hopes and reasons in mind. Where the request asks us to solve something that happened, explain the entire event. Identify the person responsible, their motive and method, in time order. Give a deliberate act a deliberate cause. Consider the ordinary access available in each person's role. Events can occur far apart in time. No tricks, makeshift devices or hidden machinery. Use the names of the two people when referring to their roles. Give no one else a name. Nobody has chosen what to do next.""",
+        {
+            "need": "What is the question actually asking? Name just the missing piece of information. 12 words.",
+            "proposal": "Tell us exactly what we discover and how that answers the question. Use named roles in the cast and pitch. 36 words.",
         },
         temperature=0.46,
         deliberate=True,
@@ -98,17 +106,16 @@ def evidence(writer, brief, story):
             "observer": [friend, story["roles"]["friend"]],
             "question": story["question"],
             "proposed_answer": story["proposal"],
-            "remaining_obstacles": story["limits"],
+            "need": story["need"],
             "constraints": story["constraints"],
             **({"local_rule": story["custom"]} if story["custom"] else {}),
         },
-        f"""Answer the question in this pitch. The proposal is just a suggestion. Correct anything that conflicts with the original facts or physical limits. No stunt, coincidence or elaborate mechanism. A practical problem needs a feasible way forward, not someone to blame. A mystery needs the actual culprit, the order of events, method and motive. If anything changed, what was true before and what made it change? Preserve any explicit reason given by the pitch. The protagonist has not acted. Leave their choice open.
-Now split this answer between TWO people who were there. Only their two accounts will reach the reader. Both people are alive and able to talk. Keep their jobs straight. Keep them separate from people out of reach. Refer to anyone else by role. Neither knows the other's thoughts. Each must say what they saw, did or heard firsthand. Give each a different essential fact. Between them they MUST supply the complete answer including the reason. No assumptions. Use names and roles in place of pronouns. Narrate in third person.
-Choose a small object {lead} has had all along and can lend us to show {friend}. Use the exact thing specified by the pitch if any. Otherwise, a personal possession involved in the incident, which both can recognize. Keep it with {lead} the whole time. No other owners or handovers. It jogs the memory, never proof on its own.""",
+        f"""The player visits {friend} and {lead} in turn. Write the two passages that will actually appear in the story. These are our only sources of information. Together they must give a clear and complete answer to the question, making sense of the facts. Use the proposed idea if consistent with the pitch, otherwise fix it. No tricks, elaborate contraptions, coincidences or added subplots. Preserve every constraint. Keep {lead} and {friend} separate from other people, especially those out of reach. Keep the protagonist's actions and decisions in the future.
+Each person relates only what they saw, heard or did themselves. Keep the central action, its reason and the order of events explicit. The first gives a useful clue. The second completes the explanation, including who is responsible and how the first clue fits. If they give us a way to help, it must work in the actual circumstances. The narrator reports what they tell us. Plain human sentences with articles and verbs. Third person with actual names. No quotations or stage directions.
+{lead} lends us a small object to show {friend}. Use the exact thing in the pitch where specified. Otherwise use something present in the events above that {friend} would recognize. It can jog the memory. Never proof on its own. It stays in {lead}'s possession until the lending.""",
         {
-            "turn": "The simple explanation in full, including who did what, in what order and WHY. Respect the cast and the point in time. State the key discovery, no future actions. 32 words.",
-            "observation": f"Start with {friend}. What exactly did {friend} personally see or hear? Identify WHO did what WHEN by name. One sentence. No conclusions.",
-            "confirmation": f"Start with {lead}. What else does {lead} know firsthand? Complete the answer. Say WHY it happened, even if it is embarrassing. 25 words.",
+            "observation": f"Begin with {friend}. What was the clue? Who did {friend} see doing exactly what? Refer to the people by NAME. One sentence, 20 words.",
+            "confirmation": f"Begin with {lead}. Tell the whole answer here. What does {lead} reveal from personal knowledge? Include exactly who did WHAT, HOW and WHY, not just how it was discovered or concealed. Respect all constraints. No orders to the reader. Two short sentences. 36 words.",
             "token": (keepsake,)
             if named
             else "The small object. One or two words. Omit the article.",
@@ -138,15 +145,13 @@ def design(writer: Author, brief: str):
     chosen["trial"] = deduction(chosen["technology"], writer.seed)
     # Anchor the mechanics in tangible facts. Keep the evidence, its owner
     # and the dramatic news together for every subsequent writer.
-    story.update(account(writer, brief, story["roles"]["you"], story["question"]))
-    story.update(evidence(writer, brief, story))
+    proposal = account(writer, brief, story)
+    story.update(evidence(writer, brief, {**story, **proposal}))
     for k, n in (("label", 12), ("genre", 24)):
         if len(chosen[k]) > n:
             chosen[k] = chosen[k][: n + 1].rsplit(" ", 1)[0][:n]
     plan = dict(brief=brief, **story, **chosen)
     plan.pop("keepsake")
-    plan.pop("proposal")
-    plan.pop("limits")
     plan["map"] = random.Random(writer.seed).choice(("courtyard", "terraces", "quays"))
     plan.update(operation(writer, plan))
     # Don't invent a calendar date. A single explicit year is useful even
@@ -229,6 +234,16 @@ def prepare(p, plan):
         keeper = p["keeper"].lower()
         if any(keeper[-3:] == plan[k].lower()[-3:] for k in ("lead", "friend")):
             p["keeper"] = "Attendant"
+        # This person is neither of the people we interview. Don't call
+        # them by another character's job when their names collide.
+        taken = {plan[k].lower() for k in ("lead", "friend")}
+        taken.update(
+            role.lower().split()[-1] for role in plan.get("roles", {}).values()
+        )
+        if p["keeper"].lower() in taken:
+            raise ValueError(
+                "Give the person at the entrance a different first name. No job title or member of the cast."
+            )
     while p["secret"] in [
         plan["lead"].lower(),
         *(v.lower() for v in p["topics"].values()),
@@ -354,7 +369,7 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
             ),
             "secret": (plan["subject"],),
             "item": item,
-            "keeper": "Attendant. New first name only."
+            "keeper": "A third person at the entrance. A different first name only, no title."
             if human
             else (
                 "Fixed object to build onto. "

@@ -209,7 +209,7 @@ def local_author(seed: int, report: Callable):
             "--reasoning",
             "auto",
             "--reasoning-budget",
-            "300",
+            "480",
             "--batch-size",
             "512",
             "--ubatch-size",

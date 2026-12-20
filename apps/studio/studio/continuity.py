@@ -94,7 +94,6 @@ def edit(writer, plan, props):
         "custom",
         "direction",
         "scene",
-        "turn",
         "observation",
         "confirmation",
         "origin",

@@ -58,8 +58,10 @@ def test_puzzle_motives_reach_the_scenes_that_explain_them():
     # The lead can point us to the device without knowing the final puzzle.
     assert contexts["reckoning"]["reason"] == plan["reason"]
     assert "testReason" not in contexts["reckoning"]
-    assert contexts["recognition"]["observation"] == plan["observation"]
-    assert contexts["recognition"]["confirmation"] == plan["confirmation"]
+    assert contexts["recognition"]["next_sentence"] == plan["observation"]
+    assert "confirmation" not in contexts["recognition"]
+    assert disk["three"]["show"].endswith(plan["observation"])
+    assert disk["three"]["ask"].endswith(plan["confirmation"])
     assert contexts["reckoning"]["whatYouJustHeard"] == disk["three"]["ask"]
     assert "testReason" not in contexts["recognition"]
     assert contexts["revelation"]["reason"] == plan["reason"]
@@ -231,7 +233,10 @@ def test_revised_witness_cannot_change_speakers_or_use_an_absent_topic():
         assert result["show"].endswith(plan["observation"])
         assert plan["turn"] not in result["show"]
     result = discovery(plan, props, dict(news="Pip took the ship.", topic="ship"))
-    assert result == {"show": 'Nora says, "Pip took the ship."', "topic": "ship"}
+    assert result == {
+        "show": 'Nora says, "Pip took the ship."\n' + plan["observation"],
+        "topic": "ship",
+    }
     for topic in ("pip", "compass", "whale"):
         assert (
             discovery(plan, props, dict(news=f"I saw the {topic}.", topic=topic))[
@@ -241,7 +246,7 @@ def test_revised_witness_cannot_change_speakers_or_use_an_absent_topic():
         )
 
 
-def test_second_interview_cannot_address_the_absent_witness():
+def test_second_interview_is_the_exact_account_used_to_design_the_puzzles():
     disk = story()
     disk["plan"].update(lead="Pip", friend="Nora")
 
@@ -255,7 +260,8 @@ def test_second_interview_cannot_address_the_absent_witness():
             return dict(order="Try the next room.")
 
     result = revelation(Reader(), disk)
-    assert 'Nora says, "I saw the boat."' == result["show"]
+    assert 'Nora says, "I saw the boat."' in result["show"]
+    assert result["show"].endswith(disk["plan"]["observation"])
     assert result["ask"].endswith(disk["plan"]["confirmation"])
     assert "you were right" not in result["ask"]
 
