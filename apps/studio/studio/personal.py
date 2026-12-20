@@ -122,10 +122,10 @@ Spoken lines only. Under 12 words per line. Use contractions. No stage direction
     x["ask"] = says(ally, guess)
 
 
-def name_the_date(writer, disk):
+def align_date_dialogue(writer, disk):
     """Repair a contradictory reference in the witness's optional dialogue.
 
-    Use the date's name. Never infer pronouns from a name, job or portrait.
+    Follow explicit dialogue. Never infer pronouns from a name, job or portrait.
     Give the editor only the affected lines, so it can't leak the later news.
     """
     plan, opening = disk["plan"], disk["one"]
@@ -151,23 +151,20 @@ def name_the_date(writer, disk):
     lead, ally = plan["lead"], plan["friend"]
     name = re.compile(r"\b" + re.escape(lead) + r"\b", re.I)
 
+    forms = "he/him/his" if references[0] in consistent else "she/her/hers"
+
     def verify(take):
         for key, text in take.items():
-            if mentioned(text) or not name.search(text):
-                raise ValueError(
-                    f"{key}: refer to {lead} by name. No he, she, him, her or his."
-                )
+            if mentioned(text) - consistent or len(name.findall(text)) > 1:
+                raise ValueError(f"{key}: {lead} uses {forms}. Don't repeat the name.")
 
     corrected = writer.write(
         "witness_names",
         lines,
-        f"""These lines are spoken by {ally} to you, about your date {lead}. In each one the pronoun for {lead} contradicts the rest of the story. Restate it using the name {lead}. Keep all other words as close to the original as possible, including I and you. Preserve every detail. Don't add facts or other people. No third-person pronouns. No quote marks, speaker labels or stage directions.""",
-        {
-            k: f"{ally}'s exact spoken words about {lead}, edited to use {lead}'s name once."
-            for k in lines
-        },
+        f"""Correct the pronouns in each line. These lines are spoken by {ally} to you, about your date {lead}. The rest of the script uses {forms} for {lead}. Keep all other words exactly as spoken, including I and you. Preserve every detail. Don't add facts or other people. Never repeat the name. No quote marks, speaker labels or stage directions.""",
+        {k: f"{ally}'s exact spoken words about {lead}, using {forms}." for k in lines},
         check=verify,
-        temperature=0.35,
+        temperature=0.25,
     )
     for key, words in corrected.items():
         opening[key] = says(ally, words)

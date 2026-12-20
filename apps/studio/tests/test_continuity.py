@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from studio.compiler import Book
-from studio.personal import icebreaker, personal, name_the_date
+from studio.personal import icebreaker, personal, align_date_dialogue
 from studio.voices import discovery
 from studio.staging import visitor, stage_business
 
@@ -190,7 +190,7 @@ def test_edited_props_follow_the_actual_actions():
     assert disk["two"]["later"] == "Pip leans on the railing."
 
 
-def test_witness_uses_the_dates_name_if_the_pronouns_conflict():
+def test_witness_uses_only_unambiguous_references_already_in_the_story():
     disk = story()
     disk["plan"].update(
         lead="Pip",
@@ -211,15 +211,16 @@ def test_witness_uses_the_dates_name_if_the_pronouns_conflict():
         def write(self, name, context, task, fields, **options):
             assert name == "witness_names" and list(context) == ["ask"]
             assert "secret" not in json.dumps(context) + task
-            answer = {"ask": "Pip likes you."}
+            assert "she/her/hers" in task
+            answer = {"ask": "She likes you."}
             options["check"](answer)
             return answer
 
-    name_the_date(Reader(), disk)
-    assert disk["one"]["ask"] == 'Ivy says, "Pip likes you."'
+    align_date_dialogue(Reader(), disk)
+    assert disk["one"]["ask"] == 'Ivy says, "She likes you."'
     assert disk["one"]["talk"] == 'Ivy says, "She always burns the cake."'
     # Don't spend a call on an unambiguous line, or guess from a mixed cast.
-    name_the_date(None, disk)
+    align_date_dialogue(None, disk)
     disk["plan"]["memory"] = "He left the key."
     disk["one"]["ask"] = 'Ivy says, "He likes you."'
-    name_the_date(None, disk)
+    align_date_dialogue(None, disk)
