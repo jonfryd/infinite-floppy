@@ -8,6 +8,10 @@ test("Disk Box fits small screens and supports keyboard selection", async ({ pag
   await page.goto("./");
   await page.evaluate(() => document.fonts.ready);
   await expect(page.locator("article")).toHaveCount(2);
+  const notices = await page.request.get("licenses.txt");
+  expect(notices.ok()).toBe(true);
+  expect(await notices.text()).toContain("CC BY 4.0");
+  expect(await notices.text()).toContain("SIL Open Font License");
   expect(await page.evaluate(() => Array.from(document.images).every((i) => i.naturalWidth))).toBe(true);
   for (const width of [1440, 820, 390, 320]) {
     await page.setViewportSize({ width, height: 800 });
@@ -34,6 +38,10 @@ for (const [title, slug, proof] of [
     expect(file.suggestedFilename()).toBe(slug + ".html");
     const html = await readFile(await file.path(), "utf8");
     expect(html).toContain('id="licenses"');
+    for (const notice of ["LICENSE", "CONTENT-LICENSE.md", "TRADEMARKS.md", "THIRD-PARTY-NOTICES.md"]) {
+      expect(html).toContain(await readFile(notice, "utf8"));
+    }
+    expect(html).toContain("OFL-1.1");
     expect(html).not.toContain("./assets/");
     if (!process.env.DISK_BOX_URL) expect(html).toBe(await readFile("_site/" + slug + ".html", "utf8"));
   });

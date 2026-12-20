@@ -1,6 +1,7 @@
 {
   "name": "infinite-floppy",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "workspaces": [
     "packages/*",

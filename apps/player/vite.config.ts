@@ -36,6 +36,28 @@ function atlas(root: string): Plugin {
   };
 }
 
+// Extend Vite's notices before the service worker hashes them or the
+// standalone packager embeds them. Never read license text from game data.
+function projectNotices(): Plugin {
+  return {
+    name: "project-notices",
+    apply: "build",
+    generateBundle: {
+      order: "post",
+      handler(_, bundle) {
+        const notices = bundle["licenses.md"];
+        if (notices?.type !== "asset" || typeof notices.source !== "string") {
+          throw new Error("Missing player dependency notices");
+        }
+        const project = ["LICENSE", "CONTENT-LICENSE.md", "TRADEMARKS.md", "THIRD-PARTY-NOTICES.md"]
+          .map((file) => readFileSync(new URL("../../" + file, import.meta.url), "utf8"))
+          .join("\n");
+        notices.source = project + "\n" + notices.source;
+      },
+    },
+  };
+}
+
 // Generate the precache list from actual production files, including content-hashed fonts.
 function offline(): Plugin {
   return {
@@ -89,6 +111,6 @@ export default defineConfig(({ mode }) => {
       target: "es2022",
       license: { fileName: "licenses.md" },
     },
-    plugins: [atlas(root), offline()],
+    plugins: [atlas(root), projectNotices(), offline()],
   };
 });

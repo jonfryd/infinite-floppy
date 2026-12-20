@@ -54,6 +54,15 @@ The [Disk Box workflow](.github/workflows/pages.yml) builds from the two checked
 
 The landing page lives in [apps/disk-box](apps/disk-box). The [packager](tools/pages.mjs) copies just the public assets and the two standalone games into `_site/`. The demo never runs Studio or reads a local library. A new clone needs no generated files. For a fork, select **GitHub Actions** as the Pages source and update the project URLs in the landing page and documentation.
 
+## Licensing
+
+Have fun making games, remixing the examples and sharing what you build.
+
+- **Code and technical documentation** use the [MIT license](LICENSE). Keep the copyright and permission notice when you distribute the software or substantial portions of it.
+- **Bundled adventures and shared creative assets** use [CC BY 4.0](CONTENT-LICENSE.md) to the extent we hold the rights. This covers the original content in *Echoes of Neptune*, *The Trial*, *The Worst Photo*, *The Iron Pass Key* and *Star at Snowy Steps*. Credit the source and note changes when remixing.
+- **Your adventures** can use terms you choose for your contributions. Studio embeds notices in the offline HTML and includes them in the game data ZIP. Keep those notices with the game. Check [third-party terms](THIRD-PARTY-NOTICES.md), including model terms and rights in your inputs.
+- **Name and logo** are reserved for project identification. You can keep the original player branding and say “Made with Infinite Floppy”. See [brand guidelines](TRADEMARKS.md).
+
 ## Development
 
 | Command | Result |

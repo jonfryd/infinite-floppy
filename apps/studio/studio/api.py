@@ -89,6 +89,24 @@ def create_app(studio=None):
         response.headers["Content-Security-Policy"] = policy
         return response
 
+    notices = b"\n".join(
+        (ROOT / file).read_bytes()
+        for file in (
+            "LICENSE",
+            "CONTENT-LICENSE.md",
+            "TRADEMARKS.md",
+            "THIRD-PARTY-NOTICES.md",
+        )
+    )
+
+    @app.get("/licenses.txt")
+    async def licenses():
+        fonts = [
+            (FONTS / font / "LICENSE").read_bytes()
+            for font in ("jersey-15", "press-start-2p")
+        ]
+        return Response(b"\n".join([notices, *fonts]), media_type="text/plain")
+
     @app.get("/")
     async def page():
         return FileResponse(WEB / "index.html")
@@ -201,7 +219,7 @@ def create_app(studio=None):
 
     @app.get("/disks/{identifier}/package.zip")
     def package(identifier: str):
-        # The portable M1 directory has only the data and its declared plates.
+        # Include the data, declared plates and trusted project notices.
         # Prompts, receipts, QA answers, worker output and JS stay out.
         folder, name = published(identifier)
         manifest = folder / "game.json"
@@ -223,6 +241,7 @@ def create_app(studio=None):
                 if not image.is_file() or image.is_symlink():
                     raise HTTPException(404)
                 archive.writestr(path, image.read_bytes())
+            archive.writestr("LICENSES.txt", notices)
         return Response(
             content.getvalue(),
             media_type="application/zip",
@@ -238,10 +257,17 @@ def create_app(studio=None):
         if not entry or not closer:
             raise HTTPException(404)
         request.state.entry = base64.b64encode(hashlib.sha256(entry).digest()).decode()
-        return FileResponse(
-            folder / "play.html",
-            media_type="text/html",
-            filename=name + ".html" if download else None,
+        # Bring pre-license shelf exports up to date without rewriting the
+        # user's saved file, executable script or existing dependency notices.
+        marker = b'<script type="text/plain" id="licenses">'
+        if marker + b"# Licenses" in html:
+            escaped = notices.replace(b"</script", b"<\\/script")
+            html = html.replace(marker, marker + escaped + b"\n", 1)
+        headers = (
+            {"Content-Disposition": f'attachment; filename="{name}.html"'}
+            if download
+            else {}
         )
+        return Response(html, media_type="text/html", headers=headers)
 
     return app
