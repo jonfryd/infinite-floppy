@@ -472,12 +472,14 @@ def test_premise_reuses_visible_excerpts_verbatim():
             assert context["pitch_in_order"]["1"] == later
             return dict(
                 visibility={"0": "known", "1": "later", "2": "instruction"},
+                invent_rule="none",
                 occasion="A sound in the tower.",
                 subject="The bell.",
             )
 
     record = read_pitch(Reader(), f"{opening} {later}\nKeep it funny.")
     assert record["public"] == opening
+    assert record["rule_request"] == ""
     assert record["subject"] == "bell"
 
 
@@ -509,3 +511,44 @@ def test_repeated_names_in_commitments_are_rejected_after_normalisation():
 
     with pytest.raises(ValueError, match="twice"):
         choices(Reader(), disk["plan"], disk["props"], scenes=disk)
+
+
+def test_inventing_a_rule_requires_an_explicit_sentence_in_the_pitch():
+    from studio.outline import treatment
+
+    class Writer:
+        seed = 120
+        requested = False
+
+        def write(self, name, context, task, fields, **options):
+            if name == "premise":
+                assert fields["invent_rule"] == ("none", "0", "1")
+                return dict(
+                    visibility={"0": "known", "1": "instruction"},
+                    invent_rule="1" if self.requested else "none",
+                    roles=dict(you="gardener", lead="teacher", friend="cook"),
+                    subject="garden",
+                )
+            assert name == "treatment"
+            result = dict(
+                you="gardener",
+                lead="Beth",
+                leadRole="teacher",
+                friend="James",
+                friendRole="cook",
+            )
+            if self.requested:
+                assert "Invent a rule for entering." in fields["custom"]
+                result["custom"] = "Everyone entering must bring a seed."
+            else:
+                assert "custom" not in fields
+            options["check"](result)
+            return result
+
+    writer = Writer()
+    assert treatment(writer, "The garden is shut. Keep it realistic.")["custom"] == ""
+    writer.requested = True
+    assert (
+        treatment(writer, "The garden is shut. Invent a rule for entering.")["custom"]
+        == "Everyone entering must bring a seed."
+    )

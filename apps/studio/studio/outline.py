@@ -58,9 +58,11 @@ def read_pitch(writer, brief):
         "premise",
         {"pitch_in_order": excerpts},
         """You are the script supervisor, not yet writing the story. Record only what the pitch says. Separate what the protagonist KNOWS at the start from what the author wants the player to discover later. An uncertainty or a claim stays uncertain. Do not invent a solution, conflict, obstacle, deadline or choice.
-Cast three different reachable adults. YOU are the unnamed protagonist, LEAD is the main person you must meet, FRIEND is an independent observer who can help interpret something. Prefer people explicitly mentioned in the pitch. The observer should be an adult able to speak to the protagonist face to face, with their own distinctive job or relationship. Keep other people offstage, especially anyone absent or out of reach. Account for requested groups or species with distinct roles. Never include a group the pitch excludes. Withhold the lead's identity only if recognizing them when you meet is itself a reveal.""",
+Cast three different reachable adults. YOU are the unnamed protagonist, LEAD is the main person you must meet, FRIEND is an independent observer who can help interpret something. Prefer people explicitly mentioned in the pitch. The observer should be an adult able to speak to the protagonist face to face, with their own distinctive job or relationship. Keep other people offstage, especially anyone absent or out of reach. Account for requested groups or species with distinct roles. Never include a group the pitch excludes. Withhold the lead's identity only if recognizing them when you meet is itself a reveal.
+For invent_rule pick the sentence number ONLY if the writer is explicitly asked to invent a rule governing this world. Pick none for an existing constraint, a request to respect a period or to make the story realistic, or if no such invention was requested.""",
         {
             "visibility": {k: ("known", "later", "instruction") for k in excerpts},
+            "invent_rule": ("none", *excerpts),
             "venue": "Name the whole building, vessel, site or district the player can explore on foot. The enclosing location, NOT a single room. Time and place. Under 14 words.",
             "occasion": "The EXACT situation at the start. State time, location, cause and who is where. No names, deductions, spoilers or added facts. 35 words.",
             "roles": {
@@ -76,6 +78,9 @@ Cast three different reachable adults. YOU are the unnamed protagonist, LEAD is 
         temperature=0.18,
     )
     visible = reading.pop("visibility")
+    # New rules need a direct request. Asking the author to fill this
+    # field unconditionally can introduce a second cause for the incident.
+    reading["rule_request"] = excerpts.get(reading.pop("invent_rule"), "")
     reading["public"] = " ".join(
         text for k, text in excerpts.items() if visible[k] == "known"
     )
@@ -90,11 +95,14 @@ Cast three different reachable adults. YOU are the unnamed protagonist, LEAD is 
 
 def treatment(writer, brief):
     reading = read_pitch(writer, brief)
+    rule_request = reading.pop("rule_request")
     rng = Random(writer.seed)
     lead, ally = rng.sample("ABCDEFGHIJKLMNPRSTVWYZ", k=2)
 
     def validate(story):
         story.update(reading)
+        if not rule_request:
+            story["custom"] = ""
         # Give every consumer the same role without spending another long
         # model call on a missing adjective or a plural.
         for person, key in (
@@ -123,7 +131,13 @@ def treatment(writer, brief):
                 for k in ("you", "lead", "friend")
             },
             "goal": "Your immediate attainable objective as you arrive. No spoilers. 12 words.",
-            "custom": "If a rule is explicitly requested, invent it here and state its exact terms. Otherwise copy one concrete public fact from the pitch literally. 18 words.",
+            **(
+                {
+                    "custom": f"Fulfil this request: {rule_request} Give one simple rule and its exact terms. 18 words."
+                }
+                if rule_request
+                else {}
+            ),
             "keepsake": "If the pitch specifies a small INANIMATE thing the lead brings, copy its exact noun. Otherwise none.",
             "scene": "What requested activity do you actually do with LEAD on first meeting? Before news, evidence or resolutions. No speculation, trades or other characters. 24 words.",
         },
