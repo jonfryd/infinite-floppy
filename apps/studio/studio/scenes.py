@@ -151,7 +151,12 @@ def relationship(writer, a, o, act1):
         texts[name] = says(lead, texts[name])
     # The continuity writer has already linked this picture to the
     # actual prop. A second account can change who did what.
-    texts["reply"] = reminisce(lead, a["memory"])
+    reply = reminisce(lead, a["memory"])
+    if reply.startswith(f"{lead} says, ") and mentions(a["memory"], lead):
+        # Mixed perspectives can make the speaker sound like another
+        # person. Anchor the handoff in what the player just identified.
+        reply = says(lead, f"The {t['true']}! That reminds me. Look at this.")
+    texts["reply"] = reply
     return texts
 
 

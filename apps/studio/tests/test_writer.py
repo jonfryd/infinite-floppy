@@ -31,7 +31,7 @@ from studio.layout import (
 )
 from studio.models import HASHES, ROOT, sources
 from studio.music import soundtrack
-from studio.outline import OPERATIONS, ENCOUNTERS, STYLES, operation
+from studio.outline import OPERATIONS, ENCOUNTERS, STYLES, operation, mechanisms
 from studio.examples import BRIEFS
 from studio.stories import (
     prepare,
@@ -398,21 +398,17 @@ def test_new_action_pairs_are_bounded_and_use_different_local_targets():
             assert len(patterns) == 6 and list(patterns) == list(
                 context["possible_actions"]
             )
-            assert all(tuple(x.split(" then ")) in OPERATIONS for x in patterns)
+            assert "signal" not in fields and "instrument" not in fields
+            assert "instruction" not in fields
             assert {word for pair in OPERATIONS for word in pair}.isdisjoint(
                 p for form in vocabulary().values() for p in form["phrases"]
             )
             result = dict(
                 device="sorting bench",
                 pattern=patterns[0],
-                instrument="rack",
-                signal="handle",
-                instruction="The rack blocks the handle.",
                 effect="A timestamp is visible.",
             )
             for wrong in (
-                dict(instrument="stamp"),
-                dict(signal="rack"),
                 dict(device="!!"),
                 dict(device="stamp"),
                 dict(effect="You find the stamp in the drawer."),
@@ -424,10 +420,32 @@ def test_new_action_pairs_are_bounded_and_use_different_local_targets():
 
     task = operation(Reader(), plan)
     first, second = task["firstVerb"], task["secondVerb"]
-    assert (first, second) in OPERATIONS
-    assert task["sequence"].startswith(
-        f"{first.capitalize()} the rack then {second} the handle."
+    parts = OPERATIONS[first, second]
+    a, b = task["instrument"], task["signal"]
+    assert a in parts.first and b in parts.second
+    assert task["sequence"] == (
+        f"{first.capitalize()} the {a} then {second} the {b}. "
+        + parts.obstruction.format(a, b)
     )
+
+
+def test_physical_commands_keep_their_parts_and_skip_reserved_objects():
+    plan = dict(lead="Bår", friend="Düst", token="brass pin")
+    seen = set()
+    for seed in range(100):
+        options = mechanisms(plan, seed)
+        assert len(options) == 6 and options == mechanisms(plan, seed)
+        for label, relation in options.items():
+            first, a, join, second, b = label.split()
+            assert join == "then"
+            assert {a, b}.isdisjoint({"bar", "dust", "pin"})
+            parts = OPERATIONS[first, second]
+            assert a in parts.first and b in parts.second
+            assert relation == parts.obstruction.format(a, b)
+            if second == "unroll":
+                assert b in ("mat", "scroll")
+            seen.add((first, second))
+    assert seen == set(OPERATIONS)
 
 
 def test_every_grammar_family_reaches_all_endings_in_m1():
@@ -460,7 +478,8 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
         ("raise", "bar", "lift", "lid"),
         ("place", "sheet", "turn", "screw"),
     ]
-    pairs.extend((a, "stop", b, "flap") for a, b in OPERATIONS)
+    for (a, b), parts in OPERATIONS.items():
+        pairs.extend((a, x, b, y) for x in parts.first for y in parts.second)
     for i, (first, instrument, second, signal) in enumerate(pairs):
         d = deepcopy(source)
         plan = d["plan"]

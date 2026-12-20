@@ -2,8 +2,9 @@
 
 from random import Random
 import re
+from typing import NamedTuple
 
-from .naming import cast, distinct, mentions, plain
+from .naming import cast, distinct, mentions, plain, spellings
 
 FINALS = ("first", "second", "third")
 STYLES = ("waltz", "ballad", "procession", "nocturne", "swing")
@@ -12,23 +13,89 @@ VISUAL = (
     "clothing, architecture, landscape and light. No names, lettering or style words."
 )
 
-# Causal pairs of single-object verbs. The writer supplies the actual nouns,
-# purpose and effect. Pairing independently valid verbs at random can yield
-# impossible tasks even when the resulting commands parse perfectly.
+
+class Mechanism(NamedTuple):
+    """The first part physically prevents moving the second one."""
+
+    first: tuple[str, ...]
+    second: tuple[str, ...]
+    obstruction: str
+
+
+# Each verb has a small set of parts it can actually move. Choosing the
+# nouns independently of the verbs used to yield orders like "unroll slab".
 OPERATIONS = {
-    ("untie", "unroll"): "A cord holds a flexible surface rolled up.",
-    ("release", "lift"): "A catch holds a hinged lid shut.",
-    ("open", "turn"): "A cover protects pages that can be turned.",
-    ("loosen", "remove"): "A fastener holds a light cover in place.",
-    ("raise", "slide"): "A safety bar blocks something that slides sideways.",
-    ("pull", "unfold"): "A retaining pin holds a folding surface closed.",
-    ("brush", "trace"): "A layer of dirt hides grooves you can follow by touch.",
-    ("unhook", "lower"): "A hook keeps a hinged board raised.",
-    ("uncover", "focus"): "A cap shields a lens with a focus ring.",
-    ("lift", "draw"): "A flap covers a sliding bolt.",
-    ("turn", "pull"): "A rotating catch holds a drawer shut.",
-    ("press", "rotate"): "A spring-loaded stop prevents a wheel from turning.",
+    ("untie", "unroll"): Mechanism(
+        ("cord", "string"), ("mat", "scroll"), "The {0} holds the {1} rolled up."
+    ),
+    ("release", "lift"): Mechanism(
+        ("catch", "latch"), ("lid", "hatch"), "The {0} holds the {1} shut."
+    ),
+    ("open", "turn"): Mechanism(
+        ("cover",), ("page",), "The {1} is tucked under the {0}."
+    ),
+    ("loosen", "remove"): Mechanism(
+        ("screw", "nut"), ("plate", "cover"), "One tight {0} holds the {1} in place."
+    ),
+    ("raise", "slide"): Mechanism(
+        ("bar", "latch"),
+        ("panel", "shutter"),
+        "The {0} blocks the track of the sliding {1}.",
+    ),
+    ("pull", "unfold"): Mechanism(
+        ("tab", "loop"),
+        ("flap", "sheet"),
+        "The {0} sticks out of a slot that holds the {1} folded.",
+    ),
+    ("brush", "trace"): Mechanism(
+        ("dust", "dirt"),
+        ("grooves", "outline"),
+        "A layer of {0} hides part of the {1}.",
+    ),
+    ("unhook", "lower"): Mechanism(
+        ("chain", "strap"),
+        ("board", "panel"),
+        "The {1} hangs from a hook by a short {0}.",
+    ),
+    ("uncover", "focus"): Mechanism(
+        ("lens",), ("eyepiece",), "The {0} is covered. No light reaches the {1}."
+    ),
+    ("lift", "draw"): Mechanism(
+        ("flap", "guard"), ("bolt",), "The {0} covers the handle of the sliding {1}."
+    ),
+    ("turn", "pull"): Mechanism(
+        ("catch", "knob"),
+        ("drawer", "tray"),
+        "The rotating {0} holds the {1} in place.",
+    ),
+    ("press", "rotate"): Mechanism(
+        ("button", "pin"),
+        ("wheel", "dial"),
+        "The spring-loaded {0} keeps the {1} from turning.",
+    ),
 }
+
+
+def mechanisms(plan, seed):
+    """Offer different working arrangements, excluding props already cast."""
+    rng = Random(f"actions:{seed}")
+    reserved = set()
+    for key in ("lead", "friend", "token"):
+        noun = plan[key].lower().split()[-1]
+        reserved.update((noun, *spellings(noun)))
+    options = {}
+    for verbs in rng.sample(list(OPERATIONS), k=len(OPERATIONS)):
+        parts = OPERATIONS[verbs]
+        first = [x for x in parts.first if x not in reserved]
+        second = [x for x in parts.second if x not in reserved]
+        if first and second:
+            a, b = rng.choice(first), rng.choice(second)
+            action = f"{verbs[0]} {a} then {verbs[1]} {b}"
+            options[action] = parts.obstruction.format(a, b)
+            if len(options) == 6:
+                break
+    return options
+
 
 # Each mode changes the second puzzle, the point at which the player can
 # solve it, and which encounter is needed to reach the next part of the map.
@@ -184,31 +251,17 @@ The last obstacle depends on local technology. Choose ancient when mechanical cl
 def operation(writer, plan):
     """Design a practical two-step task from the discovery in this story."""
 
-    # Offer a different mix each time, always including simple manual actions.
-    rng = Random(f"actions:{writer.seed}")
-    pairs = list(OPERATIONS)
-    options = rng.sample(pairs[:8], k=4) + rng.sample(pairs[8:], k=2)
-    patterns = {f"{x} then {y}": OPERATIONS[x, y] for x, y in options}
+    patterns = mechanisms(plan, writer.seed)
 
     def validate(task):
-        for k in ("device", "instrument", "signal"):
-            task[k] = plain(task[k]).lower()
-            if len(task[k].split()) > 3 or not task[k] or not task[k][0].isalpha():
-                raise ValueError(
-                    f"{k} must name one concrete thing, in one or two words."
-                )
+        task["device"] = plain(task["device"]).lower()
+        if len(task["device"].split()) > 3:
+            raise ValueError("Name the device in one or two words.")
         distinct(task["device"], plan["token"])
         if mentions(task["effect"], plan["token"]):
             raise ValueError(
                 f"You already carry the {plan['token']}. Reveal a different object, place or clue."
             )
-        distinct(
-            task["instrument"],
-            task["signal"],
-            plan["token"],
-            plan["lead"],
-            plan["friend"],
-        )
 
     task = writer.write(
         "operation",
@@ -229,22 +282,23 @@ def operation(writer, plan):
             },
             "possible_actions": patterns,
         },
-        """You need to see or reach something specific in this setting to follow up the discovery. Choose a simple physical obstruction from possible_actions that would actually be there. Match the technology and resources available here. Each action needs just one hand on one part. Follow the selected description exactly. You have no tools. Only name things that remain here, never the token or anything you carry. Pick two different, concrete nouns. Say each command aloud with its chosen noun. Both must be physically possible. Name the part being moved, never what it uncovers.
+        """You need to see or reach something specific in this setting to follow up the discovery. Pick a pair from possible_actions that would actually be there. Match the technology and resources available here. The exact verbs, parts and how they fit together are fixed. Imagine the spot where you could use them with your bare hands. Only name things that remain here, never the token or anything you carry.
 Give the player a useful observation or access to a place, not another complicated mechanism. The result should bring us closer to our goal. No deduction about someone's intent. Do not solve the original problem, take the final decision, bring in another person or add a new errand.""",
         {
             "purpose": "What do I hope to see or reach here? One sentence.",
             "pattern": tuple(patterns),
             "device": "What stationary feature of the setting has these parts? Two words, no article.",
             "site": "Suitable work area for this device within the location. A place, not furniture. Two words.",
-            "instrument": "The part the FIRST verb acts on, as described in the pattern. Noun only, no article.",
-            "signal": "The DIFFERENT part the SECOND verb acts on, as in the pattern. Noun only, no article.",
-            "instruction": "One short sentence describing how the first part physically blocks the second one. No outcome. 14 words.",
             "effect": "The first action has already happened. Describe ONLY what moving the second part reveals. One visible result supporting what we heard. No new facts or conclusions. Present tense, 16 words.",
         },
         check=validate,
         temperature=0.56,
     )
-    task["firstVerb"], task["secondVerb"] = task.pop("pattern").split(" then ")
+    pattern = task.pop("pattern")
+    first, second = pattern.split(" then ")
+    task["firstVerb"], task["instrument"] = first.split(" ", 1)
+    task["secondVerb"], task["signal"] = second.split(" ", 1)
+    task["instruction"] = patterns[pattern]
     task["sequence"] = (
         f"{task['firstVerb'].capitalize()} the {task['instrument']} then {task['secondVerb']} the {task['signal']}. "
         + task["instruction"]

@@ -61,6 +61,11 @@ def test_picture_response_preserves_the_original_account():
     assert scene["reply"] == 'Pip says, "I use it for the ferry."'
     assert plan["memory"] not in scene["exchange"]
 
+    plan["memory"] = "I see Pip's old badge. He kept it after the voyage."
+    scene = relationship(Reader(), plan, disk["props"], disk["one"])
+    assert "Pip's" not in scene["reply"]
+    assert disk["props"]["topics"]["true"] in scene["reply"]
+
 
 def test_only_choose_a_second_encounter_when_it_fits_the_pitch():
     class Reader:
@@ -526,6 +531,7 @@ def test_promises_survive_through_confirmation_in_any_setting():
                     title=k,
                     action="You move.",
                     epilogue="You walk home.",
+                    resolution="You agree to meet tomorrow.",
                     closing="She waves from the window.",
                 )
                 for k in fields
@@ -545,7 +551,8 @@ def test_promises_survive_through_confirmation_in_any_setting():
     for key, promise in promises.items():
         assert book.endings[key]["title"] == key
         assert (
-            book.endings[key]["epilogue"] == "You walk home. She waves from the window."
+            book.endings[key]["epilogue"]
+            == "You walk home. You agree to meet tomorrow. She waves from the window."
         )
         assert promise in menu
         assert promise in book.endings[key]["confirm"]

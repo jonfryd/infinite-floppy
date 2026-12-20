@@ -202,11 +202,11 @@ def choices(writer, plan, props, *, scenes):
         context,
         f"""Read the story as the protagonist, standing at {props["places"]["finale"]}. What have you learned? Answer the actual question in the brief with three different decisions a person in this role could make right now. Give each a distinct, plausible result for a person in the story. Three techniques to reach the same result are ONE option. Think of one moment we could play out for each. If a necessary step is obvious, make it common to all three options and vary what matters after that. Make each a defensible decision. Never force betrayal, abandonment or cruelty just to create a cost.
 Start from the same facts, people and history each time. Respect the original reasons, obligations, scarce resources, and physical limits. Choose actions you can take with what we have actually seen. Don't add a way around an obstacle. A character's wish may still be impossible. No new problem, assumption, person, motive, relationship, supply or tool.
-Stop at the first consequence you can justify. What can this person actually change now? Someone else agreeing, an accusation being true, a lucky break or a future success are never automatic. If an outcome depends on something still uncertain, choose a concrete step towards it instead. Keep the stakes in proportion to this story.""",
+Whose fate or relationship is still undecided? Include people out of sight. Follow each choice far enough to change their situation. Answer the main question before you stop. If someone needs help, the decision is how to help them. Don't end with an intermediate task complete and the human problem forgotten. Someone else agreeing, an accusation being true or a lucky break is never automatic. If a long-term outcome is uncertain, show what the people concerned actually gain now. Keep the stakes in proportion to this story.""",
         {
             k: {
                 "outcome": priorities[k]
-                + " Give the action, the known fact that makes it possible, and its immediate practical consequence. 30 words.",
+                + " Give the action, the known fact that makes it possible and what becomes of the people in the request, even if they are elsewhere. 32 words.",
                 "command": "What does the protagonist do to bring this about? Short imperative with specific verb and object. Omit articles. Two to four words.",
                 "intent": "Why might I do it? A specific reason in plain everyday English. No spoilers or promises. 10 words.",
             }
