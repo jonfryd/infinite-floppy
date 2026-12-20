@@ -27,6 +27,7 @@
     "studio:setup": "cd apps/studio && python3 -m studio setup",
     "studio:costs": "cd apps/studio && python3 -m studio costs",
     "studio:compare": "node --import tsx tools/compare.mjs",
+    "studio:variety": "python3 tools/variety.py",
     "studio:layouts": "node tools/check-displays.mjs",
     "studio:benchmark": "node tools/benchmark.mjs",
     "test:studio:python": "cd apps/studio && python3 -m pytest -q",
