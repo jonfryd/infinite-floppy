@@ -202,16 +202,15 @@ Next is the {o["test"]} at {p["trial"]}. Follow testReason. The engine supplies 
     insight = writer.write(
         "discovery",
         {
-            "request": a["brief"],
+            "question": a["question"],
             "unnamed_protagonist": a["roles"]["you"],
             "people": {a["lead"]: a["roles"]["lead"], friend: a["roles"]["friend"]},
             "events": on_stage(disk),
             "current_observation": texts["second"],
-            "explanation": a["turn"],
         },
-        """Bring the clues together as a short factual entry in the protagonist's notes, in third person. Who did what and why? What have we actually established? Answer the specific question in the request, or state the practical implication of this discovery. Draw the most important conclusion from these scenes. Use explanation to tie up the loose ends and make the reasons, the order and the actual solution clear. The events take priority over any notes. Neither person we spoke to has left. Never claim an object proves more than it shows. Distinguish evidence from certainty. No additional complications, morals or instructions. Use people's NAMES, never 'you', 'your' or 'I'. Don't mention gameplay or labels.""",
+        """You are a reader with only these events to go on. Write the one conclusion an attentive reader could now draw, in plain third person. Give a clear answer to the question where possible. If a decision remains, name the practical implication of the new information. Stay strictly within what the two people actually said and what we just saw. A witness is not necessarily the person who acted. Keep names and roles straight. Mention a motive or cause only if the speakers established it. Say what is still uncertain rather than guessing. No judgement, recommendations, abstract morals or labels. Use names and roles, never 'you', 'your' or 'I'.""",
         {
-            "insight": "One or two clear, human sentences, using names and roles. 34 words."
+            "insight": "What do these facts tell us? One or two short sentences, no more than 30 words."
         },
         temperature=0.38,
     )["insight"]

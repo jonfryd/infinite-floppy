@@ -153,57 +153,46 @@ There is also a short {o["letter"]} about the {o["secret"]} from someone you wil
 def encounter(writer, a, o, one):
     """The first exchange is a single scene performed in response to a command."""
     lead = a["lead"]
-    meeting = {
-        "join": "Invite me to join you in the activity. I agree.",
-        "investigate": f"You wrote the {o['letter']}. Ask ONLY whether I received it. Mention {o['secret']}.",
-        "witness": "Ask me to listen to something specific you remember.",
-        "challenge": "Make a specific claim I can challenge.",
+    place = o["places"]["meeting"]
+    subject = o["secret"]
+    invitation, response = {
+        "join": ("Invite me to join you in the activity.", "Accept the invitation."),
+        "investigate": (
+            f"Refer to the {subject} you wrote about. Ask to talk about it.",
+            f"Ask about the {subject}. A real question that follows from the message.",
+        ),
+        "witness": (
+            "Ask me to listen to something specific you remember.",
+            "React to what you heard.",
+        ),
+        "challenge": (
+            "Make a specific claim I can challenge.",
+            "Challenge their claim.",
+        ),
     }[a["meeting"]]
-    fixed = a["meeting"] == "investigate"
-    invitation = f"Did you get my {o['letter']} about the {o['secret']}?"
-    question = f"What do you make of the {o['secret']}?"
     result = writer.write(
         "encounter",
         {
-            **{
-                k: a[k]
-                for k in ("public", "direction", "world", "roles", "lead", "custom")
-            },
-            "arrival": one["opening"],
+            **{k: a[k] for k in ("venue", "direction", "roles", "lead", "custom")},
+            "earlier": one["opening"],
             "message": one["letter"],
-            **(
-                {"their_first_line": invitation, "your_question": question}
-                if fixed
-                else {}
-            ),
-            "meetingPlace": o["places"]["meeting"],
-            "incident": a["scene"],
+            "meetingPlace": place,
+            "activity": a["activity"],
             "speaker": a["leadRole"],
-            "public_goal": a["goal"],
         },
-        f"""You and {lead} are face to face, alone. Nobody else is present. No objects change hands. Write this bit of the story as a real conversation in this particular time and culture. Perform the requested activity right here. If it is an urgent situation face the problem without a diversion. Let one physical detail do the work. This is only the first encounter. Do not explain anything yet. No spoilers or mention of what they will lend you later. The other person wrote the message to you. Don't change locations, take anything, assume a resolution or settle the final question. Use the tone of the brief. If lighthearted let us enjoy a joke. If urgent, keep us on task.
+        f"""You have left the starting area. The scene heading says {place}. You and {lead} are face to face here, alone. They wrote the message to you. Nobody else is present. No objects change hands. Write a real conversation in this particular time and culture. Respond directly to each other. Perform the activity right here. If urgent stay on task. If lighthearted let us enjoy a joke. This is only the first encounter. No spoilers or mention of anything they might lend you. Don't assume a resolution or settle the final question.
 Each dialogue field is JUST the spoken words, no quotation marks or descriptions of speaking. No 'she said'. No other characters, instructions or change of location. In narration call the player YOU. In dialogue the player can say I.""",
         {
-            "entrance": f"Narration. You meet {lead}. Name {lead}, their role {a['roles']['lead']}, relationship to you and a posture. No exchange of objects or change in the scene. 20 words.",
-            **(
-                {}
-                if fixed
-                else {"invitation": f"Voice of {lead}. {meeting} ONE sentence only."}
-            ),
-            "activity": "Narration. Do the planned activity right now. A human detail. No dialogue, at most 28 words.",
-            **(
-                {}
-                if fixed
-                else {
-                    "quip": "Your voice. Respond directly to what they just said or did. 12 words."
-                }
-            ),
-            "answer": f"{lead} speaking as the {a['roles']['lead']}. Respond to the actual question or remark. A small personal reaction about how you feel right now. No claims, facts, instructions or mention of a message. 16 words.",
+            "entrance": f"Narration. You meet {lead}. Name {lead}, their role {a['roles']['lead']}, relationship to you and a posture. No other location or directions. 20 words.",
+            "invitation": f"Voice of {lead}. {invitation} One short sentence.",
+            "activity": "Narration. Do the planned activity right now. One physical detail. No dialogue, at most 18 words.",
+            "quip": f"Your voice. {response} 12 words.",
+            "answer": f"{lead} speaking as the {a['roles']['lead']}. Answer what the player just said. Which specific detail here matters to you? No new facts or instructions. 16 words.",
         },
-        temperature=0.72,
+        temperature=0.63,
     )
-    if fixed:
-        result.update(invitation=invitation, quip=question)
+    if a["meeting"] == "investigate" and not mentions(result["invitation"], subject):
+        result["invitation"] = f"Did you get my {o['letter']} about the {subject}?"
     return {
         "entrance": result["entrance"],
         "invitation": says(lead, result["invitation"]),

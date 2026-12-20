@@ -1,5 +1,7 @@
 """A continuity pass with the actual cast, props and movement rules in hand."""
 
+import re
+
 from .naming import distinct, mentions, plain
 from .outline import ENCOUNTERS, FINALS, PHYSICAL
 
@@ -15,15 +17,17 @@ def admission(plan, p):
     }[plan["entry"]]
 
 
+def mentions_gift(text, p):
+    # A ring is not a spring. The full name of the early object wins
+    # where both it and the gift end in the same word.
+    early = r"(?<!\w)" + re.escape(p["item"]) + r"(?!\w)"
+    return mentions(re.sub(early, " ", text, flags=re.I), p["token"])
+
+
 def guard_gate(plan, p, opening):
     # The writer knows about both objects. The protagonist has only the
     # first one. Catch accidental substitutions even after the final edit.
-    late = p["token"].lower()
     present = p["item"].lower()
-
-    def has_gift(text):
-        return late in text.lower().replace(present, "")
-
     backup = {
         "find": f"You spot the {present} within reach.",
         "take": f"You pick up the {present}.",
@@ -32,7 +36,7 @@ def guard_gate(plan, p, opening):
         "after": f"The way to {p['places']['meeting']} is clear.",
     }
     for k, line in backup.items():
-        if has_gift(opening[k]):
+        if mentions_gift(opening[k], p):
             opening[k] = line
     if (
         plan["entry"] not in PHYSICAL
@@ -42,7 +46,10 @@ def guard_gate(plan, p, opening):
         opening["gate"] = (
             f"{p['keeper']} stands between you and {p['places']['meeting']}."
         )
-    if not all(mentions(opening["opened"], name) for name in (p["item"], p["keeper"])):
+    # "You slide the wedge under the latch" explains how a repair
+    # works even if the labels are "iron wedge" and "door latch".
+    names = (p["item"], p["keeper"])
+    if not all(mentions(opening["opened"], name.split()[-1]) for name in names):
         opening["opened"] = backup["opened"]
 
 
@@ -107,7 +114,7 @@ def edit(writer, plan, props):
     if len(record["title"]) > 24:
         record["title"] = record["title"][:25].rsplit(" ", 1)[0][:24]
     job = record["task"].lower()
-    if p["item"] not in job or p["token"] in job.replace(p["item"], ""):
+    if not mentions(job, p["item"]) or mentions_gift(job, p):
         record["task"] = admission(plan, p)
     record["testReason"] = last_step + " " + record["testReason"]
     plan.update(record)

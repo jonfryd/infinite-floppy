@@ -52,15 +52,17 @@ def is_person(name, cast):
 
 
 def account(writer, brief, protagonist):
-    """Propose one answer before introducing names, objects or puzzles."""
+    """Explain how we got here before planning what the player can do about it."""
     return writer.write(
         "account",
         {"request": brief, "protagonist": protagonist},
-        """Give away the simple answer to this story request. What ONE new thing do we learn? Honour any revelation the request gives away. Plain common sense. Events need not be simultaneous. No stunt, coincidence or elaborate device. For a practical problem, keep every obstacle real. Find an ordinary way around it, never a reason it can be ignored. No names. The protagonist has not acted yet. Leave the final choice open.""",
+        """Give a simple, believable explanation of the events of this brief. Freeze time at the opening. The protagonist has not acted. Honour any answer the request gives away. Look at it as someone who knows this setting well. What is the most ordinary explanation that accounts for all the facts? No stunt, coincidence, blame, new subplot or elaborate contraption. If there is a mystery, solve it here. Give the perpetrator, motive and method, including the order of events. If it is a practical problem, show exactly what went wrong or which existing resource still works, while respecting the physical limits, equipment and period. Distinguish people's wishes from what is actually possible. Leave the final decision open. No names.""",
         {
-            "proposal": "One sentence. Answer the main question directly. Who did what and WHY, or what crucial fact do we learn? Under 22 words."
+            "proposal": "The missing fact that explains how or why. Specific people by role. Past events only. 30 words.",
+            "limits": "What still stands in the protagonist's way? Preserve physical constraints and the actual goal. No action, speculation or solution. 16 words.",
         },
-        temperature=0.53,
+        temperature=0.46,
+        deliberate=True,
     )
 
 
@@ -95,8 +97,11 @@ def evidence(writer, brief, story):
             "lead": [lead, story["roles"]["lead"]],
             "observer": [friend, story["roles"]["friend"]],
             "proposed_answer": story["proposal"],
+            "remaining_obstacles": story["limits"],
+            "constraints": story["constraints"],
+            **({"local_rule": story["custom"]} if story["custom"] else {}),
         },
-        f"""Check the idea against the original request, then give us the facts in the form of TWO eyewitness accounts. Fix the idea wherever necessary. The reader needs to understand every link in the chain, including who is involved, what each person did, when and above all WHY. Preserve timing, relationships and physical limits. Treat every obstacle as real. Do not make it weaker or harmless. Use ordinary means, no stunts or elaborate mechanisms. Where someone caused harm, include a real motive and a clear ordinary method. Where there is a practical problem, show a feasible way forward without solving it yet. The protagonist hasn't acted. The current situation is exactly as in the request.
+        f"""Check the idea against the original request, then give us the facts in the form of TWO eyewitness accounts. Discard anything inconsistent. Keep a practical problem focused on a way forward, not who caused it. Solve a mystery completely. Both witnesses must between them supply EVERY fact needed for the solution. The reader needs to understand every link in the chain, including who is involved, what each person did, when and above all WHY. Preserve timing, relationships and physical limits. Treat every obstacle as real. Do not make it weaker or harmless. Use ordinary means, no stunts or elaborate mechanisms. Where someone caused harm, include a real motive and a clear ordinary method. Where there is a practical problem, show a feasible way forward without solving it yet. The protagonist hasn't acted. The current situation is exactly as in the request.
 {friend} and {lead} are here to help. Keep their jobs straight. Both are alive, well and free to speak. Do not confuse them with other people, especially people out of reach. Refer to anyone else by role. Each person tells something known to them firsthand. If either is implicated, give them a chance to explain their own actions. Distinguish what someone saw from what they inferred. Together they make the answer clear to an ordinary reader. Tell us what they actually saw or did. Write as a third person narrator. Use names and roles in place of pronouns.
 Choose a small object {lead} lends the protagonist to show {friend}. Use the exact thing specified by the pitch if any. Otherwise something directly involved that both people can recognize. The object can be a reminder, never proof on its own.""",
         {
@@ -140,6 +145,7 @@ def design(writer: Author, brief: str):
     plan = dict(brief=brief, **story, **chosen)
     plan.pop("keepsake")
     plan.pop("proposal")
+    plan.pop("limits")
     plan["map"] = random.Random(writer.seed).choice(("courtyard", "terraces", "quays"))
     plan.update(operation(writer, plan))
     # Don't invent a calendar date. A single explicit year is useful even

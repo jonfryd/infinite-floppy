@@ -100,17 +100,23 @@ def test_planning_sees_the_premise_without_game_objects_and_bills_all_tokens(
         raw = body["messages"][-1]["content"].splitlines()[0]
         step = body["response_format"]["json_schema"]["name"]
         if step == "account":
-            assert body["chat_template_kwargs"] == {"enable_thinking": False}
+            assert body["chat_template_kwargs"] == {"enable_thinking": True}
             assert json.loads(raw) == {
                 "request": "A lost kite.",
                 "protagonist": "tailor",
             }
-            result = dict(proposal="Wind tore the string.")
-            count = 11
+            result = dict(
+                proposal="Wind tore the string.", limits="It is out of reach."
+            )
+            count = 330
         else:
             assert step == "evidence"
             assert body["chat_template_kwargs"] == {"enable_thinking": True}
-            assert json.loads(raw)["proposed_answer"] == "Wind tore the string."
+            context = json.loads(raw)
+            assert context["proposed_answer"] == "Wind tore the string."
+            assert context["remaining_obstacles"] == "It is out of reach."
+            assert context["constraints"] == "A lost kite."
+            assert "local_rule" not in context
             result = dict(
                 turn="The wind caught the kite.",
                 observation="A gust took the kite.",
@@ -135,10 +141,12 @@ def test_planning_sees_the_premise_without_game_objects_and_bills_all_tokens(
         friend="Ann",
         keepsake="none",
         roles=dict(lead="carpenter", friend="baker", you="tailor"),
+        custom="",
+        constraints=pitch,
         **account(writer, pitch, "tailor"),
     )
     assert evidence(writer, pitch, story)["turn"] == "The wind caught the kite."
-    assert [row["output_tokens"] for row in events] == [11, 460]
+    assert [row["output_tokens"] for row in events] == [330, 460]
 
 
 def test_external_word_counts_do_not_change_punctuation():
@@ -649,6 +657,24 @@ def test_gate_never_consumes_the_later_gift_in_its_description():
     assert text["find"] == "The pass key is right here."
 
 
+def test_gate_accepts_short_names_and_does_not_find_a_ring_in_a_spring():
+    draft = json.loads(DRAFT.read_text())
+    plan, p, text = draft["plan"], draft["props"], draft["one"]
+    plan["entry"] = "repair"
+    p.update(keeper="door latch", item="iron wedge", token="ring")
+    opened = "You slide the wedge under the latch to release the spring."
+    text.update(opened=opened)
+    guard_gate(plan, p, text)
+    assert text["opened"] == opened
+    text["opened"] = "You slide the wedge through the ring in the latch."
+    guard_gate(plan, p, text)
+    assert text["opened"] == admission(plan, p)
+    p.update(item="pin", token="spindle")
+    text["opened"] = "You pull the pin and use the spindle on the latch."
+    guard_gate(plan, p, text)
+    assert text["opened"] == admission(plan, p)
+
+
 def test_portrait_uses_the_correct_character_sheet():
     draft = json.loads(DRAFT.read_text())
     draft["plan"].update(
@@ -657,11 +683,13 @@ def test_portrait_uses_the_correct_character_sheet():
             "lead": "Orc with green skin",
             "friend": "An elf with long pointed ears",
         },
+        venue="A mountain refuge",
         palette="mountain winter snow",
     )
 
     class Painter:
         def write(self, name, context, task, fields, **options):
+            assert context["venue"] == "A mountain refuge"
             if name == "locations":
                 return {k: {"feature": "bench"} for k in fields}
             assert name == "art_direction"
@@ -758,6 +786,7 @@ def test_named_keepsake_must_be_an_object_before_forcing_an_enum():
         keepsake="refugees",
         roles=dict(lead="visitor", friend="scout", you="guard"),
         proposal="The river rose.",
+        limits="The ford is impassable.",
         observation="The bridge is gone.",
     )
     brief = "An orc brings refugees to the fire. His ring bears a mark."

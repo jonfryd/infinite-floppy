@@ -6,7 +6,7 @@ from pathlib import Path
 
 from studio.compiler import Book
 from studio.continuity import choices
-from studio.editing import discovery, prologue, revelation
+from studio.editing import discovery, encounter, prologue, revelation
 from studio.finish import decision_scene, endings
 from studio.scenes import first_act, reveal
 from studio.personal import personal, echoes, align_dialogue
@@ -63,6 +63,12 @@ def test_puzzle_motives_reach_the_scenes_that_explain_them():
     assert contexts["reckoning"]["whatYouJustHeard"] == disk["three"]["ask"]
     assert "testReason" not in contexts["recognition"]
     assert contexts["revelation"]["reason"] == plan["reason"]
+    # The reader must infer a conclusion from the actual accounts. Neither
+    # a hidden request nor a discarded first explanation may supply a fact.
+    assert "explanation" not in contexts["discovery"]
+    assert "request" not in contexts["discovery"]
+    assert contexts["discovery"]["question"] == plan["question"]
+    assert contexts["discovery"]["events"]["conversation"] == disk["three"]["ask"]
     assert contexts["discovery"]["people"][plan["lead"]] == "artist"
     assert contexts["discovery"]["current_observation"] in disk["three"]["second"]
     assert contexts["revelation"]["testReason"] == plan["testReason"]
@@ -73,6 +79,34 @@ def test_puzzle_motives_reach_the_scenes_that_explain_them():
     )
     assert contexts["final_scene"]["payoff"] == plan["payoff"]
     assert contexts["final_scene"]["events"]["greeting"] == disk["one"]["talk"]
+
+
+def test_first_exchange_uses_the_final_room_and_the_revised_activity():
+    disk = story()
+    plan, props = disk["plan"], disk["props"]
+    plan.update(
+        meeting="investigate", scene="Obsolete location.", activity="Compare our maps."
+    )
+    props["places"]["meeting"] = "The Jetty"
+    props["secret"] = "tide"
+
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            assert name == "encounter"
+            assert context["activity"] == "Compare our maps."
+            assert context["meetingPlace"] == "The Jetty"
+            assert "Obsolete" not in json.dumps(context)
+            return dict(
+                entrance="Pip is here.",
+                invitation="Did you get my note?",
+                activity="The two maps overlap.",
+                quip="Has the tide turned?",
+                answer="It looks like it.",
+            )
+
+    result = encounter(Reader(), plan, props, disk["one"])
+    assert "tide" in result["invitation"]
+    assert "Has the tide turned?" in result["exchange"]
 
 
 def test_last_puzzle_response_uses_the_actual_answer_and_document():

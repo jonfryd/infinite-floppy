@@ -15,6 +15,7 @@ def paint_list(writer, disk):
         k: a[k]
         for k in (
             "portraits",
+            "venue",
             "world",
             "lead",
             "leadRole",
@@ -50,9 +51,9 @@ def paint_list(writer, disk):
             "features": {k: r["feature"] for k, r in disk["rooms"].items()},
             "ending_scenes": {k: disk["endings"][k]["epilogue"] for k in FINALS},
         },
-        """Describe the scenery, shared event and endings of one adventure to an artist who can only see ONE description at a time. Include concrete era, culture, weather, colors, lighting and architecture directly in each prompt. Each scene is wide, at eye level. Vary scale between wide environmental shots and close-ups of the cast at their actual locations. If a character is present specify their physical appearance including clothing, adult age and species, never a name. Show an inhabited world. Keep the same cast and match the setting, season, clothing and species throughout. Never show a person whose identity has not yet been revealed in an early scene. The two solo portraits already use the character sheets. Reuse those physical details when they appear again. Use only visible subjects. No letters, signs, UI, borders, captions, abstractions, character names or descriptions of emotions. Don't describe art style. 16-23 words per illustrated scene.""",
+        """Describe the scenery, shared event and endings of one adventure to an artist who can only see ONE description at a time. Include concrete era, culture, weather, colors, lighting and architecture directly in each prompt. Draw each location from where the player stands, within the venue. If the characters are confined indoors, keep the camera inside. Emphasize the materials, light and objects of the interior. Only an ending may take us elsewhere. Vary scale between wide shots and close-ups at the actual locations. If a character is present specify their physical appearance including clothing, adult age and species, never a name. Show an inhabited world. Keep the same cast and match the setting, season, clothing and species throughout. Never show a person whose identity has not yet been revealed in an early scene. The two solo portraits already use the character sheets. Reuse those physical details when they appear again. Use only visible subjects. No letters, signs, UI, borders, captions, abstractions, character names or descriptions of emotions. Don't describe art style. 16-23 words per illustrated scene.""",
         {
-            "palette": "Visual motifs for the specific setting, period, weather or occasion. Six concrete words.",
+            "palette": "Materials and light visible from inside this setting. Convey the period. Six concrete words.",
             "cover": "Striking key art illustrating the opening situation. Central character prominently framed against the landmark. "
             + VISUAL,
             "arrival": f"Establishing shot of {p['arrival']} with a strong focal point.",
