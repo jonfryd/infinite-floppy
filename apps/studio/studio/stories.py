@@ -103,14 +103,15 @@ def evidence(writer, brief, story):
             "known_limits": story["constraints"],
         },
         f"""Two different people help us piece together the discovery. Each can tell us one thing. Assign them what they can honestly know. Make both facts agree exactly with the truth and with each other, not two versions of what happened. Name the person being discussed and say what they did. Both {lead} and {friend} are alive and able to meet you in two different places. Never cast them as anyone absent or unreachable. If one of them is implicated, give that person an opportunity to explain or confess. Someone mentioned offstage may be central to the story. Other people can be talked about but are not here.
-Then choose one ordinary small object {lead} lends you. You carry it to {friend} as a reminder of what they witnessed. Use the exact object specified by the pitch if any. Nothing needs to be proved by the object itself. Do not invent another event.""",
+Write both accounts as third-person narration, using names and roles throughout. Use names for {friend} and {lead}. The protagonist is not the subject of their observations.
+Then choose one ordinary small object {lead} lends you. Pick something they would use in what we do together. You carry it to {friend} as a reminder of what they witnessed. Use the exact object specified by the pitch if any. Nothing needs to be proved by the object itself. Do not invent another event.""",
         {
             "observation": f"The exact useful fact {friend} can report. What did {friend} personally see or hear? One sentence, names and details, no conclusions.",
             "confirmation": f"One new thing {lead} knows firsthand that completes the explanation. State any missing reason. One sentence.",
             "token": (keepsake,)
             if named
             else "The small object. One or two words. Omit the article.",
-            "sign": "One specific visible detail on that object. As seen. Under 5 words.",
+            "sign": "One distinctive visible detail on that object. A noun phrase including the article. Under 5 words.",
             "origin": f"How {lead} has this object before our meeting. Whose is it? One sentence.",
         },
         check=validate,
@@ -265,7 +266,7 @@ def prepare(p, plan):
                 "trial": "Landing",
                 "finale": "Overlook",
             }[key]
-        p["places"][key] = room.title()
+        p["places"][key] = re.sub(r"'S\b", "'s", room.title())
     distinct(*p["places"].values())
     if any(len(n) > 24 for n in p["places"].values()):
         raise ValueError("Use very short room names, two words each.")
@@ -305,6 +306,7 @@ def props(writer, plan):
             for k in (
                 "brief",
                 "world",
+                "venue",
                 "roles",
                 "lead",
                 "friend",
@@ -319,15 +321,15 @@ def props(writer, plan):
                 "technology",
             )
         },
-        f"""Set the exact story just described. This is a simple inventory of short, concrete, distinct nouns. No articles, no descriptions, no punctuation. Name nine walkable areas within this ONE location, in one or two words each. Stay inside the actual setting in the pitch. Include only areas the protagonist can reach legitimately in the time and space available. Use a room or a distinct area, never a piece of furniture. Make their purpose easy to recognise. Do not echo the JSON field names. Use a different last noun for every prop and name every place differently. The rest of the names are already fixed. All characters stay put, only you move between rooms.
+        f"""Place all nine scenes inside this boundary: {plan["venue"]}. Keep everyone in the same place and period as the request. This is a simple inventory of short, concrete, distinct nouns. No articles, no descriptions, no punctuation. Name nine walkable areas within this ONE location, in one or two words each. Stay inside the actual setting in the pitch. Include only areas the protagonist can reach legitimately in the time and space available. Use a room or a distinct area, never a piece of furniture. Make their purpose easy to recognise. Do not echo the JSON field names. Use a different last noun for every prop and name every place differently. The rest of the names are already fixed. All characters stay put, only you move between rooms.
 The opening message is readable. Your first item enables access at GATE. At MEMORY a flat object clearly shows three pictures. The one correct image is directly related to {plan["lead"]}'s experience. Make all three choices pictures of real physical things, easy to name and distinguish. At MEETING you learn about an entirely separate token. You take it to SQUARE to show {plan["friend"]}. At STAGE use the {plan["device"]}. Finally deal with the {plan["trial"]} at TRIAL and read the document at FINALE. Do not mix up the four obstacles.""",
         {
             "places": {
-                "arrival": "Atmospheric starting place.",
+                "arrival": f"Central place already inside {plan['venue']}.",
                 "square": "A central area where FRIEND waits.",
                 "supply": "Where you find your first item.",
                 "gate": "First physical obstacle, a person or device.",
-                "meeting": "Where you and LEAD have a personal encounter.",
+                "meeting": f"A private spot to talk with {plan['roles']['lead']}.",
                 "memory": "A space with an illustrated memento, near the encounter.",
                 "stage": f"Location of the {plan['device']}.",
                 "trial": "A different area the protagonist could freely use, with the last small obstacle.",

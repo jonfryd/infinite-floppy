@@ -23,6 +23,7 @@ def story():
         progress="Answer the invitation.",
         public="Meet at the pier.",
         occasion="A visit to the pier.",
+        venue="The pier.",
         instruction="This keeps the glare out.",
         effect="You get the picture.",
         sequence="Draw the curtain then press the shutter. This keeps the glare out.",
@@ -63,6 +64,8 @@ def test_puzzle_motives_reach_the_scenes_that_explain_them():
     assert contexts["reckoning"]["whatYouJustHeard"] == disk["three"]["ask"]
     assert "testReason" not in contexts["recognition"]
     assert contexts["revelation"]["reason"] == plan["reason"]
+    assert contexts["discovery"]["people"][plan["lead"]] == "artist"
+    assert contexts["discovery"]["current_observation"] in disk["three"]["second"]
     assert contexts["revelation"]["testReason"] == plan["testReason"]
     assert contexts["revelation"]["history"]["conversation"] == disk["three"]["ask"]
     assert (
@@ -159,6 +162,8 @@ def test_revised_witness_cannot_change_speakers_or_use_an_absent_topic():
     for words in (
         "Nora looks at Pip.",
         "Pip gave the ship to Nora.",
+        "I saw you board the ferry.",
+        "I saw your ship leave.",
         "It was you, Pip. You did it!",
     ):
         result = discovery(plan, props, dict(news=words, topic="keys"))
@@ -175,6 +180,25 @@ def test_revised_witness_cannot_change_speakers_or_use_an_absent_topic():
             ]
             == "truth"
         )
+
+
+def test_second_interview_cannot_address_the_absent_witness():
+    disk = story()
+    disk["plan"].update(lead="Pip", friend="Nora")
+
+    class Reader:
+        def write(self, name, *args, **kwargs):
+            if name == "recognition":
+                return dict(
+                    news="I saw the boat.", topic="boat", answer="Nora, you were right."
+                )
+            assert name == "reckoning"
+            return dict(order="Try the next room.")
+
+    result = revelation(Reader(), disk)
+    assert 'Nora says, "I saw the boat."' == result["show"]
+    assert result["ask"].endswith(disk["plan"]["confirmation"])
+    assert "you were right" not in result["ask"]
 
 
 def test_edited_props_follow_the_actual_actions():

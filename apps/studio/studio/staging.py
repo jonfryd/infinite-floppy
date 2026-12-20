@@ -81,6 +81,20 @@ def introduce(writer, plan, actor, line):
     """Make roles explicit even if the player cannot see the portrait."""
     role = plan["roles"][actor]
     name = "you" if actor == "you" else plan[actor]
+
+    def addressed_to_reader(text):
+        return actor != "you" and re.match(
+            r"^You(?: are|[ ,]+(?:the )?"
+            + re.escape(role)
+            + r")?[, ]+(?:the )?"
+            + re.escape(name)
+            + r"\b",
+            text,
+            re.I,
+        )
+
+    if addressed_to_reader(line):
+        line = f"{name}, the {role}, waits here."
     if names_role(line, role) and names_role(line, name):
         return line
     edit = writer.write(
@@ -88,8 +102,10 @@ def introduce(writer, plan, actor, line):
         {"person": name, "original": line, "role": role},
         f"Copy the original narration making one tiny change. Identify {name} as the {role} by working that phrase naturally into the sentence. Keep the name {name}, all events, times and places. Don't add facts, dialogue, labels or explanations.",
         {
-            "line": f"The same scene with the words {name} and {role}. Keep second person."
+            "line": f"The same scene with the words {name} and {role}. Do not change the subject."
         },
         temperature=0.25,
     )["line"]
+    if addressed_to_reader(edit):
+        return f"{name}, the {role}, waits here."
     return edit if names_role(edit, name) and names_role(edit, role) else line

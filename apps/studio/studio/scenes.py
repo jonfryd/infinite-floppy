@@ -126,13 +126,16 @@ def relationship(writer, a, o, act1):
             "last": f"{lead} reacts to your guess of {t['last']}, explaining why that picture does not fit. {VOICE}",
             "reply": f"Right! You ask about {t['true']}. {lead} explains why this picture matters and how it relates to the {o['token']}. Refer to the known origin of the object. No proof, deduction or revelation yet. Write their own words, 24-32 words. Do not speak for YOU.",
             "offer": f"{lead} holds out a {o['token']}. You haven't taken it yet. Include the exact noun. {LINE}",
-            "present": f"Physical description of this {o['token']} including the exact visible inscription {a['sign']}, no explanation or location. {LINE}",
+            "present": f"Describe the {o['token']} with this exact physical detail: {a['sign']}. No text or inscriptions. {LINE}",
             "later": f"An ongoing gesture of {lead} still at {p['meeting']}, alone and empty-handed. Name {lead}. {LINE}",
         },
     )
-    if a["sign"].lower() not in texts["present"].lower():
+    if (
+        a["sign"].lower() not in texts["present"].lower()
+        or "inscription" in texts["present"].lower()
+    ):
         texts["present"] = (
-            f"On the {o['token']} you notice a detail. " + a["sign"].rstrip(".") + "."
+            f"On the {o['token']} you notice " + a["sign"].rstrip(".") + "."
         )
     if o["token"] in texts["later"].lower() or lead not in texts["later"]:
         texts["later"] = f"{lead} is still here."
@@ -187,22 +190,25 @@ Next is the {o["test"]} at {p["trial"]}. Follow testReason. The engine supplies 
         "clock": f"Work out the hour and you'll know which {o['decision']} to look for.",
         "combination": f"With the right code you can get to the {o['decision']}.",
     }[a["trial"]]
-    # This is the last moment before the deduction. Connect only facts
-    # already on screen. Neither the private synopsis nor hints count.
-    synthesis = writer.write(
+    # Connect the observed detail to what we heard. A separate reader
+    # should never have to guess who a first-person pronoun refers to.
+    insight = writer.write(
         "discovery",
         {
-            "original_question": a["question"],
+            "request": a["brief"],
+            "unnamed_protagonist": a["roles"]["you"],
+            "people": {a["lead"]: a["roles"]["lead"], friend: a["roles"]["friend"]},
             "events": on_stage(disk),
-            "what_you_see_now": texts["second"],
+            "current_observation": texts["second"],
         },
-        """You are the protagonist. A moment of recognition after checking this for yourself. Put the pieces together for a reader who may be lost. Answer any mystery, name who did what, how and why. Or say exactly what the new fact means for your personal goal or practical situation. Use ONLY the evidence actually available in these scenes. Distinguish proof from suspicion. Do not invent more information or choose an ending. No predictions, morals or rhetorical questions. Warm natural prose, second person present.""",
+        """Bring the clues together as a short factual entry in the protagonist's notes, in third person. Who did what and why? What have we actually established? Answer the specific question in the request, or state the practical implication of this discovery. Stick to facts established in these scenes. Distinguish evidence from certainty. No additional complications, morals or instructions. Use people's NAMES, never 'you', 'your' or 'I'. Don't mention gameplay or labels.""",
         {
-            "insight": "One or two clear sentences in ordinary words. No names until already introduced. No more than 30 words."
+            "insight": "One or two clear, human sentences, using names and roles. 26 words."
         },
         temperature=0.38,
-    )
-    texts["second"] += "\n" + synthesis["insight"]
+    )["insight"]
+    if not any(w in insight.lower().split() for w in ("you", "your", "i")):
+        texts["second"] += "\n" + insight
     three.update(texts)
 
 

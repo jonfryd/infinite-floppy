@@ -58,9 +58,10 @@ def read_pitch(writer, brief):
         "premise",
         {"pitch_in_order": excerpts},
         """You are the script supervisor, not yet writing the story. Record only what the pitch says. Separate what the protagonist KNOWS at the start from what the author wants the player to discover later. An uncertainty or a claim stays uncertain. Do not invent a solution, conflict, obstacle, deadline or choice.
-Cast three different reachable adults. YOU are the unnamed protagonist, LEAD is the main person you must meet, FRIEND is an independent observer who can help interpret something. Prefer people explicitly mentioned in the pitch. Keep other people offstage, especially anyone absent or out of reach. Account for requested groups or species with distinct roles. Never include a group the pitch excludes. Withhold the lead's identity only if recognizing them when you meet is itself a reveal.""",
+Cast three different reachable adults. YOU are the unnamed protagonist, LEAD is the main person you must meet, FRIEND is an independent observer who can help interpret something. Prefer people explicitly mentioned in the pitch. The observer should be an adult able to speak to the protagonist face to face, with their own distinctive job or relationship. Keep other people offstage, especially anyone absent or out of reach. Account for requested groups or species with distinct roles. Never include a group the pitch excludes. Withhold the lead's identity only if recognizing them when you meet is itself a reveal.""",
         {
             "visibility": {k: ("known", "later", "instruction") for k in excerpts},
+            "venue": "Name the whole building, vessel, site or district the player can explore on foot. The enclosing location, NOT a single room. Time and place. Under 14 words.",
             "occasion": "The EXACT situation at the start. State time, location, cause and who is where. No names, deductions, spoilers or added facts. 35 words.",
             "roles": {
                 k: f"Short lower-case noun for {k.upper()}, including required species or profession. Natural everyday word or relationship people would use. No names, articles, ages, word adult or spoilers. One to three words."
@@ -111,7 +112,7 @@ def treatment(writer, brief):
         {"pitch": brief, **reading},
         """Set up a short story in one continuous stretch of time. Stay literal and true to the pitch. Keep the three cast members separate from any other people. You can walk to LEAD and FRIEND. They stay at two different accessible places. Everyone else stays where the pitch put them. Preserve the difference between a fact, a claim and a wish. Do not invent the solution yet. The public cast descriptions must be safe to show a reader right after their introduction. Give each a distinct point of view. There may be others in the story, including people who are out of reach.""",
         {
-            "world": "Specific place, scale, period, weather and light. Keep the stated time. 16 words.",
+            "world": "A view from INSIDE the venue where the player is now. Exact place, period, weather and light. 16 words.",
             "you": "Your role and reason for being here. No age, name or backstory. 12 words.",
             "lead": f"One given name for LEAD, starting with {lead} if possible. Respect any name requested.",
             "leadRole": "Role, adult age and relationship to you. No secrets. 14 words.",

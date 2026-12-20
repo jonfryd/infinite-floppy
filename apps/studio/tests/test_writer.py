@@ -187,6 +187,10 @@ def test_premise_roles_in_the_cast_and_introductions(role):
     assert introduce(writer, story, "friend", original) == original
     writer.result = f"Yara, the {role}, sharpens a dagger."
     assert introduce(writer, story, "friend", original) == writer.result
+    writer.result = f"You, Yara, the {role}, sharpen a dagger."
+    assert (
+        introduce(writer, story, "friend", original) == f"Yara, the {role}, waits here."
+    )
 
 
 def test_puzzles_vary_within_the_setting():
@@ -435,7 +439,9 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
             p.update(test="plate", marks=dict(a="owl", b="ash", c="rain"))
         else:
             p.update(test="dial")
+        p["places"]["arrival"] = "driver's cabin"
         prepare(p, plan)
+        assert p["places"]["arrival"] == "Driver's Cabin"
         d["trial"] = roll_trial(plan, p, i)
         cases.append(Book(d, i).assemble(assets))
     script = """
@@ -578,6 +584,7 @@ def test_gate_never_consumes_the_later_gift_in_its_description():
     guard_gate(plan, p, text)
     assert "iron ring" not in text["item"]
     assert text["opened"] == admission(plan, p)
+    assert "Tor" in text["gate"]
     assert "pass key" in text["opened"]
     assert text["find"] == "The pass key is right here."
     # A perfectly legal first item may share the same last noun.
