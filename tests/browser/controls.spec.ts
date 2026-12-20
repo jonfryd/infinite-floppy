@@ -328,3 +328,23 @@ test("U02 | screenshots at each target and the equivalent 200% CSS viewports", a
     await screenshot("long");
   }
 });
+
+test("Field guide pairs commands with descriptions and scrolls on narrow screens", async ({ page }) => {
+  await startGame(page);
+  await page.keyboard.press("F1");
+  const content = page.locator("#content");
+  await expect(content.locator("h3")).toHaveCount(4);
+  await expect(content.locator("dt").first()).toHaveText("ACTIONS");
+  await expect(content.locator("dd").first()).toContainText("verbs");
+  await expect(content.getByText("RESTART", { exact: true })).toBeInViewport();
+  await page.setViewportSize({ width: 420, height: 720 });
+  await expect(content.getByText("RESTART", { exact: true })).not.toBeInViewport();
+  await page.keyboard.press("ArrowDown");
+  expect(await content.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await page.keyboard.press("End");
+  await expect(content.getByText("RESTART", { exact: true })).toBeInViewport();
+  await page.keyboard.press("Home");
+  await expect(content.locator("dt").first()).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#command")).toBeFocused();
+});

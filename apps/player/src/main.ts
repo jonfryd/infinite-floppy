@@ -4,7 +4,6 @@ import "./style.css";
 import {
   begin,
   confirmation,
-  help,
   hint,
   submit,
   undo,
@@ -18,6 +17,7 @@ import { game, cacheDisk } from "./disk.ts";
 import { Artwork, latchTime } from "./art.ts";
 import { Sound } from "./sound.ts";
 import { preferences, remember, type Preferences } from "./storage.ts";
+import { fieldGuide } from "./guide.ts";
 import { Saves } from "./saves.ts";
 import { byId, Panel, Transcript, type Option } from "./ui.ts";
 
@@ -158,14 +158,9 @@ function send() {
 }
 
 function showHelp() {
-  panel.show(
-    "Field guide",
-    help(view(game, session.state)) +
-      "\n↑ ↓ Recall  ·  Page Up / Down Scroll  ·  F2 Settings\n" +
-      "Esc cancels a question or opens the menu.\n" +
-      "SAVE  ·  LOAD  ·  RESTART  ·  UNDO works after an ending.",
-    [{ label: "Back", run: () => panel.close() }],
-  );
+  panel.show("Field guide", fieldGuide(view(game, session.state)), [
+    { label: "Back", run: () => panel.close() },
+  ]);
 }
 function applyPreferences() {
   const follow = screen === "play" && transcript.following();
