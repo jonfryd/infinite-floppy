@@ -33,7 +33,7 @@ Read the scene. Type a short action at the gold prompt, then press **Enter**. Tr
 
 Use **← ↑ ↓ →** in menus or **Tab** and **Shift+Tab** between controls. Press **Enter** to choose the gold item. You can finish every adventure with the sound off.
 
-Use `SAVE` to keep a manual slot and `LOAD` to resume. Each adventure also keeps its own autosave if your browser permits it. To move to another browser, type `EXPORT` and then `IMPORT` in the same edition of the same adventure.
+Use `SAVE` to keep a manual slot and `LOAD` to resume. Each adventure also keeps its own autosave if your browser permits it. To move to another browser, choose **Export save** (`EXPORT`), then **Import save** (`IMPORT`) in the same edition of the adventure.
 
 ## For a first playtest
 

@@ -226,8 +226,8 @@ function pause() {
     item("History", "history", "h"),
     ...(!session.state.ending ? [item("Save", "save", "s")] : []),
     item("Load", "load", "l"),
-    item("Export JSON", "export"),
-    item("Import JSON", "import"),
+    item("Export save", "export"),
+    item("Import save", "import"),
     { label: "Settings", run: () => settings() },
     item("Restart", "restart", "r"),
   ]);

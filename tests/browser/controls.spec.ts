@@ -9,7 +9,8 @@ test("U02 | menu arrows follow the grid with only one gold choice under a parked
   const key = (k: string) => page.keyboard.press(k);
   const selected = page.locator("#options button:focus");
   await key("Escape");
-  await page.getByRole("button", { name: "Export JSON" }).hover();
+  await page.getByRole("button", { name: "Export save" }).hover();
+  await expect(page.getByRole("button", { name: "Import save" })).toBeVisible();
   await key("ArrowRight");
   await expect(selected).toHaveText("Field guide");
   const gold = await selected.evaluate((el) => getComputedStyle(el).backgroundColor);

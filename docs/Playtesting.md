@@ -28,7 +28,7 @@ Use **← ↑ ↓ →** in menus or **Tab** and **Shift+Tab** between controls. 
 
 The game keeps an autosave and a separate manual `SAVE` where the browser allows it. To resume, press **L** in the Disk Box or type `LOAD` during play. Preview a slot and confirm it. Progress never loads on its own.
 
-For a copy you can keep or move, type `EXPORT`. Type `IMPORT` in the same edition of the game to restore that JSON file. This is especially useful if your browser restricts storage for local files.
+Choose **Export save** or type `EXPORT` to download a copy. Choose **Import save** or type `IMPORT` in the same edition of the game to restore it. This is especially useful if your browser restricts storage for local files.
 
 ## After your first session
 
