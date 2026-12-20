@@ -1,0 +1,288 @@
+[
+  {
+    "game": "neptune",
+    "title": "Echoes of Neptune",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 23,
+    "scores": 4,
+    "hints": 17,
+    "commands": [
+      32,
+      36
+    ],
+    "actions": [
+      17,
+      18
+    ],
+    "words": [
+      957,
+      1021
+    ]
+  },
+  {
+    "game": "disk_a073b2940e5351fa",
+    "title": "Pressure Gauge",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      36,
+      37
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      818,
+      868
+    ]
+  },
+  {
+    "game": "disk_79322d58ed499107",
+    "title": "The Ink Test",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      36,
+      37
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      801,
+      861
+    ]
+  },
+  {
+    "game": "disk_e23f65b98bd9b49e",
+    "title": "The Stone Shrine",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      36,
+      37
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      861,
+      908
+    ]
+  },
+  {
+    "game": "disk_9a82e5043cb0918a",
+    "title": "The Ledger Pass",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      33,
+      34
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      816,
+      864
+    ]
+  },
+  {
+    "game": "disk_204467057451a986",
+    "title": "The Witness Booth",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      36,
+      37
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      860,
+      918
+    ]
+  },
+  {
+    "game": "disk_9633c69f0eb5196d",
+    "title": "The Charred Parchment",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      807,
+      852
+    ]
+  },
+  {
+    "game": "disk_4d63d33905b0ca4f",
+    "title": "The Silver Arrow",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      33,
+      34
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      775,
+      819
+    ]
+  },
+  {
+    "game": "disk_30503389b5a2834e",
+    "title": "Wrench in the Dark",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      764,
+      810
+    ]
+  },
+  {
+    "game": "disk_a30dfc9e1a1c6833",
+    "title": "The Fjord Mouth",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      33,
+      34
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      776,
+      820
+    ]
+  },
+  {
+    "game": "disk_3935bba070742d78",
+    "title": "The Observation Car Seal",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      36,
+      37
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      772,
+      817
+    ]
+  },
+  {
+    "game": "disk_06d3ed70b2b87c93",
+    "title": "Wrench in the Dark",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      33,
+      34
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      783,
+      842
+    ]
+  },
+  {
+    "game": "disk_0e4451f017ff1d44",
+    "title": "Basement Cell Silence",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      33,
+      34
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      889,
+      938
+    ]
+  }
+]
