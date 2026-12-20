@@ -1,0 +1,382 @@
+{
+  "commit": "9f9e87a342e89b983c1808b9caf3fa938d3c4ffc",
+  "dirty": false,
+  "start": "2026-12-20T01:52:08.165Z",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "ram_bytes": 66903535616,
+  "browser": "Chromium 161.0.8219.4",
+  "node": "v24.21.0",
+  "python": "Python 3.13.5",
+  "prompts": {
+    "romance": "A funny, tender second date between two adults at an all-night laundrette. A red mitten has turned up in the wrong dryer. A small lie has put one of us on the spot. What would it take to tell the truth?",
+    "fantasy": "An elf mapmaker and an orc stonemason survey a drowned valley. At sunset the bells of the lost city still ring underwater. In a world of old oaths and long journeys, decide who gets to put the city back on the map.",
+    "christmas": "Christmas Eve 2026 in Aarhus, Denmark. A cancelled ferry has left me home alone in Mum's flat. The doorbell rings. A woman has brought two shopping bags and the key to our front door. A realistic family drama with gentle comedy."
+  },
+  "schedule": [
+    {
+      "genre": "romance",
+      "seed": 19053980
+    },
+    {
+      "genre": "fantasy",
+      "seed": 19053981
+    },
+    {
+      "genre": "christmas",
+      "seed": 19053982
+    }
+  ],
+  "results": [
+    {
+      "genre": "romance",
+      "seed": 19053980,
+      "status": "passed",
+      "id": "121f839ace304236a7c31962ca169940",
+      "preview_seconds": 145.855,
+      "result_seconds": 178.264,
+      "playable_seconds": 178.52,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-20T01:52:08+00:00",
+      "title": "The Red Mitten Spin",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 177.563,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 12.7153,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0038146
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 36,
+        "second": 36,
+        "third": 36,
+        "first_confided": 37,
+        "second_confided": 37,
+        "third_confided": 37
+      },
+      "input_tokens": 27711,
+      "output_tokens": 4934,
+      "size": 785352,
+      "game_id": "disk_c12d4a4f0d33e951",
+      "author_seconds": 120.312,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 1.353
+        },
+        {
+          "name": "Designing the story",
+          "at": 8
+        },
+        {
+          "name": "Casting the story",
+          "at": 29.742
+        },
+        {
+          "name": "Writing the opening",
+          "at": 46.375
+        },
+        {
+          "name": "Writing conversations",
+          "at": 53.478
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 64.051
+        },
+        {
+          "name": "Checking the story",
+          "at": 68.688
+        },
+        {
+          "name": "Writing three endings",
+          "at": 72.59
+        },
+        {
+          "name": "Editing the dialogue",
+          "at": 84.066
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 97.11
+        },
+        {
+          "name": "Writing a private memory",
+          "at": 117.777
+        },
+        {
+          "name": "Checking the cast and props",
+          "at": 121.632
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 128.587
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 137.383
+        },
+        {
+          "name": "Composing the score",
+          "at": 175.866
+        },
+        {
+          "name": "Testing every route",
+          "at": 175.869
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 176.094
+        }
+      ],
+      "game_sha256": "4ad0005b429b163b0449523a540fa625d303e291c4ed6b5b9df20777c914b996",
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    },
+    {
+      "genre": "fantasy",
+      "seed": 19053981,
+      "status": "passed",
+      "id": "6b6ecb0f39a74d8e9b78b1463baf38f5",
+      "preview_seconds": 140.839,
+      "result_seconds": 172.738,
+      "playable_seconds": 172.945,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-20T01:55:07+00:00",
+      "title": "Chisel at Mist Ridge",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 172.127,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 12.37,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.003711
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 36,
+        "second": 36,
+        "third": 36,
+        "first_confided": 37,
+        "second_confided": 37,
+        "third_confided": 37
+      },
+      "input_tokens": 26484,
+      "output_tokens": 4749,
+      "size": 740150,
+      "game_id": "disk_92d8ce870fc3b8c5",
+      "author_seconds": 115.93,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.111
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.759
+        },
+        {
+          "name": "Casting the story",
+          "at": 24.23
+        },
+        {
+          "name": "Writing the opening",
+          "at": 41.352
+        },
+        {
+          "name": "Writing conversations",
+          "at": 49.132
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 58.793
+        },
+        {
+          "name": "Checking the story",
+          "at": 64.175
+        },
+        {
+          "name": "Writing three endings",
+          "at": 67.873
+        },
+        {
+          "name": "Editing the dialogue",
+          "at": 77.155
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 90.641
+        },
+        {
+          "name": "Writing a private memory",
+          "at": 112.147
+        },
+        {
+          "name": "Checking the cast and props",
+          "at": 115.871
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 123.01
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 132.081
+        },
+        {
+          "name": "Composing the score",
+          "at": 170.513
+        },
+        {
+          "name": "Testing every route",
+          "at": 170.516
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 170.754
+        }
+      ],
+      "game_sha256": "91a8c462d82bbf12754f57672903332db3c1db3a3e367fdbc4947ccc199dfd97",
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    },
+    {
+      "genre": "christmas",
+      "seed": 19053982,
+      "status": "passed",
+      "id": "76953306ebea48c2a115b40a2ac8ddde",
+      "preview_seconds": 142.841,
+      "result_seconds": 175.239,
+      "playable_seconds": 175.472,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-20T01:58:00+00:00",
+      "title": "Key in Warm Kitchen",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 174.357,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 12.4523,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0037357
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 410,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 29067,
+      "output_tokens": 4730,
+      "size": 792799,
+      "game_id": "disk_db58d8045044ec9a",
+      "author_seconds": 117.481,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.12
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.769
+        },
+        {
+          "name": "Casting the story",
+          "at": 28.567
+        },
+        {
+          "name": "Writing the opening",
+          "at": 43.883
+        },
+        {
+          "name": "Writing conversations",
+          "at": 51.297
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 62.285
+        },
+        {
+          "name": "Checking the story",
+          "at": 66.779
+        },
+        {
+          "name": "Writing three endings",
+          "at": 71.023
+        },
+        {
+          "name": "Editing the dialogue",
+          "at": 80.645
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 93.655
+        },
+        {
+          "name": "Writing a private memory",
+          "at": 112.143
+        },
+        {
+          "name": "Checking the cast and props",
+          "at": 115.575
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 124.522
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 134.044
+        },
+        {
+          "name": "Composing the score",
+          "at": 172.598
+        },
+        {
+          "name": "Testing every route",
+          "at": 172.602
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 172.83
+        }
+      ],
+      "game_sha256": "a1fb513c803fef539ef2a69e097ad06cc44f69ea03a8e32dc5e5ebd3c8a6480f",
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    }
+  ]
+}
