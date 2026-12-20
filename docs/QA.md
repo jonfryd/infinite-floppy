@@ -2,7 +2,7 @@
 
 **Spoilers for all endings.** Give first-time players only `playtest/Infinite-Floppy.html` and the [player sheet](Playtesting.md).
 
-On 19 December 2026 a clean clone of the private branch at `80e3e78` passed **40 Node tests and 67 Playwright tests**. The build used Node 24.21.0, npm 11.19.0 and the lockfile. The [screenshots](review/) and [100 samples per engine](review/timing.json) are from that run. Reproduce the suite with the [README commands](../README.md#development). The checks below apply to these two authored games. The design model and the real session reducer are independent.
+On 19 December 2026 a clean clone of the private branch at `80e3e78` passed **40 Node tests and 67 Playwright tests**. The build used Node 24.21.0, npm 11.19.0 and the lockfile. The [screenshots](review/) and [100 samples per engine](review/timing.json) are from that run. Reproduce the suite with the [testing instructions](Development.md#testing). The checks below apply to these two authored games. The design model and the real session reducer are independent.
 
 ## Acceptance record
 
