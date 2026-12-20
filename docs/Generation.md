@@ -1,30 +1,118 @@
-# Disk Studio · M3
+# Disk Studio
 
-Disk Studio turns an English premise into a self-contained, illustrated keyboard adventure. The only required input is the story idea. A seed is optional. The model runs during writing. After publication the disk can be played from a file on a different machine with the network disconnected.
+**Create a keyboard adventure in about three minutes on an RTX 5080.** Give Studio a short English premise. Local ML models write the story and paint the scenes. The game engine checks the puzzles, choices and endings before Studio puts a playable HTML file on your shelf.
+
+In [30 measured runs](../benchmarks/README.md), the median time from clicking **Write disk** to the first playable room was 175.2 seconds. The slowest took 181.5 seconds. These timings exclude installation and downloads. Other systems may take longer or hit the five-minute job limit.
+
+[Play a generated adventure now](https://jonfryd.github.io/infinite-floppy/the-worst-photo.html?play) · [Install Studio](#install-studio-on-a-new-system) · [Connect from a Mac or another computer](#use-studio-over-ssh) · [Troubleshooting](#troubleshooting)
 
 ![Write a new disk in the local Studio](review/write-disk.png)
 
 ## Try it without a GPU
 
-Install Node.js 22.18 or newer, run `npm ci`, then `npm run build:showcase` in the repository root. Open any of the three generated HTML files in `playtest/`. The [benchmark notes](../benchmarks/README.md) identify their original runs. These are frozen, unedited game packages. Building them checks their original proofs and bundles the current player.
-
-To browse those disks in Studio on Linux, also install the Python test dependencies described below and run `npm run studio`. If the local models are missing the disk box opens automatically. All models and CUDA are optional for playback. The [player sheet](StudioPlaytesting.md) includes spoiler-free introductions and controls.
-
-## Generate a new disk
-
-The tested writer runs on Linux x86-64 with Python 3.13, Node.js 24.21.0, a single NVIDIA RTX 5080 with 16 GB of VRAM and a CUDA 12.8 PyTorch build. The pinned llama.cpp build also needs CUDA 12 runtime and cuBLAS libraries on the dynamic linker path. The reference system has these under `/usr/local/cuda`. See the [measured results](../benchmarks/README.md) for what five minutes means on this machine. Allow about 23 GB for the local data, plus the Python environment, npm packages and free working space. The first install downloads public weights and native libraries. Set `FLOPPY_MODELS` before installation to place the large files on a separate local drive.
+For the [online Disk Box](https://jonfryd.github.io/infinite-floppy/), all you need is a desktop browser and keyboard. To build the three generated examples locally, install Git, Node.js 22.18 or newer and npm, then run
 
 ```sh
+git clone https://github.com/jonfryd/infinite-floppy.git
+cd infinite-floppy
+npm ci
+npm run build:showcase
+```
+
+Open `playtest/Romance.html`, `playtest/High-Fantasy.html` or `playtest/Christmas-2026.html`. The examples are the original measured game packages with the current player. See the [spoiler-free player sheet](StudioPlaytesting.md).
+
+To browse the same three games in the Studio interface on Linux, use the smaller Python environment below. This path skips all model downloads. Generation requires the full setup.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python3 -m pip install -r apps/studio/requirements-test.txt
+npm run studio
+```
+
+## Install Studio on a new system
+
+### 1. Check the generation host
+
+Use a Linux x86-64 machine with an NVIDIA GPU. You can run the browser on a different computer. The following is the **tested configuration**. Minimum hardware requirements have not been established.
+
+| Component | Reference system |
+| --- | --- |
+| GPU | One RTX 5080, 16 GB VRAM, NVIDIA driver 580.82.07 |
+| Host | Intel Core i7-13700K, 62.3 GiB usable RAM |
+| Runtime | Git, Node.js 24.21.0 with npm, Python 3.13.5 with pip and venv |
+| CUDA | PyTorch 2.11.0 with CUDA 12.8 wheels, CUDA 12 runtime and cuBLAS visible to the native llama.cpp server |
+| Disk and network | Allow about 23 GB for downloaded data plus space for the Python environment, npm dependencies and generated games. Setup fetches packages, GitHub releases and Hugging Face model files. |
+
+Install the host driver and CUDA libraries for your Linux distribution first. Run these checks in a shell on the GPU host. Confirm that the expected board appears and other jobs have released its memory.
+
+```sh
+uname -m
+nvidia-smi
+node --version
+npm --version
+python3 --version
+df -h .
+```
+
+### 2. Install dependencies once
+
+If you already cloned the repository, start in its root and skip the first two lines. Stop any running Studio with **Ctrl+C** before changing its Python environment.
+
+```sh
+git clone https://github.com/jonfryd/infinite-floppy.git
+cd infinite-floppy
 npm ci
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
 python3 -m pip install -r apps/studio/requirements.txt
+python3 -m pip check
+python3 -c 'import torch; assert torch.cuda.is_available(), "CUDA unavailable"; print(torch.__version__, torch.cuda.get_device_name(0))'
+```
+
+### 3. Fetch and verify the models
+
+The [installer](../apps/studio/studio/models.py) pins the llama.cpp executable and weights for Qwen, SDXL Lightning, the pixel art adapter and CLIP. It checks SHA-256 digests before use. Review the upstream model terms for your intended use. No hosted inference account or API key is needed.
+
+By default everything goes under `.floppy/` in this checkout. To store weights on a larger disk, set `FLOPPY_MODELS` to an absolute path **before setup** and use that setting in every subsequent shell.
+
+```sh
 npm run studio:setup
+.floppy/bin/llama-server --version
+ldd .floppy/bin/libggml-cuda.so | grep -E 'cudart|cublas|not found'
+```
+
+The last check is for the default native build. Check that the CUDA libraries resolve to files. If you supplied your own server with `FLOPPY_LLAMA_SERVER`, check that executable and its libraries instead.
+
+### 4. Start Studio
+
+From the repository root, repeat these commands whenever you want to run Studio. The startup script rebuilds the three sample games locally.
+
+```sh
+. .venv/bin/activate
 npm run studio
 ```
 
-Open [Disk Studio](http://127.0.0.1:8318). Choose **New disk**, pick a starter or write your own, then press **Ctrl+Enter** or **Write disk**. A small, walkable setting with a personal relationship, an incident and a difficult decision works well. Each preset is an editable text prompt. You can try the same brief again for a different disk.
+Leave this terminal running. Open [Disk Studio](http://127.0.0.1:8318/) on the host or use the tunnel below. Your shelf and receipts survive a restart. To update a clean checkout, stop Studio, run `git pull --ff-only` on `main`, rerun the dependency and setup steps, then restart.
+
+### Use Studio over SSH
+
+If the GPU host is remote, run Studio there. On your **own computer**, open a separate terminal and replace `user@gpu-host` with your normal SSH destination.
+
+```sh
+ssh -N -o ExitOnForwardFailure=yes -L 127.0.0.1:8318:127.0.0.1:8318 user@gpu-host
+```
+
+Open [127.0.0.1:8318](http://127.0.0.1:8318/) locally. Keep the tunnel open while using Studio. **Ctrl+C** closes the tunnel and leaves Studio running on the host. Studio assumes trusted local access. Keep both ends on loopback and avoid exposing its API to the network.
+
+## Write your first adventure
+
+Try a place you can explore on foot, a personal relationship and a choice with consequences.
+
+> My brother has one night to save our family cinema. Someone left an unlabeled reel in the projection booth, and the mayor wants it destroyed before the midnight screening.
+
+Choose **New disk**, paste the idea or edit a starter, then press **Ctrl+Enter** or **Write disk**. The optional seed lets you specify the starting number for a run. Reusing an idea can produce a different disk.
 
 Studio shows progress, time and the number of generated text tokens. As soon as the opening scene is edited, its text appears on the writing screen. Its first illustration follows while the artist finishes the other rooms. These previews stay out of the shelf and the cost receipt. You can browse the shelf during writing. Reloading the page reconnects to an active job. **Cancel generation** stops the worker and its children. The local process accepts one job at a time and rejects a second submission immediately. A file lock also keeps a second instance in this checkout from starting work on the same board. There is no queue. A five-minute deadline ends an overrun as a failed attempt. No partial disk appears on the shelf.
 
@@ -43,7 +131,19 @@ Set these variables in the same shell before setup, server launch or measurement
 | `FLOPPY_LIBRARY` | `.floppy` | Directory containing `disks/` and `attempts/` |
 | `FLOPPY_USD_PER_KWH` | `0.30` | Nonnegative price used to estimate GPU electricity for each recorded attempt |
 
-`npm run studio -- --port 8317` changes the loopback port. The service binds to 127.0.0.1. It is for a trusted local machine. Avoid forwarding or exposing the port. No cloud API key is required. After setup, the worker loads models locally and talks only to its own authenticated loopback model server. The game has no connection to that server.
+To change the loopback port, run `npm run studio -- --port 8317`. After setup, the worker loads models locally and talks to its own authenticated loopback model server. The game has no connection to that server.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| The sample shelf works but generation is unavailable | Activate the full environment, check `FLOPPY_MODELS` and `FLOPPY_LLAMA_SERVER`, and run `npm run studio:setup` in the same shell. |
+| A download fails | Check disk space and network access. Rerun setup to verify existing files and retry incomplete downloads. If an existing model fails its digest check, move that file aside and rerun setup. |
+| PyTorch reports CUDA unavailable | Check `nvidia-smi`, the active Python environment and the CUDA wheel command in step 2. |
+| The native server cannot load CUDA or cuBLAS | Check the `ldd` output in step 3. If the libraries are in `/usr/local/cuda/lib64`, run `export LD_LIBRARY_PATH="/usr/local/cuda/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"` before restarting. |
+| The drive is busy | One job runs at a time. Wait or cancel the current job. Additional requests receive HTTP 409 and must be submitted again. |
+| Generation runs out of memory or times out | Check for other processes using the GPU. Inspect the attempt receipt and `npm run studio:costs`. A timeout leaves the shelf unchanged. |
+| The SSH tunnel reports a local port conflict | Change only the first port to 8319 and open `http://127.0.0.1:8319/` locally. |
 
 ## What gets written
 

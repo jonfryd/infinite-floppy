@@ -2,6 +2,8 @@
 
 *Three adventures for one player. No spoilers.*
 
+[Play The Worst Photo online](https://jonfryd.github.io/infinite-floppy/the-worst-photo.html?play) or [build all three games locally](Generation.md#try-it-without-a-gpu).
+
 | Adventure | Begins with | Offline file |
 | --- | --- | --- |
 | The Worst Photo | A first date on the last night of summer. Who can take the worst holiday picture on the pier? | `Romance.html` |

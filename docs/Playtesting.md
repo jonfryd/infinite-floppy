@@ -2,7 +2,7 @@
 
 *A keyboard adventure for one player*
 
-Open **Infinite-Floppy.html** in a desktop browser. Press **Enter** at the title, then **Enter** on **Start adventure**. You can also press **Esc** on the title to go straight to the observation deck.
+[Play now](https://jonfryd.github.io/infinite-floppy/echoes-of-neptune.html?play) or choose **Download** in the [Disk Box](https://jonfryd.github.io/infinite-floppy/). Open the downloaded HTML file in a desktop browser. Press **Enter** at the title, then **Enter** on **Start adventure**. You can also press **Esc** on the title to go straight to the observation deck.
 
 Read the scene and type a short action at the gold prompt. Press **Enter** after each action. The clock is part of the story. You can take your time.
 
@@ -26,7 +26,7 @@ Use **← ↑ ↓ →** in menus or **Tab** and **Shift+Tab** between controls. 
 
 ## Picking up later
 
-The game keeps an autosave and a separate manual `SAVE` where the browser allows it. To resume, press **L** in the Disk Box or type `LOAD` during play. Preview a slot and confirm it. Progress never loads on its own.
+The game keeps an autosave and a separate manual `SAVE` where the browser allows it. To resume, press **L** on the downloaded game’s start menu or type `LOAD` during play. Preview a slot and confirm it. Progress never loads on its own.
 
 Choose **Export save** or type `EXPORT` to download a copy. Choose **Import save** or type `IMPORT` in the same edition of the game to restore it. This is especially useful if your browser restricts storage for local files.
 
