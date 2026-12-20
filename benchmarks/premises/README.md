@@ -42,6 +42,7 @@ npm run --silent studio:benchmark -- --cases benchmarks/premises/prompts.json --
 
 # Set RUN to the directory printed by the benchmark.
 npm run --silent studio:compare -- "$RUN"
+npm run --silent studio:compare -- --stories "$RUN" > stories.txt
 npm run --silent studio:variety -- "$RUN"
 npm run --silent studio:layouts -- "$RUN"
 npm run --silent studio:costs -- --benchmark "$RUN"

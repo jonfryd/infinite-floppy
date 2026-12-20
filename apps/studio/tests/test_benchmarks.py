@@ -237,3 +237,22 @@ def test_new_briefs_use_the_recorded_schedule_and_verify_each_disk():
         json.loads((folder / "variety.json").read_text(encoding="utf-8")),
         sorted(r["game_id"] for r in rows),
     )
+
+
+def test_story_report_reads_every_published_ending_and_optional_conversation():
+    text = subprocess.check_output(
+        ["node", "--import", "tsx", "tools/compare.mjs", "--stories"],
+        cwd=ROOT,
+        text=True,
+    )
+    for directory in (DATA / "showcase").iterdir():
+        if not (directory / "game.json").is_file():
+            continue
+        game = json.loads((directory / "game.json").read_text(encoding="utf-8"))
+        proof = json.loads((directory / "proof.json").read_text(encoding="utf-8"))
+        assert "# " + game["title"] + " · seed " in text
+        assert "[" + game["rooms"]["arrival"]["name"] + "]" in text
+        for key, ending in game["endings"].items():
+            assert text.count(ending["epilogue"]) == 1
+            assert text.count(ending["variants"][0]["text"]) == 1
+            assert "› " + proof["routes"][key][-1] in text

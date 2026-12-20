@@ -235,10 +235,13 @@ npm run --silent studio:variety
 npm run --silent studio:layouts
 ```
 
-Append `--` and the directories printed by one or more benchmarks to check their finished disks instead of the samples. For example, if `RUN` is a benchmark directory, these commands produce JSON reports.
+To review story continuity, add `--stories` to the comparison. The report shows only the passages a player sees, alongside room names and commands. The first path is followed by new text from the alternate endings and the optional confidence. Exact repeats are omitted. **Contains spoilers.**
+
+Append `--` and the directories printed by one or more benchmarks to check their finished disks instead of the samples. For example, if `RUN` is a benchmark directory, these commands save the measurements and the story text.
 
 ```sh
 npm run --silent studio:compare -- "$RUN" > comparison.json
+npm run --silent studio:compare -- --stories "$RUN" > stories.txt
 npm run --silent studio:variety -- "$RUN" > variety.json
 npm run --silent studio:layouts -- "$RUN" > layout.json
 ```
