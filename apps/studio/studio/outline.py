@@ -167,7 +167,7 @@ def operation(writer, plan):
                 raise ValueError(
                     f"{k} must name one concrete thing, in one or two words."
                 )
-        distinct(task["device"])
+        distinct(task["device"], plan["token"])
         distinct(
             task["instrument"],
             task["signal"],
@@ -200,7 +200,8 @@ Give the player a useful observation or access to a place, not another complicat
         {
             "purpose": "What do I hope to see or reach here? One sentence.",
             "pattern": tuple(patterns),
-            "device": "What feature of the setting has these parts? Two words, no article.",
+            "device": "What stationary feature of the setting has these parts? Two words, no article.",
+            "site": "Suitable work area for this device within the location. A place, not furniture. Two words.",
             "instrument": "The part the FIRST verb acts on, as described in the pattern. Noun only, no article.",
             "signal": "The DIFFERENT part the SECOND verb acts on, as in the pattern. Noun only, no article.",
             "instruction": "One short sentence describing how the first part physically blocks the second one. No outcome. 14 words.",

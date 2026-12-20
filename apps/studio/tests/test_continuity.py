@@ -328,6 +328,8 @@ def test_prologue_sees_original_incident_without_the_hidden_identity_or_solution
     class Reader:
         def write(self, name, context, task, fields, **options):
             assert context["occasion"] == plan["occasion"]
+            assert context["starting_location"] == disk["props"]["places"]["arrival"]
+            assert "meeting" not in context
             text = json.dumps(context) + task
             assert "Pip" not in text and "butler" not in text
             assert "compass" in task

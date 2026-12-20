@@ -325,15 +325,15 @@ def props(writer, plan):
 The opening message is readable. Your first item enables access at GATE. At MEMORY a flat object clearly shows three pictures. The one correct image is directly related to {plan["lead"]}'s experience. Make all three choices pictures of real physical things, easy to name and distinguish. At MEETING you learn about an entirely separate token. You take it to SQUARE to show {plan["friend"]}. At STAGE use the {plan["device"]}. Finally deal with the {plan["trial"]} at TRIAL and read the document at FINALE. Do not mix up the four obstacles.""",
         {
             "places": {
-                "arrival": f"Central place already inside {plan['venue']}.",
+                "arrival": f"Central place inside {plan['venue']} before passing the obstacle. No character names.",
                 "square": "A central area where FRIEND waits.",
                 "supply": "Where you find your first item.",
                 "gate": "First physical obstacle, a person or device.",
                 "meeting": f"A private spot to talk with {plan['roles']['lead']}.",
                 "memory": "A space with an illustrated memento, near the encounter.",
-                "stage": f"Location of the {plan['device']}.",
+                "stage": f"Work area for the {plan['device']}, such as {plan['site']}.",
                 "trial": "A different area the protagonist could freely use, with the last small obstacle.",
-                "finale": "Where you face your decision.",
+                "finale": f"Where a {plan['roles']['you']} can face this decision, still within {plan['venue']}.",
             },
             "letter": (
                 "letter",

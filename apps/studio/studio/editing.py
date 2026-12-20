@@ -127,6 +127,7 @@ def fair_clue(writer, o, dialogue):
 def prologue(writer, a, o):
     """Neither the solution nor a hidden identity is available to this writer."""
     setting = {k: a[k] for k in ("world", "you", "direction", "venue")}
+    setting["starting_location"] = o["places"]["arrival"]
     setting["occasion"] = (
         a["occasion"] if anonymous(a) else a["public"] or a["occasion"]
     )
@@ -135,7 +136,7 @@ def prologue(writer, a, o):
     scene = writer.write(
         "prologue",
         setting,
-        f"""Write the opening scene of an adventure already within the venue for someone who has never seen the pitch. Adapt the facts in occasion to second person present. The protagonist is free to move and starts empty-handed. Keep the time, location, cause and who is in trouble exactly right. Make the specific central problem and goal obvious. Ordinary spoken English in complete sentences with articles and verbs. One memorable detail. No first names, story spoilers or dialogue.
+        f"""Write the opening scene for someone who has never seen the pitch. The room heading already says {o["places"]["arrival"]}. Locate the protagonist there and nowhere else. They have not yet met anyone or crossed an obstacle. Adapt the facts in occasion to second person present. The protagonist is free to move and starts empty-handed. Keep the time, location, cause and who is in trouble exactly right. Make the specific central problem and goal obvious. Ordinary spoken English in complete sentences with articles and verbs. One memorable detail. No first names, story spoilers or dialogue.
 There is also a short {o["letter"]} about the {o["secret"]} from someone you will meet. One question or doubt we share about the opening. It is an invitation to talk, without any new facts. No names or instructions.""",
         {
             "opening": f"Begin with You. Name the setting, the role {a['roles']['you']} and the central difficulty. Preserve all facts of the occasion but no instructions about writing. What has just happened? Who needs what? 35-48 words.",

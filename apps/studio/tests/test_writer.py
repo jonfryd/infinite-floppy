@@ -370,6 +370,7 @@ def test_new_action_pairs_are_bounded_and_use_different_local_targets():
                 dict(instrument="stamp"),
                 dict(signal="rack"),
                 dict(device="!!"),
+                dict(device="stamp"),
             ):
                 with pytest.raises(ValueError):
                     options["check"]({**result, **wrong})

@@ -37,18 +37,18 @@ def first_act(writer, a, o):
     if anonymous(a):
         greeting = "Stay with what you see now. Nobody knows the stranger's name, gender, role or relationship."
     else:
-        context.update(lead=lead, role=a["roles"]["lead"], task=a["task"])
+        context.update(lead=lead, lead_role=a["roles"]["lead"], task=a["task"])
         greeting = f"An observation that works before or after you meet {lead}."
     text = writer.write(
         "opening",
         context,
         STYLE
-        + f"""Three separate scenes after this opening. Do not reveal anything about the later plot. You can freely visit {p["square"]} where {friend} waits, {p["supply"]} where you find the {o["item"]}, and {p["gate"]} in ANY order. The story is just beginning. Nobody except {friend} is at {p["square"]}. At {p["gate"]} the only obstacle is {keeper}. Only here can you {intended}. The player has a legitimate reason to be here. Nothing else to collect. Show each step separately, never act ahead of the player.""",
+        + f"""Three separate scenes after this opening. Do not reveal anything about the later plot. You can freely visit {p["square"]} where {friend} waits, {p["supply"]} where you find the {o["item"]}, and {p["gate"]} in ANY order. The story is just beginning. Nobody except {friend} is at {p["square"]}. At {p["gate"]} the only obstacle is {keeper}. Only here can you {intended}. The protagonist is a {a["roles"]["you"]}. If identification is needed, it belongs to the protagonist in that role. Never impersonate anyone. Nothing else to collect. Show each step separately, never act ahead of the player.""",
         {
             "ally": f"Introduce {friend} by name AND role {a['roles']['friend']}, doing something distinctive. {LINE}",
             "talk": f"{friend}'s greeting. {greeting} No directions or instructions. {VOICE}",
             "friendMemory": f"{friend} recalls something about the person you meet later. One observed gesture or habit. {VOICE}",
-            "find": f"Describe the {o['item']} at {p['supply']}, within reach. Use the exact noun. No actions by the reader. {LINE}",
+            "find": f"Describe the {o['item']} at {p['supply']}, within reach. Use the exact noun. Explain why it's here. No actions by the reader. {LINE}",
             "item": f"Examining the {o['item']} up close hints at its use. {LINE}",
             "take": f"You pick up the {o['item']} from that spot. Touch or sound. No other discoveries. {LINE}",
             "gate": (
@@ -174,7 +174,7 @@ def reveal(writer, disk):
 At {p["stage"]}, use the {a["device"]}. {a["sequence"]} You have no tools. The only result is this: {a["effect"]}. You do not collect anything. Describe what you can actually see. Do not draw any conclusions about past events here.
 Next is the {o["test"]} at {p["trial"]}. Follow testReason. The engine supplies ALL numbers, instructions, links, symbols and clues. You have not yet read the {o["decision"]}. Remain alone throughout.""",
         {
-            "stage": f"Describe the {a['device']}. Where are the {o['proof']}, {o['instrument']} and {o['signal']}? All three nouns. No actions.",
+            "stage": f"Name the {a['device']}. Show how its parts fit together here at {p['stage']}. Where are the {o['proof']}, {o['instrument']} and {o['signal']}? All three nouns. No actions.",
             "instrument": f"What the {o['instrument']} looks like and why it's there. {LINE}",
             "signal": f"Examine the {o['signal']}. Why must you {o['firstVerb']} the {o['instrument']} first? {LINE}",
             "first": f"You {o['firstVerb']} the {o['instrument']}. Immediate sensory result, one sentence. 13 words.",
