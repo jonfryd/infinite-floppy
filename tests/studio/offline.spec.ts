@@ -53,6 +53,29 @@ test("standalone Return starts the disk and music even when the page loses butto
   await expect(page.locator("#command")).toBeFocused();
 });
 
+test("Offline vocabulary separates learned commands from the next usable verb", async ({
+  page,
+  context,
+}) => {
+  await context.setOffline(true);
+  await open(page, pathToFileURL("playtest/Romance.html").href);
+  const { routes } = JSON.parse(readFileSync("benchmarks/showcase/romance/proof.json", "utf8"));
+  const speech = page.locator("#announcement");
+  await run(page, routes.first.slice(0, routes.first.indexOf("examine diagram")));
+  await type(page, "verbs");
+  await expect(speech).not.toHaveText(/DRAW|PRESS|KISS/);
+  await run(page, ["x diagram", "verbs"]);
+  await expect(speech).toHaveText(/DRAW.*PRESS/);
+  await type(page, "actions");
+  await expect(speech).toHaveText(/DRAW/);
+  await expect(speech).not.toHaveText(/PRESS|CURTAIN|SHUTTER/);
+  await run(page, ["draw curtain", "actions"]);
+  await expect(speech).toHaveText(/PRESS/);
+  await run(page, ["undo", "undo", "verbs"]);
+  await expect(speech).not.toHaveText(/DRAW|PRESS/);
+  await expect(page.locator("#command")).toBeFocused();
+});
+
 for (const [genre, filename] of Object.entries({
   romance: "Romance.html",
   fantasy: "High-Fantasy.html",

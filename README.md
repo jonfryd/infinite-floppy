@@ -40,7 +40,9 @@ To try the three generated adventures from the [benchmark](benchmarks/README.md)
 npm run build:showcase
 ```
 
-Open `playtest/Romance.html`, `playtest/High-Fantasy.html` or `playtest/Christmas-2026.html` in a desktop browser. Each has three endings and a personal variation of each ending. Press **Esc** on the title to skip straight to the opening. Use **HELP** to see available commands and **HINT** to ask for a nudge.
+Open `playtest/Romance.html`, `playtest/High-Fantasy.html` or `playtest/Christmas-2026.html` in a desktop browser. Each has three endings and a personal variation of each ending. Press **Esc** on the title to skip straight to the opening.
+
+Use **HELP** or **F1** for the Field Guide. **ACTIONS** suggests verbs you can try here and leaves you to choose the targets. **VERBS** recalls special commands that became available on your journey or appeared in instructions you uncovered. Both are free and follow the current save and undo history. **HINT** offers a nudge if you need more help.
 
 See the [spoiler-free Studio player sheet](docs/StudioPlaytesting.md) for all three adventures.
 

@@ -9,6 +9,7 @@ import {
   submit,
   undo,
   view,
+  vocabulary,
   type Session,
   type Intent,
 } from "@floppy/core";
@@ -140,8 +141,8 @@ function send() {
   cursor = recall.length;
   const uiAction = uiCommand(raw);
   if (uiAction) {
-    pending = undefined;
-    control(uiAction);
+    if (uiAction !== "verbs" && uiAction !== "actions") pending = undefined;
+    control(uiAction, raw);
     return;
   }
   const parsed = parse(raw, view(game, session.state), pending);
@@ -160,8 +161,9 @@ function showHelp() {
   panel.show(
     "Field guide",
     help(view(game, session.state)) +
-      "\n\n" +
-      "↑ ↓ recall commands. Page Up / Down scroll the story. Esc cancels a question or opens the menu. F2 opens settings. You can SAVE, LOAD, UNDO or RESTART, even after the last choice.",
+      "\n↑ ↓ Recall  ·  Page Up / Down Scroll  ·  F2 Settings\n" +
+      "Esc cancels a question or opens the menu.\n" +
+      "SAVE  ·  LOAD  ·  RESTART  ·  UNDO works after an ending.",
     [{ label: "Back", run: () => panel.close() }],
   );
 }
@@ -231,8 +233,12 @@ function pause() {
   ]);
   if (document.documentElement.dataset.offline === "ready") panel.note("Ready offline");
 }
-function control(cmd: UICommand) {
+function control(cmd: UICommand, original?: string) {
   switch (cmd) {
+    case "verbs":
+    case "actions":
+      transcript.say(vocabulary(game, session, cmd), original);
+      return;
     case "menu":
       pause();
       return;

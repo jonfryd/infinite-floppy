@@ -160,6 +160,28 @@ test("P01/U02 | ambiguity, draft recall, scrollback, live region, composition an
   await expect(input).toBeFocused();
 });
 
+test("Field Guide vocabulary is free, preserves clarifications and never advances hints", async ({
+  page,
+}) => {
+  await startGame(page);
+  const speech = page.locator("#announcement");
+  await page.keyboard.press("F1");
+  await expect(page.locator("#content")).toHaveText(/ACTIONS.*VERBS/s);
+  await page.keyboard.press("Escape");
+  await type(page, "help");
+  await expect(speech).toHaveText(/ACTIONS.*VERBS/s);
+  await run(page, ["hint", "x display", "AcTiOnS?"]);
+  await expect(speech).toHaveText(/EXAMINE.*READ/);
+  await type(page, "verbs");
+  await expect(speech).toContainText("No special verbs yet");
+  await type(page, "clock");
+  await expect(speech).toContainText("Just the clock");
+  await type(page, "hint");
+  await expect(speech).toContainText("workbench");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#content")).toContainText("Turn 0");
+});
+
 test("Hints are free and escalate for just the pending objective", async ({ page }) => {
   await startGame(page);
   const speech = page.locator("#announcement");

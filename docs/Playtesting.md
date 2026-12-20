@@ -14,6 +14,8 @@ Read the scene and type a short action at the gold prompt. Press **Enter** after
 | Find a way out | `EXITS`, then a direction like `NORTH` or `N` |
 | Answer a question about which object you meant | Its number, a distinguishing word, or **Esc** to cancel |
 | Get help with commands | `HELP` or **F1** |
+| Find verbs to try in this room without naming targets | `ACTIONS` |
+| Recall special commands discovered so far | `VERBS` |
 | Get help with a puzzle | `HINT`. Repeating it gives a stronger clue, then an exact command. |
 | Recall commands or return to an unfinished line | **↑** and **↓** |
 | Read earlier lines | **Page Up**, **Page Down** or `HISTORY` |

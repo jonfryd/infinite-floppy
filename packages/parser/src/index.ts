@@ -38,6 +38,8 @@ const observations = {
   "?": "help",
 } as const;
 const uiCommands = [
+  "verbs",
+  "actions",
   "undo",
   "save",
   "load",

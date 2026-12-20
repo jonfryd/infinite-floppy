@@ -7,6 +7,7 @@ import {
   submit,
   undo,
   view,
+  vocabulary,
   type GameEvent,
   type Intent,
 } from "@floppy/core";
@@ -46,6 +47,10 @@ function run(line: string) {
     return;
   }
   const ui = uiCommand(line);
+  if (ui === "verbs" || ui === "actions") {
+    console.log(vocabulary(g, session, ui));
+    return;
+  }
   if (ui) {
     pending = undefined;
     if (ui === "undo") {

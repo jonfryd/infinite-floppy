@@ -23,6 +23,8 @@ Read the scene. Type a short action at the gold prompt, then press **Enter**. Tr
 | Speak to someone | `TALK TO` followed by their name |
 | Clear up a question about a name | Type a number or a distinguishing word. **Esc** cancels. |
 | Get help with commands | **F1** or `HELP` |
+| Find verbs to try in this room without naming targets | `ACTIONS` |
+| Recall special commands discovered so far | `VERBS` |
 | Get a clue | `HINT`. Repeat for a stronger clue, then an exact command. |
 | Read earlier lines | **Page Up**, **Page Down**, or `HISTORY` |
 | Recall earlier commands | **↑** and **↓** |
