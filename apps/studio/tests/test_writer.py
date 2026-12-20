@@ -17,7 +17,7 @@ from studio.compiler import Book
 from studio.editing import fair_clue, says
 from studio.finish import reminisce
 from studio.continuity import admission, guard_gate
-from studio.visuals import prompts_for, panel_for
+from studio.visuals import paint_list, prompts_for
 from studio.selector import divider, quality
 from studio.layout import (
     MAPS,
@@ -644,12 +644,25 @@ def test_portrait_uses_the_correct_character_sheet():
         },
         palette="mountain winter snow",
     )
-    friend = panel_for("square", "A young orc with a sword.", draft)
+
+    class Painter:
+        def write(self, name, context, task, fields, **options):
+            if name == "locations":
+                return {k: {"feature": "bench"} for k in fields}
+            assert name == "art_direction"
+            assert "square" not in fields and "meeting" not in fields
+            assert context["last_room"] == draft["endings"]["arrival"]
+            assert draft["props"]["decision"] in fields["finale"]
+            return {k: f"The {k} in the snow." for k in fields}
+
+    paint_list(Painter(), draft)
+    friend = draft["rooms"]["square"]["visual"]
     for s in prompts_for("square", friend, draft):
-        assert "An elf with long pointed ears" in s and "young orc" not in s
-    lead = panel_for("meeting", "An elf on a hill.", draft)
+        assert "An elf with long pointed ears" in s and "Orc with green skin" not in s
+    lead = draft["rooms"]["meeting"]["visual"]
     for s in prompts_for("meeting", lead, draft):
-        assert "Orc with green skin" in s and "An elf on a hill" not in s
+        assert "Orc with green skin" in s and "An elf with long pointed ears" not in s
+    assert draft["rooms"]["finale"]["visual"] == "The finale in the snow."
 
 
 def test_printed_names_work_without_changing_shared_grammar():
