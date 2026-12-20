@@ -7,7 +7,7 @@ from .outline import FINALS, PHYSICAL, DEVICES, surprise_visitor
 from .stories import plan_disk
 from .visuals import paint_list
 from .voices import discovery, rehearse
-from .personal import personal, icebreaker
+from .personal import personal, icebreaker, name_the_date
 from .staging import stage_business, visitor, introduce
 
 VOICE = "Spoken words only. No narration, quotes or speaker label. 12-18 words."
@@ -310,4 +310,5 @@ def write_scenes(writer, disk):
     guard_gate(a, o, disk["one"])
     if a["focus"] == "first date":
         icebreaker(writer, disk)
+        name_the_date(writer, disk)
     return disk

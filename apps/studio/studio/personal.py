@@ -120,3 +120,54 @@ Spoken lines only. Under 12 words per line. Use contractions. No stage direction
     x["letter"] = line(note)
     y["wonder"] = says(lead, reply)
     x["ask"] = says(ally, guess)
+
+
+def name_the_date(writer, disk):
+    """Repair a contradictory reference in the witness's optional dialogue.
+
+    Use the date's name. Never infer pronouns from a name, job or portrait.
+    Give the editor only the affected lines, so it can't leak the later news.
+    """
+    plan, opening = disk["plan"], disk["one"]
+    references = (r"\b(?:he|him|his|himself)\b", r"\b(?:she|her|hers|herself)\b")
+
+    def mentioned(words):
+        return {p for p in references if re.search(p, words, re.I)}
+
+    notes = [
+        mentioned(plan.get(field, ""))
+        for field in ("leadRole", "scene", "turn", "activity", "memory")
+    ]
+    consistent = set().union(*notes)
+    if len(consistent) != 1 or sum(bool(note) for note in notes) < 2:
+        return
+    lines = {}
+    for key in ("talk", "ask", "friendMemory"):
+        used = mentioned(opening[key])
+        if used and used.isdisjoint(consistent):
+            lines[key] = opening[key]
+    if not lines:
+        return
+    lead, ally = plan["lead"], plan["friend"]
+    name = re.compile(r"\b" + re.escape(lead) + r"\b", re.I)
+
+    def verify(take):
+        for key, text in take.items():
+            if mentioned(text) or not name.search(text):
+                raise ValueError(
+                    f"{key}: refer to {lead} by name. No he, she, him, her or his."
+                )
+
+    corrected = writer.write(
+        "witness_names",
+        lines,
+        f"""These lines are spoken by {ally} to you, about your date {lead}. In each one the pronoun for {lead} contradicts the rest of the story. Restate it using the name {lead}. Keep all other words as close to the original as possible, including I and you. Preserve every detail. Don't add facts or other people. No third-person pronouns. No quote marks, speaker labels or stage directions.""",
+        {
+            k: f"{ally}'s exact spoken words about {lead}, edited to use {lead}'s name once."
+            for k in lines
+        },
+        check=verify,
+        temperature=0.35,
+    )
+    for key, words in corrected.items():
+        opening[key] = says(ally, words)
