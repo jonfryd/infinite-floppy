@@ -4,7 +4,7 @@
 
 In the [original 30 runs](../benchmarks/README.md), the median time from clicking **Write disk** to the first playable room was 175.2 seconds. The slowest took 181.5 seconds. See the [three repeat runs after the Studio update](../benchmarks/README.md#studio-dependency-update) for current timings. Measurements exclude installation and downloads. Other systems may take longer or hit the five-minute job limit.
 
-[Play a generated adventure now](https://jonfryd.github.io/infinite-floppy/the-worst-photo.html?play) · [Install Studio](#install-studio-on-a-new-system) · [Connect from a Mac or another computer](#use-studio-over-ssh) · [Troubleshooting](#troubleshooting)
+[Play a generated adventure now](https://jonfryd.github.io/infinite-floppy/carousel-deck-sunset.html?play) · [Install Studio](#install-studio-on-a-new-system) · [Connect from a Mac or another computer](#use-studio-over-ssh) · [Troubleshooting](#troubleshooting)
 
 ![Write a new disk in the local Studio](review/write-disk.png)
 

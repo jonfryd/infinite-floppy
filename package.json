@@ -23,7 +23,7 @@
     "test:browser": "npm run build && playwright test",
     "acceptance": "npm run types -- --check && npm test && npm run verify && npm run test:browser",
     "build:showcase": "node --import tsx tools/showcase.mjs",
-    "build:pages": "node tools/playtest.mjs && node tools/playtest.mjs --disk benchmarks/showcase/romance playtest/Romance.html && node tools/pages.mjs",
+    "build:pages": "node tools/playtest.mjs && node tools/playtest.mjs --disk games/carousel playtest/Carousel-Deck-Sunset.html && node tools/pages.mjs",
     "test:pages": "playwright test --config playwright.pages.config.ts",
     "prestudio": "npm run build:showcase",
     "studio": "cd apps/studio && python3 -m studio serve",
