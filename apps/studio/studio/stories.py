@@ -51,6 +51,23 @@ def is_person(name, cast):
     }
 
 
+def account(writer, brief, protagonist):
+    """Solve the requested problem before casting speakers or assigning evidence."""
+    return writer.write(
+        "account",
+        {"request": brief, "protagonist": protagonist},
+        """Give a simple and convincing solution to this story prompt. For this private synopsis, write in the THIRD person. Use roles instead of pronouns. Leave names for later. Treat the request as complete. Put yourself in the protagonist's shoes. What do you most need to find out? Focus on that. Solve any mystery fully. Stop before the protagonist takes action. Keep the final decision open. If someone deliberately caused harm, name them and specify motive, method and telltale evidence. When the problem is practical, find an ordinary way forward that works with the limited resources and timing. For a personal situation a small human reason is enough. Deliver any specific revelation or rule requested.
+Use everyday common sense. Avoid adding new problems, coincidences, conspiracies, contraptions or extraordinary discoveries. Timing can matter: a cause can be much earlier than the result. If the audience wouldn't believe it, simplify it. Don't decide how it ends yet.""",
+        {
+            "turn": "What do we learn? Give the complete solution. Who did what and why, in order. Plain English. Up to 52 words.",
+            "support": "Two specific observations that would let an ordinary person work this out. Each one needs to be convincing. 30 words.",
+            "progress": "Who or what from the request must each ending address? No spoilers. 18 words.",
+        },
+        temperature=0.57,
+        deliberate=True,
+    )
+
+
 def evidence(writer, brief, story):
     def validate(items):
         items["token"] = plain(items["token"]).lower()
@@ -78,24 +95,23 @@ def evidence(writer, brief, story):
         "evidence",
         {
             "pitch": brief,
-            "setting": story["world"],
-            "you": story["you"],
-            "lead": [lead, story["leadRole"]],
-            "observer": [friend, story["friendRole"]],
-            "question": story["question"],
-            "constraints": story["constraints"],
-            "public_fact": story["custom"],
+            "you": story["roles"]["you"],
+            "lead": [lead, story["roles"]["lead"]],
+            "observer": [friend, story["roles"]["friend"]],
+            "truth": story["turn"],
+            "support": story["support"],
+            "known_limits": story["constraints"],
         },
-        f"""Write the factual heart of this story. Your design must stand up to a skeptical reader. We need ONE discovery that lets the protagonist respond to the specific problem in the pitch. Preserve all facts, positions, relationships, times and causes. Reuse any revelation specified by the pitch. Answer each question it asks except for the protagonist's choice. Keep the stakes in proportion. Prefer a simple ordinary cause. The protagonist can meet {lead} and {friend} in two different places. They are accessible and stay put. Anyone else remains where the pitch placed them. No extra characters, secret conspiracies, unrequested sacrifices or gratuitous blame. If a situation seems impossible, explain the actual sequence of events that makes it possible.
-You meet {lead}, who lends you an everyday object bearing a mark. You take it to {friend}. Seeing that mark, {friend} tells you something they actually saw or heard. A useful fact, not a deduction. That testimony must support the discovery in plain language. The mark identifies an object, it does not magically prove what happened. Avoid technical speculation, abstract themes and vague symbolism. If the pitch specified a small inanimate object brought by {lead}, use that one.""",
+        f"""Two different people help us piece together the discovery. Each can tell us one thing. Assign them what they can honestly know. Make both facts agree exactly with the truth and with each other, not two versions of what happened. Name the person being discussed and say what they did. Both {lead} and {friend} are alive and able to meet you in two different places. Never cast them as anyone absent or unreachable. If one of them is implicated, give that person an opportunity to explain or confess. Someone mentioned offstage may be central to the story. Other people can be talked about but are not here.
+Then choose one ordinary small object {lead} lends you. You carry it to {friend} as a reminder of what they witnessed. Use the exact object specified by the pitch if any. Nothing needs to be proved by the object itself. Do not invent another event.""",
         {
-            "turn": "Explain the discovery or the entire solution. What happened, who did it, how and why? Concise complete sentences in chronological order. 52 words.",
+            "observation": f"The exact useful fact {friend} can report. What did {friend} personally see or hear? One sentence, names and details, no conclusions.",
+            "confirmation": f"One new thing {lead} knows firsthand that completes the explanation. State any missing reason. One sentence.",
             "token": (keepsake,)
             if named
-            else "The object the lead is willing to lend you face to face, related to this account. One or two words. Omit the article.",
-            "sign": "A real identifying mark on that object. As seen. Under 4 words.",
-            "observation": "One concrete fact the observer can personally attest to and why they recognize that exact mark. 25 words.",
-            "progress": "Whose fate or which question from the pitch must EVERY ending explicitly address? List the obligations, not a particular action or outcome. 24 words.",
+            else "The small object. One or two words. Omit the article.",
+            "sign": "One specific visible detail on that object. As seen. Under 5 words.",
+            "origin": f"How {lead} has this object before our meeting. Whose is it? One sentence.",
         },
         check=validate,
         temperature=0.44,
@@ -119,6 +135,7 @@ def design(writer: Author, brief: str):
     chosen["trial"] = deduction(chosen["technology"], writer.seed)
     # Anchor the mechanics in tangible facts. Keep the evidence, its owner
     # and the dramatic news together for every subsequent writer.
+    story.update(account(writer, brief, story["roles"]["you"]))
     story.update(evidence(writer, brief, story))
     for k, n in (("label", 12), ("genre", 24)):
         if len(chosen[k]) > n:
@@ -278,23 +295,42 @@ def props(writer, plan):
     item = "Thing you pick up for the initial task. Different noun from token. " + NOUN
     if plan["entry"] == "show":
         item = (
-            "An appropriate admission ticket or practical pass from the task. " + NOUN
+            "The protagonist's own identification or ticket appropriate to this role. "
+            + NOUN
         )
     return writer.write(
         "props",
-        plan,
-        f"""Set the exact story just described. This is a simple inventory of short, concrete, distinct nouns. No articles, no descriptions, no punctuation. Name nine places in two words each. Use familiar terms for places you would naturally find together here. Make their purpose easy to recognise. Do not echo the JSON field names. Use a different last noun for every prop and name every place differently. The rest of the names are already fixed. All characters stay put, only you move between rooms.
+        {
+            k: plan[k]
+            for k in (
+                "brief",
+                "world",
+                "roles",
+                "lead",
+                "friend",
+                "entry",
+                "task",
+                "activity",
+                "origin",
+                "token",
+                "device",
+                "sequence",
+                "effect",
+                "technology",
+            )
+        },
+        f"""Set the exact story just described. This is a simple inventory of short, concrete, distinct nouns. No articles, no descriptions, no punctuation. Name nine walkable areas within this ONE location, in one or two words each. Stay inside the actual setting in the pitch. Include only areas the protagonist can reach legitimately in the time and space available. Use a room or a distinct area, never a piece of furniture. Make their purpose easy to recognise. Do not echo the JSON field names. Use a different last noun for every prop and name every place differently. The rest of the names are already fixed. All characters stay put, only you move between rooms.
 The opening message is readable. Your first item enables access at GATE. At MEMORY a flat object clearly shows three pictures. The one correct image is directly related to {plan["lead"]}'s experience. Make all three choices pictures of real physical things, easy to name and distinguish. At MEETING you learn about an entirely separate token. You take it to SQUARE to show {plan["friend"]}. At STAGE use the {plan["device"]}. Finally deal with the {plan["trial"]} at TRIAL and read the document at FINALE. Do not mix up the four obstacles.""",
         {
             "places": {
                 "arrival": "Atmospheric starting place.",
-                "square": "A small hub where FRIEND waits.",
+                "square": "A central area where FRIEND waits.",
                 "supply": "Where you find your first item.",
                 "gate": "First physical obstacle, a person or device.",
                 "meeting": "Where you and LEAD have a personal encounter.",
                 "memory": "A space with an illustrated memento, near the encounter.",
                 "stage": f"Location of the {plan['device']}.",
-                "trial": "A separate place the protagonist would normally use, with the last small obstacle.",
+                "trial": "A different area the protagonist could freely use, with the last small obstacle.",
                 "finale": "Where you face your decision.",
             },
             "letter": (

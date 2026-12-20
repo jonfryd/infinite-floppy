@@ -39,6 +39,12 @@ def says(person, words):
         r"^" + re.escape(person) + r"(?: says| asks)?[:,] *", "", words, flags=re.I
     )
     words = spoken(text)
+    words = re.sub(
+        r"(?<=[.!?]) " + re.escape(person) + r" (?:says|asks|replies)\. ?",
+        " ",
+        words,
+        flags=re.I,
+    ).strip()
     # A model occasionally gives us an action as well as (or instead of)
     # the spoken line. Don't put "Ina points to the stamp" in Ina's mouth.
     if re.match(r"^" + re.escape(person) + r"\s+(?!says\b|asks\b)\w+", words, re.I):
@@ -118,44 +124,28 @@ def fair_clue(writer, o, dialogue):
     dialogue["annotations"] = dict(true=mark, other=left, last=right)
 
 
-def core(plan):
-    return {
-        k: plan[k]
-        for k in (
-            "brief",
-            "world",
-            "you",
-            "lead",
-            "leadRole",
-            "friend",
-            "friendRole",
-            "goal",
-            "constraints",
-            "custom",
-            "direction",
-            "question",
-        )
-    }
-
-
 def prologue(writer, a, o):
     """Neither the solution nor a hidden identity is available to this writer."""
     setting = {k: a[k] for k in ("public", "occasion", "world", "you", "direction")}
+    if not anonymous(a) and setting["public"]:
+        setting["occasion"] = setting.pop("public")
+    else:
+        setting.pop("public")
     if not anonymous(a):
         setting.update(sender=a["lead"], role=a["roles"]["lead"])
     scene = writer.write(
         "prologue",
         setting,
-        f"""Write the opening scene of an adventure at {o["places"]["arrival"]} for someone who has never seen the pitch. Adapt the facts in public to second person present. The protagonist is free to move and starts empty-handed. Keep the time, location, cause and who is in trouble exactly right. Make the specific central problem and goal obvious. Ordinary spoken English in complete sentences with articles and verbs. One memorable detail. No first names, story spoilers or dialogue.
-There is also a short {o["letter"]} about the {o["secret"]} from someone you will meet. A detail that gives you a reason to talk to them. No names, promises, orders, locations or other errands.""",
+        f"""Write the opening scene of an adventure at {o["places"]["arrival"]} for someone who has never seen the pitch. Adapt the facts in occasion to second person present. The protagonist is free to move and starts empty-handed. Keep the time, location, cause and who is in trouble exactly right. Make the specific central problem and goal obvious. Ordinary spoken English in complete sentences with articles and verbs. One memorable detail. No first names, story spoilers or dialogue.
+There is also a short {o["letter"]} about the {o["secret"]} from someone you will meet. One question or doubt we share about the opening. It is an invitation to talk, without any new facts. No names or instructions.""",
         {
-            "opening": f"Begin with You. Include the role {a['roles']['you']}. What has just happened? Who needs what? Give us three flowing sentences. 35-45 words.",
-            "letter": f"Only the message as written. Include the exact word {o['secret']}. Under 15 words.",
+            "opening": f"Begin with You. Name the setting, the role {a['roles']['you']} and the central difficulty. Preserve all facts of the occasion but no instructions about writing. What has just happened? Who needs what? 35-48 words.",
+            "letter": f"A question that mentions the {o['secret']}. Use only facts from the opening. No extra information or instructions. Under 13 words.",
         },
         temperature=0.56,
     )
     if not mentions(scene["letter"], o["secret"]):
-        scene["letter"] = f"About the {o['secret']}. " + scene["letter"]
+        scene["letter"] = f"About the {o['secret']}... Can we talk?"
     scene["letter"] = line(scene["letter"])
     return scene
 
@@ -169,6 +159,9 @@ def encounter(writer, a, o, one):
         "witness": "Ask me to listen to something specific you remember.",
         "challenge": "Make a specific claim I can challenge.",
     }[a["meeting"]]
+    fixed = a["meeting"] == "investigate"
+    invitation = f"Did you get my {o['letter']} about the {o['secret']}?"
+    question = f"What did you mean about the {o['secret']}?"
     result = writer.write(
         "encounter",
         {
@@ -178,6 +171,11 @@ def encounter(writer, a, o, one):
             },
             "arrival": one["opening"],
             "message": one["letter"],
+            **(
+                {"their_first_line": invitation, "your_question": question}
+                if fixed
+                else {}
+            ),
             "meetingPlace": o["places"]["meeting"],
             "incident": a["scene"],
             "speaker": a["leadRole"],
@@ -187,22 +185,25 @@ def encounter(writer, a, o, one):
 Each dialogue field is JUST the spoken words, no quotation marks or descriptions of speaking. No 'she said'. No other characters, instructions or change of location. In narration call the player YOU. In dialogue the player can say I.""",
         {
             "entrance": f"Narration. You meet {lead}. Name {lead}, their role {a['roles']['lead']}, relationship to you and a posture. No exchange of objects or change in the scene. 20 words.",
-            "invitation": f"Voice of {lead}. {meeting} ONE sentence only.",
-            "activity": "Narration. Do the planned activity right now. A human detail. No dialogue, at most 28 words.",
-            "quip": (
-                f"You received that {o['letter']}. Ask what {lead} meant by the {o['secret']}."
-                if a["meeting"] == "investigate"
-                else "Your voice. Respond directly to what they just said or did. 12 words."
+            **(
+                {}
+                if fixed
+                else {"invitation": f"Voice of {lead}. {meeting} ONE sentence only."}
             ),
-            "answer": f"{lead} speaking. Answer the exact question, remark or challenge. 16 words.",
+            "activity": "Narration. Do the planned activity right now. A human detail. No dialogue, at most 28 words.",
+            **(
+                {}
+                if fixed
+                else {
+                    "quip": "Your voice. Respond directly to what they just said or did. 12 words."
+                }
+            ),
+            "answer": f"{lead} speaking. Answer the exact question, remark or challenge. Expand on the detail without resolving it. NO instructions. 16 words.",
         },
         temperature=0.72,
     )
-    # The author of the opening note is fixed. Keep this direction of
-    # address even when the writer swaps first and second person.
-    if a["meeting"] == "investigate":
-        result["invitation"] = f"Did you read my {o['letter']} about the {o['secret']}?"
-        result["quip"] = f"What did you mean about the {o['secret']}?"
+    if fixed:
+        result.update(invitation=invitation, quip=question)
     return {
         "entrance": result["entrance"],
         "invitation": says(lead, result["invitation"]),
@@ -221,7 +222,7 @@ def discovery(plan, props, news):
         or not text.startswith(f"{witness} says, ")
         or re.search(r"(?:^|, )" + re.escape(lead) + r"(?:,|[.!?])", account, re.I)
     ):
-        text = f"{witness} studies the {props['token']} and tells you what happened.\n{plan['observation']} {plan['turn']}"
+        text = f"{witness} studies the {props['token']} and tells you what happened.\n{plan['observation']}"
     reserved = {
         props["secret"].lower(),
         lead.lower(),
@@ -249,65 +250,61 @@ def discovery(plan, props, news):
 
 
 def revelation(writer, disk):
-    a, o, one, two = (disk[k] for k in ("plan", "props", "one", "two"))
+    a, o, two = (disk[k] for k in ("plan", "props", "two"))
     lead, friend = a["lead"], a["friend"]
     context = {
-        **core(a),
-        "earlierMessage": one["letter"],
-        "encounter": two["exchange"],
+        "request": a["brief"],
+        "protagonist": a["roles"]["you"],
+        "speakers": {lead: a["roles"]["lead"], friend: a["roles"]["friend"]},
+        "opening": disk["one"]["opening"],
+        "message": disk["one"]["letter"],
         "whatLeadSaid": two["reply"],
-        "token": two["present"],
-        "sign": a["sign"],
+        "object_in_your_hands": two["present"],
+        "draft": a["turn"],
         "observation": a["observation"],
-        "truth": a["turn"],
+        "confirmation": a["confirmation"],
     }
     news = writer.write(
         "recognition",
         context,
-        f"""Two separate conversations. First {lead} asks you to show their {o["token"]} to {friend}. Later you do. {lead} is absent. {friend} recognizes the actual mark. For the first time we learn the key observation. Establish what {friend} saw first hand and what that means. Let the reader put two and two together. Respect the cause of the original incident. Don't assign blame unless warranted. No subplots, new names or new events. Each speaker is addressing the unnamed player. Say the other person’s name when referring to what they did. Never say YOU for another character. Give only the words each person says. No quote marks or speaker labels.""",
+        f"""Write the crucial exchange for a reader who has ONLY seen the opening, the message and what {lead} said. Use the private draft for ideas but correct anything that conflicts with the request, the timeline or common sense. Keep {lead} and {friend} separate from people who are absent or out of reach. Make it clear how the new facts change what we understood. Keep the stakes in proportion to this story.
+First {friend} recognizes the {o["token"]} and tells you what they know from personal experience. Later you report this to {lead}, who fills in the missing piece. They speak to you separately. Never speak for the other person. Use names before using pronouns. Give the actual spoken words only. No labels or narration. Let them sound human, in natural complete sentences. Each line should give us a new fact or say something personal that matters.""",
         {
-            "carry": f"{lead}'s own words. Ask you to SHOW the {o['token']} to {friend} at {o['places']['square']}. A plausible reason. 16 words.",
-            "news": f"{friend} to the unnamed reader, first person. Explain the sign on the {o['token']}. What do you know and HOW? Speak plainly. 35 words.",
-            "topic": "One important noun you actually just said that I should ask about. Neither a name nor a pronoun.",
+            "news": f"{friend} the {a['roles']['friend']} speaking. What did you personally see, hear or do? What does it change? Use I, not your name. Under 36 words.",
+            "topic": "One concrete noun from the spoken line. Neither a name nor a pronoun.",
+            "answer": f"{lead} the {a['roles']['lead']} replies honestly to the news. Give the missing fact and the reason. Use I, not your name. Under 36 words.",
         },
-        temperature=0.54,
+        temperature=0.52,
     )
-    carry = spoken(news["carry"])
-    if (
-        not all(mentions(carry, word) for word in (friend, o["token"]))
-        or mentions(carry, lead)
-        or re.match(
-            r"^(?:he|she|they) (?:asks?|wants?|says?|tells?|insists?)\b", carry, re.I
-        )
-    ):
-        carry = (
-            f"Could you show the {o['token']} to {friend} at {o['places']['square']}?"
-        )
-    two["carry"] = says(lead, carry)
+    two["carry"] = says(
+        lead, f"Could you show the {o['token']} to {friend} at {o['places']['square']}?"
+    )
     three = discovery(a, o, news)
-    reply = writer.write(
+    three["ask"] = f"You tell {lead} what {friend} said. {says(lead, news['answer'])}"
+    # A separate request can point the player onward but cannot change
+    # either account, teach the last puzzle or undo the exchange of objects.
+    words = writer.write(
         "reckoning",
         {
-            **context,
-            "whatYouJustHeard": three["show"],
-            "nextStep": a["sequence"],
+            "whatYouJustHeard": three["ask"],
+            "location": o["places"]["stage"],
+            "device": a["device"],
             "reason": a["reason"],
+            "effect": a["effect"],
         },
-        f"""You return to {lead} at {o["places"]["meeting"]}. {friend} has stayed behind. Ask {lead} about the discovery and get an honest answer. Between what you just heard and this answer, make the WHOLE truth understandable now, even to someone new to this world. What happened, how and why? Pay off the earlier message. State the actual facts of any revelation. No new complication, people or motives. Keep future decisions open.
-Then {lead} asks you to check one fact or take the next step alone. Say what can be done there and why it matters. Stay faithful to the concrete effects of the device. Spoken words only, no quotes or labels.""",
+        f"""One spoken line from {lead} to you. Suggest a specific place to go next, mentioning the device and what we want to see there. Speak to the person directly. No names, quotations or narration. Don't tell them how to use it. Nothing to collect.""",
         {
-            "question": f"An open question about {three['topic']} based ONLY on whatYouJustHeard. You cannot know any of the truth yet. Eight words.",
-            "answer": f"{lead} answers you in the first person. State the missing facts and explain why they matter. Up to 38 words.",
-            "order": f"{lead} asks you to use the {a['device']} at {o['places']['stage']}. Why? No more than 18 words.",
+            "order": f"Start with 'Try the {a['device']}' and give the purpose. Under 17 words."
         },
-        temperature=0.56,
+        temperature=0.48,
     )
-    three["ask"] = (
-        f"You say, {line(spoken(reply['question']))} {says(lead, reply['answer'])}"
-    )
-    directive = spoken(reply["order"])
+    directive = spoken(words["order"])
     keywords = (a["device"], o["instrument"], o["signal"], o["places"]["stage"])
-    if not any(mentions(directive, w) for w in keywords):
-        directive = f"Try the {a['device']} at {o['places']['stage']}. I'll wait here."
+    if (
+        not any(mentions(directive, w) for w in keywords)
+        or any(mentions(directive, w) for w in (lead, friend, o["token"]))
+        or re.match(r"^(?:he|she|they) ", directive, re.I)
+    ):
+        directive = f"Try the {a['device']}. I'll wait here."
     three["order"] = line(directive)
     return three

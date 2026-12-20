@@ -8,6 +8,7 @@ import secrets
 import socket
 import subprocess
 import time
+import unicodedata
 import urllib.error
 import urllib.request
 from collections.abc import Callable
@@ -55,6 +56,10 @@ def clean(data, fields, path="$"):
         )
     ):
         raise ValueError(f"{path} copied the instruction! Answer it in your own words.")
+    if any(c.isalpha() and "LATIN" not in unicodedata.name(c, "") for c in data):
+        raise ValueError(
+            f"{path} must use English words and Latin letters. Transcribe any other script."
+        )
     if any(ord(c) < 32 and c not in "\r\n\t" for c in data) or any(
         c in data for c in "<>{}"
     ):
@@ -112,6 +117,7 @@ class Author:
         fields: Fields,
         *,
         tokens=3200,
+        deliberate=False,
         check=None,
         temperature=0.76,
     ):
@@ -144,7 +150,7 @@ class Author:
                         },
                     },
                     "seed": (self.seed + self.index * 7919) % 2**31,
-                    "chat_template_kwargs": {"enable_thinking": False},
+                    "chat_template_kwargs": {"enable_thinking": deliberate},
                     "max_tokens": tokens,
                     "temperature": temperature - attempt * 0.1,
                     "top_p": 0.91,
@@ -198,8 +204,12 @@ def local_author(seed: int, report: Callable):
             "--no-webui",
             "--alias",
             "floppy",
+            # Only the plot planning pass opts in. Keep it bounded on the
+            # same GPU and charge its full token usage to the receipt.
             "--reasoning",
-            "off",
+            "auto",
+            "--reasoning-budget",
+            "920",
             "--batch-size",
             "512",
             "--ubatch-size",

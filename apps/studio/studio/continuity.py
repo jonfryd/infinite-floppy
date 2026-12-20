@@ -34,9 +34,8 @@ def guard_gate(plan, p, opening):
     for k, line in backup.items():
         if has_gift(opening[k]):
             opening[k] = line
-    if (
-        plan["entry"] in ("show", "give")
-        and p["keeper"].lower() not in opening["opened"].lower()
+    if not all(
+        name.lower() in opening["opened"].lower() for name in (p["item"], p["keeper"])
     ):
         opening["opened"] = backup["opened"]
 
@@ -53,14 +52,21 @@ def edit(writer, plan, props):
     }[plan["entry"]]
     # The first draft proposed actions before their objects were cast. From
     # here on the fixed tangible props win over any earlier suggestions.
+    # Solving an index can tell you where to go. A hand on a clock or a
+    # carved symbol needn't physically open a door in every setting.
+    last_step = {
+        "symbols": "The last emblem identifies where to find the document.",
+        "clock": "Reconstructing the correct hour identifies the entry to look up.",
+        "combination": "A three-digit combination gives access to the document.",
+    }[plan["trial"]]
     events = {
         "title": "Short memorable title using a detail already in this story. Two to four words, max 22 characters. No spoilers.",
         "task": f"Find the {p['item']} at {p['places']['supply']}, then {visit}. Explain exactly how that lets you approach {hero}.",
         "activity": f"At {p['places']['meeting']}. {ENCOUNTERS[plan['meeting']]} What do you actually do? Keep the central action of the brief. BEFORE obtaining evidence. No items change hands. No mention of the device, token or truth yet.",
-        "memory": f"The {p['souvenir']} elsewhere depicts {', '.join(p['topics'].values())}. Connect the picture of the {p['topics']['true']} to why {hero} gives you the {p['token']}.",
-        "reason": f"You showed {ally} the {p['token']}. Why does {hero} send you to the {plan['device']} at {p['places']['stage']} after that? {plan['sequence']} What purpose does this serve? Keep this result exactly: {plan['effect']}",
-        "testReason": f"At {p['places']['trial']}, the {p['test']} has a {plan['trial']} problem. A secondary mark on the {p['token']} is a reminder of how to get to the {p['decision']}. Who put it there? This is ONLY about access.",
-        "payoff": f"At {p['places']['finale']} what must you finally know from the {p['decision']} to act on your original goal? Give the answer and how we know it.",
+        "memory": f"The {p['souvenir']} elsewhere depicts {', '.join(p['topics'].values())}. Why does the picture of the {p['topics']['true']} remind {hero} to lend you the {p['token']}? Use the known origin. Do not involve the observer yet.",
+        "reason": f"You carry the {p['token']}. What do you need to see or reach at {p['places']['stage']}? {plan['sequence']} This result only: {plan['effect']}. You take nothing.",
+        "testReason": f"At {p['places']['trial']} is a {p['test']}. {last_step} Explain its modest purpose here.",
+        "payoff": f"At {p['places']['finale']} what exact detail in a {p['decision']} could support what we heard, or clarify a choice? Use a credible original source. No twists.",
     }
     source_keys = (
         "brief",
@@ -77,18 +83,18 @@ def edit(writer, plan, props):
         "scene",
         "turn",
         "observation",
+        "confirmation",
+        "origin",
         "sign",
         "progress",
         "task",
         "activity",
-        "reason",
-        "testReason",
     )
     record = writer.write(
         "continuity",
         {key: plan[key] for key in source_keys},
         f"""Edit the outline to fit the ACTUAL places, objects and actions below. The premise outranks any draft. Preserve its cause, priorities and timeline. Every step must be a practical thing someone in this situation would do. Keep the chain of evidence simple enough to retell. Explain how each action causes the next. Drop distractions.
-{ally} stays at {p["places"]["square"]}. {hero} stays at {p["places"]["meeting"]}. No new characters, tools or obstacles. All characters are available until the decision. You never acquire anything except the {p["item"]} and the {p["token"]}. Each event under 30 words.""",
+{ally} stays at {p["places"]["square"]}. {hero} stays at {p["places"]["meeting"]}. No new characters, tools or obstacles. All characters are available until the decision. You never acquire anything except the {p["item"]} and the {p["token"]}. Each event under 24 words.""",
         events,
         temperature=0.4,
     )
@@ -97,6 +103,7 @@ def edit(writer, plan, props):
     job = record["task"].lower()
     if p["item"] not in job or p["token"] in job.replace(p["item"], ""):
         record["task"] = admission(plan, p)
+    record["testReason"] = last_step + " " + record["testReason"]
     plan.update(record)
 
 
@@ -120,7 +127,7 @@ def on_stage(scenes):
 
 
 def choices(writer, plan, props, *, scenes):
-    """Write all commitments from the finished scenes before drafting outcomes."""
+    """Plan all three outcomes from what the player was guaranteed to see."""
 
     def check(final):
         labels = []
@@ -154,11 +161,11 @@ def choices(writer, plan, props, *, scenes):
     final = writer.write(
         "decision",
         context,
-        f"""You have read the last document at {props["places"]["finale"]}. Design the last three choices for a player who has seen all these scenes and is ready to act. Start from the outcomes. Each must directly address the main question of the pitch with a different priority, and make sense from the same facts. Give three honest, useful responses you might actually want to choose in that situation. Consider which actions are within the protagonist's power. Include the most natural direct option and all options expressly requested. Respect other people's agency, established relationships, physical constraints and the player's goal. Keep the scale right. Harmless fun can stay light. Be specific. Don't force heroics or sacrifices. No busywork like checking one more thing. No new facts, options that only differ by delay, reversals, punishments or invented deadlines. An option is a commitment, not a prediction.""",
+        f"""You have read the last document at {props["places"]["finale"]}. Design the last three choices for a player who has seen all these scenes and is ready to act. Give three concrete courses of action, all consistent with what we learned. Start from the outcomes. Resolve every part of the central question with each. A useful decision changes what actually happens to us or the other people. Give three honest, useful responses you might actually want to choose in that situation. Consider which actions are within the protagonist's power. Include the most natural direct option and all options expressly requested. Respect other people's agency, established relationships, physical constraints and the player's goal. Keep the scale right. Harmless fun can stay light. Be specific. Don't force heroics or sacrifices. No busywork like checking one more thing. No new facts, options that only differ by delay, reversals, punishments or invented deadlines. An option is a commitment, not a prediction.""",
         {
             k: {
                 "outcome": "One concrete and believable consequence that resolves the story, distinct from the others. Explain how the choice gets us there. 25 words.",
-                "price": "What exactly will I do and why? In second person, the specific intent or opportunity cost. No predictions or outcome spoilers. 12 words.",
+                "intent": "In second person, describe the exact action you take and its goal. No judgements, predictions or spoilers. 12 words.",
                 "command": "A natural imperative verb and object. Two or three words.",
             }
             for k in FINALS
@@ -166,4 +173,7 @@ def choices(writer, plan, props, *, scenes):
         check=check,
         temperature=0.55,
     )
+    # The legacy format uses "price" for the line shown at confirmation.
+    for entry in final.values():
+        entry["price"] = entry.pop("intent")
     plan.update(final)

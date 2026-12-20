@@ -61,14 +61,14 @@ def read_pitch(writer, brief):
 Cast three different reachable adults. YOU are the unnamed protagonist, LEAD is the main person you must meet, FRIEND is an independent observer who can help interpret something. Prefer people explicitly mentioned in the pitch. Keep other people offstage, especially anyone absent or out of reach. Account for requested groups or species with distinct roles. Never include a group the pitch excludes. Withhold the lead's identity only if recognizing them when you meet is itself a reveal.""",
         {
             "visibility": {k: ("known", "later", "instruction") for k in excerpts},
-            "occasion": "ONLY the opening situation. Copy the time, place, who did what to whom and who is where. Include the immediate problem. No names, future events, instructions or spoilers. 38 words.",
+            "occasion": "The EXACT situation at the start. State time, location, cause and who is where. No names, deductions, spoilers or added facts. 35 words.",
             "roles": {
                 k: f"Short lower-case noun for {k.upper()}, including required species or profession. Natural everyday word or relationship people would use. No names, articles, ages, word adult or spoilers. One to three words."
                 for k in ("you", "lead", "friend")
             },
             "identity": ("known", "withheld"),
-            "subject": "One ordinary concrete noun from the opening situation. A safe topic for the opening message. No names, places, secret news or identity. Just one word.",
-            "constraints": "What stated facts must all three endings respect? Track people not in the cast, quantities, physical limits and promises. No general writing rules. 30 words.",
+            "subject": "One ordinary concrete noun from the known opening situation. A safe topic for the opening message. No names, places, secret news or identity. Just one word.",
+            "constraints": "What stated facts must all three endings respect? Only the actual pitch. Keep offstage people separate from speakers. Record their state, quantities, physical limits and promises. No casting rules. 30 words.",
             "question": "What does this protagonist want to find out or decide? Keep it open. Use the actual question if provided. 18 words.",
             "direction": "Requested tone, scale, stakes and pace. 12 words.",
         },
@@ -109,10 +109,10 @@ def treatment(writer, brief):
     return writer.write(
         "treatment",
         {"pitch": brief, **reading},
-        """Set up a short story in one continuous stretch of time. Stay literal and true to the pitch. Keep the three cast members separate from any other people. You can walk to LEAD and FRIEND. They stay at two different accessible places. Everyone else stays where the pitch put them. Preserve the difference between a fact, a claim and a wish. Do not invent the solution yet. The public cast descriptions must be safe to show a reader right after their introduction. Give each a distinct point of view.""",
+        """Set up a short story in one continuous stretch of time. Stay literal and true to the pitch. Keep the three cast members separate from any other people. You can walk to LEAD and FRIEND. They stay at two different accessible places. Everyone else stays where the pitch put them. Preserve the difference between a fact, a claim and a wish. Do not invent the solution yet. The public cast descriptions must be safe to show a reader right after their introduction. Give each a distinct point of view. There may be others in the story, including people who are out of reach.""",
         {
             "world": "Specific place, scale, period, weather and light. Keep the stated time. 16 words.",
-            "you": "Your role, age and reason for being here. No name, no backstory. 12 words.",
+            "you": "Your role and reason for being here. No age, name or backstory. 12 words.",
             "lead": f"One given name for LEAD, starting with {lead} if possible. Respect any name requested.",
             "leadRole": "Role, adult age and relationship to you. No secrets. 14 words.",
             "friend": f"One given name for FRIEND, starting with {ally} unless specified.",
@@ -122,9 +122,9 @@ def treatment(writer, brief):
                 for k in ("you", "lead", "friend")
             },
             "goal": "Your immediate attainable objective as you arrive. No spoilers. 12 words.",
-            "custom": "An established public fact or habit that matters throughout. Invent a rule only if expressly requested, and then give its exact terms. 18 words.",
+            "custom": "If a rule is explicitly requested, invent it here and state its exact terms. Otherwise copy one concrete public fact from the pitch literally. 18 words.",
             "keepsake": "If the pitch specifies a small INANIMATE thing the lead brings, copy its exact noun. Otherwise none.",
-            "scene": "You and LEAD alone at first meeting, before you learn the truth. What do you actually do? Deliver any requested activity here. No other characters. 24 words.",
+            "scene": "What requested activity do you actually do with LEAD on first meeting? Before news, evidence or resolutions. No speculation, trades or other characters. 24 words.",
         },
         check=validate,
         temperature=0.6,
@@ -218,16 +218,11 @@ Give the player a useful observation or access to a place, not another complicat
 
 def mechanics(writer, plan):
     entry = {
-        "show": "Find a pass to show an attendant. You keep it.",
+        "show": "Show your own identification or ticket to an attendant, appropriate to your exact role. You keep it.",
         "give": "Find a needed supply and give it to the attendant.",
         "build": "Build something by attaching ONE portable component to ONE stationary fixture. Explain how it works.",
         "repair": "Use a small tool to fix something that blocks access.",
     }[plan["entry"]]
-    trial = {
-        "clock": "A stopped mechanical clock. A mark on the token tells how far to advance it.",
-        "combination": "A three digit lock. A mark on the token gives part of the combination.",
-        "symbols": "Choose the last of three emblems in sequence. A mark on the token shows their relative order.",
-    }[plan["trial"]]
 
     def validate(result):
         if "construction" in result:
@@ -243,12 +238,22 @@ def mechanics(writer, plan):
 
     return writer.write(
         "connections",
-        plan,
-        f"""Design a single causal chain using the given facts and props. Work like a practical stage manager. Your reader starts empty-handed, meets {plan["lead"]}, takes the {plan["token"]} to {plan["friend"]}, returns for an explanation and then acts alone.
-1. {entry} It gets you to the encounter. Don't use the token yet.
-2. {ENCOUNTERS[plan["meeting"]]} A nearby illustrated object shows three pictures. One reminds them of something that explains why they offer you the {plan["token"]}.
-3. {plan["sequence"]} This MUST serve your original goal, either by corroborating the news or by opening the path ahead.
-4. {trial} The mark for this puzzle is a DIFFERENT mark, a little reminder left on the reverse of the token by its owner. This is simply a way of finding or accessing the final document. It has no bearing on the truth of the story. Give it a modest purpose in the setting. Never introduce a separate quest, character or second secret. Finally read one document before deciding.""",
+        {
+            k: plan[k]
+            for k in (
+                "brief",
+                "occasion",
+                "roles",
+                "lead",
+                "scene",
+                "token",
+                "origin",
+                "technology",
+            )
+        },
+        f"""Design only the first two tasks. Use objects and technology a person in this exact situation would have.
+1. {entry} You must do this alone before you can meet {plan["lead"]}. Explain what blocks your way and how you get through. Do not involve the {plan["token"]} yet.
+2. {ENCOUNTERS[plan["meeting"]]} A nearby illustrated object shows three pictures. One reminds them of something that explains why they offer you the {plan["token"]}. Keep to the requested activity.""",
         {
             "task": "Which component or object, what it acts on, why it is needed and the immediate result. 24 words.",
             **(
@@ -259,8 +264,6 @@ def mechanics(writer, plan):
                 else {}
             ),
             "activity": "What you and the lead actually do and how the pictures relate. Stay on premise. 26 words.",
-            "reason": "Why use this device? What exactly will happen when you do? 22 words.",
-            "testReason": "Why is the last obstacle here? Connect the token's mark, the test and the final text. 25 words.",
         },
         check=validate,
         temperature=0.52,

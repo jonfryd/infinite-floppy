@@ -64,6 +64,7 @@ def test_schema_retry_and_usage(monkeypatch):
 
     def fake(path, body, **opts):
         assert path == "/v1/chat/completions"
+        assert body["chat_template_kwargs"]["enable_thinking"] is False
         assert body["response_format"]["json_schema"]["schema"] == schema(fields)
         if seen:
             assert "$.character.name" in body["messages"][-1]["content"]
@@ -85,6 +86,33 @@ def test_schema_retry_and_usage(monkeypatch):
         clean({"x": "<script>"}, {"x": "text"})
     with pytest.raises(ValueError):
         clean("red", ("blue", "green"))
+
+
+def test_planning_sees_the_premise_without_game_objects_and_bills_all_tokens(
+    monkeypatch,
+):
+    from studio.stories import account
+
+    events = []
+    writer = Author("http://unused", "", 11, lambda **e: events.append(e))
+
+    def complete(path, body, **kwargs):
+        assert body["chat_template_kwargs"] == {"enable_thinking": True}
+        raw = body["messages"][-1]["content"].splitlines()[0]
+        assert json.loads(raw) == {"request": "A lost kite.", "protagonist": "tailor"}
+        result = dict(
+            turn="Wind tore the string.", support="A knot.", progress="Recover it."
+        )
+        return dict(
+            choices=[
+                dict(message=dict(content=json.dumps(result)), finish_reason="stop")
+            ],
+            usage=dict(prompt_tokens=188, completion_tokens=1060),
+        )
+
+    monkeypatch.setattr(writer, "request", complete)
+    assert account(writer, "A lost kite.", "tailor")["turn"] == "Wind tore the string."
+    assert events[0]["output_tokens"] == 1060
 
 
 def test_external_word_counts_do_not_change_punctuation():
@@ -645,7 +673,14 @@ def test_named_keepsake_must_be_an_object_before_forcing_an_enum():
             "question",
         )
     }
-    story.update(lead="Oran", friend="Nel", keepsake="refugees")
+    story.update(
+        lead="Oran",
+        friend="Nel",
+        keepsake="refugees",
+        roles=dict(lead="visitor", friend="scout", you="guard"),
+        support="The river rose.",
+        observation="The bridge is gone.",
+    )
     brief = "An orc brings refugees to the fire. His ring bears a mark."
     assert isinstance(evidence(Reader(), brief, story), str)
     story["keepsake"] = "ring"

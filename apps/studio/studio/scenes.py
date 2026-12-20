@@ -7,7 +7,7 @@ from .outline import PHYSICAL, anonymous
 from .stories import plan_disk
 from .visuals import paint_list
 from .personal import personal, echoes, align_dialogue
-from .staging import stage_business, protect_identity, introduce, empty_hands
+from .staging import protect_identity, introduce, empty_hands
 
 VOICE = "Spoken words only. No narration, quotes or speaker label. 12-18 words."
 LINE = "One crisp sentence, 8 to 16 words."
@@ -23,16 +23,12 @@ def first_act(writer, a, o):
     p = o["places"]
     keeper, friend, lead = o["keeper"], a["friend"], a["lead"]
     living = a["entry"] not in PHYSICAL
-    problem = (
-        f"How do we build the device? Name the {o['item']} and the {keeper}. Explain what happens when you attach them together. 22 words."
-        if a["entry"] == "build"
-        else f"What exactly is wrong with the {keeper}? Why would the {o['item']} help? Explicitly name the {o['item']}. 20 words."
-    )
-    recipient = (
-        f"You {a['entry']} the {o['item']} to {keeper}. Name {keeper}."
-        if living
-        else f"You {a['entry']} using the {o['item']}."
-    )
+    intended = {
+        "repair": f"use the {o['item']} on the {keeper}",
+        "build": f"attach the {o['item']} to the {keeper}",
+        "give": f"give the {o['item']} to {keeper}",
+        "show": f"show the {o['item']} to {keeper} without giving it away",
+    }[a["entry"]]
     start = prologue(writer, a, o)
     context = {
         **{k: a[k] for k in ("world", "you", "friend", "friendRole", "direction")},
@@ -47,14 +43,14 @@ def first_act(writer, a, o):
         "opening",
         context,
         STYLE
-        + f"""Three separate scenes after this opening. Do not reveal anything about the later plot. You can freely visit {p["square"]} where {friend} waits, {p["supply"]} where you find the {o["item"]}, and {p["gate"]} in ANY order. The story is just beginning. Nobody except {friend} is at {p["square"]}. At {p["gate"]} the only obstacle is {keeper}. Your action here is to {a["entry"]} using the {o["item"]}. No other objects to obtain.""",
+        + f"""Three separate scenes after this opening. Do not reveal anything about the later plot. You can freely visit {p["square"]} where {friend} waits, {p["supply"]} where you find the {o["item"]}, and {p["gate"]} in ANY order. The story is just beginning. Nobody except {friend} is at {p["square"]}. At {p["gate"]} the only obstacle is {keeper}. Only here can you {intended}. The player has a legitimate reason to be here. Nothing else to collect. Show each step separately, never act ahead of the player.""",
         {
-            "ally": f"Introduce {friend} by name AND role, doing something distinctive. {LINE}",
+            "ally": f"Introduce {friend} by name AND role {a['roles']['friend']}, doing something distinctive. {LINE}",
             "talk": f"{friend}'s greeting. {greeting} No directions or instructions. {VOICE}",
             "friendMemory": f"{friend} recalls something about the person you meet later. One observed gesture or habit. {VOICE}",
-            "find": f"Locate the {o['item']} here. Use that exact noun. You can take it freely. {LINE}",
+            "find": f"Describe the {o['item']} at {p['supply']}, within reach. Use the exact noun. No actions by the reader. {LINE}",
             "item": f"Examining the {o['item']} up close hints at its use. {LINE}",
-            "take": f"You pick up the {o['item']}. Only this item, no other discoveries. {LINE}",
+            "take": f"You pick up the {o['item']} from that spot. Touch or sound. No other discoveries. {LINE}",
             "gate": (
                 f"You still need to build the {a['construction']}. Name the {keeper}. What blocks your way? {LINE}"
                 if a["entry"] == "build"
@@ -63,13 +59,15 @@ def first_act(writer, a, o):
             "request": (
                 f"Begin with '{a['entry'].capitalize()} me the {o['item']}'. {keeper} explains why this matters. {VOICE}"
                 if living
-                else problem
+                else f"What's wrong? Why would you want to {intended}? Suggest the solution. Use the words 'You could {intended}'. 20 words."
             ),
-            "opened": f"{recipient} Show how this earns access. No change of location. Max 25 words.",
-            "after": f"The changed scene here after the problem is solved. {LINE}",
+            "opened": f"Only now do you {intended}. Use the exact nouns. Show how that earns access. No change of location. Max 25 words.",
+            "after": f"On a later visit to {p['gate']}, the {keeper} no longer blocks your way. What you see, no new action. {LINE}",
         },
     )
     text.update(start)
+    if o["item"] not in text["find"].lower():
+        text["find"] = f"You see the {o['item']} within reach."
     for k in ("talk", "friendMemory"):
         text[k] = says(friend, text[k])
     # The first useful dialogue should suggest an action the parser knows.
@@ -113,29 +111,31 @@ def relationship(writer, a, o, act1):
     story.update(
         earlierMessage=act1["letter"],
         conversation=scene["exchange"],
-        observerKnows=a["observation"],
+        origin=a["origin"],
     )
     texts = writer.write(
         "dialogue",
         story,
         STYLE
-        + f"""Continue the conversation. You are alone with {lead} at {p["meeting"]}. A {o["souvenir"]} elsewhere at {p["memory"]} shows {", ".join(t.values())}. {lead} should suggest you go look at it. They remember the picture of the {t["true"]}. Give a precise fair clue to that one without naming it. When you ask about it, they offer their {o["token"]}. No other quest items. Only the observer knows observerKnows. They are NOT here. Preserve ownership of the object. It is too soon to know or confess the truth. Give no explanation of the mark yet. Do not ask us to do anything else yet. Stay focused on the goal in this situation. Give the player a concrete reason to connect this picture to the object. Each field is printed in response to a different action, sometimes in different orders.""",
+        + f"""Continue the conversation. You are alone with {lead} at {p["meeting"]}. A {o["souvenir"]} elsewhere at {p["memory"]} shows {", ".join(t.values())}. {lead} should suggest you go look at it. They remember the picture of the {t["true"]}. Give a precise fair clue to that one without naming it. When you ask about it, they offer their {o["token"]}. No other quest items. The observer is absent. Respect the specified origin, never an inference about what the object proves. It is too soon to know or confess the truth. Give no explanation of the mark yet. Do not ask us to do anything else yet. Stay focused on the goal in this situation. Give the player a concrete reason to connect this picture to the object. Each field is printed in response to a different action, sometimes in different orders.""",
         {
             "clue": f"{lead} asks you to look at the {o['souvenir']} at {p['memory']}, and describes a well-known characteristic of a {t['true']} that neither of the others has. The player has ONLY the names of the pictures. No invented visual details. Don't use that word. {VOICE}",
             "souvenir": f"Where the {o['souvenir']} sits at {p['memory']}, far from {lead}. {LINE}",
             "details": f"On closer inspection of the {o['souvenir']}, a detail of its material or origin. DON'T describe the three pictures. The reader sees these separately. {LINE}",
             "other": f"{lead} reacts to your guess of {t['other']}, giving an indirect hint toward the right picture without naming it. {VOICE}",
             "last": f"{lead} reacts to your guess of {t['last']}, explaining why that picture does not fit. {VOICE}",
-            "reply": f"Right! You ask about {t['true']}. {lead} explains why this picture matters and how it relates to the {o['token']}. A concrete memory, directly relevant now. Write their own words, 24-32 words. Do not speak for YOU.",
+            "reply": f"Right! You ask about {t['true']}. {lead} explains why this picture matters and how it relates to the {o['token']}. Refer to the known origin of the object. No proof, deduction or revelation yet. Write their own words, 24-32 words. Do not speak for YOU.",
             "offer": f"{lead} holds out a {o['token']}. You haven't taken it yet. Include the exact noun. {LINE}",
             "present": f"Physical description of this {o['token']} including the exact visible inscription {a['sign']}, no explanation or location. {LINE}",
-            "later": f"If you return a minute later, what {lead} is doing, still here. {LINE}",
+            "later": f"An ongoing gesture of {lead} still at {p['meeting']}, alone and empty-handed. Name {lead}. {LINE}",
         },
     )
     if a["sign"].lower() not in texts["present"].lower():
         texts["present"] = (
-            f"The {o['token']} bears a mark. " + a["sign"].rstrip(".") + "."
+            f"On the {o['token']} you notice a detail. " + a["sign"].rstrip(".") + "."
         )
+    if o["token"] in texts["later"].lower() or lead not in texts["later"]:
+        texts["later"] = f"{lead} is still here."
     texts.update(scene)
     fair_clue(writer, o, texts)
     for name in ("other", "last", "clue"):
@@ -163,30 +163,46 @@ def reveal(writer, disk):
         "history": on_stage(disk),
         "order": three["order"],
     }
-    function = {
-        "symbols": "You must identify the last emblem to pick the right route out of three.",
-        "clock": "The clock controls a timer. You must correct the clock to proceed.",
-        "combination": "A three digit code opens a lock.",
-    }[a["trial"]]
     texts = writer.write(
         "revelation",
         story,
         STYLE
         + f"""You have already met {a["lead"]}, shown the {o["token"]} to {friend} and discussed the truth with {a["lead"]}. Now you travel alone. Nobody accompanies you.
-You go to {p["stage"]} and use the {a["device"]}. {a["sequence"]} You have no tools. The practical result is separate from the later puzzle. Do exactly what you were sent here for. Show this result: {a["effect"]}. Connect it to {p["trial"]}. In that separate location you solve the {o["test"]}. {function} The engine supplies ALL numbers, instructions and symbols. The test only guards access to the final document. Its clue is a separate note on the reverse of the token, independent of the discovery. It never proves anything about the earlier events. Reveal a direct sight line or an actual scene. No secret compartments, keys or other puzzles. Then you are free to go to {p["finale"]} to read the {o["decision"]}. You have not seen it yet. No one else is here.""",
+At {p["stage"]}, use the {a["device"]}. {a["sequence"]} You have no tools. The only result is this: {a["effect"]}. You do not collect anything. Describe what you can actually see. Do not draw any conclusions about past events here.
+Next is the {o["test"]} at {p["trial"]}. Follow testReason. The engine supplies ALL numbers, instructions, links, symbols and clues. You have not yet read the {o["decision"]}. Remain alone throughout.""",
         {
             "stage": f"Describe the {a['device']}. Where are the {o['proof']}, {o['instrument']} and {o['signal']}? All three nouns. No actions.",
             "instrument": f"What the {o['instrument']} looks like and why it's there. {LINE}",
             "signal": f"Examine the {o['signal']}. Why must you {o['firstVerb']} the {o['instrument']} first? {LINE}",
             "first": f"You {o['firstVerb']} the {o['instrument']}. Immediate sensory result, one sentence. 13 words.",
-            "second": f"You {o['secondVerb']} the {o['signal']}. Show the result and explain in plain words why it sends you to {p['trial']}. Follow the planned reason. No mention of a puzzle or action in another place. 25 words.",
+            "second": f"You {o['secondVerb']} the {o['signal']}. Show the result with a useful physical detail, without speculating about anyone. No instructions. 22 words.",
             "after": f"The changed scene here after your success. {LINE}",
-            "link": f"How would the owner of the {o['token']} remember how to access this {o['test']}? Hint at a personal reminder. No technical claims. One sentence. No numbers, symbols, instructions or actions.",
             "instruction": f"What the {o['test']} looks like. No actions, solutions, symbols, numbers, commands or other objects. 12 words.",
-            "solved": f"The {o['test']} gives way. You now have a clear path to {p['finale']}. No new items. 12 words.",
+            "solved": f"You've worked it out. {a['testReason'].split('.')[0]}. Explain how that points to {p['finale']}. No new items or actions. 14 words.",
         },
     )
     texts["proof"] = a["instruction"]
+    texts["link"] = {
+        "symbols": f"One of the emblems will tell you where to find the {o['decision']}.",
+        "clock": f"Work out the hour and you'll know which {o['decision']} to look for.",
+        "combination": f"With the right code you can get to the {o['decision']}.",
+    }[a["trial"]]
+    # This is the last moment before the deduction. Connect only facts
+    # already on screen. Neither the private synopsis nor hints count.
+    synthesis = writer.write(
+        "discovery",
+        {
+            "original_question": a["question"],
+            "events": on_stage(disk),
+            "what_you_see_now": texts["second"],
+        },
+        """You are the protagonist. A moment of recognition after checking this for yourself. Put the pieces together for a reader who may be lost. Answer any mystery, name who did what, how and why. Or say exactly what the new fact means for your personal goal or practical situation. Use ONLY the evidence actually available in these scenes. Distinguish proof from suspicion. Do not invent more information or choose an ending. No predictions, morals or rhetorical questions. Warm natural prose, second person present.""",
+        {
+            "insight": "One or two clear sentences in ordinary words. No names until already introduced. No more than 30 words."
+        },
+        temperature=0.38,
+    )
+    texts["second"] += "\n" + synthesis["insight"]
     three.update(texts)
 
 
@@ -203,7 +219,6 @@ def write_scenes(writer, disk):
     report(stage="Writing conversations", progress=30)
     disk["two"] = relationship(writer, a, o, disk["one"])
     report(stage="Connecting the clues", progress=37)
-    stage_business(writer, disk)
     disk["one"]["opening"] = introduce(writer, a, "you", disk["one"]["opening"])
     disk["one"]["ally"] = introduce(writer, a, "friend", disk["one"]["ally"])
     disk["two"]["entrance"] = introduce(writer, a, "lead", disk["two"]["entrance"])

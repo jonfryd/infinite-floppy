@@ -8,9 +8,9 @@ from studio.compiler import Book
 from studio.continuity import choices
 from studio.editing import discovery, prologue, revelation
 from studio.finish import decision_scene, endings
-from studio.scenes import reveal
+from studio.scenes import first_act, reveal
 from studio.personal import personal, echoes, align_dialogue
-from studio.staging import protect_identity, stage_business, empty_hands
+from studio.staging import protect_identity, empty_hands
 
 
 def story():
@@ -22,6 +22,7 @@ def story():
         goal="Meet at the pier.",
         progress="Answer the invitation.",
         public="Meet at the pier.",
+        occasion="A visit to the pier.",
         instruction="This keeps the glare out.",
         effect="You get the picture.",
         sequence="Draw the curtain then press the shutter. This keeps the glare out.",
@@ -30,6 +31,9 @@ def story():
         question="Shall we meet again?",
         constraints="Both have travel plans.",
         observation="Nora saw the ferry leave.",
+        origin="The ticket belongs to Pip.",
+        connection="Nora works on the boat.",
+        confirmation="The crew have clocked off.",
         payoff="The ferry is gone.",
     )
     draft["three"].update(arrival="A slip of paper.", document="Last departure.")
@@ -55,6 +59,9 @@ def test_puzzle_motives_reach_the_scenes_that_explain_them():
     assert contexts["reckoning"]["reason"] == plan["reason"]
     assert "testReason" not in contexts["reckoning"]
     assert contexts["recognition"]["observation"] == plan["observation"]
+    assert contexts["recognition"]["confirmation"] == plan["confirmation"]
+    assert contexts["reckoning"]["whatYouJustHeard"] == disk["three"]["ask"]
+    assert "testReason" not in contexts["recognition"]
     assert contexts["revelation"]["reason"] == plan["reason"]
     assert contexts["revelation"]["testReason"] == plan["testReason"]
     assert contexts["revelation"]["history"]["conversation"] == disk["three"]["ask"]
@@ -157,7 +164,8 @@ def test_revised_witness_cannot_change_speakers_or_use_an_absent_topic():
         result = discovery(plan, props, dict(news=words, topic="keys"))
         assert result["topic"] == "truth"
         assert not result["show"].startswith("Nora says")
-        assert result["show"].endswith(plan["turn"])
+        assert result["show"].endswith(plan["observation"])
+        assert plan["turn"] not in result["show"]
     result = discovery(plan, props, dict(news="Pip took the ship.", topic="ship"))
     assert result == {"show": 'Nora says, "Pip took the ship."', "topic": "ship"}
     for topic in ("pip", "compass", "whale"):
@@ -171,24 +179,33 @@ def test_revised_witness_cannot_change_speakers_or_use_an_absent_topic():
 
 def test_edited_props_follow_the_actual_actions():
     disk = story()
+    disk["plan"]["entry"] = "show"
+
+    disk["plan"]["turn"] = "A confidential development."
 
     class Reader:
         def write(self, name, context, task, fields, **options):
-            assert name == "blocking"
+            assert "confidential" not in json.dumps(context) + task
+            if name == "prologue":
+                return dict(opening="You are outdoors.", letter="Hello.")
+            assert name == "opening"
+            assert "show the coin to Milo" in task
             return dict(
                 ally="Nora waits.",
+                talk="Hi!",
+                friendMemory="In the rain.",
                 find="A coin is here.",
                 take="You lift it.",
                 item="It's old.",
+                gate="Milo greets you.",
+                request="Show me the coin.",
                 opened="You show Milo the coin.",
                 after="It's open.",
-                later="Pip leans on the railing.",
             )
 
-    stage_business(Reader(), disk)
-    assert disk["one"]["find"] == "A coin is here."
-    assert disk["one"]["opened"] == "You show Milo the coin."
-    assert disk["two"]["later"] == "Pip leans on the railing."
+    text = first_act(Reader(), disk["plan"], disk["props"])
+    assert text["find"] == "A coin is here."
+    assert text["opened"] == "You show Milo the coin."
 
 
 def test_witness_uses_only_unambiguous_references_already_in_the_story():
@@ -314,7 +331,7 @@ def test_promises_survive_through_confirmation_in_any_setting():
             if name == "decision":
                 assert context["last_document"] == invitation
                 result = {
-                    k: dict(command=v, price=f"You choose {v}.")
+                    k: dict(command=v, intent=f"You choose {v}.", outcome=f"After {v}.")
                     for k, v in zip(
                         fields, ["Try again", "Offer peace", "Leave town"], strict=True
                     )
@@ -327,6 +344,7 @@ def test_promises_survive_through_confirmation_in_any_setting():
                 promises[key] = entry["price"]
                 assert entry["command"] in fields[key]["action"]
                 assert entry["price"] in fields[key]["epilogue"]
+                assert entry["outcome"] in fields[key]["epilogue"]
             return {
                 k: dict(
                     title=k,
@@ -378,7 +396,11 @@ def test_open_choice_uses_the_mandatory_dialogue_not_the_draft_or_confidence():
             for hidden in ("polar bear", "contract has arrived", "dangerous spy"):
                 assert hidden not in raw
             result = {
-                k: dict(command=action, price="You miss the train.")
+                k: dict(
+                    command=action,
+                    intent="You miss the train.",
+                    outcome="You walk home.",
+                )
                 for k, action in zip(
                     fields, ["Stay here", "Leave alone", "Travel together"], strict=True
                 )
