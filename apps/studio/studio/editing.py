@@ -133,15 +133,20 @@ def prologue(writer, a, o):
     """Neither the solution nor a hidden identity is available to this writer."""
     setting = {k: a[k] for k in ("world", "you", "direction", "venue")}
     setting["starting_location"] = o["places"]["arrival"]
-    setting["occasion"] = (
-        a["occasion"] if anonymous(a) else a["public"] or a["occasion"]
-    )
+    # A surprise identity need not hide the incident that brings the
+    # characters together. Keep the known lines unless they name the visitor.
+    known = a["public"]
+    if anonymous(a) and any(
+        mentions(known, word) for word in (a["lead"], a["roles"]["lead"])
+    ):
+        known = ""
+    setting["occasion"] = known or a["occasion"]
     if not anonymous(a):
         setting.update(sender=a["lead"], role=a["roles"]["lead"])
     scene = writer.write(
         "prologue",
         setting,
-        f"""Write the opening scene for someone who has never seen the pitch. The room heading already says {o["places"]["arrival"]}. Locate the protagonist there and nowhere else. They have not yet met anyone or crossed an obstacle. Adapt the facts in occasion to second person present. The protagonist is free to move and starts empty-handed. Keep the time, location, cause and who is in trouble exactly right. Make the specific central problem and goal obvious. Ordinary spoken English in complete sentences with articles and verbs. One memorable detail. No first names, story spoilers or dialogue.
+        f"""Write the opening scene for someone who has never seen the pitch. The room heading already says {o["places"]["arrival"]}. Locate the protagonist there and nowhere else. They have not yet met anyone or crossed an obstacle. Adapt only the facts in occasion to second person present. Preserve the event that sets things in motion. Do not invent a deadline or an intention. The protagonist is free to move and starts empty-handed. Keep the time, location, cause and who is in trouble exactly right. Make the specific central problem and goal obvious. Ordinary spoken English in complete sentences with articles and verbs. One memorable detail. No first names, story spoilers or dialogue.
 There is also a short {o["letter"]} about the {o["secret"]} from someone you will meet. Write what that person would actually leave for you to read. A short invitation to talk about the central problem, without any new facts. No names, riddles or instructions.""",
         {
             "opening": f"Begin with You. Name the setting, the role {a['roles']['you']} and the central difficulty. Preserve all facts of the occasion but no instructions about writing. What has just happened? Who needs what? 35-48 words.",

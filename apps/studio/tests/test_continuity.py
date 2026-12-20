@@ -407,14 +407,15 @@ def test_prologue_sees_original_incident_without_the_hidden_identity_or_solution
     plan.update(
         identity="withheld",
         lead="Pip",
-        brief="A storm stops the train. Pip is the visitor.",
+        brief="A storm stops the train. A figure waves. Pip is the visitor.",
+        public="A storm stops the train. A figure waves.",
         occasion="A storm has stopped the last train.",
         turn="The butler did it.",
     )
 
     class Reader:
         def write(self, name, context, task, fields, **options):
-            assert context["occasion"] == plan["occasion"]
+            assert context["occasion"] == self.expected
             assert context["starting_location"] == disk["props"]["places"]["arrival"]
             assert "meeting" not in context
             text = json.dumps(context) + task
@@ -425,8 +426,15 @@ def test_prologue_sees_original_incident_without_the_hidden_identity_or_solution
                 letter="Keep your compass.",
             )
 
-    scene = prologue(Reader(), plan, disk["props"])
+    reader = Reader()
+    reader.expected = "A storm stops the train. A figure waves."
+    scene = prologue(reader, plan, disk["props"])
     assert "train" in scene["opening"]
+    # A misclassified line must not give away the name or occupation.
+    reader.expected = plan["occasion"]
+    for leak in ("Pip waves.", "The artist is waiting."):
+        plan["public"] = "A storm stops the train. " + leak
+        prologue(reader, plan, disk["props"])
     assert scene["letter"] == '"Keep your compass."'
 
 
