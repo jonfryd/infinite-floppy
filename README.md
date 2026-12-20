@@ -52,15 +52,6 @@ npm run build:pages
 
 Open `_site/index.html` to play both adventures. See the [development guide](docs/Development.md) for more builds, tests, architecture and deployment.
 
-## Licensing
-
-Have fun making games, remixing the examples and sharing what you build.
-
-- **Code and technical documentation** use the [MIT license](LICENSE). Keep the copyright and permission notice when you distribute the software or substantial portions of it.
-- **Bundled adventures and shared creative assets** use [CC BY 4.0](CONTENT-LICENSE.md) to the extent we hold the rights. This covers the original content in *Echoes of Neptune*, *The Trial*, *The Worst Photo*, *The Iron Pass Key* and *Star at Snowy Steps*. Credit the source and note changes when remixing.
-- **Your adventures** can use terms you choose for your contributions. Studio embeds notices in the offline HTML and includes them in the game data ZIP. Keep those notices with the game. Check [third-party terms](THIRD-PARTY-NOTICES.md), including model terms and rights in your inputs.
-- **Name and logo** are reserved for project identification. You can keep the original player branding and say “Made with Infinite Floppy”. See [brand guidelines](TRADEMARKS.md).
-
 <details>
 <summary>Technical documentation (contains spoilers)</summary>
 
@@ -70,3 +61,12 @@ Have fun making games, remixing the examples and sharing what you build.
 - [QA and testing report](docs/QA.md)
 
 </details>
+
+## Licensing
+
+Have fun making games, remixing the examples and sharing what you build.
+
+- **Code and technical documentation** use the [MIT license](LICENSE). Keep the copyright and permission notice when you distribute the software or substantial portions of it.
+- **Bundled adventures and shared creative assets** use [CC BY 4.0](CONTENT-LICENSE.md) to the extent we hold the rights. This covers the original content in *Echoes of Neptune*, *The Trial*, *The Worst Photo*, *The Iron Pass Key* and *Star at Snowy Steps*. Credit the source and note changes when remixing.
+- **Your adventures** can use terms you choose for your contributions. Studio embeds notices in the offline HTML and includes them in the game data ZIP. Keep those notices with the game. Check [third-party terms](THIRD-PARTY-NOTICES.md), including model terms and rights in your inputs.
+- **Name and logo** are reserved for project identification. You can keep the original player branding and say “Made with Infinite Floppy”. See [brand guidelines](TRADEMARKS.md).
