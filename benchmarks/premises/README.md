@@ -8,13 +8,15 @@ These [four requests](prompts.json) were fixed before generation. The labels onl
 
 | Brief | Seeds | Median | Slowest | Mean GPU cost |
 | --- | --- | ---: | ---: | ---: |
-| Arctic submarine | 42100, 42107, 42110 | 164.9 s | 169.9 s | $0.003630 |
-| Fraud trial | 42101, 42104, 42111 | 171.9 s | 174.4 s | $0.003781 |
-| Greenland expedition | 42102, 42105, 42108 | 171.4 s | 173.5 s | $0.003780 |
-| Alpine sleeper | 42103, 42106, 42109 | 165.9 s | 177.4 s | $0.003726 |
-| All 12 | | **169.4 s** | **177.4 s** | **$0.003729** |
+| Arctic submarine | 42100, 42107, 42110 | 163.4 s | 177.5 s | $0.003638 |
+| Fraud trial | 42101, 42104, 42111 | 170.9 s | 173.9 s | $0.003781 |
+| Greenland expedition | 42102, 42105, 42108 | 169.4 s | 172.9 s | $0.003776 |
+| Alpine sleeper | 42103, 42106, 42109 | 164.9 s | 175.5 s | $0.003725 |
+| All 12 |  | **168.7 s** | **177.5 s** | **$0.003730** |
 
 The [receipts](before/results.json) include every attempt and all 72 timed-batch playthroughs. Playback starts after the timer stops. The [route comparison](before/compare.json) also includes *Echoes of Neptune*. The [variation report](before/variety.json) found three maps, four two-step puzzles and 180 distinct non-shell scenes. Six games used the same two-step puzzle. The [offline report](before/layouts.json) covers all six routes in Chromium, Firefox and WebKit. It checks arrival and the six endings at four desktop sizes, giving 1,008 layout checks.
+
+The control used driver 580.196.07. Before the driver upgrade, the [same 12 games on 580.82.07](previous-driver.json) had a median of 169.4 seconds. The game data matched byte for byte for every seed, including all player-facing text. Only the new driver measurements count toward the comparison.
 
 ## Reading the stories
 

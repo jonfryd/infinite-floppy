@@ -239,6 +239,17 @@ def test_new_briefs_use_the_recorded_schedule_and_verify_each_disk():
     )
 
 
+def test_driver_recheck_generated_the_same_games_from_scratch():
+    root = DATA / "premises"
+    initial = json.loads((root / "previous-driver.json").read_text(encoding="utf-8"))
+    control = json.loads((root / "before/results.json").read_text(encoding="utf-8"))
+    for field in ("commit", "schedule", "prompts", "cpu", "node", "python", "browser"):
+        assert initial[field] == control[field]
+    for old, new in zip(checked_attempts([initial]), control["results"], strict=True):
+        assert old["id"] != new["id"]
+        assert old["game_sha256"] == new["game_sha256"]
+
+
 def test_story_report_reads_every_published_ending_and_optional_conversation():
     text = subprocess.check_output(
         ["node", "--import", "tsx", "tools/compare.mjs", "--stories"],
