@@ -53,6 +53,7 @@ def endings(writer, disk):
                 "you",
                 "lead",
                 "friend",
+                "roles",
                 "constraints",
                 "question",
             )
@@ -64,7 +65,7 @@ def endings(writer, disk):
     outcomes = writer.write(
         "endings",
         context,
-        """Write THREE alternative futures, each starting at the same moment in last_scene. Give each a different plausible consequence that follows from what you actually chose. Honour exactly the player's commitment. Show how that action causes the outcome and what becomes of the people and goals we care about. Pay off the central question of the brief. If an outcome requires someone's help or consent, show their response. Keep faith with established facts. Let the characters sound like real people. No added penalties, sudden new resources, surprise reversals or new names. Keep the stakes in proportion to this story. Follow through on the decision instead of recapping it. No morals, speeches or vague promises. Give each its own closing image. Second person present, plain spare English.""",
+        """Write THREE alternative futures, each starting at the same moment in last_scene. Give each a different plausible consequence that follows from what you actually chose. Honour exactly the player's commitment. Show how that action causes the outcome and what becomes of the people and goals we care about. Pay off the central question of the brief. If an outcome requires someone's help or consent, show their response. Keep faith with established facts. Everyone you spoke to is still present, alive and free to act. Never confuse them with offstage people they told you about. Every outcome must respect the same physical constraints, number of people and existing relationships. Let the characters sound like real people. No added penalties, sudden new resources, surprise reversals or new names. Let good choices work. No cheap disasters or miraculous escapes. Keep the stakes in proportion to this story. Let one ending be a partial success if that fits. Give each a different human result. Follow through on the decision instead of recapping it. No morals, speeches or vague promises. Give each its own closing image. Second person present, plain spare English.""",
         {
             k: {
                 "title": "Short title from a concrete image in this ending. Up to four words.",
@@ -73,6 +74,6 @@ def endings(writer, disk):
             }
             for k in FINALS
         },
-        temperature=0.68,
+        temperature=0.56,
     )
     return {"arrival": three["arrival"], "dilemma": line(three["document"]), **outcomes}

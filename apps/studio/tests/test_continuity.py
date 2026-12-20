@@ -20,6 +20,10 @@ def story():
     plan.update(
         roles={"you": "photographer", "lead": "artist", "friend": "boatman"},
         goal="Meet at the pier.",
+        public="Meet at the pier.",
+        instruction="This keeps the glare out.",
+        effect="You get the picture.",
+        sequence="Draw the curtain then press the shutter. This keeps the glare out.",
         custom="Worst selfie wins.",
         promise="A first date at the pier.",
         question="Shall we meet again?",
@@ -383,3 +387,55 @@ def test_open_choice_uses_the_mandatory_dialogue_not_the_draft_or_confidence():
 
     choices(Reader(), plan, props, scenes=disk)
     assert plan["third"]["command"] == "Travel together"
+
+
+def test_premise_reuses_visible_excerpts_verbatim():
+    from studio.outline import read_pitch
+
+    opening = "The bell rings twice."
+    later = "The signal comes from your former mentor."
+
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            assert name == "premise"
+            assert context["pitch_in_order"]["0"] == opening
+            assert context["pitch_in_order"]["1"] == later
+            return dict(
+                visibility={"0": "known", "1": "later", "2": "instruction"},
+                occasion="A sound in the tower.",
+                subject="The bell.",
+            )
+
+    record = read_pitch(Reader(), f"{opening} {later}\nKeep it funny.")
+    assert record["public"] == opening
+    assert record["subject"] == "bell"
+
+
+def test_identifying_mark_is_legible_on_the_main_path():
+    disk = story()
+    disk["two"]["present"] = "The drive bears a painted anchor."
+    book = Book(disk, 7)
+    book.relationship()
+    pickup = next(r for r in book.rules if r["id"] == "trusted")
+    assert disk["two"]["present"] in pickup["success"]
+    assert disk["two"]["carry"] in pickup["success"]
+
+
+def test_repeated_names_in_commitments_are_rejected_after_normalisation():
+    import pytest
+
+    disk = story()
+
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            assert name == "decision"
+            entries = {
+                k: {"command": cmd}
+                for k, cmd in zip(
+                    fields, ("Find Liv", "Find Lív!", "Hire a car"), strict=True
+                )
+            }
+            options["check"](entries)
+
+    with pytest.raises(ValueError, match="twice"):
+        choices(Reader(), disk["plan"], disk["props"], scenes=disk)

@@ -1,8 +1,9 @@
 """Make the dramatic question and the movement of evidence explicit before writing."""
 
 from random import Random
+import re
 
-from .naming import cast
+from .naming import cast, distinct, mentions, plain
 
 FINALS = ("first", "second", "third")
 STYLES = ("waltz", "ballad", "procession", "nocturne", "swing")
@@ -11,136 +12,61 @@ VISUAL = (
     "clothing, architecture, landscape and light. No names, lettering or style words."
 )
 
-# Physical constraints the author can cast in different settings. The nouns,
-# verbs and order here also become the real grammar and third puzzle.
-DEVICES = {
-    "photo booth": (
-        "draw",
-        "curtain",
-        "press",
-        "shutter",
-        "Close the curtain against glare before taking a picture. An earlier frame on the strip shows a telling detail.",
-    ),
-    "projection room": (
-        "thread",
-        "film",
-        "start",
-        "projector",
-        "Feed the reel through before turning on the lamp. The film reveals the next place.",
-    ),
-    "jukebox": (
-        "select",
-        "record",
-        "drop",
-        "needle",
-        "Select the right record before lowering the needle. You hear a recording.",
-    ),
-    "signal tower": (
-        "raise",
-        "banner",
-        "sound",
-        "horn",
-        "The watchers must see your colours before the call. They grant passage.",
-    ),
-    "crossing": (
-        "lower",
-        "bridge",
-        "lift",
-        "barrier",
-        "Set the bridge in place before lifting the safety bar. This opens a crossing.",
-    ),
-    "ceremony": (
-        "light",
-        "brazier",
-        "strike",
-        "gong",
-        "The flame must catch before the ceremony starts. The sound calls the witnesses.",
-    ),
-    "security camera": (
-        "rewind",
-        "footage",
-        "press",
-        "play button",
-        "Scroll the recording back before playing it. The video shows an earlier event.",
-    ),
-    "power cut": (
-        "unplug",
-        "heater",
-        "reset",
-        "breaker",
-        "Reduce the load before restoring the lights. That lets you see what is next.",
-    ),
-    "intercom": (
-        "hold",
-        "button",
-        "speak",
-        "password",
-        "Keep the channel open as you speak. A person at the other end lets you through.",
-    ),
-    "radio": (
-        "extend",
-        "aerial",
-        "tune",
-        "radio",
-        "Pull up the antenna before tuning in. The new transmission tells you where to go.",
-    ),
-    "telescope": (
-        "uncover",
-        "lens",
-        "focus",
-        "eyepiece",
-        "Take the cap off before bringing the view into focus. You can now see where to go.",
-    ),
-    "printing press": (
-        "ink",
-        "plate",
-        "pull",
-        "handle",
-        "Apply ink before you make a print. The new page gives a missing location.",
-    ),
-    "boat": (
-        "untie",
-        "rope",
-        "raise",
-        "sail",
-        "Cast off before you catch the wind. You can now cross the water.",
-    ),
-    "stage show": (
-        "dim",
-        "lights",
-        "open",
-        "curtain",
-        "Darken the house before revealing the stage. An audience can see the next act.",
-    ),
-    "light table": (
-        "place",
-        "sheet",
-        "switch on",
-        "lamp",
-        "Place the sheet flat before backlighting it. Light reveals a hidden detail.",
-    ),
-    "hoist": (
-        "engage",
-        "chain",
-        "turn",
-        "crank",
-        "Engage the chain before winding the crank. The load lifts clear.",
-    ),
-    "workbench": (
-        "clamp",
-        "sample",
-        "brush",
-        "surface",
-        "Secure the sample before brushing off the dirt. A pattern is visible beneath it.",
-    ),
-    "archive": (
-        "slide",
-        "latch",
-        "turn",
-        "wheel",
-        "Disengage the latch before turning the wheel. The shelves part to reveal a passage.",
-    ),
-}
+# Only transitive, single-object actions. A sequence can change the world
+# through the same two verified rules, regardless of what the words describe.
+ACTIONS = (
+    "adjust",
+    "align",
+    "brush",
+    "clamp",
+    "clean",
+    "clear",
+    "close",
+    "cover",
+    "dim",
+    "draw",
+    "drop",
+    "extend",
+    "flip",
+    "focus",
+    "fold",
+    "hold",
+    "ink",
+    "insert",
+    "lift",
+    "light",
+    "loosen",
+    "lower",
+    "open",
+    "place",
+    "press",
+    "pull",
+    "push",
+    "raise",
+    "release",
+    "remove",
+    "reset",
+    "rewind",
+    "ring",
+    "rotate",
+    "scrape",
+    "select",
+    "shift",
+    "slide",
+    "sound",
+    "start",
+    "strike",
+    "thread",
+    "tighten",
+    "tilt",
+    "tune",
+    "turn",
+    "uncover",
+    "unfold",
+    "untie",
+    "wind",
+    "wipe",
+)
 
 # Each mode changes the second puzzle, the point at which the player can
 # solve it, and which encounter is needed to reach the next part of the map.
@@ -162,25 +88,41 @@ def anonymous(plan):
 
 def read_pitch(writer, brief):
     """Extract obligations before inventing people, props or solutions."""
-    return writer.write(
+    # Classify excerpts, then use the original words. Do not let a synopsis
+    # substitute invented events for the player's actual premise.
+    lines = re.split(r"(?<=[.!?])\s+|[\r\n]+", brief.strip(), maxsplit=15)
+    excerpts = {str(i): text for i, text in enumerate(lines) if text}
+    reading = writer.write(
         "premise",
-        {"pitch": brief},
-        """Read the pitch as a storyteller. Separate what the reader knows at the start from what they must discover or decide. Honour every explicit role and constraint, including exclusions. For a short pitch invent a single playable situation in that spirit.
-There are three principal adults. YOU are the unnamed protagonist, LEAD is the person most important to your decision, FRIEND is an independent witness who can recognize something. They need not be your friends. All are present, alive and reachable. Include every requested people or species explicitly in the roles of different characters. Never assign a role that the pitch says is absent. Other people can exist offstage. The encounter may be a surprise. Withhold the lead's identity only if recognizing them when you meet is itself a reveal.""",
+        {"pitch_in_order": excerpts},
+        """You are the script supervisor, not yet writing the story. Record only what the pitch says. Separate what the protagonist KNOWS at the start from what the author wants the player to discover later. An uncertainty or a claim stays uncertain. Do not invent a solution, conflict, obstacle, deadline or choice.
+Cast three different reachable adults. YOU are the unnamed protagonist, LEAD is the main person you must meet, FRIEND is an independent observer who can help interpret something. Prefer people explicitly mentioned in the pitch. Keep other people offstage, especially anyone absent or out of reach. Account for requested groups or species with distinct roles. Never include a group the pitch excludes. Withhold the lead's identity only if recognizing them when you meet is itself a reveal.""",
         {
-            "promise": "Required facts, events and actions. Preserve who does what to whom, where and when. 45 words.",
-            "direction": "Tone, scale and pace. What does the player care about? 16 words.",
+            "visibility": {k: ("known", "later", "instruction") for k in excerpts},
+            "occasion": "ONLY the opening situation. Copy the time, place, who did what to whom and who is where. Include the immediate problem. No names, future events, instructions or spoilers. 38 words.",
             "roles": {
-                k: f"Short noun phrase for {k.upper()}, including required species or profession. No names, articles or ages. One to three words."
+                k: f"Short lower-case noun for {k.upper()}, including required species or profession. Natural everyday word or relationship people would use. No names, articles, ages, word adult or spoilers. One to three words."
                 for k in ("you", "lead", "friend")
             },
             "identity": ("known", "withheld"),
-            "occasion": "ONLY the opening incident, location, time, cause and immediate problem in second person. Include any stated year. No names, solutions or surprises. Under 32 words.",
-            "constraints": "What must remain true in every ending? Physical limits, authority, obligations, and explicit boundaries. 30 words.",
-            "question": "The one question a player expects this story to answer. Be specific. 16 words.",
+            "subject": "One ordinary concrete noun from the opening situation. A safe topic for the opening message. No names, places, secret news or identity. Just one word.",
+            "constraints": "What stated facts must all three endings respect? Track people not in the cast, quantities, physical limits and promises. No general writing rules. 30 words.",
+            "question": "What does this protagonist want to find out or decide? Keep it open. Use the actual question if provided. 18 words.",
+            "direction": "Requested tone, scale, stakes and pace. 12 words.",
         },
-        temperature=0.36,
+        temperature=0.18,
     )
+    visible = reading.pop("visibility")
+    reading["public"] = " ".join(
+        text for k, text in excerpts.items() if visible[k] == "known"
+    )
+    # The topic is learned from the very first message. Keep the writer
+    # who chooses it separate from the later evidence and resolution.
+    topic = plain(reading["subject"]).lower()
+    reading["subject"] = (
+        topic if topic and topic[0].isalpha() and len(topic) <= 23 else "message"
+    )
+    return reading
 
 
 def treatment(writer, brief):
@@ -190,16 +132,26 @@ def treatment(writer, brief):
 
     def validate(story):
         story.update(reading)
+        # Give every consumer the same role without spending another long
+        # model call on a missing adjective or a plural.
+        for person, key in (
+            ("you", "you"),
+            ("lead", "leadRole"),
+            ("friend", "friendRole"),
+        ):
+            role = reading["roles"][person]
+            if not mentions(story[key], role):
+                story[key] = role + ". " + story[key]
         cast(story)
 
     return writer.write(
         "treatment",
         {"pitch": brief, **reading},
-        """Plan one short, original story. Everything takes place within walking distance in one continuous stretch of time. Stay literal and respect the facts of the pitch. Be specific where it leaves room. Give the player a concrete goal. Let one discovery change how to reach it. Build toward a decision the protagonist can actually make. Keep the stakes in proportion. Don't force a betrayal, a disaster, a love story or a sacrifice.
-Work backwards from the answer. Establish exactly what happened, who did it, how and why. If the pitch asks for a solution, explain every part of it in plain language. No unexplained coincidence. Keep each person's identity constant and distinguish what each knows from what they want. A character can help solve a problem without causing it. Use the exact role phrases supplied.""",
+        """Outline a short story in one continuous stretch of time. Stay literal. The pitch is authoritative. Keep the cast and the other people separate. You can walk to LEAD and FRIEND. They stay at two different accessible places. Everyone else stays where the pitch put them. Preserve the difference between a fact, a claim and a wish.
+Work backwards from a single simple answer to the main question. If the premise already gives the answer use it exactly. Otherwise invent ONE clear and physically credible discovery. Describe the sequence of events in order. Say how the apparent impossibility is actually possible. A witness has a good reason to know one important fact. An object can corroborate that fact but cannot reveal intent on its own. Prefer an ordinary explanation over extra drama. Don't turn a helper into a villain without a reason. Do not decide the player's response.""",
         {
             "world": "Specific place, scale, period, weather and light. Keep the stated time. 16 words.",
-            "you": "Your exact role, adult age and reason for being here. No name. 12 words.",
+            "you": "First person as the protagonist. Your role and purpose. No name. No biography. 12 words.",
             "lead": f"One given name for LEAD, starting with {lead} if possible. Respect any name requested.",
             "leadRole": "Start with name. Exact role, adult age, relationship to you and motive. Keep any secret separate. 18 words.",
             "friend": f"One given name for FRIEND, starting with {ally} unless specified.",
@@ -209,14 +161,14 @@ Work backwards from the answer. Establish exactly what happened, who did it, how
                 for k in ("you", "lead", "friend")
             },
             "goal": "Your immediate attainable objective as you arrive. No spoilers. 12 words.",
-            "custom": "One public fact, habit or rule that matters to this decision. If a law is requested state its exact terms here. No secret. 21 words.",
+            "custom": "An established public fact or habit that matters throughout. Invent a rule only if expressly requested, and then give its exact terms. 18 words.",
             "keepsake": "If the pitch specifies a small INANIMATE thing the lead brings, copy its exact noun. Otherwise none.",
-            "scene": "What you actually do together at the meeting. Deliver the requested activity. Establish a telling detail that will mean something later. 28 words.",
-            "turn": "The truth. Precise chain of cause and effect behind the central problem or hidden news. Respect all stated facts. No new subplot. 45 words.",
-            "decision": "What is still up to you after you know the truth? Three distinct, realistic responses to the same situation. 32 words.",
+            "scene": "You and LEAD alone at first meeting, before you learn the truth. What do you actually do? Deliver any requested activity here. No other characters. 24 words.",
+            "turn": "Answer every part of the central mystery or give the discovery. Write the actual sequence of events. Who did what, how, when, why? Keep it physically possible. 52 words.",
+            "decision": "The open question in practical terms. Who has the authority and what decisions are in the player’s hands? 20 words.",
         },
         check=validate,
-        temperature=0.78,
+        temperature=0.6,
     )
 
 
@@ -226,7 +178,6 @@ def direction(writer, brief, story):
         {"pitch": brief, **story},
         f"""Choose the mechanics that need the least explanation in this exact situation. Match the technology and resources available here. Think about what a person in your role would naturally have to do.
 First earn access to meet {story["lead"]}. Use show for a pass, give for a needed object, build to attach one part to a fixture (especially if construction is requested), repair to clear a blockage or fix something with one tool. Pick the most apt meeting from {ENCOUNTERS}.
-After learning the news you operate one device to check a fact or reach the last area. Choose one you would actually find and have permission to use here. These are the effects: { {k: v[-1] for k, v in DEVICES.items()} }
 The last obstacle depends on local technology. Choose ancient when mechanical clocks would be out of place, clockwork if they exist but keypads don't, modern if both are credible.""",
         {
             "label": "In-world time or date for status bar. Max 8 characters.",
@@ -234,11 +185,68 @@ The last obstacle depends on local technology. Choose ancient when mechanical cl
             "music": STYLES,
             "entry": ("show", "give", "repair", "build"),
             "meeting": tuple(ENCOUNTERS),
-            "device": tuple(DEVICES),
             "technology": ("modern", "clockwork", "ancient"),
         },
         temperature=0.58,
     )
+
+
+def operation(writer, plan):
+    """Design a practical two-step task from the discovery in this story."""
+
+    def validate(task):
+        for k in ("device", "instrument", "signal"):
+            task[k] = plain(task[k]).lower()
+            if len(task[k].split()) > 3:
+                raise ValueError(
+                    f"{k} must name one concrete thing, in one or two words."
+                )
+        distinct(task["device"])
+        distinct(
+            task["instrument"],
+            task["signal"],
+            plan["token"],
+            plan["lead"],
+            plan["friend"],
+        )
+        distinct(task["firstVerb"], task["secondVerb"])
+
+    task = writer.write(
+        "operation",
+        {
+            k: plan[k]
+            for k in (
+                "brief",
+                "world",
+                "you",
+                "goal",
+                "turn",
+                "token",
+                "observation",
+                "constraints",
+                "technology",
+            )
+        },
+        """Invent a practical two-step action to check the discovery or get nearer to your goal, right where the story takes place. Simpler is better. Use ordinary things already there. Everything must be possible with the technology, conditions, permission and time you actually have.
+You are alone and empty-handed except for the token. Both targets must be DIFFERENT immovable parts or surfaces here, never the token, something to pick up or something in another location. One verb on one noun at a time. The first action makes the second possible. What useful thing will the player see or reach as a result? No new puzzle, mystery, person or machine invented just for this. You have not yet made your final decision.""",
+        {
+            "device": "What you work on. A real feature of this setting. Two words, no article.",
+            "purpose": "What do I hope to see or reach here? One sentence.",
+            "firstVerb": ACTIONS,
+            "instrument": "The fixed part you act on first. A specific, concrete noun. No article.",
+            "secondVerb": ACTIONS,
+            "signal": "A DIFFERENT fixed part you act on second. A specific, concrete noun. No article.",
+            "instruction": "One short plain sentence explaining the physical need for that order. No outcome. 14 words.",
+            "effect": "A concrete result that follows from the actions, useful to the player. No new facts or guesses. 18 words.",
+        },
+        check=validate,
+        temperature=0.56,
+    )
+    task["sequence"] = (
+        f"{task['firstVerb'].capitalize()} the {task['instrument']} then {task['secondVerb']} the {task['signal']}. "
+        + task["instruction"]
+    )
+    return task
 
 
 def mechanics(writer, plan):
@@ -253,6 +261,19 @@ def mechanics(writer, plan):
         "combination": "A three digit lock. A mark on the token gives part of the combination.",
         "symbols": "Choose the last of three emblems in sequence. A mark on the token shows their relative order.",
     }[plan["trial"]]
+
+    def validate(result):
+        if "construction" in result:
+            thing = plain(result["construction"]).lower()
+            if (
+                not thing
+                or not thing[0].isalpha()
+                or len(thing) > 24
+                or len(thing.split()) > 3
+            ):
+                raise ValueError("Name what you build with one or two short words.")
+            result["construction"] = thing
+
     return writer.write(
         "connections",
         plan,
@@ -274,5 +295,6 @@ def mechanics(writer, plan):
             "reason": "Why use this device? What exactly will happen when you do? 22 words.",
             "testReason": "Why is the last obstacle here? Connect the token's mark, the test and the final text. 25 words.",
         },
+        check=validate,
         temperature=0.52,
     )

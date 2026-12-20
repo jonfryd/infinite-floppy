@@ -240,7 +240,7 @@ def choice_phrases(phrase, verbs, nouns):
     return [phrase, *qualified]
 
 
-def dynamic_verb(verbs, identifier, phrase):
+def dynamic_verb(verbs, identifier, phrase, *, reserve=None):
     synonyms = (
         ("draw", "close", "shut", "pull"),
         ("rewind", "wind back", "scroll back"),
@@ -265,7 +265,7 @@ def dynamic_verb(verbs, identifier, phrase):
         for group in synonyms
         if phrase in group
         for p in group
-        if p != phrase and p not in used
+        if p != phrase and p not in used and p != reserve
     ]
     verbs[identifier] = verb([phrase, *extra], noun())
     return identifier

@@ -31,7 +31,7 @@ from studio.layout import (
 )
 from studio.models import HASHES, ROOT, sources
 from studio.music import soundtrack
-from studio.outline import DEVICES, ENCOUNTERS, STYLES
+from studio.outline import ACTIONS, ENCOUNTERS, STYLES, operation
 from studio.examples import BRIEFS
 from studio.stories import (
     prepare,
@@ -285,6 +285,51 @@ def test_plain_final_actions_do_not_steal_an_existing_noun_or_shortcut():
         assert phrase not in forms
 
 
+def test_new_action_pairs_are_bounded_and_use_different_local_targets():
+    plan = dict(
+        brief="Sort the letters.",
+        world="Post office",
+        you="sorter",
+        goal="Find a letter.",
+        turn="The post is late.",
+        token="stamp",
+        lead="Ana",
+        friend="Jo",
+        observation="No deliveries.",
+        constraints="No power.",
+        technology="clockwork",
+    )
+
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            assert name == "operation"
+            assert fields["firstVerb"] == fields["secondVerb"] == ACTIONS
+            assert set(ACTIONS).isdisjoint(
+                p for form in vocabulary().values() for p in form["phrases"]
+            )
+            result = dict(
+                device="sorting bench",
+                firstVerb="slide",
+                instrument="rack",
+                secondVerb="turn",
+                signal="handle",
+                instruction="The rack blocks the handle.",
+            )
+            for wrong in (
+                dict(instrument="stamp"),
+                dict(signal="rack"),
+                dict(firstVerb="turn"),
+            ):
+                with pytest.raises(ValueError):
+                    options["check"]({**result, **wrong})
+            options["check"](result)
+            return result
+
+    assert operation(Reader(), plan)["sequence"].startswith(
+        "Slide the rack then turn the handle."
+    )
+
+
 def test_every_grammar_family_reaches_all_endings_in_m1():
     # Rotate the mechanisms and map independently of the model. Reuse an
     # actual writing pass and real art records. This is a structural test,
@@ -292,12 +337,38 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
     source = json.loads(DRAFT.read_text())
     assets = json.loads((SAMPLES / "romance" / "game.json").read_text())["assets"]
     cases = []
-    for i, device in enumerate(DEVICES):
+    # Exercise all the previously shipped forms plus newly authored pairs.
+    pairs = [
+        ("draw", "curtain", "press", "shutter"),
+        ("thread", "film", "start", "projector"),
+        ("select", "record", "drop", "needle"),
+        ("raise", "banner", "sound", "horn"),
+        ("lower", "bridge", "lift", "barrier"),
+        ("light", "brazier", "strike", "gong"),
+        ("rewind", "footage", "press", "play button"),
+        ("unplug", "heater", "reset", "breaker"),
+        ("hold", "button", "speak", "password"),
+        ("extend", "aerial", "tune", "radio"),
+        ("uncover", "lens", "focus", "eyepiece"),
+        ("ink", "plate", "pull", "handle"),
+        ("untie", "rope", "raise", "sail"),
+        ("dim", "lights", "open", "curtain"),
+        ("place", "sheet", "switch on", "lamp"),
+        ("engage", "chain", "turn", "crank"),
+        ("clamp", "sample", "brush", "surface"),
+        ("slide", "latch", "turn", "wheel"),
+        ("raise", "bar", "lift", "lid"),
+        ("place", "sheet", "turn", "screw"),
+    ]
+    for i, (first, instrument, second, signal) in enumerate(pairs):
         d = deepcopy(source)
         plan = d["plan"]
         p = d["props"]
         plan.update(
-            device=device,
+            firstVerb=first,
+            instrument=instrument,
+            secondVerb=second,
+            signal=signal,
             entry=("show", "give", "repair", "build")[i % 4],
             map=list(MAPS)[(i // 5) % len(MAPS)],
             meeting=list(ENCOUNTERS)[i % len(ENCOUNTERS)],
@@ -314,7 +385,8 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
             else "Augustine",
         )
         p.pop("marks", None)
-        if device == "photo booth":
+        p.pop("match", None)  # Legacy treatment, unused by the player.
+        if instrument == "curtain":
             plan.update(friend="Bjørn")
             plan["first"]["command"] = "Ask for another date"
             plan["second"]["command"] = "Talk privately"
@@ -340,6 +412,7 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
         if(!result.ok)throw Error(JSON.stringify(result.errors));
         const game = result.game;
         const { routes } = certify(game);
+        assert.ok(game.verbs.perform_one && game.verbs.perform_two);
         if (game.entities.item.name === "film") {
           assert.equal(routes.first.at(-1), "ask for another date");
           assert.equal(routes.second.at(-1), "talk privately");

@@ -56,9 +56,9 @@ def edit(writer, plan, props):
     events = {
         "title": "Short memorable title using a detail already in this story. Two to four words, max 22 characters. No spoilers.",
         "task": f"Find the {p['item']} at {p['places']['supply']}, then {visit}. Explain exactly how that lets you approach {hero}.",
-        "activity": f"At {p['places']['meeting']}. {ENCOUNTERS[plan['meeting']]} What do you actually do? Keep the central action of the brief.",
+        "activity": f"At {p['places']['meeting']}. {ENCOUNTERS[plan['meeting']]} What do you actually do? Keep the central action of the brief. BEFORE obtaining evidence. No items change hands. No mention of the device, token or truth yet.",
         "memory": f"The {p['souvenir']} elsewhere depicts {', '.join(p['topics'].values())}. Connect the picture of the {p['topics']['true']} to why {hero} gives you the {p['token']}.",
-        "reason": f"You showed {ally} the {p['token']}. Why does {hero} send you to the {plan['device']} at {p['places']['stage']} after that? {plan['sequence']} Describe a result that confirms or changes what you know.",
+        "reason": f"You showed {ally} the {p['token']}. Why does {hero} send you to the {plan['device']} at {p['places']['stage']} after that? {plan['sequence']} What purpose does this serve? Keep this result exactly: {plan['effect']}",
         "testReason": f"At {p['places']['trial']}, the {p['test']} has a {plan['trial']} problem. What explains its link to the mark on the {p['token']}? Why does solving it lead to the {p['decision']}?",
         "payoff": f"At {p['places']['finale']} what must you finally know from the {p['decision']} to act on your original goal? Give the answer and how we know it.",
     }
@@ -71,7 +71,6 @@ def edit(writer, plan, props):
         "friend",
         "friendRole",
         "goal",
-        "promise",
         "constraints",
         "custom",
         "direction",
@@ -107,12 +106,14 @@ def on_stage(scenes):
     return {
         "opening": one["opening"],
         "note": one["letter"],
+        "entry": one["opened"],
         "meeting": two["entrance"],
         "together": two["exchange"],
         "clue": two["reply"],
         "evidence": two["present"],
         "discovery": three["show"],
         "conversation": three["ask"],
+        "request": three["order"],
         **({"what_happened_next": three["second"]} if "second" in three else {}),
     }
 
@@ -140,22 +141,24 @@ def choices(writer, plan, props, *, scenes):
             "direction",
             "you",
             "lead",
-            "leadRole",
+            "roles",
+            "friend",
             "constraints",
             "question",
         )
     }
     context["what_you_have_seen"] = on_stage(scenes)
+    context["last_scene"] = scenes["three"]["arrival"]
     context["last_document"] = scenes["three"]["document"]
     final = writer.write(
         "decision",
         context,
         f"""At {props["places"]["finale"]} you have read the last document. Answer the question raised by the premise. Consider ONLY what is still in your power, from the facts you've learned. You are the protagonist, not the other people. What are three genuinely different, useful things you could do NOW? Respect your role, the setting and physical limits. Don't undo established events, predict someone else's choice or change a fact to fit a branch.
-Keep it human. Each option answers the SAME question. Include the most natural direct response first. Then give two equally plausible alternatives, not synonyms. Match any requested outcomes. A small choice can stay small. A real risk should be visible before committing. No artificial penalties, surprise villains, extra resources, instructions to read another clue, invented deadlines or arbitrary opposites. Only consequential trade-offs. Keep every option intelligible on its own.""",
+Offer a genuine choice of priorities. Each option leads somewhere different and answers the SAME question. Do not offer extra inspections or busywork after the answer is known. Include the most natural direct response first. Then give two equally plausible alternatives, not synonyms. Match any requested outcomes. A small choice can stay small. A real risk should be visible before committing. No artificial penalties, surprise villains, extra resources, instructions to read another clue, invented deadlines or arbitrary opposites. Only consequential trade-offs. Keep every option intelligible on its own.""",
         {
             k: {
                 "command": "A short literal action you can take. Imperative verb and object. Two or three words. Different verb for each.",
-                "price": "What exactly do I commit to? State the action or its practical effect and any real risk. Plain words, under 14 words. No ending spoilers.",
+                "price": "What exactly do I commit to? State the action and why I could want to do it, or one concrete opportunity I forgo. Plain words, under 14 words. No ending spoilers.",
             }
             for k in FINALS
         },

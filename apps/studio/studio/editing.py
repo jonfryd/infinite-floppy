@@ -77,37 +77,37 @@ def fair_clue(writer, o, dialogue):
     clue, mark, left, right = rng.choice(
         (
             (
-                "I drew sunrise over the one I liked.",
+                "Look for the mark of sunrise.",
                 "a red half sun",
                 "a full moon",
                 "two stars",
             ),
             (
-                "I nearly set fire to mine.",
+                "The one we need has a burnt edge.",
                 "a scorch mark",
                 "a drop of ink",
                 "a dotted line",
             ),
             (
-                "I tried to hide mine with ink.",
+                "There is a smear of ink beside it.",
                 "a blue smear",
                 "two cuts",
                 "a scorch mark",
             ),
             (
-                "I left a thumbprint in my favourite.",
+                "Look for the one with the thumbprint.",
                 "tiny whorls",
                 "a clean edge",
                 "a little star",
             ),
             (
-                "I drew the last sliver of moonlight beside mine.",
+                "The right one has a sliver of moonlight beside it.",
                 "a silver crescent",
                 "a red cross",
                 "a star",
             ),
             (
-                "I gave mine the same mark twice.",
+                "Look for two marks side by side.",
                 "twin dashes",
                 "one dot",
                 "three circles",
@@ -130,7 +130,6 @@ def core(plan):
             "friend",
             "friendRole",
             "goal",
-            "promise",
             "constraints",
             "custom",
             "direction",
@@ -141,20 +140,22 @@ def core(plan):
 
 def prologue(writer, a, o):
     """Neither the solution nor a hidden identity is available to this writer."""
-    setting = {k: a[k] for k in ("world", "occasion", "you", "goal", "direction")}
+    setting = {k: a[k] for k in ("public", "occasion", "world", "you", "direction")}
     if not anonymous(a):
         setting.update(sender=a["lead"], role=a["roles"]["lead"])
     scene = writer.write(
         "prologue",
         setting,
-        f"""The first lines of a short interactive story, at {o["places"]["arrival"]}. Ground us immediately. Keep ALL the facts and the cause of the opening incident including time, place, danger or occasion. You start empty-handed. Show what you must do and why. No prologue about your past. No first names, conclusions, metaphors or dialogue. Plain English, second person present.
-A {o["letter"]} is here to read. A short message about the {o["secret"]} from someone you will meet. Let it offer one concrete reason to talk to them without giving away anything. No names, signature, errands, revelations or new problems.""",
+        f"""Write the opening scene of an adventure at {o["places"]["arrival"]} for someone who has never seen the pitch. Adapt the facts in public to second person present. The protagonist is free to move and starts empty-handed. Keep the time, location, cause and who is in trouble exactly right. Make the specific central problem and goal obvious. Ordinary spoken English in complete sentences with articles and verbs. One memorable detail. No first names, story spoilers or dialogue.
+There is also a short {o["letter"]} about the {o["secret"]} from someone you will meet. A detail that gives you a reason to talk to them. No names, promises, orders, locations or other errands.""",
         {
-            "opening": f"Use the exact role {a['roles']['you']}. What has just happened? What do you need to do? Under 38 words.",
+            "opening": f"Begin with You. Include the role {a['roles']['you']}. What has just happened? Who needs what? Give us three flowing sentences. 35-45 words.",
             "letter": f"Only the message as written. Include the exact word {o['secret']}. Under 15 words.",
         },
         temperature=0.56,
     )
+    if not mentions(scene["letter"], o["secret"]):
+        scene["letter"] = f"About the {o['secret']}. " + scene["letter"]
     scene["letter"] = line(scene["letter"])
     return scene
 
@@ -164,27 +165,34 @@ def encounter(writer, a, o, one):
     lead = a["lead"]
     meeting = {
         "join": "Invite me to join you in the activity. I agree.",
-        "investigate": f"Ask if I read your message about {o['secret']}. I ask you what you meant.",
-        "witness": "Ask me to listen. When I do, tell me what you remember.",
-        "challenge": "Make a specific claim I can challenge. When I do, give your reason.",
+        "investigate": f"You wrote the {o['letter']}. Ask ONLY whether I received it. Mention {o['secret']}.",
+        "witness": "Ask me to listen to something specific you remember.",
+        "challenge": "Make a specific claim I can challenge.",
     }[a["meeting"]]
     result = writer.write(
         "encounter",
         {
-            **core(a),
+            **{
+                k: a[k]
+                for k in ("public", "direction", "world", "roles", "lead", "custom")
+            },
             "arrival": one["opening"],
             "message": one["letter"],
             "meetingPlace": o["places"]["meeting"],
             "incident": a["activity"],
-            "stillSecret": a["turn"],
+            "speaker": a["leadRole"],
         },
-        f"""You and {lead} are face to face, alone. Write this bit of the story as a real conversation in this particular time and culture. Deliver the requested activity right here, before the discovery. Let one physical detail do the work. Save the news in stillSecret for much later. Don't change locations, take anything, assume a resolution or settle the final question. Use the tone of the brief. If lighthearted let us enjoy a joke. If urgent, keep us on task.
+        f"""You and {lead} are face to face, alone. Write this bit of the story as a real conversation in this particular time and culture. Deliver the requested activity right here, before the discovery. Let one physical detail do the work. This is only the first encounter. Do not explain anything yet. No spoilers or mention of what they will lend you later. The other person wrote the message to you. Don't change locations, take anything, assume a resolution or settle the final question. Use the tone of the brief. If lighthearted let us enjoy a joke. If urgent, keep us on task.
 Each dialogue field is JUST the spoken words, no quotation marks or descriptions of speaking. No 'she said'. No other characters, instructions or change of location. In narration call the player YOU. In dialogue the player can say I.""",
         {
-            "entrance": f"Narration. You meet {lead}. Name {lead}, their role {a['roles']['lead']}, relationship to you and a gesture. 20 words.",
-            "invitation": f"Voice of {lead}. {meeting}",
+            "entrance": f"Narration. You meet {lead}. Name {lead}, their role {a['roles']['lead']}, relationship to you and a posture. No exchange of objects or change in the scene. 20 words.",
+            "invitation": f"Voice of {lead}. {meeting} ONE sentence only.",
             "activity": "Narration. Do the planned activity right now. A human detail. No dialogue, at most 28 words.",
-            "quip": "Your voice. Respond directly to what they just said or did. 12 words.",
+            "quip": (
+                f"You received that {o['letter']}. Ask what {lead} meant by the {o['secret']}."
+                if a["meeting"] == "investigate"
+                else "Your voice. Respond directly to what they just said or did. 12 words."
+            ),
             "answer": f"{lead} speaking. Answer the exact question, remark or challenge. 16 words.",
         },
         temperature=0.78,
@@ -261,6 +269,12 @@ def revelation(writer, disk):
     carry = spoken(news["carry"])
     if not all(mentions(carry, word) for word in (friend, o["token"])) or mentions(
         carry, lead
+    ):
+        carry = (
+            f"Could you show the {o['token']} to {friend} at {o['places']['square']}?"
+        )
+    if re.match(
+        r"^(?:he|she|they) (?:asks?|wants?|says?|tells?|insists?)\b", carry, re.I
     ):
         carry = (
             f"Could you show the {o['token']} to {friend} at {o['places']['square']}?"

@@ -3,13 +3,12 @@
 import random
 import re
 
-
 from .author import Author
 from .continuity import edit
 from .naming import distinct, first_name, plain
 from .outline import FINALS as FINALS
 from .outline import (
-    DEVICES,
+    operation,
     PHYSICAL,
     direction,
     mechanics,
@@ -88,7 +87,6 @@ def evidence(writer, brief, story):
                     "friendRole",
                     "world",
                     "turn",
-                    "promise",
                     "constraints",
                     "question",
                     "custom",
@@ -101,12 +99,12 @@ At the meeting, {lead} freely hands you an ordinary object. It bears a short mar
             "token": (keepsake,)
             if named
             else f"The object that {lead} hands you. One or two words. Omit the article.",
-            "sign": "Short inscription visible on this object. Actual text ONLY, up to 5 words. Avoid new names.",
-            "observation": "What does the witness know first-hand that explains this mark? One concrete observation. 22 words.",
-            "turn": "The underlying truth worth discovering. Who did what, how and why? Resolve every part of the central puzzle without deciding the outcome. Plain language, 40 words.",
+            "sign": "A tiny recognizable inscription or mark. Actual wording only. Distinct from the secret. Three words.",
+            "observation": "What did the witness personally see or hear that explains why this mark matters? A concrete event. No deductions. 24 words.",
+            "turn": "State the full solution clearly. What exactly happened and why? Explain how it was possible. Support it with that observation. Keep the original incident and motive. 52 words.",
         },
         check=validate,
-        temperature=0.82,
+        temperature=0.44,
     )
 
 
@@ -124,18 +122,17 @@ def deduction(technology, seed):
 def design(writer: Author, brief: str):
     story = treatment(writer, brief)
     chosen = direction(writer, brief, story)
-    chosen["trial"] = deduction(chosen.pop("technology"), writer.seed)
+    chosen["trial"] = deduction(chosen["technology"], writer.seed)
     # Anchor the mechanics in tangible facts. Keep the evidence, its owner
     # and the dramatic news together for every subsequent writer.
     story.update(evidence(writer, brief, story))
     for k, n in (("label", 12), ("genre", 24)):
         if len(chosen[k]) > n:
             chosen[k] = chosen[k][: n + 1].rsplit(" ", 1)[0][:n]
-    v1, one, v2, two, effect = DEVICES[chosen["device"]]
     plan = dict(brief=brief, **story, **chosen)
     plan.pop("keepsake")
     plan["map"] = random.Random(writer.seed).choice(("courtyard", "terraces", "quays"))
-    plan["sequence"] = f"{v1.title()} the {one} then {v2} the {two}. {effect}"
+    plan.update(operation(writer, plan))
     # Don't invent a calendar date. A single explicit year is useful even
     # when the era is too far in the past for a contemporary calendar.
     years = set(re.findall(r"\b[1-9]\d{3}\b", brief))
@@ -186,7 +183,7 @@ def prepare(p, plan):
             for field, text in value.items():
                 value[field] = plain(text)
             distinct(*value.values())
-        elif key != "match":
+        else:
             p[key] = (
                 first_name(value)
                 if key == "keeper" and plan["entry"] not in PHYSICAL
@@ -216,7 +213,10 @@ def prepare(p, plan):
         keeper = p["keeper"].lower()
         if any(keeper[-3:] == plan[k].lower()[-3:] for k in ("lead", "friend")):
             p["keeper"] = "Attendant"
-    while p["secret"] in [v.lower() for v in p["topics"].values()]:
+    while p["secret"] in [
+        plan["lead"].lower(),
+        *(v.lower() for v in p["topics"].values()),
+    ]:
         p["secret"] = "old " + p["secret"]
     if p["letter"] == p["decision"]:
         p["decision"] = "sealed " + p["decision"]
@@ -225,10 +225,14 @@ def prepare(p, plan):
     if "marks" in p:
         separate_symbols(p)
         distinct(p["test"], *p["marks"].values())
-    v1, one, v2, two, _ = DEVICES[plan["device"]]
+    one, two = plan["instrument"], plan["signal"]
     if p["proof"] in (one, two, p["souvenir"]):
-        p["proof"] = "instructions"
-    p.update(firstVerb=v1, instrument=one, secondVerb=v2, signal=two)
+        p["proof"] = next(
+            n
+            for n in ("instructions", "directions", "guide", "markings")
+            if n not in (one, two, p["souvenir"])
+        )
+    p.update({k: plan[k] for k in ("firstVerb", "instrument", "secondVerb", "signal")})
     fixed = [plan["lead"], plan["friend"], one, two, *p.get("marks", {}).values()]
     fixed.extend(
         p[k] for k in ("letter", "keeper", "souvenir", "proof", "test", "decision")
@@ -312,7 +316,7 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
                 "map",
                 "notice",
             ),
-            "secret": "A familiar object from the promised activity to discuss with LEAD. A common noun a newcomer would understand. Keep the central news secret.",
+            "secret": (plan["subject"],),
             "item": item,
             "keeper": "Attendant. New first name only."
             if human
@@ -340,8 +344,11 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
                 "print",
                 "guidebook",
             ),
-            "topics": {key: SYMBOL for key in ("true", "other", "last")},
-            "match": "What specific trait only the true picture has. Connect this feature to LEAD's personal experience.",
+            "topics": {
+                "true": "Connected to the encounter. " + SYMBOL,
+                "other": "A very different shape. " + SYMBOL,
+                "last": "A third distinct shape. " + SYMBOL,
+            },
             "token": (plan["token"],),
             "proof": (
                 "diagram",

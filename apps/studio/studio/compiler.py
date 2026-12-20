@@ -426,7 +426,7 @@ class Book:
             "meeting",
             "take",
             ["token"],
-            two["carry"],
+            two["present"] + "\n" + two["carry"],
             effects=[move("token", "inventory")],
             cue_name="pickup",
             repeat=two["present"],
@@ -448,7 +448,9 @@ class Book:
         a, o, p = self.plan, self.props, self.places
         three = self.draft["three"]
         verbs = [
-            dynamic_verb(self.verbs, "perform_one", o["firstVerb"]),
+            dynamic_verb(
+                self.verbs, "perform_one", o["firstVerb"], reserve=o["secondVerb"]
+            ),
             dynamic_verb(self.verbs, "perform_two", o["secondVerb"]),
         ]
         first = self.command_text(o["firstVerb"], o["instrument"])
