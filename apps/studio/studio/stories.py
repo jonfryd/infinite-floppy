@@ -5,7 +5,7 @@ import re
 
 from .author import Author
 from .continuity import edit
-from .naming import distinct, first_name, plain
+from .naming import distinct, first_name, mentions, plain
 from .outline import FINALS as FINALS
 from .outline import (
     operation,
@@ -53,6 +53,15 @@ def is_person(name, cast):
 
 def account(writer, brief, story):
     """What does the player need to learn before deciding how to act?"""
+    revelations = story.get("revelations")
+    discovery = (
+        "What facts does the protagonist learn before making a decision? "
+        "Reveal the requested news explicitly now, including the reason it matters. "
+        "Keep all future commitments and decisions open for the player. "
+        "Answer questions about the past only."
+        if revelations
+        else "What simple discovery answers the question?"
+    )
     return writer.write(
         "account",
         {
@@ -62,19 +71,61 @@ def account(writer, brief, story):
                 story[k]: story["roles"][k] for k in ("lead", "friend")
             },
             "question": story["question"],
+            **({"news_to_reveal": revelations} if revelations else {}),
             "limits": story["constraints"],
             **({"local_rule": story["custom"]} if story["custom"] else {}),
         },
-        f"""What simple discovery answers the question? Work backwards from the actual request. What would one of these people be able to do as part of their normal routine? Use ordinary means as intended. No tricks, coincidences, new machinery, subplot, punishment or extra complication. Both people talking to me are alive and here now. Anyone absent or out of reach is a different person.
+        f"""{discovery} Work backwards from the actual request. What would one of these people be able to do as part of their normal routine? Use ordinary means as intended. No tricks, coincidences, new machinery, subplot, punishment or extra complication. Both people talking to me are alive and here now. Anyone absent or out of reach is a different person.
 If someone needs help, find an ordinary way of helping them within the limits. Do not mistake someone else's wish for the protagonist's objective. When the question is what happened, explain the whole event in time order. Give a deliberate act one cause and a name. Include the person's motivation and what made the event possible as well as anything that seemed puzzling. Stop before the protagonist decides what to do next.
 Write the actual passage the reader will see. {story["lead"]} tells us the answer. What does this person know at first hand? Third person narration. No quotations or stage directions. Names and everyday English.""",
         {
             "opportunity": "One routine thing someone here can do. Who can normally do this and what means are already at their disposal? 16 words.",
-            "confirmation": f"Begin with {story['lead']}. Give the complete explanation. Include who, why, how. This passage must answer the entire question on its own. Two sentences, 42 words.",
+            "confirmation": (
+                f"Begin with {story['lead']}. Give the complete explanation. Include who, why, how. "
+                + (
+                    "Include the news in full. Nothing is agreed or decided yet. "
+                    if revelations
+                    else "This passage must answer the entire question on its own. "
+                )
+                + "Two sentences, 42 words."
+            ),
         },
         temperature=0.38,
         deliberate=True,
     )
+
+
+def check_attribution(writer, story, observation, token):
+    """Check who handled the prop when both people describe each other."""
+    noun = token.split()[-1]
+    if not (
+        mentions(observation, noun)
+        and mentions(story["confirmation"], noun)
+        and mentions(observation, story["lead"])
+        and mentions(story["confirmation"], story["friend"])
+    ):
+        return
+    actors = ("unstated", story["lead"], story["friend"])
+    reading = writer.write(
+        "attribution",
+        {"earlier": observation, "later": story["confirmation"]},
+        """Find a specific physical action explicitly described in BOTH accounts. Ignore who saw it or told us. Handling an object is different from looking at it. If the two passages describe different actions, answer none and unstated for both. Otherwise, for each passage identify who PERFORMED that one action. Follow pronouns and subordinate clauses carefully. Never infer a name from something only the other passage says.""",
+        {
+            "action": "The SAME transitive verb and object in both passages or none.",
+            "earlier": actors,
+            "later": actors,
+        },
+        temperature=0.12,
+        deliberate=True,
+    )
+    if reading["action"].lower() != "none" and {
+        reading["earlier"],
+        reading["later"],
+    } == {story["lead"], story["friend"]}:
+        raise ValueError(
+            "The accounts disagree on who did something. Only describe a physical detail "
+            f"{story['friend']} noticed. Omit everyone else's name and actions."
+        )
 
 
 def evidence(writer, brief, story):
@@ -89,6 +140,7 @@ def evidence(writer, brief, story):
             )
         if len(items["token"].split()) > 3:
             raise ValueError("The token must be one or two short words.")
+        check_attribution(writer, story, items["observation"], items["token"])
 
     lead = story["lead"]
     keepsake = plain(story["keepsake"]).lower()

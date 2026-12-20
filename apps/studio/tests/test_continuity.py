@@ -563,6 +563,7 @@ def test_open_choice_uses_the_mandatory_dialogue_not_the_draft_or_confidence():
     plan, props = disk["plan"], disk["props"]
     plan.update(
         turn="The polar bear wrote it.",
+        revelations=["The sender is planning a journey."],
         custom="Irene always says goodbye twice.",
         dilemma="A contract has arrived.",
     )
@@ -577,6 +578,8 @@ def test_open_choice_uses_the_mandatory_dialogue_not_the_draft_or_confidence():
         def write(self, name, context, task, fields, **options):
             assert name == "decision"
             assert options["deliberate"]
+            assert "after_the_news" in context
+            assert plan["revelations"][0] not in json.dumps(context)
             public = context["what_you_have_seen"]
             assert public["discovery"] == "The ticket belongs to Irene."
             assert public["opening"] == disk["one"]["opening"]
@@ -623,6 +626,7 @@ def test_premise_reuses_visible_excerpts_verbatim():
 
     record = read_pitch(Reader(), f"{opening} {later}\nKeep it funny.")
     assert record["public"] == opening
+    assert record["revelations"] == [later]
     assert record["constraints"] == f"{opening} {later}"
     assert "limits" not in record
     assert record["rule_request"] == ""

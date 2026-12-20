@@ -189,6 +189,12 @@ def choices(writer, plan, props, *, scenes):
             "question",
         )
     }
+    if plan.get("revelations"):
+        context["after_the_news"] = (
+            "The characters have just shared the news. Give the player different "
+            "answers to the original question. If either yes or no is possible, "
+            "include both. Leave each person free to decide."
+        )
     context["what_you_have_seen"] = on_stage(scenes)
     context["last_scene"] = scenes["three"]["arrival"]
     context["last_document"] = scenes["three"]["document"]

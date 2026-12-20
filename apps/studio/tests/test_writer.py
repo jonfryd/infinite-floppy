@@ -41,6 +41,7 @@ from studio.stories import (
     inventory_review,
     evidence,
     is_person,
+    account,
 )
 from studio.naming import cast, first_name, mentions
 from studio.staging import introduce
@@ -91,8 +92,6 @@ def test_schema_retry_and_usage(monkeypatch):
 def test_planning_sees_the_premise_without_game_objects_and_bills_all_tokens(
     monkeypatch,
 ):
-    from studio.stories import account
-
     events = []
     writer = Author("http://unused", "", 11, lambda **e: events.append(e))
 
@@ -156,6 +155,83 @@ def test_planning_sees_the_premise_without_game_objects_and_bills_all_tokens(
     assert clues["sign"] == "a knot"
     assert "confirmation" not in clues
     assert [row["output_tokens"] for row in events] == [330, 131]
+
+
+def test_hidden_news_is_revealed_before_the_actual_decision():
+    news = "Your brother is the lighthouse keeper."
+    question = "Will you sign on for the winter?"
+
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            assert name == "account"
+            assert context["news_to_reveal"] == [news]
+            assert context["question"] == question
+            assert "Nothing is agreed or decided yet" in fields["confirmation"]
+            return {"confirmation": "Hal explains that he tends the light."}
+
+    account(
+        Reader(),
+        "A coastal walk.",
+        dict(
+            roles=dict(you="visitor", lead="brother", friend="cook"),
+            lead="Hal",
+            friend="Sue",
+            custom="",
+            constraints="On a small island.",
+            revelations=[news],
+            question=question,
+        ),
+    )
+
+
+def test_actor_check_retries_a_reversed_handover_and_counts_the_review(monkeypatch):
+    events = []
+    writer = Author("http://unused", "", 7, lambda **e: events.append(e))
+    story = dict(
+        lead="Kit",
+        friend="Jo",
+        roles=dict(you="reader", lead="librarian", friend="messenger"),
+        keepsake="none",
+        confirmation="Kit explains how Jo mailed the book.",
+        constraints="One book only.",
+        question="What happened to the book?",
+        custom="",
+    )
+
+    def complete(path, body, **kwargs):
+        name = body["response_format"]["json_schema"]["name"]
+        if name == "attribution":
+            context = json.loads(body["messages"][-1]["content"].splitlines()[0])
+            assert context == {
+                "earlier": "Jo saw Kit mail the book.",
+                "later": story["confirmation"],
+            }
+            assert body["chat_template_kwargs"]["enable_thinking"]
+            result = dict(action="mail book", earlier="Kit", later="Jo")
+        else:
+            assert name == "evidence"
+            result = dict(
+                observation="Jo saw the book at the depot."
+                if events
+                else "Jo saw Kit mail the book.",
+                token="old book",
+                sign="a torn cover",
+                origin="Returned to sender.",
+            )
+        return dict(
+            choices=[
+                dict(message=dict(content=json.dumps(result)), finish_reason="stop")
+            ],
+            usage=dict(prompt_tokens=42, completion_tokens=17),
+        )
+
+    monkeypatch.setattr(writer, "request", complete)
+    assert evidence(writer, "A day at work.", story)["observation"] == (
+        "Jo saw the book at the depot."
+    )
+    assert sorted(e["call"] for e in events) == ["attribution", "evidence", "evidence"]
+    assert sum(bool(e.get("rejected")) for e in events) == 1
+    assert sum(e["output_tokens"] for e in events) == 51
 
 
 def test_external_word_counts_do_not_change_punctuation():
@@ -410,8 +486,8 @@ def test_new_action_pairs_are_bounded_and_use_different_local_targets():
             )
             for wrong in (
                 dict(device="!!"),
-                dict(device="stamp"),
-                dict(effect="You find the stamp in the drawer."),
+                dict(device=context["token"]),
+                dict(effect="You find a faded stamp in the drawer."),
             ):
                 with pytest.raises(ValueError):
                     options["check"]({**result, **wrong})
@@ -419,6 +495,7 @@ def test_new_action_pairs_are_bounded_and_use_different_local_targets():
             return result
 
     task = operation(Reader(), plan)
+    operation(Reader(), {**plan, "token": "penny stamp"})
     first, second = task["firstVerb"], task["secondVerb"]
     parts = OPERATIONS[first, second]
     a, b = task["instrument"], task["signal"]

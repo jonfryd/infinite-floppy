@@ -158,6 +158,11 @@ For invent_rule pick the sentence number ONLY if the writer is explicitly asked 
     reading["public"] = " ".join(
         text for k, text in excerpts.items() if visible[k] == "known"
     )
+    # A secret the player must learn belongs in the conversation.
+    # It is different from the question the player still gets to decide.
+    later = [text for k, text in excerpts.items() if visible[k] == "later"]
+    if later:
+        reading["revelations"] = later
     # The topic is learned from the very first message. Keep the writer
     # who chooses it separate from the later evidence and resolution.
     topic = plain(reading["subject"]).lower()
@@ -258,7 +263,8 @@ def operation(writer, plan):
         if len(task["device"].split()) > 3:
             raise ValueError("Name the device in one or two words.")
         distinct(task["device"], plan["token"])
-        if mentions(task["effect"], plan["token"]):
+        # A change of adjective must not make us find our own prop again.
+        if mentions(task["effect"], plan["token"].split()[-1]):
             raise ValueError(
                 f"You already carry the {plan['token']}. Reveal a different object, place or clue."
             )
