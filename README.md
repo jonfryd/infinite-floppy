@@ -115,8 +115,12 @@ The player tests use port 4180 and the Disk Box uses 4182. Run the suites one at
 
 The two-room football fixture **The Trial** tests a change of genre using data alone. It has a separate `playtest/The-Trial.html` and starts in its first room. The main player continues to ship with Neptune. The Studio keeps a separate local shelf. Games run entirely from their packages, with no inference during play.
 
-## Review
+<details>
+<summary>Technical documentation (contains spoilers)</summary>
 
-The automated M0–M3 checks pass. See the [generation measurements and playtest notes](benchmarks/README.md) for timing, costs and limits. **First-time playtesting and a manual Safari check on macOS remain open.** The 20–30 minutes printed on the disk is the design target.
+- [Technical specification](docs/Infinite-Floppy-Spec-v0.1.md)
+- [Game package format](docs/Packages.md)
+- [Art direction and generation prompts](docs/Art.md)
+- [QA and testing report](docs/QA.md)
 
-The [QA report](docs/QA.md), [technical specification](docs/Infinite-Floppy-Spec-v0.1.md), [package notes](docs/Packages.md), and [art and source prompts](docs/Art.md) include spoilers. Keep them separate from a first playthrough.
+</details>
