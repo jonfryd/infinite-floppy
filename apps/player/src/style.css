@@ -288,7 +288,11 @@ header {
   background: var(--gold);
 }
 .ended #play {
-  --type: clamp(21px, min(2.35cqw, calc(var(--type-cap) * 0.9)), 50px);
+  /* At 4x this leaves nine whole lines, including the replay commands. */
+  padding-block: 0.4cqw 0.5cqw;
+  --type: clamp(20px, min(2.12cqw, calc(var(--type-cap) * 0.76)), 50px);
+  --line: 1;
+  letter-spacing: normal;
 }
 #log {
   padding: 0 0.55em;
@@ -426,7 +430,7 @@ header {
   color: var(--cream);
   background: #161955;
 }
-#options button:hover:not(:disabled),
+/* Gold marks the one action Enter will activate, even under a parked pointer. */
 #options button:focus {
   color: var(--ink);
   background: var(--gold);
@@ -522,5 +526,62 @@ header {
   #start:focus,
   #skip:focus {
     outline: 2px solid Highlight;
+  }
+}
+
+#panel:has(.guide) {
+  width: min(94vw, 36em);
+  font-size: clamp(22px, min(2.1vw, 3.85dvh), 36px);
+}
+.system #panel:has(.guide) {
+  width: min(94vw, 46em);
+  font-size: clamp(16px, min(1.5vw, 2.7dvh), 26px);
+}
+#content:has(.guide) {
+  max-height: max(4em, calc(90dvh - 7em));
+  white-space: normal;
+  container-type: inline-size;
+}
+.guide {
+  display: grid;
+  gap: 0.72em 1.4em;
+  line-height: 1.18;
+}
+@container (min-width: 31em) {
+  .guide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.guide h3 {
+  display: flex;
+  gap: 0.5em;
+  align-items: center;
+  font: inherit;
+  color: var(--aqua);
+  text-transform: uppercase;
+  letter-spacing: 0.075em;
+  margin: 0 0 0.2em;
+}
+.guide h3::after {
+  content: "";
+  flex: 1;
+  height: 0.09em;
+  background: #303972;
+}
+.guide dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: minmax(0, max-content) 1fr;
+  gap: 0.07em 0.65em;
+}
+.guide dt {
+  color: var(--gold);
+}
+.guide dd {
+  margin: 0;
+}
+@container (max-width: 17em) {
+  .guide dl {
+    column-gap: 0.4em;
   }
 }

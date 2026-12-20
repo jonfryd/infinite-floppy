@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import { compile } from "@floppy/format";
@@ -16,6 +16,24 @@ function packageHash(root: string) {
   const digest = createHash("sha256").update(json);
   for (const path of files) digest.update(path).update(readFileSync(join(root, path)));
   return digest.digest("hex");
+}
+
+// Keep image keys relative to the assets folder in every build.
+// Neither the library path nor a temporary job id belongs in the player.
+// The module is supplied here. No JavaScript is ever loaded from a disk.
+function atlas(root: string): Plugin {
+  const id = join(root, "assets", "__floppy_atlas.js");
+  return {
+    name: "disk-atlas",
+    enforce: "pre",
+    resolveId(source) {
+      if (source === "virtual:disk-atlas") return id;
+    },
+    load(file) {
+      if (file === id)
+        return 'export default import.meta.glob("./*.png", {eager:true,query:"?url",import:"default"})';
+    },
+  };
 }
 
 // Generate the precache list from actual production files, including content-hashed fonts.
@@ -52,12 +70,18 @@ function offline(): Plugin {
 
 export default defineConfig(({ mode }) => {
   // Select exactly one package at build time. The fixture stays separate from the adventure.
-  const folder = mode === "trial" ? "trial" : "neptune";
-  const root = fileURLToPath(new URL("../../games/" + folder, import.meta.url));
+  const folder = mode === "trial" || mode === "trial-playtest" ? "trial" : "neptune";
+  const root =
+    mode === "studio" && process.env.FLOPPY_DISK
+      ? resolve(process.env.FLOPPY_DISK)
+      : fileURLToPath(new URL("../../games/" + folder, import.meta.url));
   return {
     base: "./",
     resolve: { alias: { "@disk": root } },
-    define: { __PACKAGE_HASH__: JSON.stringify(packageHash(root)) },
+    define: {
+      __PACKAGE_HASH__: JSON.stringify(packageHash(root)),
+      __STANDALONE__: JSON.stringify(["studio", "playtest", "trial-playtest"].includes(mode)),
+    },
     build: {
       outDir: "../../dist",
       emptyOutDir: true,
@@ -65,6 +89,6 @@ export default defineConfig(({ mode }) => {
       target: "es2022",
       license: { fileName: "licenses.md" },
     },
-    plugins: [offline()],
+    plugins: [atlas(root), offline()],
   };
 });

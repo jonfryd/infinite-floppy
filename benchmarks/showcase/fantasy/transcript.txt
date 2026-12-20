@@ -1,0 +1,157 @@
+The Iron Pass Key  /  QA transcript (spoilers)
+
+[Frost Ledge]
+You guard the Iron Pass. Year 902 brings first snow. Elves claimed this sanctuary. Varran breaks the oath, bringing refugees to your door. A horn screams across the silent gorge.
+Read the scroll.
+East → Wind Court  ·  West → Stone Cache
+
+› go west
+[Stone Cache]
+Wooden staves bulge outward against the iron bands. The iron pass key rests on the flat altar surface.
+East → Frost Ledge
+
+› take pass key
+You lift the cold iron key from the stone.
+
+› go east
+[Frost Ledge]
+You guard the Iron Pass. Year 902 brings first snow. Elves claimed this sanctuary. Varran breaks the oath, bringing refugees to your door. A horn screams across the silent gorge.
+Read the scroll.
+East → Wind Court  ·  West → Stone Cache
+
+› read scroll
+"I see the lantern glowing through the snow."
+You swore the pass stays closed to outsiders. Varran brings humans seeking shelter from the freezing dark. The Law of Echoes: Any oath sworn in this valley binds the speaker to the stone. Breaking it causes the speaker's breath to freeze into visible, heavy shards that weigh down their soul until death.
+You could TELL VARRAN ABOUT LANTERN.
+
+› go east
+[Wind Court]
+Water trickles slowly through the cracked stone basin. Dara, refugee leader, smooths her grey shawl by the hearth.
+West → Frost Ledge  ·  North → Iron Threshold  ·  East → Shadow Alcove (locked)
+
+› go north
+[Iron Threshold]
+Rusted metal groans under the weight of snow. Kael blocks the narrow path to Shadow Alcove with his spear tip raised high.
+South → Wind Court  ·  North → Signal Peak (locked)
+
+› talk to kael
+Kael says, "Show me the pass key. Only the bearer may enter when the snow falls."
+
+› show pass key to kael
+You present the key to Kael, who lowers his spear and steps aside silently.  ·  Shadow Alcove is open.
+
+› go south
+[Wind Court]
+Water trickles slowly through the cracked stone basin. Dara, refugee leader, smooths her grey shawl by the hearth.
+West → Frost Ledge  ·  North → Iron Threshold  ·  East → Shadow Alcove
+
+› go east
+[Shadow Alcove]
+Smooth stone sits cold in the deep shadows. Varran, the orc warrior, your oldest friend since childhood, steps into the snowfall, eyes heavy with guilt.
+West → Wind Court  ·  North → Echo Chamber
+
+› go north
+[Echo Chamber]
+Silver glass reflects the dim light of crystals. The carving sits deep within the Echo Chamber, far from the alcove's warmth.
+South → Shadow Alcove
+
+› examine carving
+The stone surface is rough-hewn, carved directly into the living rock of the pass.  ·  Ask Varran about a picture.  root (three circles)  /  ice (twin dashes)  /  flame (one dot)
+
+› go south
+[Shadow Alcove]
+Smooth stone sits cold in the deep shadows. Varran, the orc warrior, your oldest friend since childhood, steps into the snowfall, eyes heavy with guilt.
+West → Wind Court  ·  North → Echo Chamber
+
+› talk to varran
+Varran says, "Look at me. Remember the wooden flute we carved from willow bark, back when the world was green?"  ·  LISTEN TO VARRAN
+
+› listen to varran
+He pulls a chipped wooden flute from his belt. You take it. The wood is warm. You blow a soft, mournful note.
+You say, "Still playing flute? You never could hit the high notes." Varran says, "I stopped trying to impress you decades ago, old friend."
+Varran says, "Look at the carving at Echo Chamber. I gave mine the same mark twice."
+
+› ask varran about ice
+Varran says, "I watched the ice hold me suspended. It breathed with the mountain's slow, cold heart, keeping me alive inside." Varran extends his arm, palm up, displaying the heavy iron gauntlet with its blue rune.
+
+› take iron gauntlet
+Varran says, "Please show Dara the iron gauntlet at Wind Court. Keep this secret between us for now."
+
+› go west
+[Wind Court]
+Water trickles slowly through the cracked stone basin. Dara, refugee leader, smooths her grey shawl by the hearth.
+West → Frost Ledge  ·  North → Iron Threshold  ·  East → Shadow Alcove
+
+› talk to dara
+Dara says, "His hands tremble with the weight of a broken promise."
+
+› show iron gauntlet to dara
+Dara says, "Look at that mark. Forged in Orod. He took our cold. That ice is him, not the air."
+ASK VARRAN ABOUT TRUTH
+
+› go east
+[Shadow Alcove]
+Varran stands alone in Shadow Alcove, breathing slowly in the cold.
+ASK VARRAN ABOUT TRUTH.
+West → Wind Court  ·  North → Echo Chamber
+
+› ask varran about truth
+You say, "Why did you break the oath, Varran?" Varran says, "I froze myself so they wouldn't have to. It was the only trade I could make."
+"Raise the banner to signal the valley watchers."  ·  Signal Peak is open.
+
+› go west
+[Wind Court]
+Dara, refugee leader, smooths her grey shawl by the hearth.
+West → Frost Ledge  ·  North → Iron Threshold  ·  East → Shadow Alcove
+
+› go north
+[Iron Threshold]
+The heavy stone door swings open, revealing the dark stillness beyond.
+South → Wind Court  ·  North → Signal Peak
+
+› go north
+[Signal Peak]
+Glass circles focus the pale evening light. The stone tower rises from the peak. The inscription is carved into the lintel, the banner hangs in the socket, and the horn rests on the ledge.
+South → Iron Threshold  ·  East → Symbol Door (locked)
+
+› examine inscription
+The watchers must see your colours before the call.
+Raise the banner. Then sound the horn.
+
+› raise banner
+Wind whips the silver fabric against the stone, snapping loud in the cold air.
+
+› sound horn
+The blast echoes through the peaks, revealing a shimmering path leading down the northern ridge toward the Symbol Door.  ·  Symbol Door is open.
+
+› go east
+[Symbol Door]
+Silver tumblers sit exposed in the dark frame. The seal bears the same mark as your iron gauntlet. The gauntlet's jagged rune matches the binding patterns used in traditional mountain knot-work.
+West → Signal Peak  ·  North → Sanctum Hall (locked)
+
+› examine seal
+Three circular indentations sit evenly spaced on the flat, grey stone surface of the door. Three emblems, stone, blood, breath. Blood and breath never touch. CHOOSE the last emblem. Compare the iron gauntlet that Varran gave you.
+
+› examine iron gauntlet
+In this light you can make out a mark on the iron gauntlet. Two emblems joined by a tiny arrow. Blood comes before stone.
+
+› choose breath
+The stone slab slides silently into the wall, revealing the dark corridor leading to the hall.  ·  Sanctum Hall is open.
+
+› go north
+[Sanctum Hall]
+Carved wood rises from the cold stone floor. You find the decree. It has been waiting for you.
+South → Symbol Door
+
+› read decree
+"The ice shards in Varran's throat grow heavier each second. He will die if you do not act now."
+ENFORCE THE OATH — Refugees survive the night in warmth. Varran dies frozen by his own breath.
+ABSORB THE SHARDS — Varran breathes freely and lives. You lose your voice forever.
+SHARE THE BURDEN — Both you and Varran survive. You are bound to the pass.
+
+› enforce the oath
+Enforce the oath? Refugees survive the night in warmth. Varran dies frozen by his own breath.
+[Confirmed]
+You slam your staff against the flagstones, invoking the Law of Echoes with a sharp, commanding voice.
+Varran collapses, gasping as jagged ice forms in his throat. The refugees huddle safely behind the elven barriers, warm and alive. You watch the orc's eyes widen in betrayal before the frost claims his final breath. The lantern burns steady and bright.
+◆ The Keeper's Duty  /  The Iron Pass Key  /  Infinite Floppy Studio  /  Local edition

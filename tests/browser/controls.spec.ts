@@ -2,6 +2,59 @@ import { test, expect, openDisk, startGame, run, type } from "./support.ts";
 import type { Page } from "@playwright/test";
 import proof from "../../games/neptune/proof.json" with { type: "json" };
 
+test("U02 | menu arrows follow the grid with only one gold choice under a parked pointer", async ({
+  page,
+}) => {
+  await startGame(page);
+  const key = (k: string) => page.keyboard.press(k);
+  const selected = page.locator("#options button:focus");
+  await key("Escape");
+  await page.getByRole("button", { name: "Export save" }).hover();
+  await expect(page.getByRole("button", { name: "Import save" })).toBeVisible();
+  await key("ArrowRight");
+  await expect(selected).toHaveText("Field guide");
+  const gold = await selected.evaluate((el) => getComputedStyle(el).backgroundColor);
+  await expect(
+    page
+      .locator("#options button")
+      .evaluateAll(
+        (buttons, color) =>
+          buttons.filter((b) => getComputedStyle(b).backgroundColor === color).map((b) => b.textContent),
+        gold,
+      ),
+  ).resolves.toEqual(["Field guide"]);
+  await key("ArrowDown");
+  await expect(selected).toHaveText("History");
+  await key("ArrowLeft");
+  await expect(selected).toHaveText("Undo");
+  await key("ArrowUp");
+  await expect(selected).toHaveText("Resume");
+  await key("ArrowUp");
+  await expect(selected).toHaveText("Settings");
+  await key("Enter");
+  await expect(page.locator("#heading")).toHaveText("Settings");
+  await key("Escape");
+  await page.setViewportSize({ width: 420, height: 720 });
+  await key("ArrowRight");
+  await expect(selected).toHaveText("Field guide");
+  await key("ArrowLeft");
+  await expect(selected).toHaveText("Resume");
+  await key("Enter");
+  await expect(page.locator("#command")).toBeFocused();
+});
+
+test("U02 | vertical menu navigation skips disabled cells without changing columns", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await startGame(page);
+  await page.keyboard.press("F2");
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#options button:focus")).toHaveText(/CRT scanlines/);
+  await page.keyboard.press("ArrowDown");
+  await expect(page.locator("#options button:focus")).toHaveText(/Music/);
+});
+
 test("U01 | disk moves into the drive, Escape cancels every pending frame and cue", async ({ page }) => {
   await openDisk(page);
   await page.evaluate(() => {
@@ -106,6 +159,28 @@ test("P01/U02 | ambiguity, draft recall, scrollback, live region, composition an
   await expect(page.locator("#heading")).toHaveText("Field guide");
   await key("Escape");
   await expect(input).toBeFocused();
+});
+
+test("Field Guide vocabulary is free, preserves clarifications and never advances hints", async ({
+  page,
+}) => {
+  await startGame(page);
+  const speech = page.locator("#announcement");
+  await page.keyboard.press("F1");
+  await expect(page.locator("#content")).toHaveText(/ACTIONS.*VERBS/s);
+  await page.keyboard.press("Escape");
+  await type(page, "help");
+  await expect(speech).toHaveText(/ACTIONS.*VERBS/s);
+  await run(page, ["hint", "x display", "AcTiOnS?"]);
+  await expect(speech).toHaveText(/EXAMINE.*READ/);
+  await type(page, "verbs");
+  await expect(speech).toContainText("No special verbs yet");
+  await type(page, "clock");
+  await expect(speech).toContainText("Just the clock");
+  await type(page, "hint");
+  await expect(speech).toContainText("workbench");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#content")).toContainText("Turn 0");
 });
 
 test("Hints are free and escalate for just the pending objective", async ({ page }) => {
@@ -252,4 +327,24 @@ test("U02 | screenshots at each target and the equivalent 200% CSS viewports", a
     await visiblePrompt(page);
     await screenshot("long");
   }
+});
+
+test("Field guide pairs commands with descriptions and scrolls on narrow screens", async ({ page }) => {
+  await startGame(page);
+  await page.keyboard.press("F1");
+  const content = page.locator("#content");
+  await expect(content.locator("h3")).toHaveCount(4);
+  await expect(content.locator("dt").first()).toHaveText("ACTIONS");
+  await expect(content.locator("dd").first()).toContainText("verbs");
+  await expect(content.getByText("RESTART", { exact: true })).toBeInViewport();
+  await page.setViewportSize({ width: 420, height: 720 });
+  await expect(content.getByText("RESTART", { exact: true })).not.toBeInViewport();
+  await page.keyboard.press("ArrowDown");
+  expect(await content.evaluate((el) => el.scrollTop)).toBeGreaterThan(0);
+  await page.keyboard.press("End");
+  await expect(content.getByText("RESTART", { exact: true })).toBeInViewport();
+  await page.keyboard.press("Home");
+  await expect(content.locator("dt").first()).toBeInViewport();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("#command")).toBeFocused();
 });

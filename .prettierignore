@@ -1,6 +1,8 @@
 **/game.generated.ts
 **/game.schema.json
 games/
+benchmarks/
+apps/studio/tests/draft.json
 package-lock.json
 dist
 playtest

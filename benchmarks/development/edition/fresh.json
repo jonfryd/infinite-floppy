@@ -1,0 +1,382 @@
+{
+  "commit": "2bdaaf76ae9608d4de234753cd737b9836d46154",
+  "dirty": false,
+  "start": "2026-12-20T00:01:10.014Z",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "ram_bytes": 66903535616,
+  "browser": "Chromium 161.0.8219.4",
+  "node": "v24.21.0",
+  "python": "Python 3.13.5",
+  "prompts": {
+    "romance": "A romantic first date on the last ferry home from a small island. We're two adults, there's a dog in a borrowed scarf, and a misunderstanding is funny until it starts to hurt. Can we laugh about it together?",
+    "fantasy": "High fantasy with elves and orcs. An elf beekeeper and an orc healer reach a ruined abbey among ancient trees. One hive still sings with the voices of the dead. Who gets to take it home?",
+    "christmas": "Home alone on Christmas Eve 2026 in an English seaside town. A storm has stopped the last train. A stranger in our back garden is wearing Dad's old coat. A believable family drama with gentle comedy."
+  },
+  "schedule": [
+    {
+      "genre": "romance",
+      "seed": 16674979
+    },
+    {
+      "genre": "fantasy",
+      "seed": 16674980
+    },
+    {
+      "genre": "christmas",
+      "seed": 16674981
+    }
+  ],
+  "results": [
+    {
+      "genre": "romance",
+      "seed": 16674979,
+      "status": "passed",
+      "id": "b57522c0777045e7bd6a257ac6299aa0",
+      "preview_seconds": 139.346,
+      "result_seconds": 171.243,
+      "playable_seconds": 171.503,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-20T00:01:10+00:00",
+      "title": "The Borrowed Scarf",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 170.743,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 12.0462,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0036138
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 33,
+        "second": 33,
+        "third": 33,
+        "first_confided": 34,
+        "second_confided": 34,
+        "third_confided": 34
+      },
+      "input_tokens": 27867,
+      "output_tokens": 4534,
+      "size": 724144,
+      "game_id": "disk_8162e265999e7c10",
+      "author_seconds": 112.492,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 1.351
+        },
+        {
+          "name": "Designing the story",
+          "at": 8
+        },
+        {
+          "name": "Casting the story",
+          "at": 28.948
+        },
+        {
+          "name": "Writing the opening",
+          "at": 43.916
+        },
+        {
+          "name": "Writing conversations",
+          "at": 49.893
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 59.451
+        },
+        {
+          "name": "Checking the story",
+          "at": 65.024
+        },
+        {
+          "name": "Writing three endings",
+          "at": 69.176
+        },
+        {
+          "name": "Editing the dialogue",
+          "at": 79.244
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 91.59
+        },
+        {
+          "name": "Writing a private memory",
+          "at": 108.271
+        },
+        {
+          "name": "Checking the cast and props",
+          "at": 111.805
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 121.466
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 130.593
+        },
+        {
+          "name": "Composing the score",
+          "at": 169.101
+        },
+        {
+          "name": "Testing every route",
+          "at": 169.104
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 169.311
+        }
+      ],
+      "game_sha256": "dbc58367aa9be65d0956360302070b4ee1da4154f5ec2c281e6e30ca1fbab30c",
+      "routes_tested": 6,
+      "puzzle": "combination"
+    },
+    {
+      "genre": "fantasy",
+      "seed": 16674980,
+      "status": "passed",
+      "id": "6888c68a127b40f5a2bbeae73e4c5c2f",
+      "preview_seconds": 141.845,
+      "result_seconds": 173.728,
+      "playable_seconds": 173.948,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-20T00:04:02+00:00",
+      "title": "The Smoker's Silence",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 173.177,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 12.4427,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0037328
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 36,
+        "second": 36,
+        "third": 36,
+        "first_confided": 37,
+        "second_confided": 37,
+        "third_confided": 37
+      },
+      "input_tokens": 26402,
+      "output_tokens": 4812,
+      "size": 747925,
+      "game_id": "disk_2534338c7f49e26d",
+      "author_seconds": 116.876,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.109
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.76
+        },
+        {
+          "name": "Casting the story",
+          "at": 28.198
+        },
+        {
+          "name": "Writing the opening",
+          "at": 45.259
+        },
+        {
+          "name": "Writing conversations",
+          "at": 52.391
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 62.012
+        },
+        {
+          "name": "Checking the story",
+          "at": 66.468
+        },
+        {
+          "name": "Writing three endings",
+          "at": 70.363
+        },
+        {
+          "name": "Editing the dialogue",
+          "at": 79.654
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 92.96
+        },
+        {
+          "name": "Writing a private memory",
+          "at": 113.279
+        },
+        {
+          "name": "Checking the cast and props",
+          "at": 117.237
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 123.907
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 133.171
+        },
+        {
+          "name": "Composing the score",
+          "at": 171.6
+        },
+        {
+          "name": "Testing every route",
+          "at": 171.603
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 171.841
+        }
+      ],
+      "game_sha256": "f97b371e1ca0b441472d890ef31b0fef632c187ab4f7607df605b52959254966",
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    },
+    {
+      "genre": "christmas",
+      "seed": 16674981,
+      "status": "passed",
+      "id": "f66b6b900b7544dfbaaaed5587f0bec0",
+      "preview_seconds": 147.358,
+      "result_seconds": 179.762,
+      "playable_seconds": 179.996,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-20T00:06:56+00:00",
+      "title": "Tea in the Muddy Garden",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 179.198,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 12.847,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0038541
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 410,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 27839,
+      "output_tokens": 5017,
+      "size": 778495,
+      "game_id": "disk_d0fae41ec4b301ff",
+      "author_seconds": 122.33,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.114
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.762
+        },
+        {
+          "name": "Casting the story",
+          "at": 25.987
+        },
+        {
+          "name": "Writing the opening",
+          "at": 43.399
+        },
+        {
+          "name": "Writing conversations",
+          "at": 50.946
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 59.632
+        },
+        {
+          "name": "Checking the story",
+          "at": 64.889
+        },
+        {
+          "name": "Writing three endings",
+          "at": 68.726
+        },
+        {
+          "name": "Editing the dialogue",
+          "at": 79.164
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 92.974
+        },
+        {
+          "name": "Writing a private memory",
+          "at": 116.162
+        },
+        {
+          "name": "Checking the cast and props",
+          "at": 119.877
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 129.363
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 139.028
+        },
+        {
+          "name": "Composing the score",
+          "at": 177.5
+        },
+        {
+          "name": "Testing every route",
+          "at": 177.504
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 177.707
+        }
+      ],
+      "game_sha256": "099c53734aa0f5fc065cdad36c6159839cfdec69ac603259a346ed6e56cb654e",
+      "routes_tested": 6,
+      "puzzle": "clock"
+    }
+  ]
+}

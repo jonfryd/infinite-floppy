@@ -1,0 +1,361 @@
+{
+  "commit": "6835f661a9ba33f4972375505b9dbf32ec472d0a",
+  "dirty": false,
+  "start": "2026-12-19T19:58:27.522Z",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "ram_bytes": 66903535616,
+  "browser": "Chromium 161.0.8219.4",
+  "node": "v24.21.0",
+  "python": "Python 3.13.5",
+  "prompts": {
+    "blind-date": "An awkward, funny blind date between two rival chefs closing up a food market. A rainstorm strands them together.",
+    "high-pass": "A high fantasy journey about an elf and an orc who have to return a stolen star to the sky.",
+    "holiday": "Christmas 2026. A mix-up leaves me home alone in Denmark and a stranger rings the bell. A realistic family drama with a little comedy.",
+    "noir": "In 1948 a trumpet player disappears from a New Orleans jazz club during a blackout. Find out who knows why.",
+    "deep-sea": "An underwater rescue in a flooded science station. I have one dive left and two people to save.",
+    "comedy": "I am a museum guard on my first night shift. Every marble statue in the building has turned to face the cafe."
+  },
+  "schedule": [
+    {
+      "genre": "blind-date",
+      "seed": 31800
+    },
+    {
+      "genre": "high-pass",
+      "seed": 31801
+    },
+    {
+      "genre": "holiday",
+      "seed": 31802
+    }
+  ],
+  "results": [
+    {
+      "genre": "blind-date",
+      "seed": 31800,
+      "status": "passed",
+      "id": "153b35d852424e1cacec523fa1c9b532",
+      "preview_seconds": 137.819,
+      "result_seconds": 169.697,
+      "playable_seconds": 169.969,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-19T19:58:27+00:00",
+      "title": "Salt at Counter Nook",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 169.147,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 11.5215,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0034565
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 36,
+        "second": 36,
+        "third": 36,
+        "first_confided": 37,
+        "second_confided": 37,
+        "third_confided": 37
+      },
+      "input_tokens": 23512,
+      "output_tokens": 4269,
+      "size": 762425,
+      "game_id": "disk_f1ec5ff27d37ecf7",
+      "author_seconds": 103.528,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 1.419
+        },
+        {
+          "name": "Designing the story",
+          "at": 15.303
+        },
+        {
+          "name": "Casting the story",
+          "at": 35.802
+        },
+        {
+          "name": "Writing the opening",
+          "at": 53.01
+        },
+        {
+          "name": "Writing conversations",
+          "at": 60.946
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 71.753
+        },
+        {
+          "name": "Checking the story",
+          "at": 76.685
+        },
+        {
+          "name": "Writing three endings",
+          "at": 80.814
+        },
+        {
+          "name": "Editing the dialogue",
+          "at": 89.488
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 101.274
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 119.202
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 128.987
+        },
+        {
+          "name": "Composing the score",
+          "at": 167.573
+        },
+        {
+          "name": "Testing every route",
+          "at": 167.576
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 167.809
+        }
+      ],
+      "game_sha256": "3551a6136ce7db6855884f88b006f53c32ac58ab9ee24c6e8bb9f0716a52ad32",
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    },
+    {
+      "genre": "high-pass",
+      "seed": 31801,
+      "status": "passed",
+      "id": "98004130a3e842f8b111adfe75c4fe6f",
+      "preview_seconds": 136.3,
+      "result_seconds": 168.695,
+      "playable_seconds": 168.904,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-19T20:01:18+00:00",
+      "title": "Star at Sky Edge",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 167.856,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 12.0641,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0036192
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 33,
+        "second": 33,
+        "third": 33,
+        "first_confided": 34,
+        "second_confided": 34,
+        "third_confided": 34
+      },
+      "input_tokens": 22838,
+      "output_tokens": 4647,
+      "size": 739236,
+      "game_id": "disk_4daccf055e6425bd",
+      "author_seconds": 110.72,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.122
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.771
+        },
+        {
+          "name": "Casting the story",
+          "at": 27.312
+        },
+        {
+          "name": "Writing the opening",
+          "at": 45.877
+        },
+        {
+          "name": "Writing conversations",
+          "at": 53.607
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 63.486
+        },
+        {
+          "name": "Checking the story",
+          "at": 68.07
+        },
+        {
+          "name": "Writing three endings",
+          "at": 72.518
+        },
+        {
+          "name": "Editing the dialogue",
+          "at": 82.989
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 97.034
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 117.76
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 127.556
+        },
+        {
+          "name": "Composing the score",
+          "at": 166.052
+        },
+        {
+          "name": "Testing every route",
+          "at": 166.056
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 166.284
+        }
+      ],
+      "game_sha256": "ddb2427cd202e7e5147db81334eb5e56659324284c7c09d74f51af2d2f1100b9",
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    },
+    {
+      "genre": "holiday",
+      "seed": 31802,
+      "status": "passed",
+      "id": "4d3f5fed61934a169021520cbe85df25",
+      "preview_seconds": 128.797,
+      "result_seconds": 161.189,
+      "playable_seconds": 161.402,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-19T20:04:07+00:00",
+      "title": "Entry Hall Gløgg",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 160.256,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 11.4436,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0034331
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 23903,
+      "output_tokens": 4248,
+      "size": 781385,
+      "game_id": "disk_cde25b18f071c8da",
+      "author_seconds": 103.914,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.112
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.76
+        },
+        {
+          "name": "Casting the story",
+          "at": 27.014
+        },
+        {
+          "name": "Writing the opening",
+          "at": 42.006
+        },
+        {
+          "name": "Writing conversations",
+          "at": 49.601
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 59.757
+        },
+        {
+          "name": "Checking the story",
+          "at": 65.112
+        },
+        {
+          "name": "Writing three endings",
+          "at": 68.83
+        },
+        {
+          "name": "Editing the dialogue",
+          "at": 78.126
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 91.958
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 110.947
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 120.134
+        },
+        {
+          "name": "Composing the score",
+          "at": 158.682
+        },
+        {
+          "name": "Testing every route",
+          "at": 158.686
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 158.907
+        }
+      ],
+      "game_sha256": "ef0923d288f71f3c062d78dae8ff29e069ce6ae4150938f04a7c7100f8338787",
+      "routes_tested": 6,
+      "puzzle": "combination"
+    }
+  ]
+}

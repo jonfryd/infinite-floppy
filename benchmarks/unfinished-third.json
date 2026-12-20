@@ -1,0 +1,30 @@
+{
+  "id": "acb123343972486696f7e142400aa4fc",
+  "created": "2026-12-19T18:08:37+00:00",
+  "prompt": "An original northern high fantasy epic. You are an elven keeper of a mountain pass. Your oldest friend is an orc who has broken a sacred oath by bringing refugees here. The first snow is falling and the last refuge was promised to the elves. Give both peoples honour, grief and a claim to safety. Invent a strange law of magic that governs the shelter.",
+  "seed": 31701,
+  "status": "unfinished",
+  "stage": "No final receipt",
+  "progress": 0,
+  "limit_seconds": 300,
+  "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+  "server": "b13514",
+  "illustrator": [
+    "sdxl_lightning_8step_unet.safetensors",
+    "pixel-art-xl.safetensors"
+  ],
+  "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+  "input_tokens": null,
+  "output_tokens": null,
+  "calls": [],
+  "stages": [],
+  "gpu": "NVIDIA GeForce RTX 5080",
+  "error": "Writing was interrupted or the job is still running in a different Studio.",
+  "elapsed_seconds": null,
+  "cost": {
+    "api_usd": 0.0,
+    "gpu_wh": null,
+    "usd_per_kwh": 0.3,
+    "estimated_gpu_usd": null
+  }
+}

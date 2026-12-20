@@ -124,27 +124,30 @@ export function view(g: CompiledGame, s: State): PlayerView {
 export function present(v: PlayerView): GameEvent {
   return { kind: "view", room: v.room, scene: v.scene, score: v.score };
 }
+export const commonVerbs = {
+  examine: "EXAMINE (X)",
+  read: "READ",
+  take: "TAKE",
+  use: "USE … ON …",
+  talk: "TALK TO",
+  ask: "ASK … ABOUT …",
+  tell: "TELL … ABOUT …",
+};
 export function help(v: PlayerView) {
-  const examples = {
-    examine: "EXAMINE (X)",
-    read: "READ",
-    take: "TAKE",
-    use: "USE … ON …",
-    talk: "TALK TO",
-    ask: "ASK … ABOUT …",
-    tell: "TELL … ABOUT …",
-  };
-  const verbs = Object.entries(examples)
+  const verbs = Object.entries(commonVerbs)
     .filter(([id]) => Object.hasOwn(v.grammar, id))
     .map(([, label]) => label);
   return [
-    "Type one action at a time. LOOK (L) describes the room. EXITS shows its routes. INVENTORY (I) lists your gear.",
-    "Move with GO NORTH, N, E, S, W, or GO TO and the name of an exit.",
+    "ACTIONS suggests verbs you can try here.",
+    "VERBS lists special commands discovered so far.",
+    "LOOK (L)  ·  EXITS  ·  INVENTORY (I)",
+    "Move with N, E, S, W, GO NORTH or GO TO an exit.",
     verbs.length ? "Try " + verbs.join(", ") + "." : "",
-    "HINT offers a nudge, a location and finally an exact command. HISTORY shows your steps. UNDO reverses a turn.",
+    "HINT builds from a nudge to an exact command.",
+    "HISTORY shows your steps. UNDO reverses a turn.",
   ]
     .filter(Boolean)
-    .join(" ");
+    .join("\n");
 }
 export function exits(v: PlayerView): GameEvent {
   const labels = v.exits.map(

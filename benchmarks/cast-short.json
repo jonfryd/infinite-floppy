@@ -1,0 +1,140 @@
+{
+  "commit": "a73eac51f858b1a11788964aeacefd47b8806f5e",
+  "dirty": false,
+  "start": "2026-12-19T22:00:41.082Z",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "ram_bytes": 66903535616,
+  "browser": "Chromium 161.0.8219.4",
+  "node": "v24.21.0",
+  "python": "Python 3.13.5",
+  "prompts": {
+    "romance": "A romantic dating story game.",
+    "fantasy": "An epic high fantasy adventure with elves and orcs, old songs and a lost kingdom.",
+    "christmas": "A realistic Christmas drama in 2026. I'm home alone and I think someone is breaking in."
+  },
+  "schedule": [
+    {
+      "genre": "fantasy",
+      "seed": 31901
+    }
+  ],
+  "results": [
+    {
+      "genre": "fantasy",
+      "seed": 31901,
+      "status": "passed",
+      "id": "9e22d8986a0b4e01aac9630036112e34",
+      "preview_seconds": 148.905,
+      "result_seconds": 181.303,
+      "playable_seconds": 181.556,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-19T22:00:41+00:00",
+      "title": "Echo Chamber's Secret",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 180.789,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 12.6391,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0037917
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 33,
+        "second": 33,
+        "third": 33,
+        "first_confided": 34,
+        "second_confided": 34,
+        "third_confided": 34
+      },
+      "input_tokens": 26509,
+      "output_tokens": 5046,
+      "size": 756777,
+      "game_id": "disk_304626a7bd1c003d",
+      "author_seconds": 122.542,
+      "retries": 1,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 1.414
+        },
+        {
+          "name": "Designing the story",
+          "at": 8.064
+        },
+        {
+          "name": "Casting the story",
+          "at": 33.352
+        },
+        {
+          "name": "Writing the opening",
+          "at": 50.77
+        },
+        {
+          "name": "Writing conversations",
+          "at": 57.882
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 67.411
+        },
+        {
+          "name": "Checking the story",
+          "at": 73.122
+        },
+        {
+          "name": "Writing three endings",
+          "at": 77.003
+        },
+        {
+          "name": "Editing the dialogue",
+          "at": 87.042
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 100.088
+        },
+        {
+          "name": "Writing a private memory",
+          "at": 120.309
+        },
+        {
+          "name": "Checking the cast and props",
+          "at": 124.2
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 130.975
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 140.615
+        },
+        {
+          "name": "Composing the score",
+          "at": 179.096
+        },
+        {
+          "name": "Testing every route",
+          "at": 179.099
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 179.32
+        }
+      ],
+      "game_sha256": "68b10b7550dc5804135a59fd4acb5eb2b3ecba5ec4e2d20f9dfe38d54ffe108a",
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    }
+  ]
+}

@@ -1,67 +1,11 @@
-import { cpus, arch, platform } from "node:os";
-import { writeFileSync } from "node:fs";
+import { measureCommands } from "./latency.ts";
 import { test, expect, startGame, run, type } from "./support.ts";
 
 test("U03 | warmed keydown to rendered text, 100 local commands", async ({ page, browser }, info) => {
   await startGame(page);
   const lap = ["n", "w", "x rack", "n", "x breaker", "s", "e", "s", "x clock", "i"];
   await run(page, ["read terminal", ...lap]);
-  await page.evaluate(() => {
-    let time = 0;
-    window.addEventListener(
-      "keydown",
-      (event) => {
-        if (event.key === "Enter") time = performance.now();
-      },
-      true,
-    );
-    const log = document.getElementById("log")!;
-    new MutationObserver(() => {
-      const stamp = time;
-      const last = log.lastElementChild!;
-      const visible = last.getBoundingClientRect().bottom <= log.getBoundingClientRect().bottom + 1;
-      requestAnimationFrame(() => {
-        // A second frame is a conservative upper bound for the first paint.
-        requestAnimationFrame(() => {
-          log.dataset.latency = String(visible ? performance.now() - stamp : -1);
-        });
-      });
-    }).observe(log, { childList: true });
-  });
-  const samples: number[] = [];
-  for (let i = 0; i < 100; i++) {
-    await type(page, lap[i % lap.length]!);
-    const duration = await page.evaluate(
-      () =>
-        new Promise<number>((resolve) => {
-          const log = document.getElementById("log")!;
-          const read = () => {
-            if (log.dataset.latency !== undefined) {
-              resolve(Number(log.dataset.latency));
-              delete log.dataset.latency;
-            } else requestAnimationFrame(read);
-          };
-          read();
-        }),
-    );
-    samples.push(duration);
-  }
-  const sorted = [...samples].sort((a, b) => a - b);
-  const summary = {
-    engine: info.project.name,
-    version: browser.version(),
-    os: platform() + " " + arch(),
-    cpu: cpus()[0]?.model,
-    logicalCPUs: cpus().length,
-    samples: samples.length,
-    median: sorted[49],
-    p95: sorted[94],
-    max: sorted[99],
-  };
-  console.log("Enter to paint", JSON.stringify(summary));
-  writeFileSync(info.outputPath("timing.json"), JSON.stringify({ summary, samples }, null, 2));
-  expect(sorted[0]!).toBeGreaterThan(0);
-  expect(summary.p95!).toBeLessThan(100);
+  await measureCommands(page, browser, info, lap);
 });
 
 test("U03 | score continuity across commands and load, crossfades, effects and tab suspension", async ({

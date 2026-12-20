@@ -1,0 +1,98 @@
+[
+  {
+    "seed": 31700,
+    "check": "preserved"
+  },
+  {
+    "seed": 31701,
+    "check": "preserved"
+  },
+  {
+    "seed": 31702,
+    "check": "preserved"
+  },
+  {
+    "seed": 31703,
+    "check": "preserved"
+  },
+  {
+    "seed": 31704,
+    "check": "preserved"
+  },
+  {
+    "seed": 31705,
+    "check": "preserved"
+  },
+  {
+    "seed": 31706,
+    "check": "preserved"
+  },
+  {
+    "seed": 31707,
+    "check": "preserved"
+  },
+  {
+    "seed": 31708,
+    "check": "preserved"
+  },
+  {
+    "seed": 31709,
+    "check": "preserved"
+  },
+  {
+    "seed": 31710,
+    "check": "preserved"
+  },
+  {
+    "seed": 31711,
+    "check": "preserved"
+  },
+  {
+    "seed": 31712,
+    "check": "preserved"
+  },
+  {
+    "seed": 31713,
+    "check": "preserved"
+  },
+  {
+    "seed": 31714,
+    "check": "preserved"
+  },
+  {
+    "seed": 31800,
+    "check": "preserved"
+  },
+  {
+    "seed": 31801,
+    "check": "missed introduce_you"
+  },
+  {
+    "seed": 31802,
+    "check": "preserved"
+  },
+  {
+    "seed": 31803,
+    "check": "preserved"
+  },
+  {
+    "seed": 31804,
+    "check": "preserved"
+  },
+  {
+    "seed": 31805,
+    "check": "preserved"
+  },
+  {
+    "seed": 31900,
+    "check": "preserved"
+  },
+  {
+    "seed": 31901,
+    "check": "The cast must include an elf AND an orc. Explicitly put the word 'elf' in one role and 'orc' in a different role among you, leadRole and friendRole. Follow the roles in the pitch."
+  },
+  {
+    "seed": 31902,
+    "check": "preserved"
+  }
+]

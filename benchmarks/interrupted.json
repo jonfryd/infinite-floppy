@@ -1,0 +1,188 @@
+{
+  "commit": "42cd83673c9de40686063881c30f3d87cf834a99",
+  "dirty": false,
+  "start": "2026-12-19T17:24:44.443Z",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "ram_bytes": 66903535616,
+  "browser": "Chromium 161.0.8219.4",
+  "node": "v24.21.0",
+  "python": "Python 3.13.5",
+  "prompts": {
+    "romance": "A tender, funny first date between adults at a fading amusement pier on the final night of summer. Compete to take the worst holiday photo together. Your date just got a dream job abroad and hasn't worked out how to tell you. Let the joke lead to a possible first kiss. Will there be a second date? Nobody should have to give up that job.",
+    "fantasy": "An original northern high fantasy epic. You are an elven keeper of a mountain pass. Your oldest friend is an orc who has broken a sacred oath by bringing refugees here. The first snow is falling and the last refuge was promised to the elves. Give both peoples honour, grief and a claim to safety. Invent a strange law of magic that governs the shelter.",
+    "christmas": "Christmas Eve 2026. A mix-up at the airport leaves you, the youngest adult sibling, home alone. The doorbell camera shows someone sneaking up the snowy driveway. Build a ridiculous homemade alarm. The visitor turns out to be your estranged sibling carrying a familiar Christmas ornament. A neighbour knows why they came back. A realistic family comedy-drama. Whom will you spend tonight with?"
+  },
+  "schedule": [
+    {
+      "genre": "romance",
+      "seed": 31700
+    },
+    {
+      "genre": "fantasy",
+      "seed": 31701
+    },
+    {
+      "genre": "christmas",
+      "seed": 31702
+    },
+    {
+      "genre": "fantasy",
+      "seed": 31703
+    },
+    {
+      "genre": "christmas",
+      "seed": 31704
+    },
+    {
+      "genre": "romance",
+      "seed": 31705
+    },
+    {
+      "genre": "christmas",
+      "seed": 31706
+    },
+    {
+      "genre": "romance",
+      "seed": 31707
+    },
+    {
+      "genre": "fantasy",
+      "seed": 31708
+    },
+    {
+      "genre": "romance",
+      "seed": 31709
+    },
+    {
+      "genre": "fantasy",
+      "seed": 31710
+    },
+    {
+      "genre": "christmas",
+      "seed": 31711
+    },
+    {
+      "genre": "fantasy",
+      "seed": 31712
+    },
+    {
+      "genre": "christmas",
+      "seed": 31713
+    },
+    {
+      "genre": "romance",
+      "seed": 31714
+    }
+  ],
+  "results": [
+    {
+      "genre": "romance",
+      "seed": 31700,
+      "status": "passed",
+      "id": "41c7f92bc7b54e1babce55802ada45a7",
+      "preview_seconds": 127.285,
+      "result_seconds": 159.652,
+      "playable_seconds": 159.886,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-19T17:24:44+00:00",
+      "title": "The Worst Photo",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 158.927,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 11.1546,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0033464
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 22086,
+      "output_tokens": 4164,
+      "size": 728064,
+      "game_id": "disk_6088e7b31a8d9152",
+      "author_seconds": 100.307,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 1.423
+        },
+        {
+          "name": "Designing the story",
+          "at": 8.223
+        },
+        {
+          "name": "Casting the story",
+          "at": 28.765
+        },
+        {
+          "name": "Writing the opening",
+          "at": 43.56
+        },
+        {
+          "name": "Writing conversations",
+          "at": 50.874
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 60.764
+        },
+        {
+          "name": "Checking the story",
+          "at": 65.908
+        },
+        {
+          "name": "Writing three endings",
+          "at": 70.212
+        },
+        {
+          "name": "Editing the dialogue",
+          "at": 78.568
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 89.468
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 108.8
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 118.383
+        },
+        {
+          "name": "Composing the score",
+          "at": 157.116
+        },
+        {
+          "name": "Testing every route",
+          "at": 157.117
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 157.383
+        }
+      ],
+      "game_sha256": "fa7d0cbd39aabd2ef06ab5ecad2ea75cad25c8340c793271156654581caf21f5",
+      "routes_tested": 6,
+      "puzzle": "combination"
+    }
+  ]
+}

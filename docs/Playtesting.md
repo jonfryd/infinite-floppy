@@ -14,19 +14,21 @@ Read the scene and type a short action at the gold prompt. Press **Enter** after
 | Find a way out | `EXITS`, then a direction like `NORTH` or `N` |
 | Answer a question about which object you meant | Its number, a distinguishing word, or **Esc** to cancel |
 | Get help with commands | `HELP` or **F1** |
+| Find verbs to try in this room without naming targets | `ACTIONS` |
+| Recall special commands discovered so far | `VERBS` |
 | Get help with a puzzle | `HINT`. Repeating it gives a stronger clue, then an exact command. |
 | Recall commands or return to an unfinished line | **↑** and **↓** |
 | Read earlier lines | **Page Up**, **Page Down** or `HISTORY` |
 | Undo a turn | `UNDO`, including just after an ending |
 | Pause or change settings | **Esc** for the menu, **F2** for sound, music, font, motion and CRT options |
 
-Use **Tab** and **Shift+Tab** to move between controls. Confirm a selection with **Enter**. You can finish the game with the sound off.
+Use **← ↑ ↓ →** in menus or **Tab** and **Shift+Tab** between controls. Press **Enter** to choose the gold item. You can finish the game with the sound off.
 
 ## Picking up later
 
 The game keeps an autosave and a separate manual `SAVE` where the browser allows it. To resume, press **L** in the Disk Box or type `LOAD` during play. Preview a slot and confirm it. Progress never loads on its own.
 
-For a copy you can keep or move, type `EXPORT`. Type `IMPORT` in the same edition of the game to restore that JSON file. This is especially useful if your browser restricts storage for local files.
+Choose **Export save** or type `EXPORT` to download a copy. Choose **Import save** or type `IMPORT` in the same edition of the game to restore it. This is especially useful if your browser restricts storage for local files.
 
 ## After your first session
 

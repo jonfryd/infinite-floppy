@@ -1,0 +1,361 @@
+{
+  "commit": "6835f661a9ba33f4972375505b9dbf32ec472d0a",
+  "dirty": false,
+  "start": "2026-12-19T20:06:52.502Z",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "ram_bytes": 66903535616,
+  "browser": "Chromium 161.0.8219.4",
+  "node": "v24.21.0",
+  "python": "Python 3.13.5",
+  "prompts": {
+    "blind-date": "An awkward, funny blind date between two rival chefs closing up a food market. A rainstorm strands them together.",
+    "high-pass": "A high fantasy journey about an elf and an orc who have to return a stolen star to the sky.",
+    "holiday": "Christmas 2026. A mix-up leaves me home alone in Denmark and a stranger rings the bell. A realistic family drama with a little comedy.",
+    "noir": "In 1948 a trumpet player disappears from a New Orleans jazz club during a blackout. Find out who knows why.",
+    "deep-sea": "An underwater rescue in a flooded science station. I have one dive left and two people to save.",
+    "comedy": "I am a museum guard on my first night shift. Every marble statue in the building has turned to face the cafe."
+  },
+  "schedule": [
+    {
+      "genre": "noir",
+      "seed": 31803
+    },
+    {
+      "genre": "deep-sea",
+      "seed": 31804
+    },
+    {
+      "genre": "comedy",
+      "seed": 31805
+    }
+  ],
+  "results": [
+    {
+      "genre": "noir",
+      "seed": 31803,
+      "status": "passed",
+      "id": "bbdc171061bf4132951fc8f14d7eccf1",
+      "preview_seconds": 127.293,
+      "result_seconds": 159.672,
+      "playable_seconds": 159.92,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-19T20:06:52+00:00",
+      "title": "Velvet Room Silence",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 158.907,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 11.2279,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0033684
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 410,
+      "variants": 6,
+      "turns": {
+        "first": 33,
+        "second": 33,
+        "third": 33,
+        "first_confided": 34,
+        "second_confided": 34,
+        "third_confided": 34
+      },
+      "input_tokens": 22066,
+      "output_tokens": 4168,
+      "size": 775438,
+      "game_id": "disk_b3de1bd1fb060590",
+      "author_seconds": 100.733,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 1.415
+        },
+        {
+          "name": "Designing the story",
+          "at": 8.06
+        },
+        {
+          "name": "Casting the story",
+          "at": 26.275
+        },
+        {
+          "name": "Writing the opening",
+          "at": 42.008
+        },
+        {
+          "name": "Writing conversations",
+          "at": 48.673
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 57.897
+        },
+        {
+          "name": "Checking the story",
+          "at": 62.695
+        },
+        {
+          "name": "Writing three endings",
+          "at": 66.312
+        },
+        {
+          "name": "Editing the dialogue",
+          "at": 75.746
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 89.772
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 109.124
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 118.682
+        },
+        {
+          "name": "Composing the score",
+          "at": 157.263
+        },
+        {
+          "name": "Testing every route",
+          "at": 157.266
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 157.491
+        }
+      ],
+      "game_sha256": "50957b9e3d6625c97064bf5e7848b9e8486b54197353a7ab1c0487cd623adc5f",
+      "routes_tested": 6,
+      "puzzle": "combination"
+    },
+    {
+      "genre": "deep-sea",
+      "seed": 31804,
+      "status": "passed",
+      "id": "17b7ffddc2424d4589595d2cd3ed06ca",
+      "preview_seconds": 149.859,
+      "result_seconds": 181.751,
+      "playable_seconds": 181.96,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-19T20:09:33+00:00",
+      "title": "The Hydro Lab Wrench",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 181.139,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 12.2036,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0036611
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 410,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 23306,
+      "output_tokens": 4653,
+      "size": 780797,
+      "game_id": "disk_2ab1149bc46f5b53",
+      "author_seconds": 110.69,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.125
+        },
+        {
+          "name": "Designing the story",
+          "at": 20.339
+        },
+        {
+          "name": "Casting the story",
+          "at": 43.546
+        },
+        {
+          "name": "Writing the opening",
+          "at": 59.071
+        },
+        {
+          "name": "Writing conversations",
+          "at": 66.076
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 75.612
+        },
+        {
+          "name": "Checking the story",
+          "at": 80.736
+        },
+        {
+          "name": "Writing three endings",
+          "at": 84.804
+        },
+        {
+          "name": "Editing the dialogue",
+          "at": 96.64
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 110.828
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 131.351
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 141.092
+        },
+        {
+          "name": "Composing the score",
+          "at": 179.581
+        },
+        {
+          "name": "Testing every route",
+          "at": 179.584
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 179.795
+        }
+      ],
+      "game_sha256": "29ca46b9362d9e7740de492b9c464a205fb45a856252ecdea88bd2aabd7100b7",
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    },
+    {
+      "genre": "comedy",
+      "seed": 31805,
+      "status": "passed",
+      "id": "0b27486f6c9f4f1b804567fbaccc1b57",
+      "preview_seconds": 128.303,
+      "result_seconds": 160.686,
+      "playable_seconds": 160.919,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-19T20:12:35+00:00",
+      "title": "Marble Hall Watch",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 159.808,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 11.3613,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0034084
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 410,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 22347,
+      "output_tokens": 4239,
+      "size": 726013,
+      "game_id": "disk_27106cbaa257de8f",
+      "author_seconds": 102.321,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.113
+        },
+        {
+          "name": "Designing the story",
+          "at": 8.415
+        },
+        {
+          "name": "Casting the story",
+          "at": 28.305
+        },
+        {
+          "name": "Writing the opening",
+          "at": 44.61
+        },
+        {
+          "name": "Writing conversations",
+          "at": 51.419
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 61.454
+        },
+        {
+          "name": "Checking the story",
+          "at": 66.345
+        },
+        {
+          "name": "Writing three endings",
+          "at": 70.33
+        },
+        {
+          "name": "Editing the dialogue",
+          "at": 79.314
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 93.586
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 110.958
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 119.673
+        },
+        {
+          "name": "Composing the score",
+          "at": 158.246
+        },
+        {
+          "name": "Testing every route",
+          "at": 158.249
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 158.476
+        }
+      ],
+      "game_sha256": "21a82f0c4d7fe98958f2d6e02e9c81340b921fb119f7ad78d11796a516ebfce4",
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    }
+  ]
+}

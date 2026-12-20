@@ -1,0 +1,145 @@
+Star at Snowy Steps  /  QA transcript (spoilers)
+
+[Frosty Hallway]
+A gate mix-up at the airport leaves you alone on Christmas Eve 2026. The doorbell camera shows a figure approaching through the snow.
+Read the note.
+North → Warm Porch
+
+› read note
+"I ate the cookie to spare you the guilt."
+
+› go north
+[Warm Porch]
+The mat crunches softly underfoot, packed with ice and old pine needles. Irene, neighbor, wipes flour from her apron while watching snow fall.
+South → Frosty Hallway  ·  West → Cluttered Pantry  ·  East → Frozen Entryway  ·  North → Snowy Steps (locked)
+
+› go west
+[Cluttered Pantry]
+The jar rattles slightly when you brush past it on the high shelf. Brass Christmas bells sit on the top shelf of the cluttered pantry.
+East → Warm Porch
+
+› take bells
+You slide the brass Christmas bells from the shelf into your pocket.
+
+› go east
+[Warm Porch]
+The mat crunches softly underfoot, packed with ice and old pine needles. Irene, neighbor, wipes flour from her apron while watching snow fall.
+South → Frosty Hallway  ·  West → Cluttered Pantry  ·  East → Frozen Entryway  ·  North → Snowy Steps (locked)
+
+› go east
+[Frozen Entryway]
+The hinge squeaks a low, rusty note as the heavy door swings shut. The brass doorknob turns slowly, revealing a shadow moving in the dark hallway.
+West → Warm Porch
+
+› examine doorknob
+You could attach the bells to the doorknob so they ring loudly if someone tries to enter.
+
+› use bells on doorknob
+You slap the tape over the bells. The handle jiggles, ringing loudly. You step back.  ·  Snowy Steps is open.
+
+› go west
+[Warm Porch]
+The mat crunches softly underfoot, packed with ice and old pine needles. Irene, neighbor, wipes flour from her apron while watching snow fall.
+South → Frosty Hallway  ·  West → Cluttered Pantry  ·  East → Frozen Entryway  ·  North → Snowy Steps
+
+› go north
+[Snowy Steps]
+The rail bites into your palm with sharp cold despite the wool glove. Gavin stands there. He is your estranged brother, thirty years old, wearing a rust red sweater and shaking snow from his hair.
+South → Warm Porch  ·  East → Dusty Attic  ·  West → Dark Living Room (locked)
+
+› go east
+[Dusty Attic]
+The beam groans under the weight of decades of accumulated dust and shadow. The album sits on a shelf behind the old winter coats.
+West → Snowy Steps
+
+› examine album
+The cover is cracked vinyl peeling away from the cardboard backing.  ·  Ask Gavin about a picture.  snowman (two stars)  /  tree (a full moon)  /  star (a red half sun)
+
+› go west
+[Snowy Steps]
+The rail bites into your palm with sharp cold despite the wool glove. Gavin stands there. He is your estranged brother, thirty years old, wearing a rust red sweater and shaking snow from his hair.
+South → Warm Porch  ·  East → Dusty Attic  ·  West → Dark Living Room (locked)
+
+› talk to gavin
+Gavin says, "Did you get my note? I wasn't sure you'd see it."  ·  ASK GAVIN ABOUT COOKIE
+You could TELL GAVIN ABOUT COOKIE.
+
+› ask gavin about cookie
+You step onto the icy porch. You wipe a slushy paw print from the light switch with your sleeve.
+You say, "Nice try breaking in, but you missed the lock entirely." Gavin says, "Slippery gloves. I aimed for the handle, not the glass."
+Gavin says, "Look at the album at Dusty Attic. I drew sunrise over the one I liked."
+
+› ask gavin about star
+Gavin says, "I remember laughing so hard I dropped it. We glued it back together with sugar and hope, promising to keep it safe forever." He holds out the cracked star ornament for you to take.
+
+› take ornament
+Gavin says, "Could you show the ornament to Irene at Warm Porch? I'd like to know what they think."
+
+› go south
+[Warm Porch]
+The mat crunches softly underfoot, packed with ice and old pine needles. Irene, neighbor, wipes flour from her apron while watching snow fall.
+South → Frosty Hallway  ·  West → Cluttered Pantry  ·  East → Frozen Entryway  ·  North → Snowy Steps
+
+› talk to irene
+Irene says, "I saw someone moving near the old oak tree."
+
+› show ornament to irene
+Irene says, "That star. You glued it wrong in 2018. Gavin kept it. He finally learned how to speak to you again."
+ASK GAVIN ABOUT TRUTH
+
+› go north
+[Snowy Steps]
+Gavin stands alone in the snow, shaking ice from his rust red sweater.
+ASK GAVIN ABOUT TRUTH.
+South → Warm Porch  ·  East → Dusty Attic  ·  West → Dark Living Room (locked)
+
+› ask gavin about truth
+You say, "Did you really forget how to talk?" Gavin says, "I noticed you always fix the porch light first. I forgot how to start talking to you."
+"Check the footage from before I knocked."  ·  Dark Living Room is open.
+
+› go west
+[Dark Living Room]
+The rug feels stiff and brittle, frozen solid from the draft seeping under the door. The sketch sits on the desk, the footage glows on the monitor, and the play button waits below.
+East → Snowy Steps  ·  North → Quiet Kitchen (locked)
+
+› examine sketch
+Scroll the recording back before playing it.
+Rewind the footage. Then press the play button.
+
+› rewind footage
+The spinning wheel halts as the recording jumps back to an earlier frame.
+
+› press play button
+The recording plays. Gavin stands alone in the snow, gently wiping a stray cat's paw print from your front door with his bare thumb, his breath fogging the cold air.  ·  Quiet Kitchen is open.
+
+› go north
+[Quiet Kitchen]
+The sink drips a slow, rhythmic plink into the stainless steel basin. The wall clock bears the same mark as your ornament. The ornament's scar matches the clock's missing hand slot from your childhood game.
+South → Dark Living Room  ·  East → Cozy Dining Nook (locked)
+
+› examine wall clock
+A round wooden clock with a single cracked hand hangs crookedly on the wall. The hands stopped at 9. A line on the dial reads 'One hour forward for every dot.' SET WALL CLOCK TO the new hour on a twelve-hour face. Compare the ornament that Gavin gave you.
+
+› examine ornament
+In this light you can make out a mark on the ornament. A row of small dots, evenly spaced.  *  *  *  *  *  *
+
+› set wall clock to 3
+The clock clicks into place and the path to the dining nook opens.  ·  Cozy Dining Nook is open.
+
+› go east
+[Cozy Dining Nook]
+The table wobbles slightly when you lean your elbows against its scarred surface. Taped to the fridge handle, a yellow sticky note with a single coffee ring stain.  ·  sealed note
+West → Quiet Kitchen
+
+› read sealed note
+"Midnight resets the camera feed. Choose now to keep him here, broadcast this moment, or let him leave."
+TALK PRIVATELY — A quiet night with Gavin. Miss the family call.
+CALL THE FAMILY — Bring everyone together on screen. No time alone with Gavin.
+MEET TOMORROW — Get some rest. Leave the hard conversation until tomorrow.
+
+› talk privately
+Talk privately? A quiet night with Gavin. Miss the family call.
+[Confirmed]
+You slide your phone face down and pull out Gavin's chair.
+Steam rises from two mugs as you sit shoulder to shoulder. The house feels smaller, warmer. You reach for the sugar bowl, your fingers brushing his wrist. He doesn't pull away. The porch light glows through the frosted window, a steady yellow square against the dark snow.
+◆ Quiet Table  /  Star at Snowy Steps  /  Infinite Floppy Studio  /  Local edition

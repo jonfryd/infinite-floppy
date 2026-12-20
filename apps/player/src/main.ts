@@ -4,11 +4,11 @@ import "./style.css";
 import {
   begin,
   confirmation,
-  help,
   hint,
   submit,
   undo,
   view,
+  vocabulary,
   type Session,
   type Intent,
 } from "@floppy/core";
@@ -17,6 +17,7 @@ import { game, cacheDisk } from "./disk.ts";
 import { Artwork, latchTime } from "./art.ts";
 import { Sound } from "./sound.ts";
 import { preferences, remember, type Preferences } from "./storage.ts";
+import { fieldGuide } from "./guide.ts";
 import { Saves } from "./saves.ts";
 import { byId, Panel, Transcript, type Option } from "./ui.ts";
 
@@ -140,8 +141,8 @@ function send() {
   cursor = recall.length;
   const uiAction = uiCommand(raw);
   if (uiAction) {
-    pending = undefined;
-    control(uiAction);
+    if (uiAction !== "verbs" && uiAction !== "actions") pending = undefined;
+    control(uiAction, raw);
     return;
   }
   const parsed = parse(raw, view(game, session.state), pending);
@@ -157,13 +158,9 @@ function send() {
 }
 
 function showHelp() {
-  panel.show(
-    "Field guide",
-    help(view(game, session.state)) +
-      "\n\n" +
-      "↑ ↓ recall commands. Page Up / Down scroll the story. Esc cancels a question or opens the menu. F2 opens settings. You can SAVE, LOAD, UNDO or RESTART, even after the last choice.",
-    [{ label: "Back", run: () => panel.close() }],
-  );
+  panel.show("Field guide", fieldGuide(view(game, session.state)), [
+    { label: "Back", run: () => panel.close() },
+  ]);
 }
 function applyPreferences() {
   const follow = screen === "play" && transcript.following();
@@ -224,15 +221,19 @@ function pause() {
     item("History", "history", "h"),
     ...(!session.state.ending ? [item("Save", "save", "s")] : []),
     item("Load", "load", "l"),
-    item("Export JSON", "export"),
-    item("Import JSON", "import"),
+    item("Export save", "export"),
+    item("Import save", "import"),
     { label: "Settings", run: () => settings() },
     item("Restart", "restart", "r"),
   ]);
   if (document.documentElement.dataset.offline === "ready") panel.note("Ready offline");
 }
-function control(cmd: UICommand) {
+function control(cmd: UICommand, original?: string) {
   switch (cmd) {
+    case "verbs":
+    case "actions":
+      transcript.say(vocabulary(game, session, cmd), original);
+      return;
     case "menu":
       pause();
       return;
@@ -348,6 +349,10 @@ input.onkeydown = (e) => {
   }
 };
 document.addEventListener("pointerdown", () => audio.unlock());
+// Retry on release for browsers that leave Web Audio suspended on keydown.
+document.addEventListener("keyup", (e) => {
+  if (!e.isComposing && (e.key === "Enter" || e.key === "Escape")) audio.unlock();
+});
 document.addEventListener(
   "keydown",
   (e) => {
@@ -358,6 +363,15 @@ document.addEventListener(
     }
     audio.unlock();
     if (panel.open) return;
+    // Opening a local file or clicking the artwork can leave focus on the
+    // document. Keep Return usable while respecting Tab to Load, Settings or Back.
+    if (e.key === "Enter" && (screen === "title" || screen === "box")) {
+      const primary = byId(screen === "title" ? "enter" : "start");
+      if (e.target instanceof HTMLButtonElement && e.target !== primary) return;
+      e.preventDefault();
+      primary.click();
+      return;
+    }
     if (e.key === "Escape") {
       e.preventDefault();
       if (screen === "intro" || screen === "title") play();

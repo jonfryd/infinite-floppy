@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+
+/**
+ * Independently reconstruct the fourth puzzle from the two on-screen clues.
+ * The decoder has no access to the manifest, seed, proof, hint or answer.
+ * A missing or ambiguous clue should fail the publication check.
+ */
+export function deduce(log: string) {
+  const dots = log
+    .match(/(?:row of small dots, evenly spaced|cluster of little dots)\.([\s*]+)/)?.[1]
+    ?.match(/\*/g)?.length;
+  const target = log.match(/\bSET ([A-Z0-9 '-]+) TO the /)?.[1];
+  if (target) {
+    assert.ok(dots, "The mark on the keepsake has no readable dots.");
+    const clock = log.match(/hands stopped at (\d+)/i);
+    if (clock) {
+      assert.match(log, /hour forward for every dot/i);
+      let hour = Number(clock[1]);
+      for (let i = 0; i < dots; i++) hour = hour === 12 ? 1 : hour + 1;
+      return { puzzle: "clock", command: "set " + target.toLowerCase() + " to " + hour };
+    }
+    const lock = log.match(/Add (\d+) for the second digit\. Subtract (\d+) from that/);
+    assert.ok(lock && /number of dots/i.test(log), "No instructions for the second or third digit.");
+    const middle = dots + Number(lock[1]);
+    const digits = [dots, middle, middle - Number(lock[2])].join("");
+    assert.match(digits, /^\d{3}$/);
+    return { puzzle: "combination", command: "set " + target.toLowerCase() + " to " + digits };
+  }
+  assert.match(log, /CHOOSE the last emblem\./);
+  const emblems = log.toLowerCase().match(/three emblems, ([^.]+)\. ([^.]+) and ([^.]+) never touch/);
+  const mark = log.toLowerCase().match(/arrow\. ([^.]+) comes before ([^.]+)\./);
+  assert.ok(emblems && mark, "Missing emblem clues.");
+  const names = emblems[1]!.split(", ");
+  assert.equal(names.length, 3);
+  assert.equal(new Set(names).size, 3);
+  for (const clue of [emblems[2], emblems[3], mark[1], mark[2]]) assert.ok(names.includes(clue!));
+  const options = [];
+  for (const first of names) {
+    for (const second of names) {
+      if (first === second) continue;
+      const last = names.find((n) => n !== first && n !== second)!;
+      const order = [first, second, last];
+      if (Math.abs(order.indexOf(emblems[2]!) - order.indexOf(emblems[3]!)) !== 2) continue;
+      if (order.indexOf(mark[1]!) < order.indexOf(mark[2]!)) options.push(last);
+    }
+  }
+  assert.equal(options.length, 1, "The clues must identify one order.");
+  return { puzzle: "symbols", command: "choose " + options[0] };
+}

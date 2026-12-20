@@ -1,0 +1,684 @@
+[
+  {
+    "game": "neptune",
+    "title": "Echoes of Neptune",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 23,
+    "scores": 4,
+    "hints": 17,
+    "commands": [
+      32,
+      36
+    ],
+    "actions": [
+      17,
+      18
+    ],
+    "words": [
+      957,
+      1021
+    ]
+  },
+  {
+    "game": "disk_18a51b9f66a0022f",
+    "title": "Velvet Dunes Twilight",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      840,
+      890
+    ]
+  },
+  {
+    "game": "disk_ed53c342187d4bd5",
+    "title": "The Antechamber Oath",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      835,
+      881
+    ]
+  },
+  {
+    "game": "disk_d04d278e55a7d116",
+    "title": "The Melting Candle",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      830,
+      882
+    ]
+  },
+  {
+    "game": "disk_abcfee19d79ae1d6",
+    "title": "The Hearth Room Oath",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      857,
+      905
+    ]
+  },
+  {
+    "game": "disk_9de838da651134fb",
+    "title": "The Cracked Ornament",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      33,
+      34
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      800,
+      846
+    ]
+  },
+  {
+    "game": "disk_f333ef99055af5ec",
+    "title": "The Worst Photo",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      36,
+      37
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      845,
+      892
+    ]
+  },
+  {
+    "game": "disk_8b62822ecf345d14",
+    "title": "Star at Snowy Steps",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      33,
+      34
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      829,
+      876
+    ]
+  },
+  {
+    "game": "disk_c87fe632668502a7",
+    "title": "Velvet Dusk Film",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      909,
+      967
+    ]
+  },
+  {
+    "game": "disk_bc2b4871bc3c5d9e",
+    "title": "Stone Hall Oath",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      932,
+      978
+    ]
+  },
+  {
+    "game": "disk_6732e74aa59dd6eb",
+    "title": "Salt Ridge Grimaces",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      854,
+      907
+    ]
+  },
+  {
+    "game": "disk_faf2681c07e2eb97",
+    "title": "Whisper Peak Oath",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      36,
+      37
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      829,
+      874
+    ]
+  },
+  {
+    "game": "disk_5ea76595c21c07e3",
+    "title": "The Ornament Alarm",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      785,
+      839
+    ]
+  },
+  {
+    "game": "disk_229ee60772fbd6b0",
+    "title": "The Iron Pass Key",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      855,
+      906
+    ]
+  },
+  {
+    "game": "disk_65b4171087364dff",
+    "title": "The Blue Ornament",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      794,
+      851
+    ]
+  },
+  {
+    "game": "disk_d247581b34140f76",
+    "title": "Neon Nook Flash",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      36,
+      37
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      834,
+      883
+    ]
+  },
+  {
+    "game": "disk_6ba9fb392902cd56",
+    "title": "Salt at Counter Nook",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      36,
+      37
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      859,
+      911
+    ]
+  },
+  {
+    "game": "disk_fb8b38a15a0aced6",
+    "title": "Star at Sky Edge",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      33,
+      34
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      799,
+      851
+    ]
+  },
+  {
+    "game": "disk_6a8084ac0fc5d861",
+    "title": "Warm Hallway",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      827,
+      885
+    ]
+  },
+  {
+    "game": "disk_f9e32afc4ea50811",
+    "title": "Soot Alley Silence",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      33,
+      34
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      789,
+      839
+    ]
+  },
+  {
+    "game": "disk_e04182997f6810b8",
+    "title": "The Hydro Lab Wrench",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      905,
+      952
+    ]
+  },
+  {
+    "game": "disk_bb69c8088ee21a51",
+    "title": "Marble Hall Watch",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      799,
+      851
+    ]
+  },
+  {
+    "game": "disk_c7c97a80e0957318",
+    "title": "Rainy Alley",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      36,
+      37
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      819,
+      866
+    ]
+  },
+  {
+    "game": "disk_c5aea2a239c32b10",
+    "title": "Echo Chamber's Song",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      33,
+      34
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      810,
+      860
+    ]
+  },
+  {
+    "game": "disk_ef85356b4259d5e0",
+    "title": "Quiet Hearth",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      33,
+      34
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      785,
+      835
+    ]
+  },
+  {
+    "game": "disk_2eaea8006f289703",
+    "title": "The Borrowed Scarf",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      33,
+      34
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      820,
+      866
+    ]
+  },
+  {
+    "game": "disk_34595d924ed9826d",
+    "title": "The Smoker's Silence",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      36,
+      37
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      817,
+      865
+    ]
+  },
+  {
+    "game": "disk_3297d0db20288a29",
+    "title": "Tea in the Muddy Garden",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      1004,
+      1054
+    ]
+  },
+  {
+    "game": "disk_45f7c196457ecd42",
+    "title": "The Red Mitten Spin",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      36,
+      37
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      891,
+      942
+    ]
+  },
+  {
+    "game": "disk_587845285d9cdbd5",
+    "title": "Chisel at Mist Ridge",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      36,
+      37
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      862,
+      909
+    ]
+  },
+  {
+    "game": "disk_db58d8045044ec9a",
+    "title": "Key in Warm Kitchen",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      779,
+      827
+    ]
+  }
+]

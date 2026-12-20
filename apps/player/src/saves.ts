@@ -42,7 +42,9 @@ export class Saves {
       })
       .catch(() => {
         if (!this.warned || slot === "manual")
-          this.notify("Storage unavailable. Use EXPORT to save a JSON file and IMPORT to restore it.");
+          this.notify(
+            "Storage unavailable. Use EXPORT to download a save file and IMPORT to restore it.",
+          );
         this.warned = true;
       });
   }
@@ -75,7 +77,7 @@ export class Saves {
   async choose() {
     const back = () => this.panel.close();
     const actions: Option[] = [
-      { label: "Import JSON", run: () => this.import() },
+      { label: "Import save", run: () => this.import() },
       { label: "Back", run: back },
     ];
     const token = this.panel.show("Load game", "Reading slots…", actions);
@@ -100,7 +102,7 @@ export class Saves {
         });
       }
     } catch {
-      message = "Storage unavailable. Import a JSON save instead.";
+      message = "Storage unavailable. Import a save file instead.";
     }
     if (this.panel.token === token) this.panel.show("Load game", message, [...choices, ...actions]);
   }

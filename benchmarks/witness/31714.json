@@ -1,0 +1,140 @@
+{
+  "commit": "6f4762d72d9ff67c0800a48722ca8d45045a1590",
+  "dirty": false,
+  "start": "2026-12-20T00:20:13.449Z",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "ram_bytes": 66903535616,
+  "browser": "Chromium 161.0.8219.4",
+  "node": "v24.21.0",
+  "python": "Python 3.13.5",
+  "prompts": {
+    "romance": "A tender, funny first date between adults at a fading amusement pier on the final night of summer. Compete to take the worst holiday photo together. Your date just got a dream job abroad and hasn't worked out how to tell you. Let the joke lead to a possible first kiss. Will there be a second date? Nobody should have to give up that job.",
+    "fantasy": "An original northern high fantasy epic. You are an elven keeper of a mountain pass. Your oldest friend is an orc who has broken a sacred oath by bringing refugees here. The first snow is falling and the last refuge was promised to the elves. Give both peoples honour, grief and a claim to safety. Invent a strange law of magic that governs the shelter.",
+    "christmas": "Christmas Eve 2026. A mix-up at the airport leaves you, the youngest adult sibling, home alone. The doorbell camera shows someone sneaking up the snowy driveway. Build a ridiculous homemade alarm. The visitor turns out to be your estranged sibling carrying a familiar Christmas ornament. A neighbour knows why they came back. A realistic family comedy-drama. Whom will you spend tonight with?"
+  },
+  "schedule": [
+    {
+      "genre": "romance",
+      "seed": 31714
+    }
+  ],
+  "results": [
+    {
+      "genre": "romance",
+      "seed": 31714,
+      "status": "passed",
+      "id": "60b0da1c318343f9b6bedeb874672c3c",
+      "preview_seconds": 144.86,
+      "result_seconds": 177.26,
+      "playable_seconds": 177.519,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-20T00:20:13+00:00",
+      "title": "Neon Nook Flash",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 176.493,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 12.302,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0036906
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 36,
+        "second": 36,
+        "third": 36,
+        "first_confided": 37,
+        "second_confided": 37,
+        "third_confided": 37
+      },
+      "input_tokens": 29793,
+      "output_tokens": 4768,
+      "size": 743505,
+      "game_id": "disk_d247581b34140f76",
+      "author_seconds": 119.192,
+      "retries": 2,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 1.352
+        },
+        {
+          "name": "Designing the story",
+          "at": 7.852
+        },
+        {
+          "name": "Casting the story",
+          "at": 27.994
+        },
+        {
+          "name": "Writing the opening",
+          "at": 43.954
+        },
+        {
+          "name": "Writing conversations",
+          "at": 51.227
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 62.478
+        },
+        {
+          "name": "Checking the story",
+          "at": 67.541
+        },
+        {
+          "name": "Writing three endings",
+          "at": 71.713
+        },
+        {
+          "name": "Editing the dialogue",
+          "at": 81.442
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 97.006
+        },
+        {
+          "name": "Writing a private memory",
+          "at": 115.195
+        },
+        {
+          "name": "Checking the cast and props",
+          "at": 118.768
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 127.269
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 136.49
+        },
+        {
+          "name": "Composing the score",
+          "at": 174.919
+        },
+        {
+          "name": "Testing every route",
+          "at": 174.923
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 175.145
+        }
+      ],
+      "game_sha256": "fa7055ff6f70c6133e192d05049cbc981ead4dc164fd75d5864fc24454f86262",
+      "routes_tested": 6,
+      "puzzle": "combination"
+    }
+  ]
+}
