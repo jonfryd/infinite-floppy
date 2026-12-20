@@ -554,6 +554,7 @@ def test_premise_reuses_visible_excerpts_verbatim():
             assert context["pitch_in_order"]["1"] == later
             return dict(
                 visibility={"0": "known", "1": "later", "2": "instruction"},
+                limits={"0": "keep", "1": "keep", "2": "other"},
                 invent_rule="none",
                 occasion="A sound in the tower.",
                 subject="The bell.",
@@ -561,6 +562,8 @@ def test_premise_reuses_visible_excerpts_verbatim():
 
     record = read_pitch(Reader(), f"{opening} {later}\nKeep it funny.")
     assert record["public"] == opening
+    assert record["constraints"] == f"{opening} {later}"
+    assert "limits" not in record
     assert record["rule_request"] == ""
     assert record["subject"] == "bell"
 
@@ -607,11 +610,13 @@ def test_inventing_a_rule_requires_an_explicit_sentence_in_the_pitch():
                 assert fields["invent_rule"] == ("none", "0", "1")
                 return dict(
                     visibility={"0": "known", "1": "instruction"},
+                    limits={"0": "other", "1": "other"},
                     invent_rule="1" if self.requested else "none",
                     roles=dict(you="gardener", lead="teacher", friend="cook"),
                     subject="garden",
                 )
             assert name == "treatment"
+            assert context["constraints"] == context["pitch"]
             result = dict(
                 you="gardener",
                 lead="Beth",

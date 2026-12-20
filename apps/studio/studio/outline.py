@@ -58,7 +58,8 @@ def read_pitch(writer, brief):
         "premise",
         {"pitch_in_order": excerpts},
         """You are the script supervisor, not yet writing the story. Record only what the pitch says. Separate what the protagonist KNOWS at the start from what the author wants the player to discover later. An uncertainty or a claim stays uncertain. Do not invent a solution, conflict, obstacle, deadline or choice.
-Cast three different reachable adults. YOU are the unnamed protagonist, LEAD is the main person you must meet, FRIEND is an independent observer who can help interpret something. Prefer people explicitly mentioned in the pitch. The observer should be an adult able to speak to the protagonist face to face, with their own distinctive job or relationship. Keep other people offstage, especially anyone absent or out of reach. Account for requested groups or species with distinct roles. Never include a group the pitch excludes. Withhold the lead's identity only if recognizing them when you meet is itself a reveal.
+Cast three different reachable adults. YOU are the unnamed protagonist, LEAD is the main person you must meet, FRIEND is an independent observer who can help interpret something. Use the actual people named or described in the pitch wherever possible. Pick the people with first-hand knowledge of the central question. Invent a role only for an unfilled place. Keep other people offstage, especially anyone absent or out of reach. Account for requested groups or species with distinct roles. Never include a group the pitch excludes. Withhold the lead's identity only if recognizing them when you meet is itself a reveal.
+For limits, select keep for every sentence that imposes a condition on what could happen. Include practical constraints on how, when or where someone can act. Keep requests about the outcome. A character's wish is their wish, not necessarily the protagonist's goal.
 For invent_rule pick the sentence number ONLY if the writer is explicitly asked to invent a rule governing this world. Pick none for an existing constraint, a request to respect a period or to make the story realistic, or if no such invention was requested.""",
         {
             "visibility": {k: ("known", "later", "instruction") for k in excerpts},
@@ -71,11 +72,17 @@ For invent_rule pick the sentence number ONLY if the writer is explicitly asked 
             },
             "identity": ("known", "withheld"),
             "subject": "One ordinary concrete noun from the known opening situation. A safe topic for the opening message. No names, places, secret news or identity. Just one word.",
-            "constraints": "What do these facts make impossible? State the limits every outcome must respect. Include physical barriers, relationships and timing. Use the actual constraints in the request only. 30 words.",
-            "question": "What must we learn or decide to fulfil this exact request? Phrase it as a concrete question from the protagonist's point of view. If the cause is known focus on what to do. 22 words.",
+            "limits": {k: ("keep", "other") for k in excerpts},
+            "question": "What does this protagonist want to find out or decide? Keep the actual request. No assumptions. 18 words.",
             "direction": "Requested tone, scale, stakes and pace. 12 words.",
         },
         temperature=0.18,
+    )
+    # Reuse whole sentences including qualifications and negations. A
+    # guess about a missing detail must not constrain the rest of the story.
+    limits = reading.pop("limits")
+    reading["constraints"] = (
+        " ".join(text for k, text in excerpts.items() if limits[k] == "keep") or brief
     )
     visible = reading.pop("visibility")
     # New rules need a direct request. Asking the author to fill this
