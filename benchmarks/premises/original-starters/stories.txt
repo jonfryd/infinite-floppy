@@ -1,0 +1,428 @@
+# Carousel Rim Blur · seed 31700 (spoilers)
+## first
+
+[Rusted Gates]
+You stand at the rusted railing of Oarlock Pier on August 31, 2024, clutching a lukewarm soda, waiting for your first date with Piers. The ride lights flicker ominously overhead.
+Read the envelope.
+
+[Vending Nook] › go west
+The machine hums with a dying compressor. A packet of expired film sits under the Vending Nook glass shelf.
+
+[Vending Nook] › take film
+You slide the film packet out of the cold metal slot.
+
+[Rusted Gates] › read envelope
+"I left the keychain on your chair."
+You could TELL PIERS ABOUT KEYCHAIN.
+
+[Tidal Plaza] › go east
+The fountain drips with lukewarm, chlorinated water. Iris, the bartender, polishes a glass while humming a low tune.
+
+[Ticket Booth] › go north
+The window is clouded with salt air. Attendant Mara bars the Carousel Rim gate with a crossed arm.
+
+[Ticket Booth] › talk to attendant
+Attendant says, "Give me the film. I need to check the emulsion before letting you pass."
+
+[Ticket Booth] › give film to attendant
+Attendant Mara scans the film and drops the gate latch with a clank.  ·  Carousel Rim is open.
+
+[Carousel Rim] › go east
+The pole spins with a grinding shriek. You spot Piers in his plum corduroy jacket. You are on a first date, having met through friends last month.
+
+[Memory Lane] › go north
+The sign buzzes with uneven neon light. The photo rests on a chipped marble ledge near the rusted ticket booth.
+
+[Memory Lane] › examine photo
+The glossy surface bears a faint, oily fingerprint smudge from the photographer's thumb.  ·  Ask Piers about a picture.  seismograph  /  map  /  compass
+
+[Carousel Rim] › talk to piers
+Piers says, "Ready to win the imaginary prize of eternal friendship? Worst holiday photo, go."  ·  JOIN PIERS
+
+[Carousel Rim] › join piers
+You cross eyes, sticking out tongues. The camera flash pops, blinding you both. Piers wipes a tear from laughing.
+You say, "I think that qualifies as abstract modern art. Or a crime scene." Piers says, "It's definitely a crime against good taste. I'm keeping the print."
+Piers says, "Look at the photo. Check Memory Lane. Look for the squiggly line that jumps when the ground moves."
+
+[Carousel Rim] › ask piers about seismograph
+Piers says, "I ignored the ground lines once. The structure shook, but held. I learned flexibility saves you when the world moves." Piers holds out a folded blueprint stamped with a red seismic warning seal.
+
+[Carousel Rim] › take blueprint
+Piers says, "Show Iris the blueprint at Tidal Plaza. She loves engineering. Keep the news private until after we leave."
+
+[Tidal Plaza] › talk to iris
+Iris says, "He wears that jacket like armor against the coming storm."
+
+[Tidal Plaza] › show blueprint to iris
+Iris says, "That's the Quito seismic zone. Piers got the lead engineer offer. He couldn't tell you about it."
+ASK PIERS ABOUT QUITO
+
+[Carousel Rim] › go east
+Piers stands alone at Carousel Rim, tapping his fingers against his thigh.
+ASK PIERS ABOUT QUITO.
+
+[Carousel Rim] › ask piers about quito
+You say, "Is this why you're leaving?" Piers says, "I want to go, but I noticed how hard you were laughing. I didn't want to ruin it."
+"Check the photo booth; that final strip holds the truth I couldn't say aloud."  ·  Photo Booth is open.
+
+[Tidal Plaza] › go west
+Iris, the bartender, polishes a glass while humming a low tune.
+
+[Ticket Booth] › go north
+The carousel lights flicker on, casting long, jittery shadows across the floor.
+
+[Photo Booth] › go north
+The frame is chipped with white paint. Red velvet curtain, chrome shutter button, faded cartoon drawing of a smiling clown.
+
+[Photo Booth] › examine drawing
+Keep out the glare before taking a picture.
+Draw the curtain. Then press the shutter.
+
+[Photo Booth] › draw curtain
+The booth interior dims instantly, leaving only the harsh red glow of the flash bulb.
+
+[Photo Booth] › press shutter
+The strip slides out. One extra picture. Piers presses his palm flat against the glass, fingers tracing the combination lock's date sequence etched into the booth's metal frame.  ·  Game Deck is open.
+
+[Game Deck] › go east
+The counter is scarred with knife marks. The lock bears the same mark as your blueprint. The blueprints use grid coordinates that match the arcade's numbered ticket dispenser system.
+
+[Game Deck] › examine lock
+A rusted combination lock with three rotating dials sits on the wooden bench. Three digits. Start with the number of dots. Add 4 for the second digit. Subtract 5 from that for the last. SET LOCK TO the three digits in order. Compare the blueprint that Piers gave you.
+
+[Game Deck] › examine blueprint
+In this light you can make out a mark on the blueprint. A cluster of little dots.  *  *  *  *  *
+
+[Game Deck] › set lock to 594
+The latch clicks open, revealing a clear path toward the end of the pier.  ·  Pier End is open.
+
+[Pier End] › go north
+The post leans dangerously toward the sea. Piers waits at Pier End and hands you the card.
+
+[Pier End] › read card
+"I had a wonderful time watching the ferris wheel with you. Would you like to meet again soon?"
+PLAN ANOTHER DATE — Agree on when to see each other again.
+KISS GOODNIGHT — Share a kiss. Leave future plans open.
+CHOOSE FRIENDSHIP — Say you would like to stay in touch as friends.
+
+[Pier End] › plan another date
+You say you want to meet again next Tuesday at the library.
+Piers nods slowly, his expression softening as he takes in your words. He pulls a small notebook from his pocket and writes down the details carefully. "Tuesday at the library sounds perfect," he says, tucking the notebook away with a satisfied smile.
+
+## second
+
+[Pier End] › kiss goodnight
+You ask for a kiss, he says yes, and you press your lips together.
+Piers leans in slightly, his eyes meeting yours with warmth. He nods gently, and you press your lips together in a tender kiss. The salt air brushes against your skin as you pull back, both of you smiling softly at the moment shared.
+
+## third
+
+[Pier End] › choose friendship
+You tell him you would like to stay in touch as friends.
+Piers smiles warmly at your suggestion. "I'd love that," he replies. He hands you his card, ensuring you have his number. "Let's text each other," he says, adding, "We can catch up over coffee sometime next week."
+
+## first_confided
+
+[Carousel Rim] › tell piers about keychain
+You say, "I once glued a keychain to my forehead because I thought magnets would stick. It peeled off slowly."
+Piers says, "You really stuck your neck out."
+
+[Pier End] › plan another date
+You remember Piers's words at the moment you chose. "I'll bring magnets next time."
+
+## second_confided
+
+[Pier End] › kiss goodnight
+You remember Piers's words at the moment you chose. "Let's see what sticks."
+
+## third_confided
+
+[Pier End] › choose friendship
+You remember Piers's words at the moment you chose. "You really stuck your neck out."
+
+
+# The Snow Gate · seed 31701 (spoilers)
+## first
+
+[Snow Gate]
+You are the ancient elf keeper of Frostvein Pass. You await the White Sun's first snow to seal the arch. Instead, a horn sounds. Footsteps approach.
+Read the scroll.
+
+[Guard Room] › go west
+The rack holds spare spears, their wooden shafts warped from years of damp storage. The iron key sits alone on the cold stone table in the Guard Room.
+
+[Guard Room] › take iron key
+You slide the heavy iron key into your pocket, feeling its cold weight.
+
+[Snow Gate] › read scroll
+"I found the obsidian weeping in the dark."
+We swore to seal the pass for elves alone. Refugee families stand outside the stone arch now. Stone remembers every lie. The bound one must sleep on the truth until it cracks.
+You could TELL RORIK ABOUT OBSIDIAN.
+
+[Stone Plaza] › go east
+The plaza stones are slick with ice, reflecting the dim light of the dying sun. Haelin, junior guard, shivers while checking frost on his furs at Stone Plaza.
+
+[Iron Arch] › go north
+The arch looms above, its iron bars frozen solid and encrusted with rime. Steward blocks the Iron Arch, his arms crossed tightly over his chest plate.
+
+[Iron Arch] › talk to steward
+Steward says, "Show me the iron key. The pass stays shut until the keeper proves authority."
+
+[Iron Arch] › show iron key to steward
+Steward steps aside as you present the iron key, unlocking the outer mechanism.  ·  Inner Hall is open.
+
+[Inner Hall] › go east
+The table stands empty in the center of the hall, its surface scarred by knives. You see Rorik, an orc warrior and oldest friend. You know him from centuries of shared mountain watches.
+
+[Archive Room] › go north
+The shelves groan under the weight of brittle scrolls, dust settling on every spine. The stone panel rests on a cold iron pedestal in the Archive Room.  ·  carving
+
+[Archive Room] › examine carving
+Deep scratches mar the surface, worn smooth by centuries of anxious thumbs.  ·  Ask Rorik about a picture.  crystal (three circles)  /  shard (twin dashes)  /  leaf (one dot)
+
+[Inner Hall] › talk to rorik
+Rorik says, "Listen to this. Do you remember the taste of cold iron, back when we were just boys?"  ·  LISTEN TO RORIK
+
+[Inner Hall] › listen to rorik
+You brush snow from his shoulder. Your fingers touch the smooth, familiar curve of the locket hidden beneath his collar.
+You say, "I gave that to you for your first kill. Seems you saved it for something heavier." Rorik says, "Some things are too heavy to drop. Even when they burn your hands."
+Rorik says, "Look at the carving at Archive Room. I gave mine the same mark twice."
+
+[Inner Hall] › ask rorik about shard
+Rorik says, "I watched the shard drink their blood. It pulsed red like a heart while we bled out in the dark." He opens his palm to reveal a heavy iron tinderbox engraved with twin wolves.
+
+[Inner Hall] › take tinderbox
+Rorik says, "Haelin watches the storm. Show him the tinderbox at Stone Plaza. Keep this between us. The metal is cold."
+
+[Stone Plaza] › talk to haelin
+Haelin says, "That scar on his neck looks fresh, like the snow hasn't covered it yet."
+
+[Stone Plaza] › show tinderbox to haelin
+Haelin says, "Those scratches match the Wardens' marks. Rorik broke the oath. He smuggled refugees through Frostvein Pass."
+ASK RORIK ABOUT FROSTVEIN PASS
+
+[Inner Hall] › go east
+Rorik paces slowly, tracing patterns in the dust with his bare boot.
+ASK RORIK ABOUT FROSTVEIN PASS.
+
+[Inner Hall] › ask rorik about frostvein pass
+You say, "Did you break the oath?" Rorik says, "I did. You saw the soot on their clothes when they crossed."
+"The bridge mechanism still bears the soot stains from your last patrol."  ·  Bridge Span is open.
+
+[Stone Plaza] › go west
+Haelin, junior guard, shivers while checking frost on his furs at Stone Plaza.
+
+[Iron Arch] › go north
+The heavy iron gates grind open, revealing the dim light of the Inner Hall.
+
+[Bridge Span] › go north
+The span bridges the chasm, its wooden planks warped and split by the relentless cold wind. The iron inscription stands left of the heavy bridge, while the barrier blocks the path right.
+
+[Bridge Span] › examine inscription
+Set the bridge in place before lifting the safety bar.
+Lower the bridge. Then lift the barrier.
+
+[Bridge Span] › lower bridge
+The heavy timbers slam down with a loud thud, shaking the stone beneath your feet.
+
+[Bridge Span] › lift barrier
+Lifting the bar reveals a jammed seal at Emblem Lock, requiring the shard carving alignment to proceed.  ·  Emblem Lock is open.
+
+[Emblem Lock] › go east
+The lock sits embedded in the wall, its mechanism complex and covered in intricate silver filigree. The seal bears the same mark as your tinderbox. The box scar matches the warden knot game, a childhood contest of strength and precise pressure points.
+
+[Emblem Lock] › examine seal
+Three stone rings sit empty, waiting for the correct carved symbol to unlock the heavy door. Three emblems, leaf, crystal, rock. Rock and crystal never touch. CHOOSE the last emblem. Compare the tinderbox that Rorik gave you.
+
+[Emblem Lock] › examine tinderbox
+In this light you can make out a mark on the tinderbox. Two emblems joined by a tiny arrow. Crystal comes before leaf.
+
+[Emblem Lock] › choose rock
+The rings click into place, swinging the heavy stone door open toward the Council Chamber.  ·  Council Chamber is open.
+
+[Council Chamber] › go north
+The throne rises from the floor, carved from a single block of obsidian, cold and imposing. You find the decree. It has been waiting for you.
+
+[Council Chamber] › read decree
+"The stone demands truth. The bound one must sleep on it until it cracks."
+BIND RORIK — Refugees enter the warm shelter. Rorik endures physical agony.
+SHARE THE BURDEN — Rorik shares your physical pain. You endure physical agony too.
+SPLIT THE HEARTH — Refugees claim the warm hearth. Elves endure freezing cold.
+
+[Council Chamber] › bind rorik
+You press Rorik's chest onto the obsidian slab.
+The stone bites into his ribs. Rorik gasps, his black hair matting with sweat. The refugees huddle in the hearth, warm and dry, while elves watch from the shadows. Rorik's fingers clutch the cold floor, knuckles white. You stand rigid, your hand hovering near the chain but never touching it. The locket glints under his collar, a silent witness to his suffering. Snow piles against the shutters, sealing the pass tight.
+
+## second
+
+[Council Chamber] › share the burden
+You clasp your hand into the iron chain beside Rorik.
+The chain burns your palm, mirroring Rorik's agony. You both kneel on the hard floor, shoulders touching. The refugees share their bread with you both. Rorik leans his head against your arm, breathing raggedly. The Wardens' silence stretches, heavy and cold. You feel the stone's judgment split between you, a shared burden that cracks neither bone nor spirit. The locket rests warm against his chest, no longer burning.
+
+## third
+
+[Council Chamber] › split the hearth
+You draw a line in the dust on the floor.
+Refugees cross the line into the hearth's glow. Elves remain on the freezing stone of the antechamber. Rorik stands in the doorway, half in warmth, half in cold. He offers you his scarf, then pulls it back. The locket hangs heavy on his neck. You shiver, your breath visible in the air. The pass remains open, but the warmth is divided, a fragile peace built on shared discomfort.
+
+## first_confided
+
+[Inner Hall] › tell rorik about obsidian
+You say, "I once carved a perfect glass sphere just to watch the light shatter it."
+Rorik says, "You loved the sound of it breaking."
+
+[Council Chamber] › bind rorik
+You remember Rorik's words at the moment you chose. "You always loved watching it break."
+
+## second_confided
+
+[Council Chamber] › share the burden
+You remember Rorik's words at the moment you chose. "Light's better when it's shared."
+
+## third_confided
+
+[Council Chamber] › split the hearth
+You remember Rorik's words at the moment you chose. "Cold keeps things clear, doesn't it?"
+
+
+# The Tin Can Alarm · seed 31702 (spoilers)
+## first
+
+[Living Room]
+An airport error strands you alone on Christmas Eve 2026. The doorbell camera shows a figure pausing near your hydrangeas, snow dusting their shoulders.
+Read the note.
+
+[Kitchen Counter] › go west
+The chrome faucet drips steadily into the stainless steel sink. Three dented tin cans sit stacked neatly on the kitchen counter.
+
+[Kitchen Counter] › take tin cans
+You scoop up the heavy stack of tin cans.
+
+[Living Room] › read note
+"I used glue to mend my heart, not paper."
+
+[Front Porch] › go east
+Frost coats the concrete step with a thin layer of ice. Miles, neighbor in plaid, shovels snow from his walkway.
+
+[Front Door] › go north
+The brass deadbolt feels cold and slightly loose in its frame. Your hand hovers near the brass doorknob as footsteps echo on the porch.
+
+[Front Door] › examine doorknob
+You could attach the tin cans to the doorknob to warn you of visitors.
+
+[Front Door] › use tin cans on doorknob
+You wrap the tape tight, securing the rattling cans against the metal knob.  ·  Entryway is open.
+
+[Entryway] › go east
+Dust covers the hallway mirror, obscuring your reflection in the dim light. Lena, your estranged sister, stands in the entryway wearing a navy coat. You know her from childhood arguments and shared secrets.
+
+[Hall Closet] › go north
+Rust flakes from the iron coat hook near the floor. The photo sits crookedly on the high shelf behind the winter coats.
+
+[Hall Closet] › examine photo
+The glossy paper has a faint coffee stain near the bottom corner.  ·  Ask Lena about a picture.  star (a red half sun)  /  snowflake (two stars)  /  tree (a full moon)
+
+[Entryway] › talk to lena
+Lena says, "Did you get my note? I wasn't sure you'd see it."  ·  ASK LENA ABOUT GLUE
+You could TELL LENA ABOUT GLUE.
+
+[Entryway] › ask lena about glue
+You fumble with the sky blue wool sweater sleeve, pulling it tight over your wrist while watching her hands.
+You say, "Nice sweater. Did you buy it in the clearance bin or is this your panic uniform?" Lena says, "It's a statement piece. Besides, you look like you're ready to hibernate until January."
+Lena says, "Look at the photo at Hall Closet. I drew sunrise over the one I liked."
+
+[Entryway] › ask lena about star
+Lena says, "I glued it at midnight when Dad fell asleep. You laughed until your ribs hurt because my fingers were stuck to the glass." Lena holds out the ornament.
+
+[Entryway] › take ornament
+Lena says, "Show this ornament to Miles. He knows our family history better than anyone."
+
+[Front Porch] › talk to miles
+Miles calls, "I saw someone lurking by your gate."
+
+[Front Porch] › show ornament to miles
+Miles says, "I saw the scratch on the back. Lena stole it when you fought. She drove six hours to give it back."
+ASK LENA ABOUT SCRATCH
+
+[Entryway] › go east
+Lena paces the entryway, rubbing her cold hands together.
+ASK LENA ABOUT SCRATCH.
+
+[Entryway] › ask lena about scratch
+You say, "Why did you steal the ornament?" Lena says, "I took it because you were mad at me. I saw you crying behind the garage door."
+"Check the security camera feed; you need to see what happened before I knocked."  ·  Security Desk is open.
+
+[Front Porch] › go west
+Miles, neighbor in plaid, shovels snow from his walkway.
+
+[Front Door] › go north
+The brass doorknob sports a precarious, noisy cluster of metal cans.
+
+[Security Desk] › go north
+Static flickers across the security monitor, distorting the grainy footage. A plastic housing holds the lens, a white sticker, and a black rubber button.  ·  inscription  ·  footage  ·  play button
+
+[Security Desk] › examine inscription
+Scroll the recording back before playing it.
+Rewind the footage. Then press the play button.
+
+[Security Desk] › rewind footage
+The digital numbers tumble backward through the evening hours.
+
+[Security Desk] › press play button
+The recording plays. Lena kneels in snow, carefully tucking the ornament under the torn front mat corner, her breath fogging the cold air.  ·  Front Mat is open.
+
+[Front Mat] › go east
+Snow clings to the coarse fibers of the doormat. The mat bears the same mark as your ornament. The star points to the torn corner where Miles hid the note.
+
+[Front Mat] › examine mat
+A faded welcome rug with a torn corner near the door. Three emblems, tree, snowflake, star. Tree and star never touch. CHOOSE the last emblem. Compare the ornament that Lena gave you.
+
+[Front Mat] › examine ornament
+In this light you can make out a mark on the ornament. Two emblems joined by a tiny arrow. Tree comes before snowflake.
+
+[Front Mat] › choose star
+Lifting the rug reveals the path to the Cozy Nook.  ·  Cozy Nook is open.
+
+[Cozy Nook] › go north
+The wool rug absorbs the quiet sound of your footsteps. You find the sealed note. It has been waiting for you.
+
+[Cozy Nook] › read sealed note
+"Lena waited six hours in the snow to return this. Decide if you accept her apology."
+TALK PRIVATELY — A quiet night with Lena. Miss the family call.
+CALL THE FAMILY — Bring everyone together on screen. No time alone with Lena.
+SAY GOODNIGHT — Get some rest. Leave the hard conversation until tomorrow.
+
+[Cozy Nook] › talk privately
+You slide the envelope aside and pull out a chair to face Lena.
+The kitchen hums with the refrigerator's low thrum. You watch Lena trace the jagged white line of the glued ornament. She laughs, a dry, rusty sound, and offers you a piece of gingerbread. The sky blue sweater sleeve catches on her ring finger as she reaches for it. You pull your hand back, then forward again, taking the cookie.
+
+## second
+
+[Cozy Nook] › call the family
+You tap the video call icon and prop the phone between you and Lena.
+Mom's pixelated face fills the screen, asking if you ate. Lena shifts uncomfortably, her navy coat bunching at the shoulders. You describe the alarm system, the duct tape and the wind chime. Dad chuckles through the speaker. Lena smiles, a genuine, soft curve of her lips, and touches the ornament gently.
+
+## third
+
+[Cozy Nook] › say goodnight
+You point to the guest room and close the door behind Lena.
+The hallway is silent except for the snow piling against the siding. You stand in the dark living room, the sealed note crumpled in your fist. The sky blue sweater feels heavy, like a wet blanket. You hear Lena humming in the other room, a tune you haven't heard since childhood.
+
+## first_confided
+
+[Entryway] › tell lena about glue
+You say, "I glued a broken mug once. I kept drinking from it anyway. The cracks never stopped leaking coffee."
+Lena says, "Sounds like a terrible habit."
+
+[Cozy Nook] › talk privately
+You remember Lena's words at the moment you chose. "The cracks let the warmth in."
+
+## second_confided
+
+[Cozy Nook] › call the family
+You remember Lena's words at the moment you chose. "Just drink from the handle then."
+
+## third_confided
+
+[Cozy Nook] › say goodnight
+You remember Lena's words at the moment you chose. "Keep the leaks for tomorrow."

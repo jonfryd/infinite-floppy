@@ -215,17 +215,31 @@ def check_variety(report, ids):
     )
 
 
-def test_new_briefs_use_the_recorded_schedule_and_verify_each_disk():
+@pytest.mark.parametrize(
+    ("batch", "start", "rounds"),
+    [
+        ("before", 42100, 3),
+        ("original-starters", 31700, 1),
+    ],
+)
+def test_premise_schedule_and_measurements(batch, start, rounds):
     root = DATA / "premises"
-    prompts = json.loads((root / "prompts.json").read_text(encoding="utf-8"))
+    # Compare against the archived inputs, so future edits to the UI
+    # examples cannot silently change what a test run actually covered.
+    if start == 31700:
+        original = json.loads((DATA / "runs/s1.json").read_text(encoding="utf-8"))
+        prompts = original["prompts"]
+        assert len(prompts) == 3
+    else:
+        prompts = json.loads((root / "prompts.json").read_text(encoding="utf-8"))
+        assert len(prompts) == 4
     labels = list(prompts)
-    assert len(labels) == 4
     schedule = [
-        {"genre": labels[(i + n) % len(labels)], "seed": 42100 + n * len(labels) + i}
-        for n in range(3)
+        {"genre": labels[(i + n) % len(labels)], "seed": start + n * len(labels) + i}
+        for n in range(rounds)
         for i in range(len(labels))
     ]
-    folder = root / "before"
+    folder = root / batch
     report = json.loads((folder / "results.json").read_text(encoding="utf-8"))
     assert report["prompts"] == prompts
     assert report["schedule"] == schedule
@@ -237,6 +251,14 @@ def test_new_briefs_use_the_recorded_schedule_and_verify_each_disk():
         json.loads((folder / "variety.json").read_text(encoding="utf-8")),
         sorted(r["game_id"] for r in rows),
     )
+    stories = (folder / "stories.txt").read_text(encoding="utf-8")
+    headings = [line for line in stories.splitlines() if line.startswith("# ")]
+    assert headings == [
+        f"# {row['title']} · seed {row['seed']} (spoilers)" for row in rows
+    ]
+    for key in ("first", "second", "third"):
+        for suffix in ("", "_confided"):
+            assert stories.count(f"## {key}{suffix}\n") == len(rows)
 
 
 def test_driver_recheck_generated_the_same_games_from_scratch():

@@ -18,12 +18,18 @@ The [receipts](before/results.json) include every attempt and all 72 timed-batch
 
 The control used driver 580.196.07. Before the driver upgrade, the [same 12 games on 580.82.07](previous-driver.json) had a median of 169.4 seconds. The game data matched byte for byte for every seed, including all player-facing text. Only the new driver measurements count toward the comparison.
 
+## Starter prompts
+
+The [three existing examples](original-starters/results.json) were also generated on the same driver using the original code and seeds 31700–31702. All three passed. They took 166.9, 173.5 and 170.4 seconds in the order shown in Studio. These are separate from the four new briefs.
+
 ## Reading the stories
 
 The graph proof can tell us that a person can finish a game. It cannot tell us whether the player understands what is happening. For each disk, read the opening, interviews, physical discovery and last document in order. Then compare what the three commands promise with their consequences. Can you describe what you learned, how the characters knew it and why it changes what you can do? Could you make the choice without reading the author's private plan? Do all three outcomes respect the same facts?
 
 <details>
 <summary>Baseline observations and examples (spoilers)</summary>
+
+Read the game text for the [four new requests](before/stories.txt) or the [original examples](original-starters/stories.txt). The report shows a solved route, then only the new passages from the other five routes.
 
 - In the submarine story, do we know what happens to both people aft and what the ice means for surfacing? In 42100 the captain jettisoned the crew, then they were alive aboard the submarine. In 42107 they were declared dead before any rescue choice.
 - In the courtroom, whose signature is in dispute, and what made the witness change their account? In 42111 the signature became the lawyer's own. In 42104 opposing counsel paid the client to forge it. The original witness question went unanswered.

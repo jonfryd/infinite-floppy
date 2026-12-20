@@ -1,0 +1,112 @@
+{
+  "viewports": [
+    [
+      1440,
+      900
+    ],
+    [
+      1280,
+      720
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      1920,
+      1080
+    ]
+  ],
+  "results": [
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "id": "09cbb409a93b42ca882c945ac4eaaae8",
+      "seed": 31700,
+      "layouts": 28,
+      "issues": [],
+      "routes_tested": 6,
+      "puzzle": "combination"
+    },
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "id": "e0a1d758abbe44efa8cb8a2e6c8c35b7",
+      "seed": 31701,
+      "layouts": 28,
+      "issues": [],
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    },
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "id": "3ebdbe7b2f86442d823fb64feff7166b",
+      "seed": 31702,
+      "layouts": 28,
+      "issues": [],
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "id": "09cbb409a93b42ca882c945ac4eaaae8",
+      "seed": 31700,
+      "layouts": 28,
+      "issues": [],
+      "routes_tested": 6,
+      "puzzle": "combination"
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "id": "e0a1d758abbe44efa8cb8a2e6c8c35b7",
+      "seed": 31701,
+      "layouts": 28,
+      "issues": [],
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "id": "3ebdbe7b2f86442d823fb64feff7166b",
+      "seed": 31702,
+      "layouts": 28,
+      "issues": [],
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "id": "09cbb409a93b42ca882c945ac4eaaae8",
+      "seed": 31700,
+      "layouts": 28,
+      "issues": [],
+      "routes_tested": 6,
+      "puzzle": "combination"
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "id": "e0a1d758abbe44efa8cb8a2e6c8c35b7",
+      "seed": 31701,
+      "layouts": 28,
+      "issues": [],
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "id": "3ebdbe7b2f86442d823fb64feff7166b",
+      "seed": 31702,
+      "layouts": 28,
+      "issues": [],
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    }
+  ]
+}
