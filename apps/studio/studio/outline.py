@@ -12,61 +12,23 @@ VISUAL = (
     "clothing, architecture, landscape and light. No names, lettering or style words."
 )
 
-# Only transitive, single-object actions. A sequence can change the world
-# through the same two verified rules, regardless of what the words describe.
-ACTIONS = (
-    "adjust",
-    "align",
-    "brush",
-    "clamp",
-    "clean",
-    "clear",
-    "close",
-    "cover",
-    "dim",
-    "draw",
-    "drop",
-    "extend",
-    "flip",
-    "focus",
-    "fold",
-    "hold",
-    "ink",
-    "insert",
-    "lift",
-    "light",
-    "loosen",
-    "lower",
-    "open",
-    "place",
-    "press",
-    "pull",
-    "push",
-    "raise",
-    "release",
-    "remove",
-    "reset",
-    "rewind",
-    "ring",
-    "rotate",
-    "scrape",
-    "select",
-    "shift",
-    "slide",
-    "sound",
-    "start",
-    "strike",
-    "thread",
-    "tighten",
-    "tilt",
-    "tune",
-    "turn",
-    "uncover",
-    "unfold",
-    "untie",
-    "wind",
-    "wipe",
-)
+# Causal pairs of single-object verbs. The writer supplies the actual nouns,
+# purpose and effect. Pairing independently valid verbs at random can yield
+# impossible tasks even when the resulting commands parse perfectly.
+OPERATIONS = {
+    ("untie", "unroll"): "A cord holds a flexible surface rolled up.",
+    ("release", "lift"): "A catch holds a hinged lid shut.",
+    ("open", "turn"): "A cover protects pages that can be turned.",
+    ("loosen", "remove"): "A fastener holds a light cover in place.",
+    ("raise", "slide"): "A safety bar blocks something that slides sideways.",
+    ("pull", "unfold"): "A retaining pin holds a folding surface closed.",
+    ("brush", "trace"): "A layer of dirt hides grooves you can follow by touch.",
+    ("unhook", "lower"): "A hook keeps a hinged board raised.",
+    ("uncover", "focus"): "A cap shields a lens with a focus ring.",
+    ("lift", "draw"): "A flap covers a sliding bolt.",
+    ("turn", "pull"): "A rotating catch holds a drawer shut.",
+    ("press", "rotate"): "A spring-loaded stop prevents a wheel from turning.",
+}
 
 # Each mode changes the second puzzle, the point at which the player can
 # solve it, and which encounter is needed to reach the next part of the map.
@@ -191,10 +153,16 @@ The last obstacle depends on local technology. Choose ancient when mechanical cl
 def operation(writer, plan):
     """Design a practical two-step task from the discovery in this story."""
 
+    # Offer a different mix each time, always including simple manual actions.
+    rng = Random(f"actions:{writer.seed}")
+    pairs = list(OPERATIONS)
+    options = rng.sample(pairs[:8], k=4) + rng.sample(pairs[8:], k=2)
+    patterns = {f"{x} then {y}": OPERATIONS[x, y] for x, y in options}
+
     def validate(task):
         for k in ("device", "instrument", "signal"):
             task[k] = plain(task[k]).lower()
-            if len(task[k].split()) > 3:
+            if len(task[k].split()) > 3 or not task[k] or not task[k][0].isalpha():
                 raise ValueError(
                     f"{k} must name one concrete thing, in one or two words."
                 )
@@ -206,39 +174,41 @@ def operation(writer, plan):
             plan["lead"],
             plan["friend"],
         )
-        distinct(task["firstVerb"], task["secondVerb"])
 
     task = writer.write(
         "operation",
         {
-            k: plan[k]
-            for k in (
-                "brief",
-                "world",
-                "you",
-                "goal",
-                "turn",
-                "token",
-                "observation",
-                "constraints",
-                "technology",
-            )
+            **{
+                k: plan[k]
+                for k in (
+                    "brief",
+                    "world",
+                    "you",
+                    "goal",
+                    "turn",
+                    "token",
+                    "observation",
+                    "constraints",
+                    "technology",
+                )
+            },
+            "possible_actions": patterns,
         },
-        """Invent a practical two-step action to check the discovery or get nearer to your goal, right where the story takes place. Simpler is better. Use ordinary things already there. Everything must be possible with the technology, conditions, permission and time you actually have.
-You are alone and empty-handed except for the token. Both targets must be DIFFERENT immovable parts or surfaces here, never the token, something to pick up or something in another location. One verb on one noun at a time. The first action makes the second possible. Keep both targets here. Do not find, borrow or touch an item you already have, including the token. What useful thing will the player see or reach as a result? No new puzzle, mystery, person or machine invented just for this. You have not yet made your final decision.""",
+        """You need to see or reach something specific in this setting to follow up the discovery. Choose a simple physical obstruction from possible_actions that would actually be there. Match the technology and resources available here. Each action needs just one hand on one part. Follow the selected description exactly. You have no tools. Only name things that remain here, never the token or anything you carry. Pick two different, concrete nouns.
+Give the player a useful observation or access to a place, not another complicated mechanism. The result should bring us closer to our goal. No deduction about someone's intent. Do not solve the original problem, take the final decision, bring in another person or add a new errand.""",
         {
-            "device": "What you work on. A real feature of this setting. Two words, no article.",
             "purpose": "What do I hope to see or reach here? One sentence.",
-            "firstVerb": ACTIONS,
-            "instrument": "The fixed part you act on first. A specific, concrete noun. No article.",
-            "secondVerb": ACTIONS,
-            "signal": "A DIFFERENT fixed part you act on second. A specific, concrete noun. No article.",
-            "instruction": "One short plain sentence explaining the physical need for that order. No outcome. 14 words.",
-            "effect": "What objectively changes? One visible result of the action. Keep the final decision open. No claims of proof. 20 words.",
+            "pattern": tuple(patterns),
+            "device": "What feature of the setting has these parts? Two words, no article.",
+            "instrument": "The part the FIRST verb acts on, as described in the pattern. Noun only, no article.",
+            "signal": "The DIFFERENT part the SECOND verb acts on, as in the pattern. Noun only, no article.",
+            "instruction": "One short sentence describing how the first part physically blocks the second one. No outcome. 14 words.",
+            "effect": "What changes when the second part moves? One useful fact or new access. 16 words.",
         },
         check=validate,
         temperature=0.56,
     )
+    task["firstVerb"], task["secondVerb"] = task.pop("pattern").split(" then ")
     task["sequence"] = (
         f"{task['firstVerb'].capitalize()} the {task['instrument']} then {task['secondVerb']} the {task['signal']}. "
         + task["instruction"]

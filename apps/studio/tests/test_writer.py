@@ -31,7 +31,7 @@ from studio.layout import (
 )
 from studio.models import HASHES, ROOT, sources
 from studio.music import soundtrack
-from studio.outline import ACTIONS, ENCOUNTERS, STYLES, operation
+from studio.outline import OPERATIONS, ENCOUNTERS, STYLES, operation
 from studio.examples import BRIEFS
 from studio.stories import (
     prepare,
@@ -301,32 +301,40 @@ def test_new_action_pairs_are_bounded_and_use_different_local_targets():
     )
 
     class Reader:
+        seed = 120
+
         def write(self, name, context, task, fields, **options):
             assert name == "operation"
-            assert fields["firstVerb"] == fields["secondVerb"] == ACTIONS
-            assert set(ACTIONS).isdisjoint(
+            patterns = fields["pattern"]
+            assert len(patterns) == 6 and list(patterns) == list(
+                context["possible_actions"]
+            )
+            assert all(tuple(x.split(" then ")) in OPERATIONS for x in patterns)
+            assert {word for pair in OPERATIONS for word in pair}.isdisjoint(
                 p for form in vocabulary().values() for p in form["phrases"]
             )
             result = dict(
                 device="sorting bench",
-                firstVerb="slide",
+                pattern=patterns[0],
                 instrument="rack",
-                secondVerb="turn",
                 signal="handle",
                 instruction="The rack blocks the handle.",
             )
             for wrong in (
                 dict(instrument="stamp"),
                 dict(signal="rack"),
-                dict(firstVerb="turn"),
+                dict(device="!!"),
             ):
                 with pytest.raises(ValueError):
                     options["check"]({**result, **wrong})
             options["check"](result)
             return result
 
-    assert operation(Reader(), plan)["sequence"].startswith(
-        "Slide the rack then turn the handle."
+    task = operation(Reader(), plan)
+    first, second = task["firstVerb"], task["secondVerb"]
+    assert (first, second) in OPERATIONS
+    assert task["sequence"].startswith(
+        f"{first.capitalize()} the rack then {second} the handle."
     )
 
 
@@ -360,6 +368,7 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
         ("raise", "bar", "lift", "lid"),
         ("place", "sheet", "turn", "screw"),
     ]
+    pairs.extend((a, "stop", b, "flap") for a, b in OPERATIONS)
     for i, (first, instrument, second, signal) in enumerate(pairs):
         d = deepcopy(source)
         plan = d["plan"]
