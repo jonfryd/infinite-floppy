@@ -1,0 +1,1708 @@
+# Ice Crush · seed 42100 (spoilers)
+## first
+
+[Main Bridge]
+You stand in the Main Bridge of the research sub as the engineer. Red emergency lights cut the dark. The collision cut power, trapping two crew members aft. Ice presses down. You must restore power to surface.
+Read the note.
+
+[Main Bridge] › read note
+"The main bus is dead. Come talk to me about the power situation when you can."
+You could TELL ZARA ABOUT POWER.
+
+[Galley] › go north
+The counter holds the lingering scent of stale coffee grounds. Tomas, the navigator, taps his screen while checking sonar returns.
+
+[Tool Locker] › go north
+The shelf groans slightly under the weight of heavy metal wrenches. A flathead screwdriver rests in the red bin near the toolbox.
+
+[Tool Locker] › take screwdriver
+Your fingers close around the cold metal handle of the tool.
+
+[Forward Hatch] › go west
+The hatch radiates a cold chill that seeps through your coveralls. A rusted latch seals the Forward Hatch, blocking the path forward.
+
+[Forward Hatch] › examine latch
+You could use the screwdriver on the latch to pry it open.
+
+[Forward Hatch] › use screwdriver on latch
+You wedge the screwdriver into the gap. The latch clicks and swings free.  ·  Captain Quarters is open.
+
+[Captain Quarters] › go north
+The desk smells faintly of old paper and dried ink. You face Captain Zara in her quarters. She stands rigid, a commanding officer assessing her engineer with tense posture.
+
+[Archive Room] › go west
+The drawer slides open with a dry, rasping friction sound. The chart rests on a steel table in the dim Archive Room.
+
+[Archive Room] › examine chart
+The paper is laminated and slightly warped from humidity near the edge.  ·  Ask Zara about a picture.  wrench  /  compass  /  radio
+
+[Captain Quarters] › talk to zara
+Zara says, "Can you explain the power situation?"  ·  ASK ZARA ABOUT POWER
+
+[Captain Quarters] › ask zara about power
+You study the hand-crank diagram on the chart.
+You say, "How do we restore power to surface?" Zara says, "Remember the drill from last month before we decide anything."
+Zara says, "Go to the Archive Room chart. Look for the tool with the red grip."
+
+[Captain Quarters] › ask zara about wrench
+Zara says, "I see the wrench on the chart. It matches the one I used in the drill." Zara extends her hand, holding out a heavy wrench with a red handle.
+
+[Captain Quarters] › take wrench
+On the wrench you notice the red handle.
+Zara says, "Could you show the wrench to Tomas at Galley?"
+
+[Forward Hatch] › go south
+The hatch stands open, revealing the dim corridor leading to quarters.
+
+[Galley] › talk to tomas
+Tomas says, "The ice is thickening. We need power before the hull groans."
+
+[Galley] › show wrench to tomas
+Tomas says, "I remember using that wrench during last month's safety drill."
+Tomas noticed the manual ballast override lever was still accessible near the aft bulkhead.
+ASK ZARA ABOUT LEVER
+
+[Captain Quarters] › go north
+Zara leans against the bulkhead, her empty hands clasped behind her back.
+ASK ZARA ABOUT LEVER.
+
+[Captain Quarters] › ask zara about lever
+You tell Zara what Tomas said. Zara explains that the collision severed the main electrical bus but left the manual ballast override intact. She knows the hand cranks work because she tested them during last month's safety drill.
+"Try the access panel to check the ballast override."  ·  Aft Corridor is open.
+
+[Galley] › go east
+Tomas, the navigator, taps his screen while checking sonar returns.
+
+[Aft Corridor] › go east
+The pipe condenses moisture that drips steadily onto the floor grating. Aft Corridor access panel, manual, screw, plate
+
+[Aft Corridor] › examine manual
+One tight screw holds the plate in place.
+Loosen the screw. Then remove the plate.
+
+[Aft Corridor] › loosen screw
+The screw head spins freely, loosening with a faint metallic grinding sound.
+
+[Aft Corridor] › remove plate
+The metal plate swings away, revealing the rusted hand crank for the ballast system.  ·  Engine Room is open.
+
+[Engine Room] › go south
+The valve feels slick with a thin film of accumulated grease. The ballast clock bears a mark like the one on the back of your wrench. Work out the hour and you'll know which report to look for.
+
+[Engine Room] › examine ballast clock
+A heavy analog dial with faded red numerals and a single hand. The hands stopped at 10. A line on the dial reads 'One hour forward for every dot.' SET BALLAST CLOCK TO the new hour on a twelve-hour face. Compare the wrench that Zara gave you.
+
+[Engine Room] › examine wrench
+In this light you see a second mark on the back of the wrench. A row of small dots, evenly spaced.  *  *  *  *  *  *
+
+[Engine Room] › set ballast clock to 4
+At 4 o'clock, the hands point to the entry for the report.  ·  Control Deck is open.
+
+[Control Deck] › go east
+The screen flickers with a faint static charge in the air. The pressure log sits on the console, written by the previous watch.  ·  report
+
+[Control Deck] › read report
+"Depth 180 meters. Ice keel contact confirmed. Hull stress nominal. Log closed."
+CRANK BALLAST OVERRIDE — Restore buoyancy to surface beneath the ice.
+PRY AFT BULKHEAD — Free the trapped crew before risking ascent.
+ROUTE EMERGENCY POWER — Use thrusters to angle sub under ice.
+
+[Control Deck] › crank ballast override
+You grip the rusted lever and crank it hard against the resistance.
+Tomas watches sonar as the sub rises. Thin ice cracks above as pressure stabilizes. The trapped crew crawl free from the jammed aft bulkhead. Zara nods slowly at the rising depth gauge.
+
+## second
+
+[Control Deck] › pry aft bulkhead
+You jam the red wrench into the gap and lever it open.
+The trapped crew stumble out as the door swings free. You return to crank ballast. Zara watches from the bridge as you restore buoyancy. A rescued crew member wipes ice from his face.
+
+## third
+
+[Control Deck] › route emergency power
+You flip the switches to route power to forward thrusters.
+The sub tilts up and slides under the ice. Tomas guides you clear. The aft crew wait as the vessel clears the keel. Tomas points toward the open water channel.
+
+## first_confided
+
+[Captain Quarters] › tell zara about power
+You say, "I once tried to fix a toaster with a fork. Just wanted to see if sparks would dance."
+Zara says, "Please tell me you didn't electrocute yourself."
+
+[Control Deck] › crank ballast override
+You remember Zara's words at the moment you chose. "Sparks dance. Just like this pressure."
+
+## second_confided
+
+[Control Deck] › pry aft bulkhead
+You remember Zara's words at the moment you chose. "Forks break. You bent, didn't you?"
+
+## third_confided
+
+[Control Deck] › route emergency power
+You remember Zara's words at the moment you chose. "Sparks fly. Good thing you survived."
+
+
+# The Cracked Cap · seed 42101 (spoilers)
+## first
+
+[Foyer]
+You stand in the courthouse foyer. Fluorescent lights hum above. As a junior lawyer, you face a forged signature and a witness who changed their story. Your client insists on innocence. The final recess ends soon. You hold nothing.
+Read the note.
+
+[Foyer] › read note
+"The contract signature is wrong. We must speak."
+You could TELL SILAS ABOUT CONTRACT.
+
+[Corridor] › go north
+The metal railing feels cold against your palm. Ruth, senior partner, taps her pen against the mahogany desk.
+
+[Desk] › go north
+The wooden drawer sticks slightly when you pull it. A plastic security badge rests on the dusty corner of the reception desk.
+
+[Desk] › take badge
+Your fingers close around the cool, smooth plastic surface of the badge.
+
+[Entrance] › go west
+The heavy door swings shut with a dull thud. Mark stands rigidly in front of the heavy oak door to the office.
+
+[Entrance] › talk to mark
+Mark says, "Show me the badge. The judge strictly forbids unauthorized access to the holding area."
+
+[Entrance] › show badge to mark
+You hold the badge up for Mark to see. He steps aside to let you enter.  ·  Office is open.
+
+[Office] › go north
+The desk surface bears faint rings from coffee cups. You stand before Silas, your client, who leans heavily against the mahogany desk, his posture rigid with anxiety.
+
+[Gallery] › go west
+The wooden bench creaks under the weight of silence. The charcoal drawing hangs on the far wall of the gallery.  ·  sketch
+
+[Gallery] › examine sketch
+The paper is brittle and stained with old coffee rings.  ·  Ask Silas about a picture.  inkwell  /  tree  /  bird
+
+[Office] › talk to silas
+Silas says, "We must review the witness statement again immediately."  ·  CHALLENGE SILAS
+
+[Office] › challenge silas
+Silas taps a charcoal sketch of the contract on the wall.
+You say, "Why do you believe focusing on that sketch will help us now?" Silas says, "Focus on the memory of where the ink dried."
+Silas says, "Look at the sketch showing the vessel that held the black fluid."
+
+[Office] › ask silas about inkwell
+Silas says, "I see the inkwell stain matching my pen's cracked cap." Silas holds out the pen he used to draft the document.
+
+[Office] › take pen
+On the pen you notice the cracked cap.
+Silas says, "Could you show the pen to Ruth at Corridor?"
+
+[Entrance] › go south
+The heavy oak door stands slightly ajar, revealing the dim interior of the office.
+
+[Corridor] › talk to ruth
+Ruth says, "The witness shifted again. We need a concrete lead before the judge returns."
+
+[Corridor] › show pen to ruth
+Ruth says, "I recognize that pen from the contract drafting."
+Ruth notices the witness clutching her throat and breathing rapidly while staring at the contract.
+ASK SILAS ABOUT TRUTH
+
+[Office] › go north
+Silas stands alone at Office, his hands empty and still.
+ASK SILAS ABOUT TRUTH.
+
+[Office] › ask silas about truth
+You tell Silas what Ruth said. Silas explains that the witness saw the forged contract and felt guilty about lying under oath. The sudden moral panic forced her to correct her testimony before the jury returned.
+"Try the evidence locker to see the confession letter."  ·  Holding Room is open.
+
+[Corridor] › go east
+Ruth, senior partner, taps her pen against the mahogany desk.
+
+[Holding Room] › go east
+The cinder block wall radiates a damp chill into the room. The metal evidence locker, the brass tab, the steel flap  ·  diagram
+
+[Holding Room] › examine diagram
+The tab sticks out of a slot that holds the flap folded.
+Pull the tab. Then unfold the flap.
+
+[Holding Room] › pull tab
+The metal tab slides out with a soft grinding noise against the rust.
+
+[Holding Room] › unfold flap
+The flap opens to reveal a crumpled confession letter tucked inside the metal compartment.  ·  Lobby is open.
+
+[Lobby] › go south
+The linoleum tile scuffs under your navy suit shoes. The wall clock bears a mark like the one on the back of your pen. Work out the hour and you'll know which letter to look for.
+
+[Lobby] › examine wall clock
+A round analog clock hangs high on the beige wall near the entrance. The hands stopped at 11. A line on the dial reads 'One hour forward for every dot.' SET WALL CLOCK TO the new hour on a twelve-hour face. Compare the pen that Silas gave you.
+
+[Lobby] › examine pen
+In this light you see a second mark on the back of the pen. A row of small dots, evenly spaced.  *  *  *  *
+
+[Lobby] › set wall clock to 3
+At 3 o'clock, the hands point to the entry for the letter.  ·  Courtroom is open.
+
+[Courtroom] › go east
+The judge's bench looms large behind the high railing. A dated delivery receipt sits on the desk, confirming the pen's origin.  ·  letter
+
+[Courtroom] › read letter
+"Item: Brass Nib Pen. Defect: Cracked cap. Sold to Silas Vance on June 12."
+SUBMIT PEN LETTER — Expose the forgery using physical proof and the witness's own guilt to secure an acquittal.
+QUESTION WITNESS PANIC — Use the witness's physical distress to undermine her credibility and shift jury sympathy toward the defence.
+NEGOTIATE PLEA DEAL — Trade the confession letter for a reduced charge to guarantee certainty and protect both client and witness.
+
+[Courtroom] › submit pen letter
+You hand the cracked pen and confession letter to the judge.
+The judge examines the ink stain matching the cap. The witness weeps openly as the jury notes her guilt. Silas slumps into his chair, shoulders finally relaxing under the fluorescent lights. Ruth nods once, closing her leather brief with a snap.
+
+## second
+
+[Courtroom] › question witness panic
+You point at the witness and ask about her sudden panic.
+She chokes on air, unable to answer the jury's gaze. The foreman shakes his head, doubting her initial testimony. Silas wipes sweat from his brow, watching the jury lean toward acquittal. Ruth smiles faintly, tapping her pen against the desk.
+
+## third
+
+[Courtroom] › negotiate plea deal
+You slide the confession letter across the table to the prosecutor.
+The prosecutor sighs, agreeing to drop the fraud charge. Silas signs the plea deal, avoiding prison time. Silas folds the agreement carefully, placing it in his inner jacket pocket. Ruth exhales slowly, checking her watch for the next meeting.
+
+## first_confided
+
+[Office] › tell silas about contract
+You say, "I once forged my sister's name on a library slip. I never told her, but I kept the book."
+Silas says, "That explains your steady hands."
+
+[Courtroom] › submit pen letter
+You remember Silas's words at the moment you chose. "That book kept you steady through all this."
+
+## second_confided
+
+[Courtroom] › question witness panic
+You remember Silas's words at the moment you chose. "You never let her find out, did you?"
+
+## third_confided
+
+[Courtroom] › negotiate plea deal
+You remember Silas's words at the moment you chose. "Some secrets are easier to keep than others."
+
+
+# The Carved Stone · seed 42102 (spoilers)
+## first
+
+[Ship Deck]
+You stand on the ship deck in an unfamiliar Greenland fjord, year 1000. Thick fog stranded you for days. Supplies dwindle, and the crew divides over pressing on. You are the navigator assessing this strange place.
+Read the note.
+
+[Ship Deck] › read note
+"The fog hides much. Let us speak of our dwindling supplies and where to go next."
+You could TELL VIGDIS ABOUT FOG.
+
+[Hull Platform] › go north
+The wooden deck creaks under the weight of damp air. Ivar, the sailor, scrapes frost from the railing with a dull knife.
+
+[Cargo Hold] › go north
+The empty barrel echoes softly when the wind shifts. A thick braided cord lies coiled on the damp wooden floorboards.
+
+[Cargo Hold] › take cord
+Your fingers close around the rough, damp fibers of the cord.
+
+[Provision Door] › go west
+The rusty hinge groans low with every gentle breeze. Torsten stands rigidly before the Provision Door, blocking your path.
+
+[Provision Door] › talk to torsten
+Torsten says, "Show me the cord. The captain requires proof of rank."
+
+[Provision Door] › show cord to torsten
+You extend the cord. Torsten nods once and steps aside.  ·  Captain Cabin is open.
+
+[Captain Cabin] › go north
+The heavy table stands firm against the swaying ship. You meet Vigdis, your captain. She stands rigid, shoulders squared against the damp air, eyes fixed on you.
+
+[Chart Room] › go west
+The narrow shelf holds the last dry scrolls tightly. The carving sits on the far wall of the chart room.
+
+[Chart Room] › examine carving
+The wood is old driftwood smoothed by salt water.  ·  Ask Vigdis about a picture.  raven (a scorch mark)  /  ship (a drop of ink)  /  sword (a dotted line)
+
+[Captain Cabin] › talk to vigdis
+Vigdis says, "Will you speak of the fog?"  ·  ASK VIGDIS ABOUT FOG
+
+[Captain Cabin] › ask vigdis about fog
+Vigdis touches her amulet, tracing the raven carving with a calloused thumb.
+You say, "Does this stone raven mean we should stay or go?" Vigdis says, "Remember what the stones say when the fog lifts."
+Vigdis says, "Look at the carving at Chart Room. The one we need has a burnt edge."
+
+[Captain Cabin] › ask vigdis about raven
+Vigdis says, "I recognize the raven shape. It mirrors the notch on my stone, used by navigators from my homeland." Vigdis holds out the small stone with the raven carving.
+
+[Captain Cabin] › take stone
+On the stone you notice the carved rune.
+Vigdis says, "Could you show the stone to Ivar at Hull Platform?"
+
+[Provision Door] › go south
+The heavy oak door stands slightly ajar, revealing dim light inside.
+
+[Hull Platform] › talk to ivar
+Ivar says, "The mist thickens. I fear we are running out of time."
+
+[Hull Platform] › show stone to ivar
+Ivar says, "I have seen this carving style before."
+Ivar noticed the carved stone marker near the shore, matching the style of old Norse wayfinders.
+ASK VIGDIS ABOUT STONE
+
+[Captain Cabin] › go north
+Vigdis stands alone in the cabin, her hands clasped.
+ASK VIGDIS ABOUT STONE.
+
+[Captain Cabin] › ask vigdis about stone
+You tell Vigdis what Ivar said. Vigdis found a carved stone marker near the shore. She knows a prior crew stayed here to restock, so the expedition should remain and gather supplies.
+"Try the stone cist. I'll wait here."  ·  Shore Cave is open.
+
+[Hull Platform] › go east
+Ivar, the sailor, scrapes frost from the railing with a dull knife.
+
+[Shore Cave] › go east
+The cave floor feels slick with cold condensation drops. The stone cist sits in the cave wall, its iron latch and wooden hatch sealed by a carved inscription.
+
+[Shore Cave] › examine inscription
+The latch holds the hatch shut.
+Release the latch. Then lift the hatch.
+
+[Shore Cave] › release latch
+The cold iron latch clicks open, revealing the smell of old salt and dried provisions.
+
+[Shore Cave] › lift hatch
+Lifting the heavy lid reveals stacked clay pots filled with dried fish and hard cheese.  ·  Beach Path is open.
+
+[Beach Path] › go south
+The pebbly path crunches softly under heavy woolen boots. The seal bears a mark like the one on the back of your stone. One of the emblems will tell you where to find the log.
+
+[Beach Path] › examine seal
+The seal is a carved raven marking a safe resting spot on the sand. Three emblems, bird, wave, axe. Axe and bird never touch. CHOOSE the last emblem. Compare the stone that Vigdis gave you.
+
+[Beach Path] › examine stone
+In this light you see a second mark on the back of the stone. Two emblems joined by a tiny arrow. Wave comes before bird.
+
+[Beach Path] › choose bird
+The bird comes last. Its emblem marks the way to the log.  ·  High Ridge is open.
+
+[High Ridge] › go east
+The granite rock offers a cold, solid resting place. The leather-bound log lies open on the stone cairn, written by a prior trader.
+
+[High Ridge] › read log
+"Wind shifts east after fog breaks. Currents carry ships south toward known fjords. Safe passage confirmed."
+RAISE SAILS — The written directions guarantee a safe route south.
+OPEN CACHE — Restocking here removes the immediate danger of starvation.
+CHART INLET — Documenting this shelter secures a reliable fallback route.
+
+[High Ridge] › raise sails
+You snap the rope tight and shout for the crew to lift the yards.
+You order the crew to load remaining provisions and secure the rigging. The carved log confirms safe southern currents once the fog clears. Vigdis grips the helm as the ship turns toward the open sea. Vigdis nods once, her eyes fixed on the horizon.
+
+## second
+
+[High Ridge] › open cache
+You lift the heavy lid, revealing stacked clay pots filled with dried fish.
+You instruct the sailors to unpack the clay pots and ration the dried fish. The prior trader left enough food to sustain everyone for weeks. Ivar pours fresh water into wooden bowls, easing the crew's hunger. Ivar smiles, offering a bowl to the nearest sailor.
+
+## third
+
+[High Ridge] › chart inlet
+You place a flat stone atop the cairn, marking the shelter for others.
+You direct Ivar to mark the cairn with fresh stones while Vigdis charts the fjord entrance. The crew divides labor to repair hull seams and mend torn nets. Vigdis studies the chart, noting the safe passage south through the clearing fog. Vigdis traces the raven carving on her amulet, satisfied.
+
+## first_confided
+
+[Captain Cabin] › tell vigdis about fog
+You say, "I used to tie stones to my belt so the wind wouldn't blow me away while I studied charts."
+Vigdis says, "Heavy reading, then."
+
+[High Ridge] › raise sails
+You remember Vigdis's words at the moment you chose. "Keep your footing steady, even when the wind howls."
+
+## second_confided
+
+[High Ridge] › open cache
+You remember Vigdis's words at the moment you chose. "A heavy anchor helps you stay grounded."
+
+## third_confided
+
+[High Ridge] › chart inlet
+You remember Vigdis's words at the moment you chose. "You built a solid base for this journey."
+
+
+# Alpine Locked Door · seed 42103 (spoilers)
+## first
+
+[Main Corridor]
+You stand in the Main Corridor of an Alpine train. Rain drums against the windows. A conductor halts you. A passenger lies dead in a locked sleeping compartment. You are an off-duty detective. The central difficulty is identifying the killer within these sealed walls before the journey ends.
+Read the telegram.
+
+[Main Corridor] › read telegram
+"Please examine the locked compartment. I need your help."
+You could TELL FELIX ABOUT COMPARTMENT.
+
+[Dining Car] › go north
+Dim lamp light reflects off the polished wooden table. Arthur, the passenger, sits in the Dining Car, nursing a lukewarm cup of black coffee.
+
+[Cloakroom] › go west
+Damp wool coats hang silently from the iron hook. Your detective badge rests on the brass hook inside the Cloakroom, left behind in haste.
+
+[Cloakroom] › take badge
+Your fingers close around the cool metal, lifting it from its resting place.
+
+[Blocked Hallway] › go east
+A solid metal barrier blocks the narrow hallway completely. Henri stands rigidly before the door, his arms crossed tightly over his uniform jacket.
+
+[Blocked Hallway] › talk to henri
+Henri says, "Show me the badge. Protocol demands verified identification before I grant access to restricted areas."
+
+[Blocked Hallway] › show badge to henri
+You hold the badge between your fingers. Henri nods once and steps aside.  ·  Conductor Office is open.
+
+[Conductor Office] › go north
+Papers scatter across the cluttered wooden desk surface. You meet Felix, the conductor, in his office. He stands rigidly by the desk, hands clasped behind his back.
+
+[Observation Lounge] › go east
+Mountain fog obscures the view through the large window. The diagram hangs high on the far wall of the Observation Lounge.
+
+[Observation Lounge] › examine diagram
+The brass plate is etched with fine, precise lines of metal.  ·  Ask Felix about a picture.  cloud  /  mountain  /  spring
+
+[Conductor Office] › talk to felix
+Felix says, "Will you join me to discuss the sealed compartment?"  ·  ASK FELIX ABOUT COMPARTMENT
+
+[Conductor Office] › ask felix about compartment
+He points a gloved finger at a brass clockwork diagram mounted on the wall.
+You say, "What do these three stages on the diagram signify?"
+Felix says, "Look at the diagram. Look for the picture where water rises upward."
+
+[Conductor Office] › ask felix about spring
+Felix says, "I recall the spring matches the master key's brass tag shape perfectly." Felix holds out the master key with the brass tag.
+
+[Conductor Office] › take master key
+The brass tag hangs loose on a thin chain loop.
+Felix says, "Could you show the master key to Arthur at Dining Car?"
+
+[Dining Car] › talk to arthur
+Arthur says, "Rain hammers the glass. It feels like the world is ending out there."
+
+[Dining Car] › show master key to arthur
+Arthur says, "I recognize it from watching the conductor use it earlier."
+Arthur noticed the conductor holding the master key near the compartment door moments before the alarm sounded.
+ASK FELIX ABOUT MASTER KEY
+
+[Conductor Office] › go north
+Felix stands by the empty desk, waiting for your decision.
+ASK FELIX ABOUT MASTER KEY.
+
+[Conductor Office] › ask felix about master key
+You tell Felix what Arthur said. Felix explains that Arthur poisoned the victim and used the conductor's master key to lock the compartment from the outside. Arthur needed the locked door to frame the conductor and secure his inheritance before the train reached the next station.
+"Try the door latch to unlock the compartment and let us in."  ·  Compartment Door is open.
+
+[Compartment Door] › go west
+The heavy wooden door remains shut behind the brass lock. The brass door latch consists of a sliding bolt, a protective guard, and a rectangular housing mounted on the wood frame.  ·  instructions
+
+[Compartment Door] › examine instructions
+The guard covers the handle of the sliding bolt.
+Lift the guard. Then draw the bolt.
+
+[Compartment Door] › lift guard
+Your finger hooks the metal guard and pulls it up with a sharp click.
+
+[Compartment Door] › draw bolt
+The sliding bolt retracts into its housing, leaving the compartment door unlatched and ready to open.  ·  Luggage Rack is open.
+
+[Luggage Rack] › go north
+Suitcases rest tightly together on the overhead rack. The seal bears a mark like the one on the back of your master key. One of the emblems will tell you where to find the report.
+
+[Luggage Rack] › examine seal
+A circular wax seal with an embossed crest adheres firmly to the paper report. Three emblems, cloud, mountain, spring. Cloud and spring never touch. CHOOSE the last emblem. Compare the master key that Felix gave you.
+
+[Luggage Rack] › examine master key
+In this light you see a second mark on the back of the master key. Two emblems joined by a tiny arrow. Spring comes before mountain.
+
+[Luggage Rack] › choose cloud
+The cloud comes last. Its emblem marks the way to the report.  ·  Captain Cabin is open.
+
+[Captain Cabin] › go east
+The control wheel sits still in the quiet cabin. The conductor's logbook lies open on the desk.  ·  report
+
+[Captain Cabin] › read report
+"Entry 14: Master key issued to Arthur at 22:15 for compartment access."
+CONFRONT ARTHUR — Secure a confession before the train arrives
+ESCORT ARTHUR — Prevent escape during the final mountain stretch
+VERIFY EVIDENCE — Confirm the frame before making an arrest
+
+[Captain Cabin] › confront arthur
+You slam the open logbook onto Arthur's table, pointing at the entry.
+Arthur drops his cup, admitting the poison. Felix locks the dining car door. The brass key hangs idle on Felix's belt loop as the train climbs. Arthur whispers, "I thought I had time."
+
+## second
+
+[Captain Cabin] › escort arthur
+You grab Arthur's arm firmly and steer him toward the conductor's office.
+Felix secures the cabin door. You watch Arthur through the glass partition. The compartment door remains bolted shut, preserving the scene for police. Felix stamps the report with a heavy thud.
+
+## third
+
+[Captain Cabin] › verify evidence
+You hold the loose brass tag against the master key's loop.
+Felix nods at the match. He quietly moves to detain Arthur. The victim's body lies still behind the sealed door of compartment four. Arthur stares at the floor, refusing to speak.
+
+## first_confided
+
+[Conductor Office] › tell felix about compartment
+You say, "I once locked myself out of a flat. Sat on the stoop all night. Learned patience that way."
+Felix says, "Patience suits you, detective."
+
+[Captain Cabin] › confront arthur
+You remember Felix's words at the moment you chose. "That night on the stoop taught you well."
+
+## second_confided
+
+[Captain Cabin] › escort arthur
+You remember Felix's words at the moment you chose. "You waited out the rain then, and now."
+
+## third_confided
+
+[Captain Cabin] › verify evidence
+You remember Felix's words at the moment you chose. "The cold night air made you sharper."
+
+
+# The Bent Silver Clip · seed 42104 (spoilers)
+## first
+
+[Foyer]
+You stand in the foyer, a junior defense lawyer. The fraud trial's final recess has just ended. Your client insists the contract signature is forged, yet a witness changed their story. You must secure a credible defense before the jury returns.
+Read the notice.
+
+[Foyer] › read notice
+"Let us discuss the signature during this recess."
+You could TELL WALTER ABOUT RECESS.
+
+[Atrium] › go north
+Cold metal benches sit beneath flickering fluorescent tubes. Elena, the witness, paces the Atrium, twisting a silver ring on her finger.
+
+[Bench] › go north
+Dusty shelves hold rows of forgotten legal reference books. Your defense badge lies on the Bench, abandoned there after the morning session ended abruptly.
+
+[Bench] › take badge
+Your fingers brush the cool plastic surface as you lift it from the wood.
+
+[Outer Gate] › go west
+The heavy lock clicks softly when the door swings shut. Clara stands at the Outer Gate, arms crossed, blocking the path to the Office.
+
+[Outer Gate] › talk to clara
+Clara says, "Show me the badge. I cannot let anyone into the secured area without proper identification."
+
+[Outer Gate] › show badge to clara
+You hold the badge up for Clara to scan. The gate clicks open, granting you entry.  ·  Office is open.
+
+[Office] › go north
+The wooden table holds stains from spilled coffee cups. You sit across from Walter, your client. His shoulders slump forward, hands clasped tightly on the mahogany desk.
+
+[Hallway] › go west
+Beige walls absorb the low murmur of distant conversations. The framed print leans against the far wall near the exit door.
+
+[Hallway] › examine print
+Matte paper shows a sharp contrast between light and dark areas.  ·  Ask Walter about a picture.  bird  /  scale  /  tree
+
+[Office] › talk to walter
+Walter says, "Listen closely to how Elena handled the draft during our meeting."  ·  LISTEN TO WALTER
+
+[Office] › listen to walter
+You lean in, focusing entirely on the faint indentation marks visible on the paperclip's metal.
+You say, "That detail is crucial. Did she hand you the paper directly?" Walter says, "Remember the weight of that paper in her hand."
+Walter says, "Check the hallway print. It balances two sides equally."
+
+[Office] › ask walter about scale
+Walter says, "I recall the scale's balance, mirroring how the paperclip held those uneven draft pages together for her." Walter holds out the paperclip.
+
+[Office] › take paperclip
+The bent silver clip rests cold and rigid against the wood.
+Walter says, "Could you show the paperclip to Elena at Atrium?"
+
+[Outer Gate] › go south
+The Outer Gate remains open, the barrier lowered as you walk past Clara again.
+
+[Atrium] › talk to elena
+Elena says, "The air feels thin in here. Did you see how he looked at me?"
+
+[Atrium] › show paperclip to elena
+Elena says, "I recognize that clip; I used it to bind the draft pages."
+Elena noticed the contract paper was torn at the bottom edge before Walter handed it back.
+ASK WALTER ABOUT PAPER
+
+[Office] › go north
+Walter sits motionless, staring at the empty space where the clip was.
+ASK WALTER ABOUT PAPER.
+
+[Office] › ask walter about paper
+You tell Walter what Elena said. Walter explains that Elena signed the draft contract during their meeting, then realized the final document contained altered terms she did not approve.
+"Try the evidence locker to see what we want to see there."  ·  Desk is open.
+
+[Atrium] › go east
+Elena, the witness, paces the Atrium, twisting a silver ring on her finger.
+
+[Desk] › go east
+The leather chair creaks under the weight of files. The metal locker sits against the wall, holding a diagram, a cover, and a page.
+
+[Desk] › examine diagram
+The page is tucked under the cover.
+Open the cover. Then turn the page.
+
+[Desk] › open cover
+The metal hinge creaks as you slowly lift the cover up.
+
+[Desk] › turn page
+Turning the page reveals the jagged tear along the bottom edge of the paper.  ·  Gallery is open.
+
+[Gallery] › go south
+Polished railings separate the gallery from the main floor. The seal bears a mark like the one on the back of your paperclip. One of the emblems will tell you where to find the record.
+
+[Gallery] › examine seal
+The gallery seal marks the archive room for original filings. Three emblems, eagle, lion, bear. Eagle and bear never touch. CHOOSE the last emblem. Compare the paperclip that Walter gave you.
+
+[Gallery] › examine paperclip
+In this light you see a second mark on the back of the paperclip. Two emblems joined by a tiny arrow. Bear comes before lion.
+
+[Gallery] › choose eagle
+The eagle comes last. Its emblem marks the way to the record.  ·  Courtroom is open.
+
+[Courtroom] › go east
+The raised dais overlooks the empty rows of seating. The clerk's filing log sits on the side table.  ·  record
+
+[Courtroom] › read record
+"Entry 402: Draft contract submitted for review. Timestamp: 09:15 AM. Original pages intact."
+CONFRONT ELENA DIRECTLY — Expose the altered contract before questioning resumes.
+CALL WALTER TO TESTIFY — Use his account to prove the signature fraud.
+NEGOTIATE A PLEA DEAL — Secure a quick resolution using the physical evidence.
+
+[Courtroom] › confront elena directly
+You slide the torn draft across the table toward Elena.
+You point to the jagged tear. The jury sees the altered terms clearly. Walter stands tall as the judge dismisses the fraud charges. Elena lowers her gaze from the bench.
+
+## second
+
+[Courtroom] › call walter to testify
+You nod to Walter, signaling him to rise and testify.
+He describes the draft meeting. The prosecutor concedes the forgery immediately. The courtroom empties quickly as the trial concludes early. Walter exhales slowly and sits down.
+
+## third
+
+[Courtroom] › negotiate a plea deal
+You place the torn draft on the prosecutor's desk.
+The prosecutor reviews the tear. He agrees to drop the charge. Elena withdraws her testimony quietly before the jury returns. The prosecutor nods and signs the agreement.
+
+## first_confided
+
+[Office] › tell walter about recess
+You say, "I once folded origami cranes all night to hide my shaking hands before a big presentation."
+Walter says, "You always keep your cool."
+
+[Courtroom] › confront elena directly
+You remember Walter's words at the moment you chose. "You folded the cranes so I could breathe."
+
+## second_confided
+
+[Courtroom] › call walter to testify
+You remember Walter's words at the moment you chose. "Your hands were steady, so mine stayed still."
+
+## third_confided
+
+[Courtroom] › negotiate a plea deal
+You remember Walter's words at the moment you chose. "We folded the truth, and it held."
+
+
+# The Notched Blade · seed 42105 (spoilers)
+## first
+
+[Beach]
+You stand on the pebbled shore of an unknown Greenland fjord. As navigator, you read the stars after days of fog. The longship is beached. Supplies are low. The crew is divided about pressing on, and someone has been here before.
+Read the map.
+
+[Hold] › go west
+The barrel stands upright with its lid secured by iron bands. The tally sits inside a dry crevice, marked with your family knot.
+
+[Hold] › take tally
+Your fingers close around the smooth wood, cold and solid in your palm.
+
+[Beach] › read map
+"The fog hid the way. Come talk."
+You could TELL KAEL ABOUT FOG.
+
+[Camp] › go east
+The firepit holds cold ash that still smells faintly of pine. Corin, the carver, sharpens a bone needle on the grey pebbles.
+
+[Entrance] › go north
+The frame of driftwood leans against the rocky entrance wall. Erik stands before the hut door, his heavy cloak blocking your path.
+
+[Entrance] › talk to erik
+Erik says, "Show me the tally. The captain will not see you without proof."
+
+[Entrance] › show tally to erik
+You hold up the tally. Erik nods once and steps aside silently.  ·  Hut is open.
+
+[Hut] › go east
+The bench sits low to the ground near the hearth stone. You meet Captain Kael in the hut. He stands tall, arms crossed, facing you with stern authority.
+
+[Shrine] › go north
+The niche cuts into the rock face with sharp, clean edges. The carving sits on a flat stone near the water's edge.
+
+[Shrine] › examine carving
+The stone is rough and grey, worn smooth by wind.  ·  Ask Kael about a picture.  bird  /  wolf  /  bear
+
+[Hut] › talk to kael
+Kael says, "The fog concealed our path; shall we discuss what lies ahead?"  ·  ASK KAEL ABOUT FOG
+
+[Hut] › ask kael about fog
+Kael gestures toward the stone cairn, tracing the carved marks that signal a safe route.
+You say, "Why did the fog hide the way so completely from us?" Kael says, "Remember the shape of the beast you seek."
+Kael says, "Look at the carving. Look at Shrine for the creature that hunts in packs."
+
+[Hut] › ask kael about wolf
+Kael says, "I see the wolf. Its snarling mouth matches the jagged notch on my knife blade, carved by my own hand years ago." Kael holds out the carving knife.
+
+[Hut] › take carving knife
+On the carving knife you notice the notched blade.
+Kael says, "Could you show the carving knife to Corin at Camp?"
+
+[Camp] › talk to corin
+Corin says, "The stars are clear now. Do you think we are lost?"
+
+[Camp] › show carving knife to corin
+Corin says, "I recognize those notches. Kael made them."
+Corin sees fresh chisel marks on the stone cairn that match the style of older Norse carvings.
+ASK KAEL ABOUT CARVINGS
+
+[Hut] › go east
+Kael stands alone by the hut, his hands hanging empty.
+ASK KAEL ABOUT CARVINGS.
+
+[Hut] › ask kael about carvings
+You tell Kael what Corin said. Kael points to the fresh tool marks on the cairn. A previous crew carved those signs to mark a safe route inland, so we should press on.
+"Try the stone niche to read the map."  ·  Cliff is open.
+
+[Camp] › go west
+Corin, the carver, sharpens a bone needle on the grey pebbles.
+
+[Entrance] › go north
+The hut door stands open, revealing the dim interior beyond the threshold.
+
+[Cliff] › go north
+The ledge offers a narrow view over the silent fjord below. The niche holds the inscription, cord, and scroll.
+
+[Cliff] › examine inscription
+The cord holds the scroll rolled up.
+Untie the cord. Then unroll the scroll.
+
+[Cliff] › untie cord
+The cord slips through your fingers and falls onto the pebbles.
+
+[Cliff] › unroll scroll
+The scroll unfurls to reveal a faded map marking a safe path inland toward settlement ruins.  ·  Ridge is open.
+
+[Ridge] › go east
+The path winds steeply upward through patches of hardy grass. The stone bears a mark like the one on the back of your carving knife. One of the emblems will tell you where to find the log.
+
+[Ridge] › examine stone
+A grey boulder bears a carved wolf emblem. Three emblems, sun, star, moon. Star and moon never touch. CHOOSE the last emblem. Compare the carving knife that Kael gave you.
+
+[Ridge] › examine carving knife
+In this light you see a second mark on the back of the carving knife. Two emblems joined by a tiny arrow. Sun comes before star.
+
+[Ridge] › choose star
+The star comes last. Its emblem marks the way to the log.  ·  Deck is open.
+
+[Deck] › go north
+The rail runs along the gunwale of the beached longship. The leather-bound ledger lies open on the stone table, written by the previous expedition leader.  ·  log
+
+[Deck] › read log
+"Day forty-two. We mark the cairn with fresh chisel cuts to guide future travelers inland."
+FOLLOW CAIRN TRAIL — Secure food supplies before winter arrives
+PREPARE SHIP DEPARTURE — Avoid starvation from depleted food stores
+DIVIDE CREW PARTIES — Test inland route without risking everyone
+
+[Deck] › follow cairn trail
+You point to the cairn and shout, "Follow the marks inland!"
+You lead the crew past the jagged cliffs. They find stored grain in the ruins. The skeptical sailors heave heavy sacks of grain onto their shoulders. Kael nods once and sheathes his sword.
+
+## second
+
+[Deck] › prepare ship departure
+You grab a rope and yell, "Secure the ship! We leave now!"
+The crew abandons the cairn path quickly. They refit the vessel for departure. Corin drops his bone needle and helps haul the anchor. Corin wipes mud from his hands silently.
+
+## third
+
+[Deck] › divide crew parties
+You gesture to Corin, "Take five men inland. I stay here."
+Corin leads scouts along the cairn trail. You secure the ship alone. Kael watches the scouts vanish into the misty fjord. Kael grips his axe handle tightly.
+
+## first_confided
+
+[Hut] › tell kael about fog
+You say, "I once counted stars until dawn, just to prove I could endure the dark without blinking."
+Kael says, "Sounds like a lonely way to stay awake."
+
+[Deck] › follow cairn trail
+You remember Kael's words at the moment you chose. "Stars guide you better than I do."
+
+## second_confided
+
+[Deck] › prepare ship departure
+You remember Kael's words at the moment you chose. "The dark waits for no one."
+
+## third_confided
+
+[Deck] › divide crew parties
+You remember Kael's words at the moment you chose. "Blink when you need to."
+
+
+# The Brass Tag · seed 42106 (spoilers)
+## first
+
+[Corridor]
+You stand in the rattling corridor of a 1932 Alpine train. Dim gaslight flickers on polished wood. You are an off-duty detective. A passenger lies dead in a locked sleeping compartment. The door is sealed tight. You must solve this murder before the next station.
+Read the telegram.
+
+[Corridor] › read telegram
+"The compartment is locked from inside. Please come talk."
+You could TELL HUGO ABOUT COMPARTMENT.
+
+[Lounge] › go north
+The patterned carpet muffles the sound of footsteps. Thea, the sleeping car attendant, polishes a silver tray with sharp, rhythmic strokes.
+
+[Desk] › go west
+The heavy wooden desk stands solid against the wall. Your leather badge lies on the desk, left behind during the morning rush.
+
+[Desk] › take badge
+You lift the cold metal badge from the smooth wooden surface.
+
+[Threshold] › go east
+The brass door bolt catches the flickering gaslight. Elena stands rigidly at the door, her arms crossed tightly over her chest.
+
+[Threshold] › talk to elena
+Elena says, "Show me the badge. Protocol demands proof of authority before entry."
+
+[Threshold] › show badge to elena
+You hold up the badge. Elena nods once and steps aside to let you pass.  ·  Office is open.
+
+[Office] › go north
+The desk lamp casts a warm yellow glow. You meet Hugo, the senior conductor, who stands rigidly upright in the cramped office.
+
+[Gallery] › go east
+The oval mirror reflects the dim corridor behind you. The chart rests on a small table near the rear door.
+
+[Gallery] › examine chart
+The paper is thick stock, printed in faded blue ink.  ·  Ask Hugo about a picture.  tree (a star)  /  bird (a red cross)  /  lock (a silver crescent)
+
+[Office] › talk to hugo
+Hugo says, "Can we discuss the sealed compartment?"  ·  ASK HUGO ABOUT COMPARTMENT
+
+[Office] › ask hugo about compartment
+Hugo points a gloved finger at the intricate clockwork map displaying the key mechanism.
+You say, "How did the killer escape a door locked from the inside?" Hugo says, "Remember the shape of the keyhole before you forget."
+Hugo says, "Look at the chart at Gallery. The right one has a sliver of moonlight beside it."
+
+[Office] › ask hugo about lock
+Hugo says, "I see the brass tag on the master key matches the lock shown in the third scene." He slides the master key across the polished wood surface.
+
+[Office] › take master key
+On the master key you notice the brass tag.
+Hugo says, "Could you show the master key to Thea at Lounge?"
+
+[Lounge] › talk to thea
+Thea says, "You look tired, detective. The train shakes harder than usual tonight."
+
+[Lounge] › show master key to thea
+Thea says, "I know that tag; Hugo carries it for emergencies."
+Thea recalls seeing the victim clutching his throat while she adjusted the pillows in compartment four.
+ASK HUGO ABOUT THROAT
+
+[Office] › go north
+Hugo stands by the window, watching the snow pass by.
+ASK HUGO ABOUT THROAT.
+
+[Office] › ask hugo about throat
+You tell Hugo what Thea said. Hugo explains that Thea poisoned the victim during her routine bed-making rounds. She locked the door from outside with her master key to hide her crime.
+"Try the door bolt to see the keyhole cut into the compartment door."  ·  Wall is open.
+
+[Wall] › go west
+Dark wood paneling lines the narrow wall of the car. The sliding bolt, the metal guard, and the brass handle.  ·  diagram
+
+[Wall] › examine diagram
+The guard covers the handle of the sliding bolt.
+Lift the guard. Then draw the bolt.
+
+[Wall] › lift guard
+Cold metal clicks against the frame as the heavy guard swings upward.
+
+[Wall] › draw bolt
+The sliding bolt reveals a keyhole cut into the outer face of the compartment door.  ·  Panel is open.
+
+[Panel] › go north
+The brass light switch clicks when you press it down. The seal bears a mark like the one on the back of your master key. One of the emblems will tell you where to find the report.
+
+[Panel] › examine seal
+A circular wax seal bears a distinct emblem identifying the document location. Three emblems, bird, tree, lock. Lock and tree never touch. CHOOSE the last emblem. Compare the master key that Hugo gave you.
+
+[Panel] › examine master key
+In this light you see a second mark on the back of the master key. Two emblems joined by a tiny arrow. Bird comes before tree.
+
+[Panel] › choose tree
+The tree comes last. Its emblem marks the way to the report.  ·  Cabin is open.
+
+[Cabin] › go east
+The locked door bolt remains firmly in place. The official duty roster sits on the desk.  ·  report
+
+[Cabin] › read report
+"Thea Vance completed rounds in Compartment Four at 01:15."
+PRESENT EVIDENCE TO HUGO — Prove Thea used the master key to lock the door.
+CROSS EXAMINE THEA — Expose her false alibi using the written duty log.
+SEARCH PILLOW FOR RESIDUE — Find physical proof of poisoning to confirm her guilt.
+
+[Cabin] › present evidence to hugo
+You hand Hugo the brass key tag. He matches it to the lock.
+Hugo confirms Thea used his key. She admits poisoning the man for papers. Thea sits bound on the bench while Hugo guards her. "I confess everything," she whispers quietly.
+
+## second
+
+[Cabin] › cross examine thea
+You show Thea the roster. She contradicts the written time.
+Hugo checks the log and arrests her. The victim's papers stay safe. The official duty roster lies flat on the wooden desk surface. "The time is wrong," Hugo states firmly.
+
+## third
+
+[Cabin] › search pillow for residue
+You open the pillowcase. Crushed white pills spill onto your palm.
+The evidence forces her surrender. Hugo escorts her away immediately. The empty guard car door clicks shut behind Thea. "Take her away now," you command clearly.
+
+## first_confided
+
+[Office] › tell hugo about compartment
+You say, "I once hid a letter in my pocket for months. Never wrote it. Just carried the weight of unsaid things."
+Hugo says, "Sounds familiar. What's the letter about?"
+
+[Cabin] › present evidence to hugo
+You remember Hugo's words at the moment you chose. "That weight is heavier than any gun."
+
+## second_confided
+
+[Cabin] › cross examine thea
+You remember Hugo's words at the moment you chose. "Some burdens are meant to be carried alone."
+
+## third_confided
+
+[Cabin] › search pillow for residue
+You remember Hugo's words at the moment you chose. "Silence often speaks louder than any confession."
+
+
+# Ice Pressure · seed 42107 (spoilers)
+## first
+
+[Main Corridor]
+You stand in the Main Corridor of the Arctic research sub. As duty engineer, you assess the power loss after colliding with an ice ridge. Two crew members remain trapped aft. The captain wants to surface, but thick ice overhead blocks escape.
+Read the note.
+
+[Tool Locker] › go west
+The shelf holds rows of identical grey tool cases neatly aligned. A heavy wrench lies on the tool locker shelf, left for emergency repairs.
+
+[Tool Locker] › take wrench
+Your fingers close around the cold, greasy handle of the heavy wrench.
+
+[Main Corridor] › read note
+"Power is down. Come to the engineering bay when you can. We need to talk about restoring the systems."
+You could TELL IVAN ABOUT POWER.
+
+[Observation Deck] › go east
+The window frames the endless black water outside the hull. Dana, the navigator, taps her headset while reviewing sonar returns.
+
+[Aft Airlock] › go north
+The hinge connects the heavy steel door to the thick frame. A rusted latch secures the heavy door, blocking entry to Captain Quarters.
+
+[Aft Airlock] › examine latch
+The door is jammed shut. You could use the wrench on the latch to force it open.
+
+[Aft Airlock] › use wrench on latch
+You wrench the latch free. The metal shrieks, and the door swings inward.  ·  Captain Quarters is open.
+
+[Captain Quarters] › go east
+The desk sits against the wall with a sturdy wooden top. You meet Captain Ivan in his quarters. The fifty-two-year-old commander stands rigid, blocking your path with authority.
+
+[Chart Room] › go north
+The chart is pinned to the wall showing deep ocean currents. The chart lies folded on the heavy oak table in the Chart Room.
+
+[Chart Room] › examine chart
+The paper is thick linen stock, stained with old coffee rings near the edges.  ·  Ask Ivan about a picture.  compass  /  pump  /  anchor
+
+[Captain Quarters] › talk to ivan
+Ivan says, "Did you see the power readings I mentioned?"  ·  ASK IVAN ABOUT POWER
+
+[Captain Quarters] › ask ivan about power
+Ivan holds a bent metal crank, his knuckles white against the cold steel.
+You say, "How bad is the damage to the main reactor?"
+Ivan says, "Look at the chart. Find the drawing with the vertical shaft and rotating impeller blades."
+
+[Captain Quarters] › ask ivan about pump
+Ivan says, "I see the pump diagram matches the winch handle shape I hold in my hand now." Ivan holds out the winch handle.
+
+[Captain Quarters] › take winch handle
+On the winch handle you notice the bent crank.
+Ivan says, "Could you show the winch handle to Dana at Observation Deck?"
+
+[Observation Deck] › talk to dana
+Dana says, "The ridge hit hard. I hear groaning metal from the aft section."
+
+[Observation Deck] › show winch handle to dana
+Dana says, "I carry that bent crank to operate the emergency bilge pump."
+Dana noticed the aft bulkhead seal remained intact while the rest of the compartment flooded.
+ASK IVAN ABOUT SEAL
+
+[Captain Quarters] › go east
+Ivan stands by the door, staring at the blank wall with empty hands.
+ASK IVAN ABOUT SEAL.
+
+[Captain Quarters] › ask ivan about seal
+You tell Ivan what Dana said. Ivan confirms the aft bulkhead seal remains intact, allowing Dana to manually crank the emergency bilge pump with the standard deck winch handle to clear the trapped crew.
+"Try the access panel to inspect the main breaker switch."  ·  Engineering Bay is open.
+
+[Observation Deck] › go west
+Dana, the navigator, taps her headset while reviewing sonar returns.
+
+[Aft Airlock] › go north
+The heavy door stands ajar, revealing the dimly lit interior of the quarters.
+
+[Engineering Bay] › go north
+The panel covers the main electrical conduits with a dull grey finish. The access panel sits flush against the bulkhead, secured by a single hex nut holding the steel cover over the manual terminals.
+
+[Engineering Bay] › examine manual
+One tight nut holds the cover in place.
+Loosen the nut. Then remove the cover.
+
+[Engineering Bay] › loosen nut
+The metal groans sharply as the rusted threads finally yield and the nut spins free.
+
+[Engineering Bay] › remove cover
+The cover falls away, exposing the heavy copper terminals and the main breaker switch inside.  ·  Storage Vestibule is open.
+
+[Storage Vestibule] › go east
+The rack holds folded blankets and spare uniforms in neat stacks. The breaker bears a mark like the one on the back of your winch handle. One of the emblems will tell you where to find the log.
+
+[Storage Vestibule] › examine breaker
+A heavy black toggle switch rests above the thick, tarnished copper busbars. Three emblems, eagle, shark, bear. Bear and eagle never touch. CHOOSE the last emblem. Compare the winch handle that Ivan gave you.
+
+[Storage Vestibule] › examine winch handle
+In this light you see a second mark on the back of the winch handle. Two emblems joined by a tiny arrow. Eagle comes before shark.
+
+[Storage Vestibule] › choose bear
+The bear comes last. Its emblem marks the way to the log.  ·  Command Bridge is open.
+
+[Command Bridge] › go north
+The console displays blinking lights against the dark red emergency glow. The pre-voyage ice survey log sits on the navigation console.
+
+[Command Bridge] › read log
+"Arctic Ridge 4 depth recorded at 18 meters. Structural integrity nominal for standard transit."
+BYPASS MAIN BREAKER — Restore partial power to operate remote bulkhead controls.
+CRANK BILGE PUMP — Manually clear aft flooding to create safe passage.
+REROUTE BATTERY POWER — Thaw an ice channel for a controlled vertical escape.
+
+[Command Bridge] › bypass main breaker
+You strip the insulation and jam the auxiliary leads against the breaker terminals.
+The console flickers to life with partial power. You toggle the bulkhead controls to vent the aft flooding safely. The trapped crew members crawl through the dry corridor toward the forward hatch. Dana wipes grease from her forehead and exhales.
+
+## second
+
+[Command Bridge] › crank bilge pump
+You grip the bent crank handle and begin the steady manual pumping rhythm.
+Water level drops as Dana monitors the pressure gauge closely. The compartment clears enough for the crew to crawl through. The rescued crew members emerge from the aft section, shivering but unharmed. Ivan nods once at your steady effort.
+
+## third
+
+[Command Bridge] › reroute battery power
+You flip the switches to divert emergency battery power to the heating coils.
+Warm water rises, melting a narrow channel through the thick ice. You guide the crew up through the opening carefully. The trapped crew members ascend through the ice hole into the open water. Dana watches the ice break above them.
+
+## first_confided
+
+[Captain Quarters] › tell ivan about power
+You say, "I once wired a radio in my garage. The static sounded like voices. I listened for hours."
+Ivan says, "Sounds like you needed better insulation."
+
+[Command Bridge] › bypass main breaker
+You remember Ivan's words at the moment you chose. "Static keeps you grounded when the lights go."
+
+## second_confided
+
+[Command Bridge] › crank bilge pump
+You remember Ivan's words at the moment you chose. "Insulation holds when the pressure rises."
+
+## third_confided
+
+[Command Bridge] › reroute battery power
+You remember Ivan's words at the moment you chose. "Listen to the voices beneath the ice."
+
+
+# Fjord Stake · seed 42108 (spoilers)
+## first
+
+[Beach]
+You stand on the beach of an unfamiliar Greenland fjord. As navigator, you face dwindling provisions and a divided crew. After days of blinding fog, your ship has grounded here. Someone was here before. The captain needs a decision on whether to press on.
+Read the scroll.
+
+[Beach] › read scroll
+"The fog hid this place. We must talk about what to do next."
+You could TELL BJORN ABOUT FOG.
+
+[Camp] › go north
+The fire crackles softly, sending thin columns of smoke into the mist. Erik, the senior sailor, sharpens a rusted blade on the wet sand.
+
+[Hold] › go west
+The barrel stands dry and empty near the collapsed wooden shelter. The cod sits in a wooden crate, saved from the rats by salt.
+
+[Hold] › take cod
+You lift the heavy cod, its skin scraping against your rough gloves.
+
+[Entrance] › go east
+The path winds upward through thick grass towards the jagged cliffs. Tor stands at the tent entrance, barring your path with crossed arms.
+
+[Entrance] › talk to tor
+Tor says, "Give me the cod. The crew needs protein to keep their strength up."
+
+[Entrance] › give cod to tor
+You hand the cod to Tor. He nods and steps aside to let you pass.  ·  Tent is open.
+
+[Tent] › go north
+The tent flaps whip violently in the damp arctic wind. You meet Captain Bjorn in the tent. He stands tall, his arms crossed over his wool cloak, watching you with serious eyes.
+
+[Shrine] › go east
+The niche is carved deep into the smooth grey rock face. The stone slab rests on the mossy rocks near the high cliff base.  ·  carving
+
+[Shrine] › examine carving
+The grey granite surface is pitted with deep scars from centuries of wind.  ·  Ask Bjorn about a picture.  bird  /  fish  /  axe
+
+[Tent] › talk to bjorn
+Bjorn says, "What do you think the fog concealed from us?"  ·  ASK BJORN ABOUT FOG
+
+[Tent] › ask bjorn about fog
+Bjorn taps his calloused finger against the wooden leg of the camp table, waiting for your answer.
+You say, "Did the mist hide our path or reveal something new?" Bjorn says, "Remember the shape of the weight you hold in your hand."
+Bjorn says, "Look at the Shrine. One carving has a flat blade that strikes from the side."
+
+[Tent] › ask bjorn about axe
+Bjorn says, "The axe! That reminds me. Look at this." Bjorn holds out the heavy lead used to weigh the sounding line.
+
+[Tent] › take lead
+On the lead you notice the worn tip.
+Bjorn says, "Could you show the lead to Erik at Camp?"
+
+[Camp] › talk to erik
+Erik says, "The fog hid this place. We must talk about what to do next."
+
+[Camp] › show lead to erik
+Erik says, "I recognize that worn tip from Bjorn's sounding lead."
+Erik finds a weathered stone slab bearing carved lines that match the fjord's shape.
+ASK BJORN ABOUT SLAB
+
+[Tent] › go north
+Bjorn stands alone by the tent, staring at the grey water.
+ASK BJORN ABOUT SLAB.
+
+[Tent] › ask bjorn about slab
+You tell Bjorn what Erik said. Bjorn points to the carved stone Erik uncovered near the water. The marks show a safe passage inland, so the crew should press on.
+"Try the stone niche to see the safe passage inland."  ·  Cliff is open.
+
+[Cliff] › go west
+The cliff rises sharply, covered in patches of dark green moss. A hollow in the granite face holds the stone inscription, the hemp string, and the rolled parchment.  ·  scroll
+
+[Cliff] › examine inscription
+The string holds the scroll rolled up.
+Untie the string. Then unroll the scroll.
+
+[Cliff] › untie string
+Your fingers pull the rough hemp loop loose, releasing the tension held against the stone niche.
+
+[Cliff] › unroll scroll
+The parchment unfurls, displaying carved lines matching the fjord shape and marking a clear route inland.  ·  Rocks is open.
+
+[Rocks] › go north
+The rocks are slick with seawater and scattered with broken shells. The seal bears a mark like the one on the back of your lead. One of the emblems will tell you where to find the log.
+
+[Rocks] › examine seal
+A heavy wax impression sits on the rock surface, showing a distinct emblem of a ship. Three emblems, fish, bird, axe. Axe and bird never touch. CHOOSE the last emblem. Compare the lead that Bjorn gave you.
+
+[Rocks] › examine lead
+In this light you see a second mark on the back of the lead. Two emblems joined by a tiny arrow. Fish comes before bird.
+
+[Rocks] › choose bird
+The bird comes last. Its emblem marks the way to the log.  ·  Hill is open.
+
+[Hill] › go east
+The hill overlooks the fjord, offering a clear view of the sea. A leather-bound log rests on the stone table, written by a former trader.
+
+[Hill] › read log
+"Wind shifts east when fog thickens. Inland passage remains clear until the ice binds the strait."
+FOLLOW CARVED ROUTE — The stone map proves a safe inland path exists.
+HALT AND RATION — The warning log demands we wait out the fog.
+DIVIDE EXPEDITION — Splitting forces balances risk against dwindling food stores.
+
+[Hill] › follow carved route
+You point to the carved lines and nod toward the inland trail.
+Bjorn leads the men up the safe passage while Erik packs the remaining dried fish. The route stays clear before winter ice seals the strait behind them. The crew moves inland with renewed purpose, leaving the fog-bound fjord behind. Bjorn raises his axe and shouts, "March!"
+
+## second
+
+[Hill] › halt and ration
+You slam the trader log shut and order the crew to camp.
+Erik gathers driftwood and divides the dried fish rations as Bjorn accepts the delay. The fog thickens, confirming the warning in the leather-bound log. The expedition settles into a tense wait, conserving strength against the encroaching cold. Erik wraps his cloak tighter and says, "We wait."
+
+## third
+
+[Hill] › divide expedition
+You gesture for half the crew to follow Bjorn inland while others stay.
+Bjorn leads the advance party using the stone guide while Erik remains to repair the hull. The split balances risk against dwindling food stores. The divided group moves cautiously, trusting the carved map to guide the inland path. Bjorn turns back and calls, "Watch the coast!"
+
+## first_confided
+
+[Tent] › tell bjorn about fog
+You say, "I once followed a trail of moss through thick mist. I found a warm hearth instead of a cliff edge."
+Bjorn says, "Moss leads better than stars."
+
+[Hill] › follow carved route
+You remember Bjorn's words at the moment you chose. "That moss found you, not the cliff."
+
+## second_confided
+
+[Hill] › halt and ration
+You remember Bjorn's words at the moment you chose. "Moss grows slow, just like patience."
+
+## third_confided
+
+[Hill] › divide expedition
+You remember Bjorn's words at the moment you chose. "Keep that warm hearth in mind."
+
+
+# The Brass Key · seed 42109 (spoilers)
+## first
+
+[Corridor]
+You stand in the Alpine sleeper corridor. Snow presses against the windows. A passenger lies dead in a locked compartment. As an off-duty detective, you must explain how the killer escaped the sealed room.
+Read the telegram.
+
+[Corridor] › read telegram
+"The compartment door was locked. Please discuss this strange matter."
+You could TELL CLAUS ABOUT COMPARTMENT.
+
+[Lounge] › go north
+The velvet upholstery holds a faint smell of tobacco. Felix, the attendant, straightens a silver tray with precise movements.
+
+[Pantry] › go north
+Damp wood groans softly under the weight of tins. Your detective badge rests on the polished shelf, clearly misplaced.
+
+[Pantry] › take badge
+You lift the cold metal from the wooden surface.
+
+[Barrier] › go west
+The heavy lock clicks with a metallic snap. Elias stands firm before the door, refusing you entry.
+
+[Barrier] › talk to elias
+Elias says, "Show me the badge. I cannot let just anyone pass."
+
+[Barrier] › show badge to elias
+You display the badge. Elias nods and slides the door open.  ·  Office is open.
+
+[Office] › go north
+Dark wood absorbs the dim electric light evenly. You meet Claus, the senior conductor. He stands rigid in the office, his uniform crisp and his posture formal.
+
+[Vestibule] › go west
+The brass shade casts a warm yellow glow. The chart hangs on the far wall of the vestibule.
+
+[Vestibule] › examine chart
+The paper is yellowed from years of mountain air exposure.  ·  Ask Claus about a picture.  bird (a full moon)  /  gear (a red half sun)  /  tree (two stars)
+
+[Office] › talk to claus
+Claus says, "Might you discuss the locked compartment with me?"  ·  ASK CLAUS ABOUT COMPARTMENT
+
+[Office] › ask claus about compartment
+Claus points to the brass bolt mechanism. You observe the intricate gear design closely.
+You say, "How did the killer exit that sealed room?"
+Claus says, "Look at the chart at Vestibule. Look for the mark of sunrise."
+
+[Office] › ask claus about gear
+Claus says, "I recall the key's serrated teeth match this broken gear's specific jagged profile exactly." Claus holds out the master key for your inspection.
+
+[Office] › take master key
+The brass key is cold and heavy in his palm.
+Claus says, "Could you show the master key to Felix at Lounge?"
+
+[Barrier] › go south
+The corridor beyond the barrier is empty and dimly lit.
+
+[Lounge] › talk to felix
+Felix says, "The snow is heavy tonight, and the dead man was very quiet."
+
+[Lounge] › show master key to felix
+Felix says, "I know this key well from my daily duties."
+Felix noticed the external bolt handle was warm to the touch when he first examined the compartment door.
+ASK CLAUS ABOUT BOLT
+
+[Office] › go north
+Claus stands alone at the office desk, hands empty.
+ASK CLAUS ABOUT BOLT.
+
+[Office] › ask claus about bolt
+You tell Claus what Felix said. Claus admitted Felix poisoned the victim to silence a blackmail scheme and used a master key to lock the compartment from outside. The attendant deliberately turned the external bolt after administering the lethal dose, creating the false impression of an impossible crime.
+"Try the ledger book. I'll wait here."  ·  Table is open.
+
+[Lounge] › go east
+Felix, the attendant, straightens a silver tray with precise movements.
+
+[Table] › go east
+Wool fibers catch the draft from the vent below. The ledger rests on the table with its cover closed and the page hidden inside.  ·  drawing
+
+[Table] › examine drawing
+The page is tucked under the cover.
+Open the cover. Then turn the page.
+
+[Table] › open cover
+The heavy leather creaks loudly as you force the tight binding open for you.
+
+[Table] › turn page
+The page turns to show a list of recent transactions, including a large sum paid to Felix.  ·  Observation is open.
+
+[Observation] › go south
+Silver backing clouds slightly around the edges of glass. The wrist clock bears a mark like the one on the back of your master key. Work out the hour and you'll know which report to look for.
+
+[Observation] › examine wrist clock
+The brass wrist clock sits on the observation table with its glass face intact. The hands stopped at 8. A line on the dial reads 'One hour forward for every dot.' SET WRIST CLOCK TO the new hour on a twelve-hour face. Compare the master key that Claus gave you.
+
+[Observation] › examine master key
+In this light you see a second mark on the back of the master key. A row of small dots, evenly spaced.  *  *  *  *  *
+
+[Observation] › set wrist clock to 1
+At 1 o'clock, the hands point to the entry for the report.  ·  Compartment is open.
+
+[Compartment] › go east
+Cold metal feels smooth against your curious fingertips. A carbon copy of the weekly payroll ledger rests on the desk.  ·  report
+
+[Compartment] › read report
+"Entry dated October 14: Cash advance of five hundred francs issued to attendant Felix for personal expenses."
+CONFRONT ATTENDANT WITH LEDGER — Secure a formal confession to close the case cleanly.
+PRESENT PHYSICAL EVIDENCE FIRST — Force an immediate admission through undeniable mechanical proof.
+DELEGATE ARREST TO CONDUCTOR — Resolve the case without compromising my civilian travel plans.
+
+[Compartment] › confront attendant with ledger
+You slam the ledger down and point at the fraudulent cash advance entry.
+Felix stares at the ink stain. Claus steps forward and grips the attendant's shoulders firmly. The train wheels rumble steadily over the iron tracks as the carriage stabilizes. Felix whispers, "I had no choice left."
+
+## second
+
+[Compartment] › present physical evidence first
+You press Felix's hand against the heated brass bolt handle to prove guilt.
+He recoils from the heat. Claus guides him toward the rear door without speaking. A small glass vial sits alone on the polished wooden table surface. Claus nods once and closes the heavy door.
+
+## third
+
+[Compartment] › delegate arrest to conductor
+You slide the open ledger across the desk toward Claus and step back.
+Claus reads the page silently. He signals Felix to stand still and move away. Snow continues to drift silently against the darkened window glass outside. You turn your coat collar up against the cold draft.
+
+## first_confided
+
+[Office] › tell claus about compartment
+You say, "I once hid in a coat closet for hours because I thought I failed a test I hadn't taken yet."
+Claus says, "You worry too much, Detective."
+
+[Compartment] › confront attendant with ledger
+You remember Claus's words at the moment you chose. "Hiding won't change what's written."
+
+## second_confided
+
+[Compartment] › present physical evidence first
+You remember Claus's words at the moment you chose. "The cold doesn't care about fears."
+
+## third_confided
+
+[Compartment] › delegate arrest to conductor
+You remember Claus's words at the moment you chose. "You survived that. You'll survive this."
+
+
+# Ice Overhead · seed 42110 (spoilers)
+## first
+
+[Engine Room]
+You stand in the Engine Room as the engineer. Cold steel walls vibrate while emergency red lights pulse. A collision cut power, trapping two crew members aft. The captain wants to surface, but thick Arctic ice blocks the way above.
+Read the notice.
+
+[Engine Room] › read notice
+"Power is gone. Come find me. We must discuss this situation."
+You could TELL ARTHUR ABOUT POWER.
+
+[Central Hub] › go north
+The central pipe radiates heat through the cold steel floor. Nora, the navigator, taps furiously at the frozen depth sensors on the bridge console.
+
+[Tool Locker] › go west
+The metal rack holds tools in strict, orderly alignment. The multi-tool hangs on the magnetic rack in the Tool Locker, ready for emergency repairs.
+
+[Tool Locker] › take multi-tool
+Your fingers close around the cold, textured handle of the multi-tool, securing it firmly.
+
+[Airlock Seal] › go east
+The rubber seal sits tight against the heavy steel door frame. A rusted junction cover blocks the corridor, sparking dangerously and preventing entry to Captain Quarters.
+
+[Airlock Seal] › examine junction cover
+The cover is jammed shut. You could use the multi-tool on the junction cover to force it open.
+
+[Airlock Seal] › use multi-tool on junction cover
+You wedge the multi-tool into the seam and lever upward. The cover pops off, revealing clear path.  ·  Captain Quarters is open.
+
+[Captain Quarters] › go north
+The wooden desk supports stacks of navigational charts and logs. You meet Captain Arthur in his quarters. The fifty-two-year-old commander stands rigid, arms crossed tightly over his uniform chest.
+
+[Observatory Nook] › go east
+The thick window frames the dark, frozen ocean outside. The chart rests on a steel table in the dimly lit Observatory Nook.
+
+[Observatory Nook] › examine chart
+The laminated paper shows water stains and folded creases from previous surveys.  ·  Ask Arthur about a picture.  star  /  shark  /  anchor
+
+[Captain Quarters] › talk to arthur
+Arthur says, "Can we discuss the sudden loss of power?"  ·  ASK ARTHUR ABOUT POWER
+
+[Captain Quarters] › ask arthur about power
+Arthur points to the structural chart, highlighting the bent metal alignment at the hinge stress points.
+You say, "How did the collision cut our power so completely?" Arthur says, "Remember the structural failure pattern at the hinge."
+Arthur says, "Check the chart at Observatory Nook. Look for the symbol that holds fast to the bottom."
+
+[Captain Quarters] › ask arthur about anchor
+Arthur says, "The anchor shape matches the chipped handle, confirming this wrench belongs to the maintenance crew who installed these hinges." Arthur extends his hand, holding out the heavy wrench with a chipped handle.
+
+[Captain Quarters] › take wrench
+On the wrench you notice the chipped handle.
+Arthur says, "Could you show the wrench to Nora at Central Hub?"
+
+[Central Hub] › talk to nora
+Nora says, "The hull groans under pressure. We need to bypass the main breaker before the ice crushes us."
+
+[Central Hub] › show wrench to nora
+Nora says, "I remember fixing that loose hinge with this wrench."
+Nora noticed the aft bulkhead hinges were bent inward, jamming the door shut against the hull.
+ASK ARTHUR ABOUT HINGES
+
+[Captain Quarters] › go north
+Arthur stands alone at the Captain Quarters, his empty hands clasped tightly together.
+ASK ARTHUR ABOUT HINGES.
+
+[Captain Quarters] › ask arthur about hinges
+You tell Arthur what Nora said. Arthur explains how the impact jammed the aft bulkhead hinges, trapping the two researchers inside. He notes that manual ballast release will lift the hull enough to free them without breaching the ice.
+"Try the junction cover to see if we can restore power there."  ·  Main Corridor is open.
+
+[Main Corridor] › go west
+The grated floor vibrates with the sub's failing engine hum. The junction cover sits on the bulkhead wall. The manual hangs in the overhead locker. The nut secures the plate.
+
+[Main Corridor] › examine manual
+One tight nut holds the plate in place.
+Loosen the nut. Then remove the plate.
+
+[Main Corridor] › loosen nut
+Metal grinds as the threads give way and the heavy nut finally drops into your waiting hand.
+
+[Main Corridor] › remove plate
+The plate lifts away, revealing scorched copper cables and a shattered main circuit breaker.  ·  Comms Array is open.
+
+[Comms Array] › go north
+The antenna cable runs along the ceiling toward the bulkhead. The depth clock bears a mark like the one on the back of your wrench. Work out the hour and you'll know which report to look for.
+
+[Comms Array] › examine depth clock
+A round analog dial with black hands shows the current depth against a white background. The hands stopped at 8. A line on the dial reads 'One hour forward for every dot.' SET DEPTH CLOCK TO the new hour on a twelve-hour face. Compare the wrench that Arthur gave you.
+
+[Comms Array] › examine wrench
+In this light you see a second mark on the back of the wrench. A row of small dots, evenly spaced.  *  *  *  *  *  *  *
+
+[Comms Array] › set depth clock to 3
+At 3 o'clock, the hands point to the entry for the report.  ·  Bridge Deck is open.
+
+[Bridge Deck] › go east
+The console lights flicker red under the emergency power supply. The pre-collision sonar log lies open on the navigation console.  ·  report
+
+[Bridge Deck] › read report
+"Ice thickness: forty-two meters. Depth: one hundred meters. Clearance: fifty-eight meters. Status: nominal."
+REROUTE AUXILIARY CURRENT — Venting ballast tanks lifts the hull enough to unjam the bent door hinges safely.
+SPLICE COPPER CABLES — Restoring partial pump power lets us slowly displace ballast water and relieve the door pressure.
+CRANK RELEASE VALVE — Using the mechanical override avoids the broken breaker while slowly raising the hull to free them.
+
+[Bridge Deck] › reroute auxiliary current
+You flip the auxiliary switch, watching the backup lines hum with restored power.
+Compressed air vents through intact lines, lifting the hull gently. The easing pressure unjams the bent hinges for escape. A hand slips through the widening gap in the aft bulkhead door. Nora shouts, "We have clearance!"
+
+## second
+
+[Bridge Deck] › splice copper cables
+You twist the scorched cables together, connecting them to the portable inverter.
+The spare power pack jumps the emergency pumps. Water displaces from lower tanks, raising the sub. The heavy door groans outward as the hull lifts slightly. Arthur nods, "Keep pumping."
+
+## third
+
+[Bridge Deck] › crank release valve
+You grip the cold handle and crank the release valve with all your strength.
+Cold water drains steadily through the mechanical linkage. The sub lifts just enough to clear the jam. The researchers slide free into the corridor as the door opens. Nora whispers, "It worked."
+
+## first_confided
+
+[Captain Quarters] › tell arthur about power
+You say, "I once sat in a pitch-black cave for hours. I learned to breathe slow when everything went dark."
+Arthur says, "Good. Keep breathing slow now."
+
+[Bridge Deck] › reroute auxiliary current
+You remember Arthur's words at the moment you chose. "Breathe. The dark is just waiting."
+
+## second_confided
+
+[Bridge Deck] › splice copper cables
+You remember Arthur's words at the moment you chose. "Slow breaths. We're coming up."
+
+## third_confided
+
+[Bridge Deck] › crank release valve
+You remember Arthur's words at the moment you chose. "You were right. Breathe with it."
+
+
+# The Cracked Lens · seed 42111 (spoilers)
+## first
+
+[Main Lobby]
+You stand in the courthouse lobby, a junior lawyer facing a fraud trial's final recess. Your client claims the contract signature is forged, and a witness has changed their story. The stakes are high, and you must decide how to proceed.
+Read the notice.
+
+[Main Lobby] › read notice
+"Please meet me regarding the contract signature."
+You could TELL FELIX ABOUT CONTRACT.
+
+[Central Atrium] › go north
+The metal bench feels cold under the fluorescent lights. Amara, the witness, taps her pen against a legal pad.
+
+[Storage Closet] › go west
+Dust motes dance in the air near the shelf. The security badge sits on the shelf, left behind by a fleeing clerk.
+
+[Storage Closet] › take badge
+Your fingers close around the cool, smooth plastic of the badge.
+
+[Security Desk] › go east
+The counter surface gleams under the harsh overhead lights. Elias stands at the desk, blocking the path to the conference room.
+
+[Security Desk] › talk to elias
+Elias says, "Give me the badge. I need to verify your clearance before you pass."
+
+[Security Desk] › give badge to elias
+You hand the badge to Elias. He scans it and steps aside.  ·  Conference Room is open.
+
+[Conference Room] › go north
+The large table reflects the dull fluorescent ceiling lights. You meet Felix, your client, in the conference room. He sits rigidly, staring at the table.
+
+[Hallway Alcove] › go east
+The mirror reflects the dim corridor light back. The chart leans against the peeling wallpaper in the alcove.
+
+[Hallway Alcove] › examine chart
+The paper is coated with a glossy, chemical-resistant finish.  ·  Ask Felix about a picture.  rock  /  bird  /  ink
+
+[Conference Room] › talk to felix
+Felix says, "Can we talk about the contract signature I mentioned?"  ·  ASK FELIX ABOUT CONTRACT
+
+[Conference Room] › ask felix about contract
+He points to a brochure showing ink analysis. You examine the chart with him.
+You say, "What exactly does this ink analysis prove?"
+Felix says, "Check the hallway chart; look for the one showing permanent absorption."
+
+[Conference Room] › ask felix about ink
+Felix says, "I see the smudged ink matches the glass I used to inspect the contract earlier today." Felix extends his hand, holding the magnifying glass for you.
+
+[Conference Room] › take magnifying glass
+On the magnifying glass you notice the cracked lens.
+Felix says, "Could you show the magnifying glass to Amara at Central Atrium?"
+
+[Central Atrium] › talk to amara
+Amara says, "You look exhausted. That forgery claim is going to sink us all."
+
+[Central Atrium] › show magnifying glass to amara
+Amara says, "I remember using this lens to check the contract."
+Amara noticed the ink smudged under magnification, revealing the signature was traced over a blank line after the paper dried.
+ASK FELIX ABOUT TRUTH
+
+[Conference Room] › go north
+Felix stands by the table, watching you with folded arms.
+ASK FELIX ABOUT TRUTH.
+
+[Conference Room] › ask felix about truth
+You tell Felix what Amara said. Felix explains that Amara changed her story because she noticed the ink smudged under magnification. She realized the signature was traced over a blank line after the paper dried.
+"Try the evidence locker to examine the contract's ink smudges."  ·  Evidence Office is open.
+
+[Evidence Office] › go west
+The metal drawer handle feels cold to the touch. The steel locker, the brass catch, the metal drawer  ·  diagram
+
+[Evidence Office] › examine diagram
+The rotating catch holds the drawer in place.
+Turn the catch. Then pull the drawer.
+
+[Evidence Office] › turn catch
+The metal click echoes sharply in the silent, fluorescent-lit room.
+
+[Evidence Office] › pull drawer
+The drawer opens, revealing the original contract with visible ink smudges.  ·  Waiting Area is open.
+
+[Waiting Area] › go north
+The vinyl chair creaks slightly when someone shifts. The wall clock bears a mark like the one on the back of your magnifying glass. Work out the hour and you'll know which report to look for.
+
+[Waiting Area] › examine wall clock
+A round analog clock hangs high on the tiled wall. The hands stopped at 9. A line on the dial reads 'One hour forward for every dot.' SET WALL CLOCK TO the new hour on a twelve-hour face. Compare the magnifying glass that Felix gave you.
+
+[Waiting Area] › examine magnifying glass
+In this light you see a second mark on the back of the magnifying glass. A row of small dots, evenly spaced.  *  *  *  *
+
+[Waiting Area] › set wall clock to 1
+At 1 o'clock, the hands point to the entry for the report.  ·  Judge's Bench is open.
+
+[Judge's Bench] › go east
+The heavy wooden desk dominates the front of the room. The Clerk's filing log sits on the desk, stamped with today's date.  ·  report
+
+[Judge's Bench] › read report
+"Contract filed at 14:02. Ink wetness test passed. Document sealed for evidence."
+CONFRONT WITNESS — Secure reliable testimony before the judge returns.
+REQUEST ANALYSIS — Obtain scientific proof to replace witness testimony.
+NEGOTIATE PLEA — Resolve the case before hostile examination begins.
+
+[Judge's Bench] › confront witness
+You hold up the cracked lens to Amara's face.
+The crack proves she examined the contract closely. Felix gains a credible witness while the prosecution loses their key testimony during cross-examination. Amara nods firmly, her pen still tapping against the legal pad in steady rhythm. Amara says, "I will tell the truth today."
+
+## second
+
+[Judge's Bench] › request analysis
+You sign the formal request for ink analysis immediately.
+The sealed contract allows lab verification of the dried smudges. Felix avoids conviction while Amara faces credibility questions but keeps her job secure. The clerk stamps the request form, sealing the document inside a clear evidence bag. Felix exhales slowly, his rigid posture finally relaxing against the chair.
+
+## third
+
+[Judge's Bench] › negotiate plea
+You hand the reduced charge agreement to the prosecutor.
+The filing log confirms the document was sealed today. Felix receives reduced charges while Amara avoids hostile questioning and keeps her employment. The prosecutor signs the paper, sliding it across the desk toward you. Felix closes his briefcase, the latch clicking shut with finality.
+
+## first_confided
+
+[Conference Room] › tell felix about contract
+You say, "I traced my dad's signature on old bills once. The pressure was wrong, and I knew it instantly."
+Felix says, "So you spot a fake."
+
+[Judge's Bench] › confront witness
+You remember Felix's words at the moment you chose. "You saw it through the noise. That means a lot."
+
+## second_confided
+
+[Judge's Bench] › request analysis
+You remember Felix's words at the moment you chose. "I knew you'd find the truth in the details."
+
+## third_confided
+
+[Judge's Bench] › negotiate plea
+You remember Felix's words at the moment you chose. "You always look closer than anyone else does."

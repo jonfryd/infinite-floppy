@@ -1,0 +1,90 @@
+[
+  {
+    "game": "neptune",
+    "title": "Echoes of Neptune",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 23,
+    "scores": 4,
+    "hints": 17,
+    "commands": [
+      32,
+      36
+    ],
+    "actions": [
+      17,
+      18
+    ],
+    "words": [
+      957,
+      1021
+    ]
+  },
+  {
+    "game": "disk_904cdedf1b510e0d",
+    "title": "Worst Holiday Snap",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      778,
+      822
+    ]
+  },
+  {
+    "game": "disk_7029c0d15b34407e",
+    "title": "Split Stone Oath",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      764,
+      816
+    ]
+  },
+  {
+    "game": "disk_5266877670c200da",
+    "title": "The Chipped Star",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      794,
+      841
+    ]
+  }
+]

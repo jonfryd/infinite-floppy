@@ -219,7 +219,11 @@ def check_variety(report, ids):
     ("batch", "start", "rounds"),
     [
         ("before", 42100, 3),
+        ("after", 42100, 3),
+        ("repeat", 51700, 1),
+        ("fresh", 61700, 1),
         ("original-starters", 31700, 1),
+        ("starters", 31700, 1),
     ],
 )
 def test_premise_schedule_and_measurements(batch, start, rounds):
@@ -259,6 +263,59 @@ def test_premise_schedule_and_measurements(batch, start, rounds):
     for key in ("first", "second", "third"):
         for suffix in ("", "_confided"):
             assert stories.count(f"## {key}{suffix}\n") == len(rows)
+
+
+def test_premise_comparison_keeps_the_same_bench_and_generator_per_revision():
+    root = DATA / "premises"
+
+    def read(name):
+        return json.loads((root / name).read_text(encoding="utf-8"))
+
+    before, after, fresh, old_examples, examples = (
+        read(f"{name}/results.json")
+        for name in ("before", "after", "fresh", "original-starters", "starters")
+    )
+    candidate = read("candidate.json")
+    intermediate = read("intermediate.json")
+    review = read("review.json")
+    for batch in (candidate, intermediate, review, after):
+        assert before["schedule"] == batch["schedule"]
+        assert before["prompts"] == batch["prompts"]
+    repeat = read("repeat/results.json")
+    previous = [read(f"pre-{name}.json") for name in ("after", "starters", "fresh")]
+    for old, final in zip(previous, (after, examples, repeat), strict=True):
+        assert old["schedule"] == final["schedule"]
+        assert old["prompts"] == final["prompts"]
+    assert before["commit"] != after["commit"]
+    for batch in (
+        after,
+        candidate,
+        intermediate,
+        review,
+        repeat,
+        fresh,
+        old_examples,
+        examples,
+        *previous,
+    ):
+        for key in ("cpu", "ram_bytes", "node", "python", "browser"):
+            assert batch[key] == before[key]
+
+    # Different seeds for the extra round and the examples. Each batch
+    # must come from the same clean build as the corresponding comparison.
+    original = checked_attempts([before, old_examples])
+    revised = checked_attempts([after, repeat, fresh, examples])
+    check_variety(read("variety.json"), sorted(r["game_id"] for r in revised))
+    control = original[0]
+    development = [
+        row
+        for run in (candidate, intermediate, review)
+        for row in checked_attempts([run])
+    ]
+    for row in original + revised + development + checked_attempts(previous):
+        for key in ("gpu", "model", "server", "illustrator", "selector"):
+            assert row[key] == control[key]
+        assert row["cost"]["usd_per_kwh"] == control["cost"]["usd_per_kwh"]
 
 
 def test_driver_recheck_generated_the_same_games_from_scratch():

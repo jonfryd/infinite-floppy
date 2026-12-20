@@ -1,0 +1,288 @@
+[
+  {
+    "game": "neptune",
+    "title": "Echoes of Neptune",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 23,
+    "scores": 4,
+    "hints": 17,
+    "commands": [
+      32,
+      36
+    ],
+    "actions": [
+      17,
+      18
+    ],
+    "words": [
+      957,
+      1021
+    ]
+  },
+  {
+    "game": "disk_b22d1a847ce31bd8",
+    "title": "Ice Crush",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      36,
+      37
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      766,
+      815
+    ]
+  },
+  {
+    "game": "disk_7e65fcf924498b0f",
+    "title": "The Cracked Cap",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      36,
+      37
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      800,
+      847
+    ]
+  },
+  {
+    "game": "disk_f29cc0036c23d0ac",
+    "title": "The Carved Stone",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      36,
+      37
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      781,
+      829
+    ]
+  },
+  {
+    "game": "disk_ef1103269273d3a5",
+    "title": "Alpine Locked Door",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      33,
+      34
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      773,
+      819
+    ]
+  },
+  {
+    "game": "disk_7a8633cbc3544fb3",
+    "title": "The Bent Silver Clip",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      36,
+      37
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      768,
+      814
+    ]
+  },
+  {
+    "game": "disk_5a54efcd21d11e5d",
+    "title": "The Notched Blade",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      757,
+      807
+    ]
+  },
+  {
+    "game": "disk_63dd423883a7278d",
+    "title": "The Brass Tag",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      33,
+      34
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      743,
+      794
+    ]
+  },
+  {
+    "game": "disk_1a478df7f4e13cb4",
+    "title": "Ice Pressure",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      810,
+      855
+    ]
+  },
+  {
+    "game": "disk_b7a1b815466cead8",
+    "title": "Fjord Stake",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      33,
+      34
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      802,
+      847
+    ]
+  },
+  {
+    "game": "disk_3d696766691d1b0a",
+    "title": "The Brass Key",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      36,
+      37
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      772,
+      817
+    ]
+  },
+  {
+    "game": "disk_c98fda2db3a2e2ab",
+    "title": "Ice Overhead",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      33,
+      34
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      837,
+      886
+    ]
+  },
+  {
+    "game": "disk_88b8360f8d3ffb0e",
+    "title": "The Cracked Lens",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      33,
+      34
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      729,
+      778
+    ]
+  }
+]

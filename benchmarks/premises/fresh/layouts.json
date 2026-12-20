@@ -1,0 +1,142 @@
+{
+  "viewports": [
+    [
+      1440,
+      900
+    ],
+    [
+      1280,
+      720
+    ],
+    [
+      1024,
+      768
+    ],
+    [
+      1920,
+      1080
+    ]
+  ],
+  "results": [
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "id": "b6214d4a125a4413a58b7dcab3b8734b",
+      "seed": 61700,
+      "layouts": 28,
+      "issues": [],
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    },
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "id": "bd008cda8ac340de94c6cb0c0af6e045",
+      "seed": 61701,
+      "layouts": 28,
+      "issues": [],
+      "routes_tested": 6,
+      "puzzle": "clock"
+    },
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "id": "42bdb605a5304d94a6d7e36b5b3b37ef",
+      "seed": 61702,
+      "layouts": 28,
+      "issues": [],
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    },
+    {
+      "engine": "chromium",
+      "version": "161.0.8219.4",
+      "id": "ed7bd6b0481e4feaaccfb68a5c5f3ee7",
+      "seed": 61703,
+      "layouts": 28,
+      "issues": [],
+      "routes_tested": 6,
+      "puzzle": "clock"
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "id": "b6214d4a125a4413a58b7dcab3b8734b",
+      "seed": 61700,
+      "layouts": 28,
+      "issues": [],
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "id": "bd008cda8ac340de94c6cb0c0af6e045",
+      "seed": 61701,
+      "layouts": 28,
+      "issues": [],
+      "routes_tested": 6,
+      "puzzle": "clock"
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "id": "42bdb605a5304d94a6d7e36b5b3b37ef",
+      "seed": 61702,
+      "layouts": 28,
+      "issues": [],
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    },
+    {
+      "engine": "firefox",
+      "version": "162.0.1",
+      "id": "ed7bd6b0481e4feaaccfb68a5c5f3ee7",
+      "seed": 61703,
+      "layouts": 28,
+      "issues": [],
+      "routes_tested": 6,
+      "puzzle": "clock"
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "id": "b6214d4a125a4413a58b7dcab3b8734b",
+      "seed": 61700,
+      "layouts": 28,
+      "issues": [],
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "id": "bd008cda8ac340de94c6cb0c0af6e045",
+      "seed": 61701,
+      "layouts": 28,
+      "issues": [],
+      "routes_tested": 6,
+      "puzzle": "clock"
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "id": "42bdb605a5304d94a6d7e36b5b3b37ef",
+      "seed": 61702,
+      "layouts": 28,
+      "issues": [],
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    },
+    {
+      "engine": "webkit",
+      "version": "27.2",
+      "id": "ed7bd6b0481e4feaaccfb68a5c5f3ee7",
+      "seed": 61703,
+      "layouts": 28,
+      "issues": [],
+      "routes_tested": 6,
+      "puzzle": "clock"
+    }
+  ]
+}
