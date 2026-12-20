@@ -65,6 +65,8 @@ def edit(writer, plan, props):
         "testReason": f"At {p['places']['trial']}, the {p['test']} has a {plan['trial']} problem. Solve it without a separate tool. What path does that open to the {p['decision']}?",
         "dilemma": f"At {p['places']['finale']}, reading the {p['decision']} gives you a choice. Why now? Stick to the original decision and present ALL three viable courses.",
     }
+    if plan["focus"] in SCENE_CHOICES:
+        events.pop("dilemma")
     source_keys = (
         "brief",
         "world",
@@ -94,7 +96,9 @@ def edit(writer, plan, props):
         record["task"] = admission(plan, p)
     plan.pop("decision")
     plan.update(record)
-    choices(writer, plan, props)
+    if plan["focus"] not in SCENE_CHOICES:
+        choices(writer, plan, props)
+    plan.pop("dilemma", None)
 
 
 # Three directions for a relationship. Each is a constraint for the author,
@@ -134,7 +138,12 @@ ACTIONS = {
 }
 
 
-def choices(writer, plan, props):
+# For a mystery or an open brief the question grows out of what was
+# actually discovered. The stakes of a rescue are set up front.
+SCENE_CHOICES = {"investigation", "other"}
+
+
+def choices(writer, plan, props, *, scenes=None):
     context = {
         k: plan[k]
         for k in (
@@ -145,7 +154,6 @@ def choices(writer, plan, props):
             "leadRole",
             "turn",
             "custom",
-            "dilemma",
         )
     }
     paths = STAKES.get(
@@ -165,9 +173,6 @@ def choices(writer, plan, props):
             "price": f"{goal} A gain and sacrifice. One concrete short sentence beginning 'You'. What exactly do you give up TONIGHT?",
         }
 
-    if plan["focus"] in STAKES:
-        context.pop("dilemma")
-
     def check(final):
         for k in FINALS:
             final[k]["command"] = plain(final[k]["command"])
@@ -183,6 +188,27 @@ def choices(writer, plan, props):
         if plan["focus"] == "reunion"
         else ""
     )
+    if scenes is None and plan["focus"] not in STAKES:
+        context["dilemma"] = plan["dilemma"]
+    if scenes is not None:
+        paths = (
+            "Give ONE side what they want. Deny the other side.",
+            "Take the OPPOSITE side. Reverse who gets their wish and who goes without.",
+            "Neither side wins outright. Find another way, with a specific concession on BOTH sides.",
+        )
+        # Only the public account. The optional confidence can be skipped.
+        context.pop("turn")
+        one, two, three = (scenes[k] for k in ("one", "two", "three"))
+        context["what_you_have_seen"] = {
+            "opening": one["opening"],
+            "meeting": two["entrance"],
+            "together": two["exchange"],
+            "evidence": props["token"],
+            "discovery": three["show"],
+            "conversation": three["ask"],
+            "what_happened_next": three["second"],
+        }
+        setting = """Use ONLY facts the reader has seen. Start from the actual situation in the opening, discovery and conversation. The final choice must be the one promised by the brief. If someone lied, the ONLY lie is the one already told. No new crime, documents, curse, reward, punishment, sponsor, official or deadline. No invented history or third-party demands. One question has to connect all three choices, each with a genuinely different answer. Make all three tempting. Each price takes at most 18 words. Don't award the same thing twice. An example in another story would be to credit yourself, credit the other musician, or present the composition anonymously."""
     final = writer.write(
         "decision",
         context,
@@ -193,4 +219,3 @@ def choices(writer, plan, props):
         temperature=0.7,
     )
     plan.update(final)
-    plan.pop("dilemma")

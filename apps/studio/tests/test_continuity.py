@@ -5,6 +5,7 @@ from pathlib import Path
 
 
 from studio.compiler import Book
+from studio.continuity import choices
 from studio.personal import icebreaker, personal, align_date_dialogue
 from studio.voices import discovery
 from studio.staging import visitor, stage_business, empty_hands
@@ -292,3 +293,43 @@ def test_keep_the_visitor_unknown_while_restoring_the_incident():
 
     visitor(Reader(), disk)
     assert "train" in disk["one"]["opening"]
+
+
+def test_open_choice_uses_the_mandatory_dialogue_not_the_draft_or_confidence():
+    disk = story()
+    plan, props = disk["plan"], disk["props"]
+    plan.update(
+        focus="other",
+        turn="The polar bear wrote it.",
+        custom="Irene always says goodbye twice.",
+        dilemma="A contract has arrived.",
+    )
+    disk["two"]["confide"] = "I am a dangerous spy."
+    disk["three"].update(
+        show="The ticket belongs to Irene.",
+        ask='Irene says, "I am leaving."',
+        second="The film shows the night train.",
+    )
+
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            assert name == "decision"
+            public = context["what_you_have_seen"]
+            assert public["discovery"] == "The ticket belongs to Irene."
+            assert public["opening"] == disk["one"]["opening"]
+            assert public["conversation"] == disk["three"]["ask"]
+            assert public["what_happened_next"] == disk["three"]["second"]
+            raw = json.dumps(context)
+            for hidden in ("polar bear", "contract has arrived", "dangerous spy"):
+                assert hidden not in raw
+            result = {
+                k: dict(command=action, price="You miss the train.")
+                for k, action in zip(
+                    fields, ["Stay here", "Leave alone", "Travel together"], strict=True
+                )
+            }
+            options["check"](result)
+            return result
+
+    choices(Reader(), plan, props, scenes=disk)
+    assert plan["third"]["command"] == "Travel together"

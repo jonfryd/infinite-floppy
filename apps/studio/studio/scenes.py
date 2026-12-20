@@ -1,6 +1,6 @@
 """A writing pass per dramatic beat. Fix speaker attribution in the compiler."""
 
-from .continuity import STAKES, guard_gate
+from .continuity import SCENE_CHOICES, STAKES, choices, guard_gate
 from .finish import tighten, label_choices
 from .editing import prologue, encounter, revelation, fair_clue, says, line
 from .outline import FINALS, PHYSICAL, DEVICES, surprise_visitor
@@ -271,6 +271,8 @@ def write_scenes(writer, disk):
     disk["three"] = reveal(writer, a, o, disk["one"], disk["two"])
     report(stage="Checking the story", progress=44)
     revelation(writer, disk)
+    if a["focus"] in SCENE_CHOICES:
+        choices(writer, a, o, scenes=disk)
     report(stage="Writing three endings", progress=51)
     disk["endings"] = endings(
         writer,
