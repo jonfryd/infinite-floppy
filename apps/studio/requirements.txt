@@ -1,10 +1,13 @@
 # Tested CUDA 13.0 environment. Install torch from the CUDA wheel index first.
-fastapi==0.127.1
+fastapi==0.168.3
+starlette==1.11.2
 uvicorn==0.38.0
 pydantic==2.10.6
 numpy==2.3.5
 pillow==13.0.0
 torch==2.14.1
+# Override the older setuptools supplied by the CUDA wheel index.
+setuptools==84.2.1
 safetensors==0.8.0
 transformers==5.27.1
 diffusers==0.43.0
