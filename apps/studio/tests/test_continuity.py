@@ -8,7 +8,8 @@ from studio.compiler import Book
 from studio.continuity import choices, early_exchange
 from studio.editing import discovery, encounter, prologue, revelation
 from studio.finish import decision_scene, endings
-from studio.scenes import first_act, reveal
+from studio.outline import direction
+from studio.scenes import first_act, relationship, reveal
 from studio.personal import personal, echoes, align_dialogue
 from studio.staging import protect_identity, empty_hands
 
@@ -38,6 +39,48 @@ def story():
     )
     draft["three"].update(arrival="A slip of paper.", document="Last departure.")
     return draft
+
+
+def test_picture_response_preserves_the_original_account():
+    disk = story()
+    plan = disk["plan"]
+    plan.update(lead="Pip", meeting="investigate", memory="I use it for the ferry.")
+
+    class Reader:
+        seed = 8
+
+        def write(self, name, context, task, fields, **options):
+            if name == "solve_picture":
+                return {"choice": "ambiguous"}
+            if name == "dialogue":
+                assert "memory" not in context and "reply" not in fields
+                assert "I use it for the ferry." not in json.dumps(context)
+            return dict.fromkeys(fields, "I did something else.")
+
+    scene = relationship(Reader(), plan, disk["props"], disk["one"])
+    assert scene["reply"] == 'Pip says, "I use it for the ferry."'
+    assert plan["memory"] not in scene["exchange"]
+
+
+def test_only_choose_a_second_encounter_when_it_fits_the_pitch():
+    class Reader:
+        def __init__(self, seed, option):
+            self.seed = seed
+            self.option = option
+
+        def write(self, name, context, task, fields, **options):
+            assert name == "direction"
+            assert self.option in fields["alternative"]
+            return {"meeting": "join", "alternative": self.option}
+
+    def choose(seed, option):
+        result = direction(Reader(seed, option), "A visit to a farm.", {"lead": "Ana"})
+        assert "alternative" not in result
+        return result["meeting"]
+
+    assert {choose(seed, "none") for seed in range(20)} == {"join"}
+    assert {choose(seed, "witness") for seed in range(20)} == {"join", "witness"}
+    assert choose(42, "witness") == choose(42, "witness")
 
 
 def test_puzzle_motives_reach_the_scenes_that_explain_them():

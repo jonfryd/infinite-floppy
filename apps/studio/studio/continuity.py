@@ -93,10 +93,10 @@ def edit(writer, plan, props):
         "title": "Short memorable title using a detail already in this story. Two to four words, max 22 characters. No spoilers.",
         "task": f"Find the {p['item']} at {p['places']['supply']}, then {visit}. Explain exactly how that lets you approach {hero}.",
         "activity": f"At {p['places']['meeting']}. {ENCOUNTERS[plan['meeting']]} What do you actually do? Keep the central action of the brief. Before obtaining evidence, a physical action involving only the two people. The {p['souvenir']} is somewhere else. No items change hands. No mention of the device, token or truth yet.",
-        "memory": f"The {p['souvenir']} elsewhere depicts {', '.join(p['topics'].values())}. What does the {p['topics']['true']} identify that helps {hero} pick out the {p['token']}? A literal connection such as its owner, place of use or emblem. No analogy. Respect origin.",
+        "memory": f"{hero}'s actual spoken line after you identify the {p['topics']['true']} on the {p['souvenir']}. Why does that picture remind you of your {p['token']}? Name the {p['topics']['true']} and a specific link to the appearance, owner or use of the {p['token']}. Respect origin. Use I. No quotes, conclusion about what happened or claims of proof. 14 words.",
         "reason": f"You carry the {p['token']}. What do you need to see or reach at {p['places']['stage']}? {plan['sequence']} This result only: {plan['effect']}. You take nothing.",
         "testReason": f"At {p['places']['trial']} is a {p['test']}. {last_step} Explain its modest purpose here.",
-        "payoff": f"At {p['places']['finale']} what exact detail in a {p['decision']} could support what we heard, or clarify a choice? Use a credible original source. No twists.",
+        "payoff": f"What key fact is still missing after the two accounts? At {p['places']['finale']} an existing {p['decision']} should help us check it. Give one specific independent detail its author could have recorded at the time. This must help answer the central question. No twists.",
     }
     source_keys = (
         "brief",
@@ -193,21 +193,22 @@ def choices(writer, plan, props, *, scenes):
     context["last_scene"] = scenes["three"]["arrival"]
     context["last_document"] = scenes["three"]["document"]
     priorities = {
-        "first": "Take the direct approach to the protagonist's goal. Show who gains what.",
-        "second": "Find another defensible answer to the main question. Whose interests besides your own could you consider? Change who gets what or where we end up.",
-        "third": "Find a practical third answer using what we learned. Consider a compromise or a different long-term goal. What changes for a person this time?",
+        "first": "Pursue the protagonist's immediate goal as directly as possible.",
+        "second": "Try another defensible answer. Consider another person's priority. Change who gets what or where we end up.",
+        "third": "Find a practical third course. Consider a compromise or a different priority.",
     }
     final = writer.write(
         "decision",
         context,
-        f"""After reading the document at {props["places"]["finale"]}, what decision could turn the story in three different directions? Think about the people, their original problem and what matters to them. The discovery and conversation establish what happened. Keep the people, actions and causes fixed across all three futures. Do not invent a twist or resolve any conflict by changing the facts. Honour what the brief asked the player to decide. Distinguish the protagonist's goal from what other people want. Each command must make a real difference to someone's future. Three techniques to achieve the same result are ONE choice. If one step is obviously necessary, let it happen in every ending. Decide what else to protect, where to go from there or how to treat someone. Imagine three distinct final scenes.
-Each must be an honest option a person in this role could choose while fulfilling their responsibilities. Use only what is available. Don't force people to abandon someone or betray their trust unless the request calls for that conflict. Physical obstacles, unavailable equipment and obligations still apply at the end. Show a credible way around them using only what we have, or choose another course. Do not ignore a key character, assume guilt or promise someone else's consent. Show how each option addresses the original problem and what becomes of everyone affected. Keep the stakes in proportion to this story. Let a good idea work. No new facts, detours, arbitrary trade-offs, time penalties or punishment for playing.""",
+        f"""Read the story as the protagonist, standing at {props["places"]["finale"]}. What have you learned? Answer the actual question in the brief with three different decisions a person in this role could make right now. Give each a distinct, plausible result for a person in the story. Three techniques to reach the same result are ONE option. Think of one moment we could play out for each. If a necessary step is obvious, make it common to all three options and vary what matters after that. Make each a defensible decision. Never force betrayal, abandonment or cruelty just to create a cost.
+Start from the same facts, people and history each time. Respect the original reasons, obligations, scarce resources, and physical limits. Choose actions you can take with what we have actually seen. Don't add a way around an obstacle. A character's wish may still be impossible. No new problem, assumption, person, motive, relationship, supply or tool.
+Stop at the first consequence you can justify. What can this person actually change now? Someone else agreeing, an accusation being true, a lucky break or a future success are never automatic. If an outcome depends on something still uncertain, choose a concrete step towards it instead. Keep the stakes in proportion to this story.""",
         {
             k: {
                 "outcome": priorities[k]
-                + " Describe the action, its practical effect and the distinct result for the people in the brief. 30 words.",
+                + " Give the action, the known fact that makes it possible, and its immediate practical consequence. 30 words.",
                 "command": "What does the protagonist do to bring this about? Short imperative with specific verb and object. Omit articles. Two to four words.",
-                "intent": "Why pick it? State the priority this option protects. Start with a verb. No spoilers or guarantees. 10 words.",
+                "intent": "Why might I do it? A specific reason in plain everyday English. No spoilers or promises. 10 words.",
             }
             for k in FINALS
         },

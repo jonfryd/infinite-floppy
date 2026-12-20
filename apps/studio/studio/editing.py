@@ -169,7 +169,7 @@ def encounter(writer, a, o, one):
     invitation, response = {
         "join": ("Invite me to join you in the activity.", "Accept the invitation."),
         "investigate": (
-            f"Refer to the {subject} you wrote about. Ask to talk about it.",
+            f"Ask me to discuss the {subject} in your message. Only a question. No claims.",
             f"Ask about the {subject}. A real question that follows from the message.",
         ),
         "witness": (
@@ -177,8 +177,8 @@ def encounter(writer, a, o, one):
             "React to what you heard.",
         ),
         "challenge": (
-            "Make a specific claim I can challenge.",
-            "Challenge their claim.",
+            "Give a tentative opinion about what we should do next. No claims about past events.",
+            "Ask why they think that is the best approach. No new facts or accusations.",
         ),
     }[a["meeting"]]
     result = writer.write(
@@ -192,7 +192,7 @@ def encounter(writer, a, o, one):
             "activity": a["activity"],
             "speaker": a["leadRole"],
         },
-        f"""You have left the starting area. The scene heading says {place}. You and {lead} are face to face here, alone. They wrote the message to you. Nobody else is present. Anything left_elsewhere is out of sight. Nobody shows or hands over an object. Write a real conversation in this particular time and culture. Respond directly to each other. Perform the activity right here. If urgent stay on task. If lighthearted let us enjoy a joke. This is only the first encounter. No spoilers or mention of anything they might lend you. Don't assume a resolution or settle the final question.
+        f"""You have left the starting area. The scene heading says {place}. You and {lead} are face to face here, alone. They wrote the message to you. Nobody else is present. Anything left_elsewhere is out of sight. Nobody shows or hands over an object. Write a real conversation in this particular time and culture. Respond directly to each other. Perform the activity right here. If urgent stay on task. If lighthearted let us enjoy a joke. This is only the first encounter. No spoilers or mention of anything they might lend you. Keep your early conversation within what was said in the message and opening. Preserve every uncertainty. Ask open questions. Save any explanations for later.
 Each dialogue field is JUST the spoken words, no quotation marks or descriptions of speaking. No 'she said'. No other characters, instructions or change of location. In narration call the player YOU. In dialogue the player can say I.""",
         {
             "entrance": f"Narration. You meet {lead}. Name {lead}, their role {a['roles']['lead']}, relationship to you and a posture. No other location or directions. 20 words.",

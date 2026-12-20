@@ -36,7 +36,7 @@ ENCOUNTERS = {
     "join": "You join the lead in a shared activity. Perform a task together.",
     "witness": "You listen to the lead tell a story, an old law, or testimony.",
     "investigate": "You ask the lead about the opening message. Their explanation contains the clue.",
-    "challenge": "You openly challenge the lead's version of the past. They give a clue in reply.",
+    "challenge": "You question the lead's opinion about what to do next. They give a clue in reply.",
 }
 
 
@@ -154,11 +154,11 @@ def treatment(writer, brief):
 
 
 def direction(writer, brief, story):
-    return writer.write(
+    chosen = writer.write(
         "direction",
         {"pitch": brief, **story},
         f"""Choose the mechanics that need the least explanation in this exact situation. Match the technology and resources available here. Think about what a person in your role would naturally have to do.
-First earn access to meet {story["lead"]}. Use show for a pass, give for a needed object, build to attach one part to a fixture (especially if construction is requested), repair to clear a blockage or fix something with one tool. Pick the most apt meeting from {ENCOUNTERS}.
+First earn access to meet {story["lead"]}. Use show for a pass, give for a needed object, build to attach one part to a fixture (especially if construction is requested), repair to clear a blockage or fix something with one tool. Choose how you would meet from {ENCOUNTERS}. Pick the best fit. If another approach would also feel natural to the characters, offer it as an alternative. If the pitch requests a specific activity, preserve it and select none as the alternative.
 The last obstacle depends on local technology. Choose ancient when mechanical clocks would be out of place, clockwork if they exist but keypads don't, modern if both are credible.""",
         {
             "label": "In-world time, date or period. Use the stated date if given. No invented deadline or countdown. Max 8 characters.",
@@ -166,10 +166,19 @@ The last obstacle depends on local technology. Choose ancient when mechanical cl
             "music": STYLES,
             "entry": ("show", "give", "repair", "build"),
             "meeting": tuple(ENCOUNTERS),
+            "alternative": ("none", *ENCOUNTERS),
             "technology": ("modern", "clockwork", "ancient"),
         },
         temperature=0.58,
     )
+    # Vary the encounter only when the writer found two credible ways
+    # to meet. Keep that draw independent of map and puzzle selection.
+    other = chosen.pop("alternative")
+    if other != "none":
+        chosen["meeting"] = Random(f"meeting:{writer.seed}").choice(
+            (chosen["meeting"], other)
+        )
+    return chosen
 
 
 def operation(writer, plan):
@@ -230,7 +239,7 @@ Give the player a useful observation or access to a place, not another complicat
             "instrument": "The part the FIRST verb acts on, as described in the pattern. Noun only, no article.",
             "signal": "The DIFFERENT part the SECOND verb acts on, as in the pattern. Noun only, no article.",
             "instruction": "One short sentence describing how the first part physically blocks the second one. No outcome. 14 words.",
-            "effect": "Final narration when the second part moves. One concrete, visible result supporting what we heard. Preserve the same facts. Present tense, 16 words.",
+            "effect": "The first action has already happened. Describe ONLY what moving the second part reveals. One visible result supporting what we heard. No new facts or conclusions. Present tense, 16 words.",
         },
         check=validate,
         temperature=0.56,

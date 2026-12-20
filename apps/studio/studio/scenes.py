@@ -104,7 +104,6 @@ def relationship(writer, a, o, act1):
             "friendRole",
             "sign",
             "activity",
-            "memory",
             "goal",
             "direction",
         )
@@ -119,7 +118,7 @@ def relationship(writer, a, o, act1):
         "dialogue",
         story,
         STYLE
-        + f"""Continue the conversation. You are alone with {lead} at {p["meeting"]}. A {o["souvenir"]} elsewhere at {p["memory"]} shows {", ".join(t.values())}. {lead} should suggest you go look at it. They remember the picture of the {t["true"]}. Give a precise fair clue to that one without naming it. When you ask about it, they offer their {o["token"]}. No other quest items. The observer is absent. Respect the specified origin, never an inference about what the object proves. It is too soon to know or confess the truth. Give no explanation of the mark yet. Do not ask us to do anything else yet. Stay focused on the goal in this situation. Give the player a concrete reason to connect this picture to the object. Each field is printed in response to a different action, sometimes in different orders.""",
+        + f"""Continue the conversation. You are alone with {lead} at {p["meeting"]}. A {o["souvenir"]} elsewhere at {p["memory"]} shows {", ".join(t.values())}. {lead} should suggest you go look at it. They remember the picture of the {t["true"]}. Give a precise fair clue to that one without naming it. When you ask about it, they offer their {o["token"]}. No other quest items. The observer is absent. Respect the specified origin, never an inference about what the object proves. It is too soon to know or confess the truth. Give no explanation of the mark yet. Do not ask us to do anything else yet. Stay focused on the goal in this situation. The link between picture and object is already written. It will be spoken just before the offer. Each field is printed in response to a different action, sometimes in different orders.""",
         {
             "response": f"{lead}'s immediate reply to our last words. Make a brief statement about what you need to remember. No questions or instructions. No new facts, answer, metaphor or named picture. Under 14 words.",
             "clue": f"{lead} asks you to look at the {o['souvenir']} at {p['memory']}, and describes a well-known characteristic of a {t['true']} that neither of the others has. The player has ONLY the names of the pictures. No invented visual details. Don't use that word. {VOICE}",
@@ -127,7 +126,6 @@ def relationship(writer, a, o, act1):
             "details": f"On closer inspection of the {o['souvenir']}, a detail of its material or origin. DON'T describe the three pictures. The reader sees these separately. {LINE}",
             "other": f"{lead} reacts to your guess of {t['other']}, giving an indirect hint toward the right picture without naming it. {VOICE}",
             "last": f"{lead} reacts to your guess of {t['last']}, explaining why that picture does not fit. {VOICE}",
-            "reply": f"You ask about {t['true']}. {lead} tells us the literal connection from memory. What does the picture identify and how does that help locate the {o['token']}? Use the known origin. No comparisons, metaphors, claims of proof or conclusions yet. Spoken words only. 22 words.",
             "offer": f"{lead} holds out a {o['token']}. You haven't taken it yet. Include the exact noun. {LINE}",
             "present": f"Describe the {o['token']} with this exact physical detail: {a['sign']}. No text or inscriptions. {LINE}",
             "later": f"An ongoing gesture of {lead} still at {p['meeting']}, alone and empty-handed. Name {lead}. {LINE}",
@@ -151,7 +149,9 @@ def relationship(writer, a, o, act1):
     fair_clue(writer, o, texts)
     for name in ("other", "last", "clue"):
         texts[name] = says(lead, texts[name])
-    texts["reply"] = reminisce(lead, texts["reply"])
+    # The continuity writer has already linked this picture to the
+    # actual prop. A second account can change who did what.
+    texts["reply"] = reminisce(lead, a["memory"])
     return texts
 
 
