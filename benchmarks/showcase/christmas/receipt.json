@@ -1,6 +1,6 @@
 {
-  "id": "63fd986fd68043b987d35ac5d8148bc1",
-  "created": "2026-12-19T20:50:08+00:00",
+  "id": "77b44fef46364df5bdeb653d6d510673",
+  "created": "2026-12-20T02:46:54+00:00",
   "prompt": "Christmas Eve 2026. A mix-up at the airport leaves you, the youngest adult sibling, home alone. The doorbell camera shows someone sneaking up the snowy driveway. Build a ridiculous homemade alarm. The visitor turns out to be your estranged sibling carrying a familiar Christmas ornament. A neighbour knows why they came back. A realistic family comedy-drama. Whom will you spend tonight with?",
   "seed": 31706,
   "status": "ready",
@@ -14,295 +14,295 @@
     "pixel-art-xl.safetensors"
   ],
   "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
-  "input_tokens": 28873,
-  "output_tokens": 4533,
+  "input_tokens": 28877,
+  "output_tokens": 4529,
   "calls": [
     {
       "call": "treatment",
       "attempt": 1,
-      "seconds": 7.992,
+      "seconds": 7.919,
       "input_tokens": 959,
       "output_tokens": 368
     },
     {
       "call": "direction",
       "attempt": 1,
-      "seconds": 3.613,
+      "seconds": 3.574,
       "input_tokens": 1209,
       "output_tokens": 135
     },
     {
       "call": "evidence",
       "attempt": 1,
-      "seconds": 2.54,
+      "seconds": 2.487,
       "input_tokens": 844,
       "output_tokens": 89
     },
     {
       "call": "connections",
       "attempt": 1,
-      "seconds": 4.354,
+      "seconds": 4.272,
       "input_tokens": 1195,
       "output_tokens": 172
     },
     {
       "call": "props",
       "attempt": 1,
-      "seconds": 5.67,
+      "seconds": 5.593,
       "input_tokens": 1544,
       "output_tokens": 232
     },
     {
       "call": "inventory_review",
       "attempt": 1,
-      "seconds": 0.854,
+      "seconds": 0.797,
       "input_tokens": 295,
       "output_tokens": 20
     },
     {
       "call": "continuity",
       "attempt": 1,
-      "seconds": 5.869,
+      "seconds": 5.827,
       "input_tokens": 1082,
       "output_tokens": 252
     },
     {
       "call": "decision",
       "attempt": 1,
-      "seconds": 2.834,
+      "seconds": 2.812,
       "input_tokens": 873,
       "output_tokens": 105
     },
     {
       "call": "prologue",
       "attempt": 1,
-      "seconds": 1.406,
+      "seconds": 1.402,
       "input_tokens": 513,
       "output_tokens": 38
     },
     {
       "call": "first_message",
       "attempt": 1,
-      "seconds": 0.84,
+      "seconds": 0.839,
       "input_tokens": 359,
       "output_tokens": 19
     },
     {
       "call": "opening",
       "attempt": 1,
-      "seconds": 5.754,
+      "seconds": 5.776,
       "input_tokens": 906,
       "output_tokens": 252
     },
     {
       "call": "encounter",
       "attempt": 1,
-      "seconds": 3.285,
+      "seconds": 3.273,
       "input_tokens": 951,
       "output_tokens": 125
     },
     {
       "call": "dialogue",
       "attempt": 1,
-      "seconds": 5.844,
+      "seconds": 5.758,
       "input_tokens": 1283,
       "output_tokens": 246
     },
     {
       "call": "solve_picture",
       "attempt": 1,
-      "seconds": 0.538,
+      "seconds": 0.527,
       "input_tokens": 238,
       "output_tokens": 6
     },
     {
       "call": "revelation",
       "attempt": 1,
-      "seconds": 4.612,
+      "seconds": 4.588,
       "input_tokens": 1006,
       "output_tokens": 194
     },
     {
       "call": "recognition",
       "attempt": 1,
-      "seconds": 2.101,
+      "seconds": 2.091,
       "input_tokens": 761,
       "output_tokens": 69
     },
     {
       "call": "reckoning",
       "attempt": 1,
-      "seconds": 1.855,
+      "seconds": 1.802,
       "input_tokens": 895,
       "output_tokens": 52
     },
     {
       "call": "endings",
       "attempt": 1,
-      "seconds": 8.722,
+      "seconds": 8.683,
       "input_tokens": 1666,
       "output_tokens": 383
     },
     {
       "call": "read_through",
       "attempt": 1,
-      "seconds": 6.887,
+      "seconds": 6.827,
       "input_tokens": 1921,
       "output_tokens": 283
     },
     {
       "call": "second_look",
       "attempt": 1,
-      "seconds": 1.733,
+      "seconds": 1.703,
       "input_tokens": 531,
       "output_tokens": 55
     },
     {
       "call": "rehearsal",
       "attempt": 1,
-      "seconds": 3.104,
+      "seconds": 3.058,
       "input_tokens": 1143,
       "output_tokens": 110
     },
     {
       "call": "casting_vote",
       "attempt": 1,
-      "seconds": 1.184,
+      "seconds": 1.174,
       "input_tokens": 769,
       "output_tokens": 21
     },
     {
       "call": "choice_labels",
       "attempt": 1,
-      "seconds": 1.976,
+      "seconds": 1.925,
       "input_tokens": 1031,
       "output_tokens": 55
     },
     {
       "call": "locations",
       "attempt": 1,
-      "seconds": 9.836,
+      "seconds": 9.746,
       "input_tokens": 1206,
       "output_tokens": 450
     },
     {
       "call": "art_direction",
       "attempt": 1,
-      "seconds": 8.272,
+      "seconds": 8.206,
       "input_tokens": 1387,
       "output_tokens": 368
     },
     {
       "call": "confidence",
       "attempt": 1,
-      "seconds": 2.292,
+      "seconds": 2.234,
       "input_tokens": 704,
       "output_tokens": 80
     },
     {
       "call": "echoes",
       "attempt": 1,
-      "seconds": 1.547,
+      "seconds": 1.486,
       "input_tokens": 549,
       "output_tokens": 45
     },
     {
       "call": "blocking",
       "attempt": 1,
-      "seconds": 4.303,
+      "seconds": 4.3,
       "input_tokens": 932,
       "output_tokens": 178
     },
     {
       "call": "breaking_news",
       "attempt": 1,
-      "seconds": 2.141,
+      "seconds": 2.101,
       "input_tokens": 809,
       "output_tokens": 70
     },
     {
       "call": "reading",
       "attempt": 1,
-      "seconds": 1.075,
+      "seconds": 0.902,
       "input_tokens": 760,
       "output_tokens": 9
     },
     {
       "call": "arrival",
       "attempt": 1,
-      "seconds": 1.891,
-      "input_tokens": 552,
-      "output_tokens": 52
+      "seconds": 1.641,
+      "input_tokens": 556,
+      "output_tokens": 48
     }
   ],
   "stages": [
     {
       "name": "Loading the local author",
-      "at": 1.359
+      "at": 1.36
     },
     {
       "name": "Designing the story",
-      "at": 8.16
+      "at": 8.01
     },
     {
       "name": "Casting the story",
-      "at": 26.662
+      "at": 26.264
     },
     {
       "name": "Writing the opening",
-      "at": 41.89
+      "at": 41.295
     },
     {
       "name": "Writing conversations",
-      "at": 49.89
+      "at": 49.312
     },
     {
       "name": "Connecting the clues",
-      "at": 59.558
+      "at": 58.87
     },
     {
       "name": "Checking the story",
-      "at": 64.17
+      "at": 63.459
     },
     {
       "name": "Writing three endings",
-      "at": 68.126
+      "at": 67.352
     },
     {
       "name": "Editing the dialogue",
-      "at": 76.849
+      "at": 76.035
     },
     {
       "name": "Scouting nine locations",
-      "at": 91.734
+      "at": 90.724
     },
     {
       "name": "Writing a private memory",
-      "at": 109.843
+      "at": 108.676
     },
     {
       "name": "Checking the cast and props",
-      "at": 113.681
+      "at": 112.396
     },
     {
       "name": "Loading the illustrator",
-      "at": 123.406
+      "at": 121.807
     },
     {
       "name": "Illustrating the disk",
-      "at": 133.343
+      "at": 131.582
     },
     {
       "name": "Composing the score",
-      "at": 171.892
+      "at": 170.096
     },
     {
       "name": "Testing every route",
-      "at": 171.896
+      "at": 170.1
     },
     {
       "name": "Packing the offline player",
-      "at": 172.117
+      "at": 170.316
     }
   ],
   "gpu": "NVIDIA GeForce RTX 5080",
@@ -310,7 +310,8 @@
   "image": 14,
   "images": 14,
   "states": 410,
-  "game_id": "disk_6d1ade4d1cf01bba",
+  "game_id": "disk_8b62822ecf345d14",
+  "genre": "Family Comedy-Drama",
   "rooms": 9,
   "endings": 3,
   "variants": 6,
@@ -322,12 +323,12 @@
     "second_confided": 34,
     "third_confided": 34
   },
-  "size": 769873,
+  "size": 770015,
   "cost": {
     "api_usd": 0.0,
-    "gpu_wh": 12.1543,
+    "gpu_wh": 12.1355,
     "usd_per_kwh": 0.3,
-    "estimated_gpu_usd": 0.0036463
+    "estimated_gpu_usd": 0.0036406
   },
-  "elapsed_seconds": 173.52
+  "elapsed_seconds": 171.865
 }

@@ -38,7 +38,7 @@
       "set wall clock to 3",
       "go east",
       "read sealed note",
-      "decide talk privately"
+      "talk privately"
     ],
     "second": [
       "read note",
@@ -144,7 +144,7 @@
       "set wall clock to 3",
       "go east",
       "read sealed note",
-      "decide talk privately"
+      "talk privately"
     ],
     "second_confided": [
       "read note",

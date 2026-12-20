@@ -6,7 +6,7 @@ Read the postcard.
 North → Rusted Junction
 
 › read postcard
-"I see the blueprint is just a ghost of us."
+"I brought the old carousel blueprint to share."
 You could TELL TOBY ABOUT BLUEPRINT.
 
 › go north

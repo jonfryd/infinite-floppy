@@ -1,7 +1,7 @@
 {
-  "commit": "40ccb7e0279c561f81ec1a89c3dcd81735de4598",
+  "commit": "6e22b83e64a285b854981911f26694d526270f53",
   "dirty": false,
-  "start": "2026-12-19T20:50:08.725Z",
+  "start": "2026-12-20T02:46:54.231Z",
   "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
   "ram_bytes": 66903535616,
   "browser": "Chromium 161.0.8219.4",
@@ -31,10 +31,10 @@
       "genre": "christmas",
       "seed": 31706,
       "status": "passed",
-      "id": "63fd986fd68043b987d35ac5d8148bc1",
-      "preview_seconds": 141.841,
-      "result_seconds": 174.227,
-      "playable_seconds": 174.501,
+      "id": "77b44fef46364df5bdeb653d6d510673",
+      "preview_seconds": 140.345,
+      "result_seconds": 172.731,
+      "playable_seconds": 172.986,
       "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
       "server": "b13514",
       "illustrator": [
@@ -42,15 +42,15 @@
         "pixel-art-xl.safetensors"
       ],
       "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
-      "created": "2026-12-19T20:50:08+00:00",
+      "created": "2026-12-20T02:46:54+00:00",
       "title": "Star at Snowy Steps",
       "gpu": "NVIDIA GeForce RTX 5080",
-      "elapsed_seconds": 173.52,
+      "elapsed_seconds": 171.865,
       "cost": {
         "api_usd": 0,
-        "gpu_wh": 12.1543,
+        "gpu_wh": 12.1355,
         "usd_per_kwh": 0.3,
-        "estimated_gpu_usd": 0.0036463
+        "estimated_gpu_usd": 0.0036406
       },
       "rooms": 9,
       "endings": 3,
@@ -64,83 +64,83 @@
         "second_confided": 34,
         "third_confided": 34
       },
-      "input_tokens": 28873,
-      "output_tokens": 4533,
-      "size": 769873,
-      "game_id": "disk_6d1ade4d1cf01bba",
-      "author_seconds": 114.924,
+      "input_tokens": 28877,
+      "output_tokens": 4529,
+      "size": 770015,
+      "game_id": "disk_8b62822ecf345d14",
+      "author_seconds": 113.323,
       "retries": 0,
       "stages": [
         {
           "name": "Loading the local author",
-          "at": 1.359
+          "at": 1.36
         },
         {
           "name": "Designing the story",
-          "at": 8.16
+          "at": 8.01
         },
         {
           "name": "Casting the story",
-          "at": 26.662
+          "at": 26.264
         },
         {
           "name": "Writing the opening",
-          "at": 41.89
+          "at": 41.295
         },
         {
           "name": "Writing conversations",
-          "at": 49.89
+          "at": 49.312
         },
         {
           "name": "Connecting the clues",
-          "at": 59.558
+          "at": 58.87
         },
         {
           "name": "Checking the story",
-          "at": 64.17
+          "at": 63.459
         },
         {
           "name": "Writing three endings",
-          "at": 68.126
+          "at": 67.352
         },
         {
           "name": "Editing the dialogue",
-          "at": 76.849
+          "at": 76.035
         },
         {
           "name": "Scouting nine locations",
-          "at": 91.734
+          "at": 90.724
         },
         {
           "name": "Writing a private memory",
-          "at": 109.843
+          "at": 108.676
         },
         {
           "name": "Checking the cast and props",
-          "at": 113.681
+          "at": 112.396
         },
         {
           "name": "Loading the illustrator",
-          "at": 123.406
+          "at": 121.807
         },
         {
           "name": "Illustrating the disk",
-          "at": 133.343
+          "at": 131.582
         },
         {
           "name": "Composing the score",
-          "at": 171.892
+          "at": 170.096
         },
         {
           "name": "Testing every route",
-          "at": 171.896
+          "at": 170.1
         },
         {
           "name": "Packing the offline player",
-          "at": 172.117
+          "at": 170.316
         }
       ],
-      "game_sha256": "bf481750f9fbb632dff03aa118df317bc2742439de95e7c83a5cc55884bc40d0",
+      "game_sha256": "d79b9c7ad6137f39424e02ec88b4d4afa703cebe9f443ffba3d57181dea26019",
       "routes_tested": 6,
       "puzzle": "clock"
     },
@@ -148,10 +148,10 @@
       "genre": "romance",
       "seed": 31707,
       "status": "passed",
-      "id": "702750730afa4be19e3b118e2826f064",
-      "preview_seconds": 144.845,
-      "result_seconds": 177.244,
-      "playable_seconds": 177.471,
+      "id": "b0668c9e4a41462ca76d41c119eb441b",
+      "preview_seconds": 144.852,
+      "result_seconds": 176.75,
+      "playable_seconds": 176.97,
       "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
       "server": "b13514",
       "illustrator": [
@@ -159,15 +159,15 @@
         "pixel-art-xl.safetensors"
       ],
       "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
-      "created": "2026-12-19T20:53:03+00:00",
+      "created": "2026-12-20T02:49:47+00:00",
       "title": "Velvet Dusk Film",
       "gpu": "NVIDIA GeForce RTX 5080",
-      "elapsed_seconds": 176.665,
+      "elapsed_seconds": 176.299,
       "cost": {
         "api_usd": 0,
-        "gpu_wh": 12.6007,
+        "gpu_wh": 12.7225,
         "usd_per_kwh": 0.3,
-        "estimated_gpu_usd": 0.0037802
+        "estimated_gpu_usd": 0.0038167
       },
       "rooms": 9,
       "endings": 3,
@@ -181,83 +181,83 @@
         "second_confided": 36,
         "third_confided": 36
       },
-      "input_tokens": 27726,
-      "output_tokens": 4840,
-      "size": 746438,
-      "game_id": "disk_8665ded0092a2788",
-      "author_seconds": 119.195,
+      "input_tokens": 28399,
+      "output_tokens": 4903,
+      "size": 746701,
+      "game_id": "disk_c87fe632668502a7",
+      "author_seconds": 120.114,
       "retries": 0,
       "stages": [
         {
           "name": "Loading the local author",
-          "at": 0.128
+          "at": 0.112
         },
         {
           "name": "Designing the story",
-          "at": 6.775
+          "at": 6.764
         },
         {
           "name": "Casting the story",
-          "at": 27.187
+          "at": 27.056
         },
         {
           "name": "Writing the opening",
-          "at": 42.836
+          "at": 42.512
         },
         {
           "name": "Writing conversations",
-          "at": 50.925
+          "at": 50.568
         },
         {
           "name": "Connecting the clues",
-          "at": 61.181
+          "at": 60.694
         },
         {
           "name": "Checking the story",
-          "at": 65.73
+          "at": 65.217
         },
         {
           "name": "Writing three endings",
-          "at": 70.026
+          "at": 69.489
         },
         {
           "name": "Editing the dialogue",
-          "at": 80.235
+          "at": 79.629
         },
         {
           "name": "Scouting nine locations",
-          "at": 94.982
+          "at": 94.141
         },
         {
           "name": "Writing a private memory",
-          "at": 116.463
+          "at": 115.435
         },
         {
           "name": "Checking the cast and props",
-          "at": 120.181
+          "at": 119.116
         },
         {
           "name": "Loading the illustrator",
-          "at": 126.246
+          "at": 127.151
         },
         {
           "name": "Illustrating the disk",
-          "at": 136.412
+          "at": 136.129
         },
         {
           "name": "Composing the score",
-          "at": 174.954
+          "at": 174.625
         },
         {
           "name": "Testing every route",
-          "at": 174.959
+          "at": 174.63
         },
         {
           "name": "Packing the offline player",
-          "at": 175.212
+          "at": 174.866
         }
       ],
-      "game_sha256": "56a0e91ceaf56bc4c5b59b7654f11bf1e558aee1af6b96a8a6aee8ae8cd50c8b",
+      "game_sha256": "cd727dd7349a5650119f9522153b63567d1ccd08c2a8442bbfe573bc71552256",
       "routes_tested": 6,
       "puzzle": "symbols"
     },
@@ -265,10 +265,10 @@
       "genre": "fantasy",
       "seed": 31708,
       "status": "passed",
-      "id": "3044b9e4b53046328f8ae0ebce2d0a36",
-      "preview_seconds": 144.873,
-      "result_seconds": 176.756,
-      "playable_seconds": 176.971,
+      "id": "d1c283478be34aedbb43473eab1272d9",
+      "preview_seconds": 142.842,
+      "result_seconds": 175.247,
+      "playable_seconds": 175.472,
       "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
       "server": "b13514",
       "illustrator": [
@@ -276,15 +276,15 @@
         "pixel-art-xl.safetensors"
       ],
       "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
-      "created": "2026-12-19T20:56:02+00:00",
+      "created": "2026-12-20T02:52:45+00:00",
       "title": "Stone Hall Oath",
       "gpu": "NVIDIA GeForce RTX 5080",
-      "elapsed_seconds": 176.227,
+      "elapsed_seconds": 174.439,
       "cost": {
         "api_usd": 0,
-        "gpu_wh": 12.652,
+        "gpu_wh": 12.6067,
         "usd_per_kwh": 0.3,
-        "estimated_gpu_usd": 0.0037956
+        "estimated_gpu_usd": 0.003782
       },
       "rooms": 9,
       "endings": 3,
@@ -300,81 +300,81 @@
       },
       "input_tokens": 28702,
       "output_tokens": 4833,
-      "size": 771844,
+      "size": 771996,
       "game_id": "disk_bc2b4871bc3c5d9e",
-      "author_seconds": 118.935,
+      "author_seconds": 118.095,
       "retries": 0,
       "stages": [
         {
           "name": "Loading the local author",
-          "at": 0.13
+          "at": 0.119
         },
         {
           "name": "Designing the story",
-          "at": 6.781
+          "at": 6.767
         },
         {
           "name": "Casting the story",
-          "at": 28.641
+          "at": 28.394
         },
         {
           "name": "Writing the opening",
-          "at": 43.773
+          "at": 43.409
         },
         {
           "name": "Writing conversations",
-          "at": 50.747
+          "at": 50.344
         },
         {
           "name": "Connecting the clues",
-          "at": 61.036
+          "at": 60.604
         },
         {
           "name": "Checking the story",
-          "at": 67.606
+          "at": 67.166
         },
         {
           "name": "Writing three endings",
-          "at": 71.755
+          "at": 71.227
         },
         {
           "name": "Editing the dialogue",
-          "at": 81.593
+          "at": 80.996
         },
         {
           "name": "Scouting nine locations",
-          "at": 96.355
+          "at": 95.69
         },
         {
           "name": "Writing a private memory",
-          "at": 114.978
+          "at": 114.226
         },
         {
           "name": "Checking the cast and props",
-          "at": 118.817
+          "at": 117.991
         },
         {
           "name": "Loading the illustrator",
-          "at": 126.041
+          "at": 125.186
         },
         {
           "name": "Illustrating the disk",
-          "at": 136.082
+          "at": 134.423
         },
         {
           "name": "Composing the score",
-          "at": 174.577
+          "at": 172.824
         },
         {
           "name": "Testing every route",
-          "at": 174.581
+          "at": 172.828
         },
         {
           "name": "Packing the offline player",
-          "at": 174.817
+          "at": 173.052
         }
       ],
-      "game_sha256": "f1e112dcdec3a23a0539f2afb7443e50b836150fa15f5f92e1bdd98aac550486",
+      "game_sha256": "153e0c7225a282d1c8a1bc19b0bcd51345d1b4da8701f33a65a0d9104a61da5f",
       "routes_tested": 6,
       "puzzle": "symbols"
     }

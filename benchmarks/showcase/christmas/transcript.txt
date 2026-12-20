@@ -1,7 +1,7 @@
 Star at Snowy Steps  /  QA transcript (spoilers)
 
 [Frosty Hallway]
-An airport error stranded you on Christmas Eve 2026 in Oakhaven, Minnesota. The doorbell camera reveals a figure approaching through the heavy snowfall.
+A gate mix-up at the airport leaves you alone on Christmas Eve 2026. The doorbell camera shows a figure approaching through the snow.
 Read the note.
 North → Warm Porch
 
@@ -81,7 +81,7 @@ The mat crunches softly underfoot, packed with ice and old pine needles. Irene, 
 South → Frosty Hallway  ·  West → Cluttered Pantry  ·  East → Frozen Entryway  ·  North → Snowy Steps
 
 › talk to irene
-Irene says, "Someone is walking up your driveway."
+Irene says, "I saw someone moving near the old oak tree."
 
 › show ornament to irene
 Irene says, "That star. You glued it wrong in 2018. Gavin kept it. He finally learned how to speak to you again."
@@ -133,11 +133,11 @@ West → Quiet Kitchen
 
 › read sealed note
 "Midnight resets the camera feed. Choose now to keep him here, broadcast this moment, or let him leave."
-DECIDE TALK PRIVATELY — A quiet night with Gavin. Miss the family call.
+TALK PRIVATELY — A quiet night with Gavin. Miss the family call.
 CALL THE FAMILY — Bring everyone together on screen. No time alone with Gavin.
 MEET TOMORROW — Get some rest. Leave the hard conversation until tomorrow.
 
-› decide talk privately
+› talk privately
 Talk privately? A quiet night with Gavin. Miss the family call.
 [Confirmed]
 You slide your phone face down and pull out Gavin's chair.

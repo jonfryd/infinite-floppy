@@ -1,6 +1,6 @@
 {
   "formatVersion": "0.1",
-  "gameId": "disk_6d1ade4d1cf01bba",
+  "gameId": "disk_8b62822ecf345d14",
   "revision": 1,
   "title": "Star at Snowy Steps",
   "language": "en",
@@ -19,7 +19,7 @@
           "blocked": "The way is clear."
         }
       },
-      "description": "An airport error stranded you on Christmas Eve 2026 in Oakhaven, Minnesota. The doorbell camera reveals a figure approaching through the heavy snowfall.\nRead the note.",
+      "description": "A gate mix-up at the airport leaves you alone on Christmas Eve 2026. The doorbell camera shows a figure approaching through the snow.\nRead the note.",
       "scene": "arrival",
       "score": "walk",
       "variants": [
@@ -177,7 +177,7 @@
               "value": true
             }
           ],
-          "blocked": "You'll need to compare what Irene and Gavin have to say first."
+          "blocked": "You'll need to compare what Irene and the visitor have to say first."
         }
       },
       "description": "The rail bites into your palm with sharp cold despite the wool glove. Gavin stands there. He is your estranged brother, thirty years old, wearing a rust red sweater and shaking snow from his hair.",
@@ -271,7 +271,7 @@
               "value": true
             }
           ],
-          "blocked": "You'll need to compare what Irene and Gavin have to say first."
+          "blocked": "You'll need to compare what Irene and the visitor have to say first."
         },
         "north": {
           "target": "trial",
@@ -282,7 +282,7 @@
               "value": true
             }
           ],
-          "blocked": "Check the sketch and follow Gavin's advice."
+          "blocked": "Check the sketch and follow the visitor's advice."
         }
       },
       "description": "The rug feels stiff and brittle, frozen solid from the draft seeping under the door. The sketch sits on the desk, the footage glows on the monitor, and the play button waits below.",
@@ -318,7 +318,7 @@
               "value": true
             }
           ],
-          "blocked": "Check the sketch and follow Gavin's advice."
+          "blocked": "Check the sketch and follow the visitor's advice."
         },
         "east": {
           "target": "finale",
@@ -380,7 +380,7 @@
               "value": true
             }
           ],
-          "description": "\"Midnight resets the camera feed. Choose now to keep him here, broadcast this moment, or let him leave.\"\nDECIDE TALK PRIVATELY — A quiet night with Gavin. Miss the family call.\nCALL THE FAMILY — Bring everyone together on screen. No time alone with Gavin.\nMEET TOMORROW — Get some rest. Leave the hard conversation until tomorrow."
+          "description": "\"Midnight resets the camera feed. Choose now to keep him here, broadcast this moment, or let him leave.\"\nTALK PRIVATELY — A quiet night with Gavin. Miss the family call.\nCALL THE FAMILY — Bring everyone together on screen. No time alone with Gavin.\nMEET TOMORROW — Get some rest. Leave the hard conversation until tomorrow."
         }
       ]
     }
@@ -713,6 +713,8 @@
     },
     "first": {
       "phrases": [
+        "talk privately",
+        "decide to talk privately",
         "decide talk privately"
       ],
       "args": []
@@ -720,6 +722,7 @@
     "second": {
       "phrases": [
         "call the family",
+        "decide to call the family",
         "decide call the family"
       ],
       "args": []
@@ -727,6 +730,7 @@
     "third": {
       "phrases": [
         "meet tomorrow",
+        "decide to meet tomorrow",
         "decide meet tomorrow"
       ],
       "args": []
@@ -780,7 +784,9 @@
     "lead": {
       "name": "Gavin",
       "aliases": [
-        "gavin"
+        "gavin",
+        "brother",
+        "my brother"
       ],
       "placement": "meeting",
       "portable": false,
@@ -842,7 +848,8 @@
       "name": "play button",
       "aliases": [
         "play button",
-        "button"
+        "button",
+        "play"
       ],
       "placement": "stage",
       "portable": false,
@@ -991,9 +998,9 @@
           "value": true
         }
       ],
-      "success": "Irene says, \"Someone is walking up your driveway.\"",
+      "success": "Irene says, \"I saw someone moving near the old oak tree.\"",
       "blocked": "Something is missing here. Try examining the scene again.",
-      "repeat": "Irene says, \"Someone is walking up your driveway.\""
+      "repeat": "Irene says, \"I saw someone moving near the old oak tree.\""
     },
     {
       "id": "theory",
@@ -1099,7 +1106,7 @@
           "op": "fact",
           "id": "requested",
           "value": true,
-          "blocked": "The brass doorknob turns slowly, revealing a shadow moving in the dark hallway."
+          "blocked": "Examine the doorknob first."
         },
         {
           "op": "has",
@@ -1145,7 +1152,7 @@
           "op": "fact",
           "id": "requested",
           "value": true,
-          "blocked": "The brass doorknob turns slowly, revealing a shadow moving in the dark hallway."
+          "blocked": "Examine the doorknob first."
         },
         {
           "op": "has",
@@ -1811,9 +1818,9 @@
           "value": true
         }
       ],
-      "success": "\"Midnight resets the camera feed. Choose now to keep him here, broadcast this moment, or let him leave.\"\nDECIDE TALK PRIVATELY — A quiet night with Gavin. Miss the family call.\nCALL THE FAMILY — Bring everyone together on screen. No time alone with Gavin.\nMEET TOMORROW — Get some rest. Leave the hard conversation until tomorrow.",
+      "success": "\"Midnight resets the camera feed. Choose now to keep him here, broadcast this moment, or let him leave.\"\nTALK PRIVATELY — A quiet night with Gavin. Miss the family call.\nCALL THE FAMILY — Bring everyone together on screen. No time alone with Gavin.\nMEET TOMORROW — Get some rest. Leave the hard conversation until tomorrow.",
       "blocked": "Something is missing here. Try examining the scene again.",
-      "repeat": "\"Midnight resets the camera feed. Choose now to keep him here, broadcast this moment, or let him leave.\"\nDECIDE TALK PRIVATELY — A quiet night with Gavin. Miss the family call.\nCALL THE FAMILY — Bring everyone together on screen. No time alone with Gavin.\nMEET TOMORROW — Get some rest. Leave the hard conversation until tomorrow."
+      "repeat": "\"Midnight resets the camera feed. Choose now to keep him here, broadcast this moment, or let him leave.\"\nTALK PRIVATELY — A quiet night with Gavin. Miss the family call.\nCALL THE FAMILY — Bring everyone together on screen. No time alone with Gavin.\nMEET TOMORROW — Get some rest. Leave the hard conversation until tomorrow."
     }
   ],
   "hints": [
@@ -1872,7 +1879,7 @@
         }
       ],
       "clues": [
-        "What's stopping you from meeting Gavin?",
+        "What stands between you and the visitor?",
         "Frozen Entryway  ·  Inspect the doorknob.",
         "EXAMINE DOORKNOB"
       ]
@@ -2114,7 +2121,7 @@
       "clues": [
         "You can reread the choices as often as you like.",
         "Cozy Dining Nook  ·  \"Midnight resets the camera feed. Choose now to keep him here, broadcast this moment, or let him leave.\"",
-        "DECIDE TALK PRIVATELY / CALL THE FAMILY / MEET TOMORROW"
+        "TALK PRIVATELY / CALL THE FAMILY / MEET TOMORROW"
       ]
     }
   ],
@@ -2320,23 +2327,23 @@
           },
           {
             "voice": "pulse1",
-            "start": 19,
-            "duration": 2,
-            "pitch": 72,
-            "gain": 0.046
-          },
-          {
-            "voice": "pulse1",
-            "start": 21,
+            "start": 20,
             "duration": 2,
             "pitch": 73,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
+            "start": 22,
+            "duration": 2,
+            "pitch": 75,
+            "gain": 0.046
+          },
+          {
+            "voice": "pulse1",
             "start": 24,
             "duration": 7,
-            "pitch": 66,
+            "pitch": 73,
             "gain": 0.046
           },
           {
@@ -2397,23 +2404,23 @@
           },
           {
             "voice": "pulse1",
-            "start": 35,
-            "duration": 2,
-            "pitch": 66,
-            "gain": 0.046
-          },
-          {
-            "voice": "pulse1",
-            "start": 37,
+            "start": 36,
             "duration": 2,
             "pitch": 68,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
+            "start": 38,
+            "duration": 2,
+            "pitch": 70,
+            "gain": 0.046
+          },
+          {
+            "voice": "pulse1",
             "start": 40,
             "duration": 7,
-            "pitch": 61,
+            "pitch": 68,
             "gain": 0.046
           },
           {
@@ -2621,23 +2628,23 @@
           },
           {
             "voice": "pulse1",
-            "start": 83,
-            "duration": 2,
-            "pitch": 72,
-            "gain": 0.046
-          },
-          {
-            "voice": "pulse1",
-            "start": 85,
+            "start": 84,
             "duration": 2,
             "pitch": 73,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
+            "start": 86,
+            "duration": 2,
+            "pitch": 75,
+            "gain": 0.046
+          },
+          {
+            "voice": "pulse1",
             "start": 88,
             "duration": 7,
-            "pitch": 66,
+            "pitch": 73,
             "gain": 0.046
           },
           {
@@ -2698,23 +2705,23 @@
           },
           {
             "voice": "pulse1",
-            "start": 99,
-            "duration": 2,
-            "pitch": 68,
-            "gain": 0.046
-          },
-          {
-            "voice": "pulse1",
-            "start": 101,
+            "start": 100,
             "duration": 2,
             "pitch": 70,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
+            "start": 102,
+            "duration": 2,
+            "pitch": 72,
+            "gain": 0.046
+          },
+          {
+            "voice": "pulse1",
             "start": 104,
             "duration": 7,
-            "pitch": 63,
+            "pitch": 70,
             "gain": 0.046
           },
           {
@@ -2922,23 +2929,23 @@
           },
           {
             "voice": "pulse1",
-            "start": 147,
-            "duration": 2,
-            "pitch": 63,
-            "gain": 0.046
-          },
-          {
-            "voice": "pulse1",
-            "start": 149,
+            "start": 148,
             "duration": 2,
             "pitch": 65,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
+            "start": 150,
+            "duration": 2,
+            "pitch": 66,
+            "gain": 0.046
+          },
+          {
+            "voice": "pulse1",
             "start": 152,
             "duration": 7,
-            "pitch": 58,
+            "pitch": 65,
             "gain": 0.046
           },
           {
@@ -2999,23 +3006,23 @@
           },
           {
             "voice": "pulse1",
-            "start": 163,
-            "duration": 2,
-            "pitch": 72,
-            "gain": 0.046
-          },
-          {
-            "voice": "pulse1",
-            "start": 165,
+            "start": 164,
             "duration": 2,
             "pitch": 73,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
+            "start": 166,
+            "duration": 2,
+            "pitch": 75,
+            "gain": 0.046
+          },
+          {
+            "voice": "pulse1",
             "start": 168,
             "duration": 7,
-            "pitch": 66,
+            "pitch": 73,
             "gain": 0.046
           },
           {
@@ -3223,23 +3230,23 @@
           },
           {
             "voice": "pulse1",
-            "start": 211,
-            "duration": 2,
-            "pitch": 68,
-            "gain": 0.046
-          },
-          {
-            "voice": "pulse1",
-            "start": 213,
+            "start": 212,
             "duration": 2,
             "pitch": 70,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
+            "start": 214,
+            "duration": 2,
+            "pitch": 72,
+            "gain": 0.046
+          },
+          {
+            "voice": "pulse1",
             "start": 216,
             "duration": 7,
-            "pitch": 63,
+            "pitch": 70,
             "gain": 0.046
           },
           {
@@ -3300,23 +3307,23 @@
           },
           {
             "voice": "pulse1",
-            "start": 227,
-            "duration": 2,
-            "pitch": 70,
-            "gain": 0.046
-          },
-          {
-            "voice": "pulse1",
-            "start": 229,
+            "start": 228,
             "duration": 2,
             "pitch": 72,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
+            "start": 230,
+            "duration": 2,
+            "pitch": 73,
+            "gain": 0.046
+          },
+          {
+            "voice": "pulse1",
             "start": 232,
             "duration": 7,
-            "pitch": 65,
+            "pitch": 72,
             "gain": 0.046
           },
           {
@@ -3581,23 +3588,23 @@
           },
           {
             "voice": "pulse1",
-            "start": 35,
-            "duration": 2,
-            "pitch": 66,
-            "gain": 0.046
-          },
-          {
-            "voice": "pulse1",
-            "start": 37,
+            "start": 36,
             "duration": 2,
             "pitch": 68,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
+            "start": 38,
+            "duration": 2,
+            "pitch": 70,
+            "gain": 0.046
+          },
+          {
+            "voice": "pulse1",
             "start": 40,
             "duration": 7,
-            "pitch": 61,
+            "pitch": 68,
             "gain": 0.046
           },
           {
@@ -3854,23 +3861,23 @@
           },
           {
             "voice": "pulse1",
-            "start": 99,
-            "duration": 2,
-            "pitch": 68,
-            "gain": 0.046
-          },
-          {
-            "voice": "pulse1",
-            "start": 101,
+            "start": 100,
             "duration": 2,
             "pitch": 70,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
+            "start": 102,
+            "duration": 2,
+            "pitch": 72,
+            "gain": 0.046
+          },
+          {
+            "voice": "pulse1",
             "start": 104,
             "duration": 7,
-            "pitch": 63,
+            "pitch": 70,
             "gain": 0.046
           },
           {
@@ -4127,23 +4134,23 @@
           },
           {
             "voice": "pulse1",
-            "start": 163,
-            "duration": 2,
-            "pitch": 72,
-            "gain": 0.046
-          },
-          {
-            "voice": "pulse1",
-            "start": 165,
+            "start": 164,
             "duration": 2,
             "pitch": 73,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
+            "start": 166,
+            "duration": 2,
+            "pitch": 75,
+            "gain": 0.046
+          },
+          {
+            "voice": "pulse1",
             "start": 168,
             "duration": 7,
-            "pitch": 66,
+            "pitch": 73,
             "gain": 0.046
           },
           {
@@ -4400,23 +4407,23 @@
           },
           {
             "voice": "pulse1",
-            "start": 227,
-            "duration": 2,
-            "pitch": 70,
-            "gain": 0.046
-          },
-          {
-            "voice": "pulse1",
-            "start": 229,
+            "start": 228,
             "duration": 2,
             "pitch": 72,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
+            "start": 230,
+            "duration": 2,
+            "pitch": 73,
+            "gain": 0.046
+          },
+          {
+            "voice": "pulse1",
             "start": 232,
             "duration": 7,
-            "pitch": 65,
+            "pitch": 72,
             "gain": 0.046
           },
           {
@@ -4751,23 +4758,23 @@
           },
           {
             "voice": "pulse1",
-            "start": 35,
-            "duration": 2,
-            "pitch": 72,
-            "gain": 0.046
-          },
-          {
-            "voice": "pulse1",
-            "start": 37,
+            "start": 36,
             "duration": 2,
             "pitch": 73,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
+            "start": 38,
+            "duration": 2,
+            "pitch": 75,
+            "gain": 0.046
+          },
+          {
+            "voice": "pulse1",
             "start": 40,
             "duration": 7,
-            "pitch": 66,
+            "pitch": 73,
             "gain": 0.046
           },
           {
@@ -5122,23 +5129,23 @@
           },
           {
             "voice": "pulse1",
-            "start": 99,
-            "duration": 2,
-            "pitch": 68,
-            "gain": 0.046
-          },
-          {
-            "voice": "pulse1",
-            "start": 101,
+            "start": 100,
             "duration": 2,
             "pitch": 70,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
+            "start": 102,
+            "duration": 2,
+            "pitch": 72,
+            "gain": 0.046
+          },
+          {
+            "voice": "pulse1",
             "start": 104,
             "duration": 7,
-            "pitch": 63,
+            "pitch": 70,
             "gain": 0.046
           },
           {
@@ -5493,23 +5500,23 @@
           },
           {
             "voice": "pulse1",
-            "start": 163,
-            "duration": 2,
-            "pitch": 66,
-            "gain": 0.046
-          },
-          {
-            "voice": "pulse1",
-            "start": 165,
+            "start": 164,
             "duration": 2,
             "pitch": 68,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
+            "start": 166,
+            "duration": 2,
+            "pitch": 70,
+            "gain": 0.046
+          },
+          {
+            "voice": "pulse1",
             "start": 168,
             "duration": 7,
-            "pitch": 61,
+            "pitch": 68,
             "gain": 0.046
           },
           {
@@ -5864,23 +5871,23 @@
           },
           {
             "voice": "pulse1",
-            "start": 227,
-            "duration": 2,
-            "pitch": 70,
-            "gain": 0.046
-          },
-          {
-            "voice": "pulse1",
-            "start": 229,
+            "start": 228,
             "duration": 2,
             "pitch": 72,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
+            "start": 230,
+            "duration": 2,
+            "pitch": 73,
+            "gain": 0.046
+          },
+          {
+            "voice": "pulse1",
             "start": 232,
             "duration": 7,
-            "pitch": 65,
+            "pitch": 72,
             "gain": 0.046
           },
           {
@@ -6145,23 +6152,23 @@
           },
           {
             "voice": "pulse1",
-            "start": 35,
-            "duration": 2,
-            "pitch": 66,
-            "gain": 0.046
-          },
-          {
-            "voice": "pulse1",
-            "start": 37,
+            "start": 36,
             "duration": 2,
             "pitch": 68,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
+            "start": 38,
+            "duration": 2,
+            "pitch": 70,
+            "gain": 0.046
+          },
+          {
+            "voice": "pulse1",
             "start": 40,
             "duration": 7,
-            "pitch": 61,
+            "pitch": 68,
             "gain": 0.046
           },
           {
@@ -6362,23 +6369,23 @@
           },
           {
             "voice": "pulse1",
-            "start": 99,
-            "duration": 2,
-            "pitch": 68,
-            "gain": 0.046
-          },
-          {
-            "voice": "pulse1",
-            "start": 101,
+            "start": 100,
             "duration": 2,
             "pitch": 70,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
+            "start": 102,
+            "duration": 2,
+            "pitch": 72,
+            "gain": 0.046
+          },
+          {
+            "voice": "pulse1",
             "start": 104,
             "duration": 7,
-            "pitch": 63,
+            "pitch": 70,
             "gain": 0.046
           },
           {
@@ -6579,23 +6586,23 @@
           },
           {
             "voice": "pulse1",
-            "start": 163,
-            "duration": 2,
-            "pitch": 72,
-            "gain": 0.046
-          },
-          {
-            "voice": "pulse1",
-            "start": 165,
+            "start": 164,
             "duration": 2,
             "pitch": 73,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
+            "start": 166,
+            "duration": 2,
+            "pitch": 75,
+            "gain": 0.046
+          },
+          {
+            "voice": "pulse1",
             "start": 168,
             "duration": 7,
-            "pitch": 66,
+            "pitch": 73,
             "gain": 0.046
           },
           {
@@ -6796,23 +6803,23 @@
           },
           {
             "voice": "pulse1",
-            "start": 227,
-            "duration": 2,
-            "pitch": 70,
-            "gain": 0.046
-          },
-          {
-            "voice": "pulse1",
-            "start": 229,
+            "start": 228,
             "duration": 2,
             "pitch": 72,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
+            "start": 230,
+            "duration": 2,
+            "pitch": 73,
+            "gain": 0.046
+          },
+          {
+            "voice": "pulse1",
             "start": 232,
             "duration": 7,
-            "pitch": 65,
+            "pitch": 72,
             "gain": 0.046
           },
           {

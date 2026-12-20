@@ -685,6 +685,7 @@
     "first": {
       "phrases": [
         "enforce the oath",
+        "decide to enforce the oath",
         "decide enforce the oath"
       ],
       "args": []
@@ -692,6 +693,7 @@
     "second": {
       "phrases": [
         "absorb the shards",
+        "decide to absorb the shards",
         "decide absorb the shards"
       ],
       "args": []
@@ -699,6 +701,7 @@
     "third": {
       "phrases": [
         "share the burden",
+        "decide to share the burden",
         "decide share the burden"
       ],
       "args": []
@@ -1095,7 +1098,7 @@
           "op": "fact",
           "id": "requested",
           "value": true,
-          "blocked": "Kael blocks the narrow path to Shadow Alcove with his spear tip raised high."
+          "blocked": "Talk to Kael first."
         },
         {
           "op": "has",
@@ -2323,28 +2326,28 @@
             "voice": "pulse1",
             "start": 16,
             "duration": 3,
-            "pitch": 69,
+            "pitch": 73,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 19,
             "duration": 2,
-            "pitch": 76,
+            "pitch": 69,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 21,
             "duration": 2,
-            "pitch": 73,
+            "pitch": 74,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 24,
             "duration": 7,
-            "pitch": 69,
+            "pitch": 73,
             "gain": 0.046
           },
           {
@@ -2400,28 +2403,28 @@
             "voice": "pulse1",
             "start": 32,
             "duration": 3,
-            "pitch": 71,
+            "pitch": 74,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 35,
             "duration": 2,
-            "pitch": 78,
+            "pitch": 71,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 37,
             "duration": 2,
-            "pitch": 74,
+            "pitch": 76,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 40,
             "duration": 7,
-            "pitch": 71,
+            "pitch": 74,
             "gain": 0.046
           },
           {
@@ -2624,28 +2627,28 @@
             "voice": "pulse1",
             "start": 80,
             "duration": 3,
-            "pitch": 69,
+            "pitch": 73,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 83,
             "duration": 2,
-            "pitch": 76,
+            "pitch": 69,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 85,
             "duration": 2,
-            "pitch": 73,
+            "pitch": 74,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 88,
             "duration": 7,
-            "pitch": 69,
+            "pitch": 73,
             "gain": 0.046
           },
           {
@@ -2701,28 +2704,28 @@
             "voice": "pulse1",
             "start": 96,
             "duration": 3,
-            "pitch": 67,
+            "pitch": 71,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 99,
             "duration": 2,
-            "pitch": 74,
+            "pitch": 67,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 101,
             "duration": 2,
-            "pitch": 71,
+            "pitch": 73,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 104,
             "duration": 7,
-            "pitch": 67,
+            "pitch": 71,
             "gain": 0.046
           },
           {
@@ -2925,28 +2928,28 @@
             "voice": "pulse1",
             "start": 144,
             "duration": 3,
-            "pitch": 66,
+            "pitch": 69,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 147,
             "duration": 2,
-            "pitch": 73,
+            "pitch": 66,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 149,
             "duration": 2,
-            "pitch": 69,
+            "pitch": 71,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 152,
             "duration": 7,
-            "pitch": 66,
+            "pitch": 69,
             "gain": 0.046
           },
           {
@@ -3002,28 +3005,28 @@
             "voice": "pulse1",
             "start": 160,
             "duration": 3,
-            "pitch": 67,
+            "pitch": 71,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 163,
             "duration": 2,
-            "pitch": 74,
+            "pitch": 67,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 165,
             "duration": 2,
-            "pitch": 71,
+            "pitch": 73,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 168,
             "duration": 7,
-            "pitch": 67,
+            "pitch": 71,
             "gain": 0.046
           },
           {
@@ -3226,28 +3229,28 @@
             "voice": "pulse1",
             "start": 208,
             "duration": 3,
-            "pitch": 67,
+            "pitch": 71,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 211,
             "duration": 2,
-            "pitch": 74,
+            "pitch": 67,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 213,
             "duration": 2,
-            "pitch": 71,
+            "pitch": 73,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 216,
             "duration": 7,
-            "pitch": 67,
+            "pitch": 71,
             "gain": 0.046
           },
           {
@@ -3303,28 +3306,28 @@
             "voice": "pulse1",
             "start": 224,
             "duration": 3,
-            "pitch": 69,
+            "pitch": 73,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 227,
             "duration": 2,
-            "pitch": 76,
+            "pitch": 69,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 229,
             "duration": 2,
-            "pitch": 73,
+            "pitch": 74,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 232,
             "duration": 7,
-            "pitch": 69,
+            "pitch": 73,
             "gain": 0.046
           },
           {
@@ -3584,28 +3587,28 @@
             "voice": "pulse1",
             "start": 32,
             "duration": 3,
-            "pitch": 71,
+            "pitch": 74,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 35,
             "duration": 2,
-            "pitch": 78,
+            "pitch": 71,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 37,
             "duration": 2,
-            "pitch": 74,
+            "pitch": 76,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 40,
             "duration": 7,
-            "pitch": 71,
+            "pitch": 74,
             "gain": 0.046
           },
           {
@@ -3857,28 +3860,28 @@
             "voice": "pulse1",
             "start": 96,
             "duration": 3,
-            "pitch": 67,
+            "pitch": 71,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 99,
             "duration": 2,
-            "pitch": 74,
+            "pitch": 67,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 101,
             "duration": 2,
-            "pitch": 71,
+            "pitch": 73,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 104,
             "duration": 7,
-            "pitch": 67,
+            "pitch": 71,
             "gain": 0.046
           },
           {
@@ -4130,28 +4133,28 @@
             "voice": "pulse1",
             "start": 160,
             "duration": 3,
-            "pitch": 67,
+            "pitch": 71,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 163,
             "duration": 2,
-            "pitch": 74,
+            "pitch": 67,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 165,
             "duration": 2,
-            "pitch": 71,
+            "pitch": 73,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 168,
             "duration": 7,
-            "pitch": 67,
+            "pitch": 71,
             "gain": 0.046
           },
           {
@@ -4403,28 +4406,28 @@
             "voice": "pulse1",
             "start": 224,
             "duration": 3,
-            "pitch": 69,
+            "pitch": 73,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 227,
             "duration": 2,
-            "pitch": 76,
+            "pitch": 69,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 229,
             "duration": 2,
-            "pitch": 73,
+            "pitch": 74,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 232,
             "duration": 7,
-            "pitch": 69,
+            "pitch": 73,
             "gain": 0.046
           },
           {
@@ -4754,28 +4757,28 @@
             "voice": "pulse1",
             "start": 32,
             "duration": 3,
-            "pitch": 67,
+            "pitch": 71,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 35,
             "duration": 2,
-            "pitch": 74,
+            "pitch": 67,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 37,
             "duration": 2,
-            "pitch": 71,
+            "pitch": 73,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 40,
             "duration": 7,
-            "pitch": 67,
+            "pitch": 71,
             "gain": 0.046
           },
           {
@@ -5125,28 +5128,28 @@
             "voice": "pulse1",
             "start": 96,
             "duration": 3,
-            "pitch": 67,
+            "pitch": 71,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 99,
             "duration": 2,
-            "pitch": 74,
+            "pitch": 67,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 101,
             "duration": 2,
-            "pitch": 71,
+            "pitch": 73,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 104,
             "duration": 7,
-            "pitch": 67,
+            "pitch": 71,
             "gain": 0.046
           },
           {
@@ -5496,28 +5499,28 @@
             "voice": "pulse1",
             "start": 160,
             "duration": 3,
-            "pitch": 71,
+            "pitch": 74,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 163,
             "duration": 2,
-            "pitch": 78,
+            "pitch": 71,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 165,
             "duration": 2,
-            "pitch": 74,
+            "pitch": 76,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 168,
             "duration": 7,
-            "pitch": 71,
+            "pitch": 74,
             "gain": 0.046
           },
           {
@@ -5867,28 +5870,28 @@
             "voice": "pulse1",
             "start": 224,
             "duration": 3,
-            "pitch": 69,
+            "pitch": 73,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 227,
             "duration": 2,
-            "pitch": 76,
+            "pitch": 69,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 229,
             "duration": 2,
-            "pitch": 73,
+            "pitch": 74,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 232,
             "duration": 7,
-            "pitch": 69,
+            "pitch": 73,
             "gain": 0.046
           },
           {
@@ -6148,28 +6151,28 @@
             "voice": "pulse1",
             "start": 32,
             "duration": 3,
-            "pitch": 71,
+            "pitch": 74,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 35,
             "duration": 2,
-            "pitch": 78,
+            "pitch": 71,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 37,
             "duration": 2,
-            "pitch": 74,
+            "pitch": 76,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 40,
             "duration": 7,
-            "pitch": 71,
+            "pitch": 74,
             "gain": 0.046
           },
           {
@@ -6365,28 +6368,28 @@
             "voice": "pulse1",
             "start": 96,
             "duration": 3,
-            "pitch": 67,
+            "pitch": 71,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 99,
             "duration": 2,
-            "pitch": 74,
+            "pitch": 67,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 101,
             "duration": 2,
-            "pitch": 71,
+            "pitch": 73,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 104,
             "duration": 7,
-            "pitch": 67,
+            "pitch": 71,
             "gain": 0.046
           },
           {
@@ -6582,28 +6585,28 @@
             "voice": "pulse1",
             "start": 160,
             "duration": 3,
-            "pitch": 67,
+            "pitch": 71,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 163,
             "duration": 2,
-            "pitch": 74,
+            "pitch": 67,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 165,
             "duration": 2,
-            "pitch": 71,
+            "pitch": 73,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 168,
             "duration": 7,
-            "pitch": 67,
+            "pitch": 71,
             "gain": 0.046
           },
           {
@@ -6799,28 +6802,28 @@
             "voice": "pulse1",
             "start": 224,
             "duration": 3,
-            "pitch": 69,
+            "pitch": 73,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 227,
             "duration": 2,
-            "pitch": 76,
+            "pitch": 69,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 229,
             "duration": 2,
-            "pitch": 73,
+            "pitch": 74,
             "gain": 0.046
           },
           {
             "voice": "pulse1",
             "start": 232,
             "duration": 7,
-            "pitch": 69,
+            "pitch": 73,
             "gain": 0.046
           },
           {

@@ -2,6 +2,8 @@
 
 import hashlib
 import json
+import subprocess
+import sys
 from collections import Counter
 
 import pytest
@@ -11,8 +13,8 @@ from studio.models import ROOT
 DATA = ROOT / "benchmarks"
 
 
-def reports():
-    for path in sorted((DATA / "runs").glob("*.json")):
+def reports(folder="runs"):
+    for path in sorted((DATA / folder).glob("*.json")):
         yield json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -50,12 +52,12 @@ def test_measured_schedule_and_cost_per_attempt():
             assert price["estimated_gpu_usd"] == pytest.approx(expected, abs=1e-7)
             rows.append(result)
     assert len(revisions) == 1
-    assert len(rows) == 21
+    assert len(rows) == 30
     for field in ("id", "game_id", "game_sha256", "seed"):
         assert len({row[field] for row in rows}) == len(rows)
     genres = Counter(row["genre"] for row in rows)
     extras = json.loads((DATA / "custom.json").read_text(encoding="utf-8"))
-    assert genres == Counter(romance=5, fantasy=5, christmas=5) + Counter(extras.keys())
+    assert genres == Counter(romance=8, fantasy=8, christmas=8) + Counter(extras.keys())
 
 
 @pytest.mark.parametrize("genre", ["romance", "fantasy", "christmas"])
@@ -93,3 +95,110 @@ def test_showcase_is_the_measured_adventure(genre):
     assert (
         sum(bool(call.get("rejected")) for call in receipt["calls"]) == row["retries"]
     )
+
+
+def test_all_generated_disks_have_browser_and_content_measurements():
+    by_id = {r["id"]: r for report in reports() for r in report["results"]}
+    check = json.loads((DATA / "layout.json").read_text(encoding="utf-8"))
+    engines = {"chromium", "firefox", "webkit"}
+    assert check["viewports"] == [[1440, 900], [1280, 720], [1024, 768], [1920, 1080]]
+    assert len(check["results"]) == len(by_id) * len(engines)
+    assert {(q["id"], q["engine"]) for q in check["results"]} == {
+        (key, engine) for key in by_id for engine in engines
+    }
+    for q in check["results"]:
+        row = by_id[q["id"]]
+        for k in ("seed", "routes_tested", "puzzle"):
+            assert q[k] == row[k]
+        assert q["layouts"] == (1 + row["routes_tested"]) * len(check["viewports"])
+        assert not q["issues"]
+    control, *profiles = json.loads(
+        (DATA / "comparison.json").read_text(encoding="utf-8")
+    )
+    assert control["game"] == "neptune"
+    assert len(profiles) == len(by_id)
+    by_game = {q["game"]: q for q in profiles}
+    for row in by_id.values():
+        q = by_game[row["game_id"]]
+        assert q["title"] == row["title"]
+        assert q["rooms"] == row["rooms"] and q["endings"] == row["endings"]
+        assert q["scores"] == 4 and q["scenes"] == 19
+        assert q["commands"] == [min(row["turns"].values()), max(row["turns"].values())]
+        assert q["actions"][0] > 0 and q["words"][0] > 0
+
+
+def test_playback_report_has_100_samples_for_each_browser_and_disk():
+    playback = json.loads((DATA / "playback.json").read_text(encoding="utf-8"))
+    assert len(playback) == 12
+    assert {(q["genre"], q["summary"]["engine"]) for q in playback} == {
+        (disk, engine)
+        for disk in ("neptune", "romance", "fantasy", "christmas")
+        for engine in ("chromium", "firefox", "webkit")
+    }
+    for q in playback:
+        assert len(q["samples"]) == 100
+        assert min(q["samples"]) > 0
+        assert q["summary"]["p95"] == sorted(q["samples"])[94] < 100
+
+
+@pytest.mark.parametrize("seed", [31714, 31800])
+def test_followup_changes_the_game_without_replacing_the_measurement(seed):
+    [(old, prompt)] = [
+        (r, report["prompts"][r["genre"]])
+        for report in reports("development/edition")
+        for r in report["results"]
+        if r["seed"] == seed
+    ]
+    recheck = json.loads(
+        (DATA / "witness" / f"{seed}.json").read_text(encoding="utf-8")
+    )
+    [row] = recheck["results"]
+    assert not recheck["dirty"] and row["status"] == "passed"
+    assert recheck["prompts"][row["genre"]] == prompt
+    for field in (
+        "seed",
+        "genre",
+        "title",
+        "turns",
+        "rooms",
+        "model",
+        "puzzle",
+        "routes_tested",
+    ):
+        assert old[field] == row[field]
+    assert row["id"] != old["id"] and row["game_sha256"] != old["game_sha256"]
+    assert 0 < row["playable_seconds"] <= 300
+    price = row["cost"]
+    assert price["api_usd"] == 0 and price["gpu_wh"] > 0
+    assert price["estimated_gpu_usd"] == pytest.approx(
+        price["gpu_wh"] * price["usd_per_kwh"] / 1000, abs=1e-7
+    )
+
+
+def test_variety_is_measured_across_the_same_games_and_reproducible_on_samples():
+    report = json.loads((DATA / "variety.json").read_text(encoding="utf-8"))
+    ids = sorted(row["game_id"] for batch in reports() for row in batch["results"])
+    assert report["games"] == ids
+    assert (
+        report["scenes_excluding_shell"]
+        == report["distinct_scene_pixels"]
+        == len(ids) * 15
+    )
+    assert report["distinct_soundtracks"] == len(ids)
+    assert (
+        sum(report["disks_per_layout"])
+        == sum(report["disks_per_action_pair"])
+        == sum(report["encounters"].values())
+        == len(ids)
+    )
+    local = json.loads(
+        subprocess.check_output([sys.executable, "tools/variety.py"], cwd=ROOT)
+    )
+    assert local["games"] == sorted(
+        json.loads(p.read_text(encoding="utf-8"))["gameId"]
+        for p in (DATA / "showcase").glob("*/game.json")
+    )
+    assert local["scenes_excluding_shell"] == local["distinct_scene_pixels"] == 45
+    assert local["disks_per_layout"] == local["disks_per_action_pair"] == [1, 1, 1]
+    assert local["distinct_soundtracks"] == 3
+    assert all(v == 3 for v in local["distinct_tracks"].values())

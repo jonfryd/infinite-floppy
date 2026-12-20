@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, mkdtempSync, rmSync, mkdirSync, writeFileSync, symlinkSync } from "node:fs";
+import { execFileSync } from "node:child_process";
 import { join, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { hint, step, view } from "@floppy/core";
@@ -8,6 +9,7 @@ import { compile, type Game } from "@floppy/format";
 import { parse } from "@floppy/parser";
 import { loadDirectory } from "../../packages/verify/src/fixture.ts";
 import { play } from "../../packages/verify/src/proof.ts";
+import { explore } from "../../packages/verify/src/explore.ts";
 import { deduce } from "../../packages/verify/src/deduction.ts";
 import { certify } from "../../packages/verify/src/generated.ts";
 import { transcript } from "../../packages/verify/src/transcript.ts";
@@ -133,4 +135,45 @@ test("Candidate files use exactly M1 diagnostics, including missing images, with
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("The four available disks reproduce the recorded route comparisons", () => {
+  const local = JSON.parse(
+    execFileSync(process.execPath, ["--import", "tsx", "tools/compare.mjs"], { encoding: "utf8" }),
+  );
+  const corpus = JSON.parse(readFileSync("benchmarks/comparison.json", "utf8"));
+  assert.equal(local.length, 4);
+  for (const profile of local) {
+    assert.deepEqual(
+      profile,
+      corpus.find((p: { game: string }) => p.game === profile.game),
+    );
+  }
+});
+
+test("The Christmas mystery keeps the visitor anonymous before the alarm is built", () => {
+  const game = loadDirectory(samples + "christmas");
+  const name = new RegExp("\\b" + game.entities.lead!.name + "\\b", "iu");
+  const search = explore(game);
+  assert.equal(search.status, "COMPLETE");
+  let checked = 0;
+  for (const { state } of search.nodes.values()) {
+    if (state.facts.opened) continue;
+    checked++;
+    const room = view(game, state);
+    assert.doesNotMatch(room.description, name);
+    for (const clue of hint(game, state)!.clues) assert.doesNotMatch(clue, name);
+    const commands = new Set<string>(["look", "inventory", ...room.exits.map((e) => e.direction)]);
+    for (const noun of [...room.visible, ...room.inventory]) {
+      for (const verb of ["examine", "take", "read", "talk to"]) commands.add(verb + " " + noun.name);
+      for (const topic of room.topics) commands.add("ask " + noun.name + " about " + topic.name);
+    }
+    for (const command of commands) {
+      const intent = parse(command, room);
+      if (intent.kind === "error" || intent.kind === "clarify") continue;
+      for (const event of step(game, state, intent).events)
+        if ("text" in event) assert.doesNotMatch(event.text, name, command);
+    }
+  }
+  assert.ok(checked > 1);
 });
