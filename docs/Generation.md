@@ -2,7 +2,7 @@
 
 **Create a keyboard adventure in about three minutes on an RTX 5080.** Give Studio a short English premise. Local ML models write the story and paint the scenes. The game engine checks the puzzles, choices and endings before Studio puts a playable HTML file on your shelf.
 
-In [30 measured runs](../benchmarks/README.md), the median time from clicking **Write disk** to the first playable room was 175.2 seconds. The slowest took 181.5 seconds. These timings exclude installation and downloads. Other systems may take longer or hit the five-minute job limit.
+In the [original 30 runs](../benchmarks/README.md), the median time from clicking **Write disk** to the first playable room was 175.2 seconds. The slowest took 181.5 seconds. See the [three repeat runs after the Studio update](../benchmarks/README.md#studio-dependency-update) for current timings. Measurements exclude installation and downloads. Other systems may take longer or hit the five-minute job limit.
 
 [Play a generated adventure now](https://jonfryd.github.io/infinite-floppy/the-worst-photo.html?play) · [Install Studio](#install-studio-on-a-new-system) · [Connect from a Mac or another computer](#use-studio-over-ssh) · [Troubleshooting](#troubleshooting)
 
@@ -41,7 +41,7 @@ Use a Linux x86-64 machine with an NVIDIA GPU. You can run the browser on a diff
 | GPU | One RTX 5080, 16 GB VRAM, NVIDIA driver 580.82.07 |
 | Host | Intel Core i7-13700K, 62.3 GiB usable RAM |
 | Runtime | Git, Node.js 24.21.0 with npm, Python 3.13.5 with pip and venv |
-| CUDA | PyTorch 2.11.0 with CUDA 12.8 wheels, CUDA 12 runtime and cuBLAS visible to the native llama.cpp server |
+| CUDA | PyTorch 2.14.1 with CUDA 13.0 wheels for illustration. The bundled llama.cpp server still needs the CUDA 12 runtime and cuBLAS for its CUDA 12.8 build. |
 | Disk and network | Allow about 23 GB for downloaded data plus space for the Python environment, npm dependencies and generated games. Setup fetches packages, GitHub releases and Hugging Face model files. |
 
 Install the host driver and CUDA libraries for your Linux distribution first. Run these checks in a shell on the GPU host. Confirm that the expected board appears and other jobs have released its memory.
@@ -65,11 +65,13 @@ cd infinite-floppy
 npm ci
 python3 -m venv .venv
 . .venv/bin/activate
-python3 -m pip install torch==2.11.0 --index-url https://download.pytorch.org/whl/cu128
+python3 -m pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130
 python3 -m pip install -r apps/studio/requirements.txt
 python3 -m pip check
 python3 -c 'import torch; assert torch.cuda.is_available(), "CUDA unavailable"; print(torch.__version__, torch.cuda.get_device_name(0))'
 ```
+
+**Upgrading an existing installation?** Check that your NVIDIA driver supports CUDA 13.0. Run the two pip install commands in a fresh virtual environment and restart Studio from that environment. Keep the CUDA 12 libraries for llama.cpp. You can reuse the same model files and saved disks. The browser demo and exported games need no Python packages.
 
 ### 3. Fetch and verify the models
 

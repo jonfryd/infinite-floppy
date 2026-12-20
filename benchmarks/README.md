@@ -103,6 +103,28 @@ The [same U03 test](../tests/browser/latency.ts) measured Enter to visible text 
 | Star at Snowy Steps | 29.6 ms | 28 ms | 30 ms |
 | Echoes of Neptune | 29.1 ms | 29 ms | 32 ms |
 
+## Studio dependency update
+
+We regenerated the three showcase games from their original prompts and seeds on the same RTX 5080 with [the updated dependencies and worker](https://github.com/jonfryd/infinite-floppy/commit/09c6693affd143aa5b22921b5503735ed6952c13). Studio now imports the illustration libraries while the author writes. It waits for the author to release the GPU before loading the illustration models. The weights, prompts, render settings and number of candidates are unchanged.
+
+| Disk and raw result | Seed | Original | Updated | Change | Updated GPU USD |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [The Worst Photo](dependency-update/romance.json) | 31705 | 177.5 s | 176.0 s | -1.5 s | $0.0037670 |
+| [The Iron Pass Key](dependency-update/fantasy.json) | 31712 | 180.5 s | 184.5 s | +4.0 s | $0.0039099 |
+| [Star at Snowy Steps](dependency-update/christmas.json) | 31706 | 173.0 s | 171.0 s | -2.0 s | $0.0036419 |
+
+The mean wait from **Write disk** to the first playable room went from 177.0 to 177.2 seconds. Each row represents one fresh generation on PyTorch 2.14.1 with CUDA 13.0 compared with its original run. Caches and disk I/O can affect individual timings. The estimates cover GPU electricity at $0.30/kWh. There were no API charges. These three checks are separate from the original 30 runs.
+
+All three transcripts and solution proofs matched the originals byte for byte. The story, map, puzzles and music were unchanged. We compared the 45 story scenes side by side. The pixel patterns and animated highlights vary, and the romance control room uses a different rendering. Every scene kept the original dimensions and palette. All six routes per game passed offline in Chromium, Firefox and WebKit, including 252 layout checks.
+
+To repeat the comparison, follow the [Studio setup guide](../docs/Generation.md#install-studio-on-a-new-system) and run the jobs one at a time.
+
+```sh
+npm run studio:benchmark -- --genre romance --rounds 1 --seed 31705
+npm run studio:benchmark -- --genre fantasy --rounds 1 --seed 31712
+npm run studio:benchmark -- --genre christmas --rounds 1 --seed 31706
+```
+
 ## Reproduction and limits
 
 The [raw results](runs/) were captured on clean commit [6e22b83](https://github.com/jonfryd/infinite-floppy/commit/6e22b83e64a285b854981911f26694d526270f53). Each JSON file includes the exact prompts, seed order, job-level token totals, stage times, SHA-256 of game.json, graph sizes, route lengths and cost breakdown.

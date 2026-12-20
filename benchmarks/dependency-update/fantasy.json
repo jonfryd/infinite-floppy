@@ -1,0 +1,138 @@
+{
+  "commit": "09c6693affd143aa5b22921b5503735ed6952c13",
+  "dirty": false,
+  "start": "2026-12-20T09:12:12.992Z",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "ram_bytes": 66903535616,
+  "browser": "Chromium 161.0.8219.4",
+  "node": "v24.21.0",
+  "python": "Python 3.13.5",
+  "prompts": {
+    "fantasy": "An original northern high fantasy epic. You are an elven keeper of a mountain pass. Your oldest friend is an orc who has broken a sacred oath by bringing refugees here. The first snow is falling and the last refuge was promised to the elves. Give both peoples honour, grief and a claim to safety. Invent a strange law of magic that governs the shelter."
+  },
+  "schedule": [
+    {
+      "genre": "fantasy",
+      "seed": 31712
+    }
+  ],
+  "results": [
+    {
+      "genre": "fantasy",
+      "seed": 31712,
+      "status": "passed",
+      "id": "29edfade6d6a46d1b99216394775d222",
+      "preview_seconds": 150.853,
+      "result_seconds": 184.256,
+      "playable_seconds": 184.52,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-20T09:12:13+00:00",
+      "title": "The Iron Pass Key",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 183.514,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 13.033,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0039099
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 28990,
+      "output_tokens": 5017,
+      "size": 779891,
+      "game_id": "disk_229ee60772fbd6b0",
+      "author_seconds": 122.036,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.983
+        },
+        {
+          "name": "Designing the story",
+          "at": 7.627
+        },
+        {
+          "name": "Casting the story",
+          "at": 32.276
+        },
+        {
+          "name": "Writing the opening",
+          "at": 49.409
+        },
+        {
+          "name": "Writing conversations",
+          "at": 56.841
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 67.409
+        },
+        {
+          "name": "Checking the story",
+          "at": 72.609
+        },
+        {
+          "name": "Writing three endings",
+          "at": 76.44
+        },
+        {
+          "name": "Editing the dialogue",
+          "at": 85.31
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 100.403
+        },
+        {
+          "name": "Writing a private memory",
+          "at": 119.27
+        },
+        {
+          "name": "Checking the cast and props",
+          "at": 122.947
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 129.938
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 137.352
+        },
+        {
+          "name": "Composing the score",
+          "at": 180.876
+        },
+        {
+          "name": "Testing every route",
+          "at": 180.88
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 181.104
+        }
+      ],
+      "game_sha256": "ce2562d07fe77ae53ed8023b05d5693a1a8693447bf6a68b8e7f2888aa3bb9ab",
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    }
+  ]
+}

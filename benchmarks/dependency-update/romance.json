@@ -1,0 +1,138 @@
+{
+  "commit": "09c6693affd143aa5b22921b5503735ed6952c13",
+  "dirty": false,
+  "start": "2026-12-20T09:09:15.537Z",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "ram_bytes": 66903535616,
+  "browser": "Chromium 161.0.8219.4",
+  "node": "v24.21.0",
+  "python": "Python 3.13.5",
+  "prompts": {
+    "romance": "A tender, funny first date between adults at a fading amusement pier on the final night of summer. Compete to take the worst holiday photo together. Your date just got a dream job abroad and hasn't worked out how to tell you. Let the joke lead to a possible first kiss. Will there be a second date? Nobody should have to give up that job."
+  },
+  "schedule": [
+    {
+      "genre": "romance",
+      "seed": 31705
+    }
+  ],
+  "results": [
+    {
+      "genre": "romance",
+      "seed": 31705,
+      "status": "passed",
+      "id": "54df48dce87b4378b515f7e700b64add",
+      "preview_seconds": 143.331,
+      "result_seconds": 175.705,
+      "playable_seconds": 175.969,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-20T09:09:15+00:00",
+      "title": "The Worst Photo",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 175.115,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 12.5566,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.003767
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 36,
+        "second": 36,
+        "third": 36,
+        "first_confided": 37,
+        "second_confided": 37,
+        "third_confided": 37
+      },
+      "input_tokens": 29576,
+      "output_tokens": 4857,
+      "size": 769861,
+      "game_id": "disk_f333ef99055af5ec",
+      "author_seconds": 119.872,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 1.412
+        },
+        {
+          "name": "Designing the story",
+          "at": 7.906
+        },
+        {
+          "name": "Casting the story",
+          "at": 30.508
+        },
+        {
+          "name": "Writing the opening",
+          "at": 46.968
+        },
+        {
+          "name": "Writing conversations",
+          "at": 54.425
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 65.014
+        },
+        {
+          "name": "Checking the story",
+          "at": 69.975
+        },
+        {
+          "name": "Writing three endings",
+          "at": 73.873
+        },
+        {
+          "name": "Editing the dialogue",
+          "at": 83.391
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 97.289
+        },
+        {
+          "name": "Writing a private memory",
+          "at": 115.84
+        },
+        {
+          "name": "Checking the cast and props",
+          "at": 119.542
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 128.005
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 134.949
+        },
+        {
+          "name": "Composing the score",
+          "at": 173.567
+        },
+        {
+          "name": "Testing every route",
+          "at": 173.57
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 173.824
+        }
+      ],
+      "game_sha256": "eecb050c2b7ad55f74c4add21a74cb3b7c04cd3faf104a6a309ef53c54f2dd98",
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    }
+  ]
+}
