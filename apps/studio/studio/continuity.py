@@ -24,6 +24,23 @@ def mentions_gift(text, p):
     return mentions(re.sub(early, " ", text, flags=re.I), p["token"])
 
 
+def early_exchange(text, token):
+    """The gift changes hands exactly once, after identifying the picture."""
+    # A character may wear an object or tell us how they recognize it.
+    # A transfer uses the noun as its object, sometimes without adjectives.
+    noun = token.rsplit(" ", 1)[-1]
+    return bool(
+        re.search(
+            r"(?<!without )\b(?:hands?|handing|pass(?:es|ing)?|giv(?:es?|ing)|lend(?:s|ing)?|"
+            r"accept(?:s|ing)?|receiv(?:es?|ing))\b[^.!?\n]*?\b"
+            + re.escape(noun)
+            + r"\b",
+            text,
+            re.I,
+        )
+    )
+
+
 def guard_gate(plan, p, opening):
     # The writer knows about both objects. The protagonist has only the
     # first one. Catch accidental substitutions even after the final edit.
@@ -112,6 +129,8 @@ def edit(writer, plan, props):
     )
     if len(record["title"]) > 24:
         record["title"] = record["title"][:25].rsplit(" ", 1)[0][:24]
+    if early_exchange(record["activity"], p["token"]):
+        record["activity"] = ENCOUNTERS[plan["meeting"]]
     job = record["task"].lower()
     if not mentions(job, p["item"]) or mentions_gift(job, p):
         record["task"] = admission(plan, p)
@@ -176,13 +195,13 @@ def choices(writer, plan, props, *, scenes):
     priorities = {
         "first": "Take the direct approach to the protagonist's goal. Show who gains what.",
         "second": "Find another defensible answer to the main question. Whose interests besides your own could you consider? Change who gets what or where we end up.",
-        "third": "Find a third answer, a compromise or an unexpected resolution using what we learned. What changes for a person this time?",
+        "third": "Find a practical third answer using what we learned. Consider a compromise or a different long-term goal. What changes for a person this time?",
     }
     final = writer.write(
         "decision",
         context,
-        f"""After reading the document at {props["places"]["finale"]}, what decision could turn the story in three different directions? Think about the people, their original problem and what matters to them. Honour what the brief asked the player to decide. Distinguish the protagonist's goal from what other people want. Each command must make a real difference to someone's future. Three techniques to achieve the same result are ONE choice. Imagine three different final scenes instead.
-Each must be an honest option a person in this role could choose while fulfilling their responsibilities. Use only what is available. Don't force people to abandon someone or betray their trust unless the request calls for that conflict. Earn every solution with evidence in the story. Respect practical limits. If something blocks the way, don't wish it away. Do not ignore a key character, assume guilt or promise someone else's consent. Show how each option addresses the original problem and what becomes of everyone affected. Keep the stakes in proportion to this story. Let a good idea work. No new facts, detours, arbitrary trade-offs, time penalties or punishment for playing.""",
+        f"""After reading the document at {props["places"]["finale"]}, what decision could turn the story in three different directions? Think about the people, their original problem and what matters to them. The discovery and conversation establish what happened. Keep the people, actions and causes fixed across all three futures. Do not invent a twist or resolve any conflict by changing the facts. Honour what the brief asked the player to decide. Distinguish the protagonist's goal from what other people want. Each command must make a real difference to someone's future. Three techniques to achieve the same result are ONE choice. If one step is obviously necessary, let it happen in every ending. Decide what else to protect, where to go from there or how to treat someone. Imagine three distinct final scenes.
+Each must be an honest option a person in this role could choose while fulfilling their responsibilities. Use only what is available. Don't force people to abandon someone or betray their trust unless the request calls for that conflict. Physical obstacles, unavailable equipment and obligations still apply at the end. Show a credible way around them using only what we have, or choose another course. Do not ignore a key character, assume guilt or promise someone else's consent. Show how each option addresses the original problem and what becomes of everyone affected. Keep the stakes in proportion to this story. Let a good idea work. No new facts, detours, arbitrary trade-offs, time penalties or punishment for playing.""",
         {
             k: {
                 "outcome": priorities[k]

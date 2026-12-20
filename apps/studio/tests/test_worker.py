@@ -1,5 +1,6 @@
 """Keep model ownership sequential even when importing the ML libraries early."""
 
+import subprocess
 import sys
 from contextlib import contextmanager
 from io import StringIO
@@ -7,6 +8,20 @@ from pathlib import Path
 from threading import Event
 
 from studio import worker
+
+
+def test_worker_loads_without_the_studio_examples():
+    # Test the real worker import in isolation. During the full suite the
+    # Studio API and test fixtures have already loaded the editable examples.
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; import studio.worker; assert 'studio.examples' not in sys.modules",
+        ],
+        cwd=Path(worker.__file__).parents[1],
+        check=True,
+    )
 
 
 def test_import_during_writing_but_load_only_after_author_exits(monkeypatch, tmp_path):
@@ -24,7 +39,8 @@ def test_import_during_writing_but_load_only_after_author_exits(monkeypatch, tmp
         imported.set()
         return lambda: steps.append("illustrator loaded")
 
-    def write_disk(*args):
+    def write_disk(writer, brief, seed):
+        assert (brief, seed) == ("A first date", 1)
         assert imported.wait(timeout=5)
         steps.append("story written")
         return {}

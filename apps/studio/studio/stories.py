@@ -80,6 +80,8 @@ Write the actual passage the reader will see. {story["lead"]} tells us the answe
 def evidence(writer, brief, story):
     def validate(items):
         items["token"] = plain(items["token"]).lower()
+        # This phrase can appear in the middle of a sentence.
+        items["sign"] = re.sub(r"^(?:A|An|The) ", lambda m: m[0].lower(), items["sign"])
         distinct(items["token"])
         if is_person(items["token"], story):
             raise ValueError(

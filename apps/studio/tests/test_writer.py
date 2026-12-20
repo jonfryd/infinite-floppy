@@ -128,7 +128,7 @@ def test_planning_sees_the_premise_without_game_objects_and_bills_all_tokens(
             result = dict(
                 observation="A gust took the kite.",
                 token="string",
-                sign="a knot",
+                sign="A knot",
                 origin="Offcut from the spool.",
             )
             count = 131
@@ -153,6 +153,7 @@ def test_planning_sees_the_premise_without_game_objects_and_bills_all_tokens(
     story["confirmation"] = account(writer, pitch, story)["confirmation"]
     clues = evidence(writer, pitch, story)
     assert clues["observation"] == "A gust took the kite."
+    assert clues["sign"] == "a knot"
     assert "confirmation" not in clues
     assert [row["output_tokens"] for row in events] == [330, 131]
 
@@ -407,12 +408,14 @@ def test_new_action_pairs_are_bounded_and_use_different_local_targets():
                 instrument="rack",
                 signal="handle",
                 instruction="The rack blocks the handle.",
+                effect="A timestamp is visible.",
             )
             for wrong in (
                 dict(instrument="stamp"),
                 dict(signal="rack"),
                 dict(device="!!"),
                 dict(device="stamp"),
+                dict(effect="You find the stamp in the drawer."),
             ):
                 with pytest.raises(ValueError):
                     options["check"]({**result, **wrong})
@@ -790,7 +793,7 @@ def test_named_keepsake_must_be_an_object_before_forcing_an_enum():
             assert not deliberate
             assert context["later_explanation"] == "The river rose."
             with pytest.raises(ValueError, match="inanimate"):
-                check(dict(token="refugees"))
+                check(dict(token="refugees", sign="a ribbon"))
             return fields["token"]
 
     story = {

@@ -3,6 +3,7 @@
 import re
 from random import Random
 
+from .continuity import early_exchange
 from .naming import mentions, plain
 from .outline import anonymous
 
@@ -203,6 +204,8 @@ Each dialogue field is JUST the spoken words, no quotation marks or descriptions
     )
     if a["meeting"] == "investigate" and not mentions(result["invitation"], subject):
         result["invitation"] = f"Did you get my {o['letter']} about the {subject}?"
+    if early_exchange(result["activity"], o["token"]):
+        result["activity"] = f"{lead} leans closer to hear you."
     exchange = result["activity"]
     reply = spoken(result["quip"])
     if reply.casefold() != spoken(one["letter"]).casefold():

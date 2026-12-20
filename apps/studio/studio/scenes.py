@@ -1,7 +1,5 @@
 """A writing pass per dramatic beat. Fix speaker attribution in the compiler."""
 
-import re
-
 from .continuity import choices, guard_gate, on_stage
 from .finish import decision_scene, endings, reminisce
 from .editing import prologue, encounter, revelation, fair_clue, says
@@ -123,7 +121,7 @@ def relationship(writer, a, o, act1):
         STYLE
         + f"""Continue the conversation. You are alone with {lead} at {p["meeting"]}. A {o["souvenir"]} elsewhere at {p["memory"]} shows {", ".join(t.values())}. {lead} should suggest you go look at it. They remember the picture of the {t["true"]}. Give a precise fair clue to that one without naming it. When you ask about it, they offer their {o["token"]}. No other quest items. The observer is absent. Respect the specified origin, never an inference about what the object proves. It is too soon to know or confess the truth. Give no explanation of the mark yet. Do not ask us to do anything else yet. Stay focused on the goal in this situation. Give the player a concrete reason to connect this picture to the object. Each field is printed in response to a different action, sometimes in different orders.""",
         {
-            "response": f"{lead}'s immediate reply to our last words. Why must we identify a picture first? One short line of uncertainty or curiosity. No new facts, answer, metaphor or named picture. Under 14 words.",
+            "response": f"{lead}'s immediate reply to our last words. Make a brief statement about what you need to remember. No questions or instructions. No new facts, answer, metaphor or named picture. Under 14 words.",
             "clue": f"{lead} asks you to look at the {o['souvenir']} at {p['memory']}, and describes a well-known characteristic of a {t['true']} that neither of the others has. The player has ONLY the names of the pictures. No invented visual details. Don't use that word. {VOICE}",
             "souvenir": f"Where the {o['souvenir']} sits at {p['memory']}, far from {lead}. {LINE}",
             "details": f"On closer inspection of the {o['souvenir']}, a detail of its material or origin. DON'T describe the three pictures. The reader sees these separately. {LINE}",
@@ -188,7 +186,6 @@ Next is the {o["test"]} at {p["trial"]}. Follow testReason. The engine supplies 
             "instrument": f"What the {o['instrument']} looks like and why it's there. {LINE}",
             "signal": f"Examine the {o['signal']}. Why must you {o['firstVerb']} the {o['instrument']} first? {LINE}",
             "first": f"You {o['firstVerb']} the {o['instrument']}. Immediate sensory result, one sentence. 13 words.",
-            "second": f"You {o['secondVerb']} the {o['signal']}. Show the result with a useful physical detail, without speculating about anyone. No instructions. 22 words.",
             "after": f"The changed scene here after your success. {LINE}",
             "instruction": f"What the {o['test']} looks like. No actions, solutions, symbols, numbers, commands or other objects. 12 words.",
         },
@@ -207,31 +204,9 @@ Next is the {o["test"]} at {p["trial"]}. Follow testReason. The engine supplies 
         "clock": f"Work out the hour and you'll know which {o['decision']} to look for.",
         "combination": f"With the right code you can get to the {o['decision']}.",
     }[a["trial"]]
-    # Connect the observed detail to what we heard. A separate reader
-    # should never have to guess who a first-person pronoun refers to.
-    insight = writer.write(
-        "discovery",
-        {
-            "question": a["question"],
-            "unnamed_protagonist": a["roles"]["you"],
-            "people": {a["lead"]: a["roles"]["lead"], friend: a["roles"]["friend"]},
-            "events": on_stage(disk),
-            "current_observation": texts["second"],
-        },
-        """You are a reader with only these events to go on. Write the one conclusion an attentive reader could now draw, in plain third person. Give a clear answer to the question where possible. If a decision remains, name the practical implication of the new information. Stay strictly within what the two people actually said and what we just saw. A witness is not necessarily the person who acted. Keep names and roles straight. Mention a motive or cause only if the speakers established it. Say what is still uncertain rather than guessing. No judgement, recommendations, abstract morals or labels. Use names and roles, never 'you', 'your' or 'I'.""",
-        {
-            "insight": "What do these facts tell us? One or two short sentences, no more than 30 words."
-        },
-        temperature=0.38,
-    )["insight"]
-    # This optional summary follows the actual observation. Omit an
-    # aside addressed to the reader or describing the fiction from outside.
-    if not re.search(
-        r"\b(?:i|you|your|protagonist|narrator|player|reader|storyline|plot twist)\b",
-        insight,
-        re.I,
-    ):
-        texts["second"] += "\n" + insight
+    # The planner already wrote what the object reveals. A fresh
+    # interpretation here could change who did what before the decision.
+    texts["second"] = a["effect"]
     three.update(texts)
 
 

@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 from studio.compiler import Book
-from studio.continuity import choices
+from studio.continuity import choices, early_exchange
 from studio.editing import discovery, encounter, prologue, revelation
 from studio.finish import decision_scene, endings
 from studio.scenes import first_act, reveal
@@ -65,14 +65,8 @@ def test_puzzle_motives_reach_the_scenes_that_explain_them():
     assert contexts["reckoning"]["whatYouJustHeard"] == disk["three"]["ask"]
     assert "testReason" not in contexts["recognition"]
     assert contexts["revelation"]["reason"] == plan["reason"]
-    # The reader must infer a conclusion from the actual accounts. Neither
-    # a hidden request nor a discarded first explanation may supply a fact.
-    assert "explanation" not in contexts["discovery"]
-    assert "request" not in contexts["discovery"]
-    assert contexts["discovery"]["question"] == plan["question"]
-    assert contexts["discovery"]["events"]["conversation"] == disk["three"]["ask"]
-    assert contexts["discovery"]["people"][plan["lead"]] == "artist"
-    assert contexts["discovery"]["current_observation"] in disk["three"]["second"]
+    assert "discovery" not in contexts
+    assert disk["three"]["second"] == plan["effect"]
     assert contexts["revelation"]["testReason"] == plan["testReason"]
     assert contexts["revelation"]["history"]["conversation"] == disk["three"]["ask"]
     assert (
@@ -83,26 +77,43 @@ def test_puzzle_motives_reach_the_scenes_that_explain_them():
     assert contexts["final_scene"]["events"]["greeting"] == disk["one"]["talk"]
 
 
-def test_only_in_world_inferences_follow_the_actual_discovery():
+def test_only_report_observable_evidence_after_the_two_step_operation():
     class Reader:
         def write(self, name, context, task, fields, **options):
-            if name == "discovery":
-                return {"insight": self.insight}
-            return dict.fromkeys(fields, "The shelf holds two tickets.")
+            assert name == "revelation"
+            assert "brief" not in context and "proposal" not in context
+            assert "second" not in fields
+            return dict.fromkeys(fields, "Someone claims the shelf is empty.")
 
-    reader = Reader()
     disk = story()
-    for reader.insight in (
-        "The protagonist can leave.",
-        "The reader knows where the boat is.",
-        "I, too, thought so.",
-        "This is for you.",
-    ):
-        reveal(reader, disk)
-        assert disk["three"]["second"] == "The shelf holds two tickets."
-    reader.insight = "Both tickets are still here."
-    reveal(reader, disk)
-    assert disk["three"]["second"].endswith(reader.insight)
+    disk["plan"]["effect"] = "The shelf holds two tickets."
+    reveal(Reader(), disk)
+    assert disk["three"]["second"] == "The shelf holds two tickets."
+
+
+def test_meeting_cannot_transfer_an_object_reserved_for_the_picture_puzzle():
+    assert early_exchange("You hand Pip the brass bell.", "bell")
+    assert early_exchange("Pip gives you the bell.", "brass bell")
+    assert not early_exchange("Pip keeps the bell in one hand.", "bell")
+    assert not early_exchange("Pip waves without handing over the bell.", "bell")
+    assert not early_exchange("You hand over a bellows.", "bell")
+    assert not early_exchange("Pip passes the door. A bell rings.", "bell")
+    disk = story()
+    disk["props"]["token"] = "brass bell"
+
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            return dict(
+                entrance="Pip is here.",
+                invitation="Shall we talk?",
+                activity="You hand over the bell.",
+                quip="What about the tide?",
+            )
+
+    result = encounter(Reader(), disk["plan"], disk["props"], disk["one"])
+    assert "bell" not in result["exchange"]
+    assert result["activity"] in result["exchange"]
+    assert "What about the tide?" in result["exchange"]
 
 
 def test_first_exchange_uses_the_final_room_and_the_revised_activity():

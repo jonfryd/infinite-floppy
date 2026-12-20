@@ -189,6 +189,10 @@ def operation(writer, plan):
                     f"{k} must name one concrete thing, in one or two words."
                 )
         distinct(task["device"], plan["token"])
+        if mentions(task["effect"], plan["token"]):
+            raise ValueError(
+                f"You already carry the {plan['token']}. Reveal a different object, place or clue."
+            )
         distinct(
             task["instrument"],
             task["signal"],
@@ -216,7 +220,7 @@ def operation(writer, plan):
             },
             "possible_actions": patterns,
         },
-        """You need to see or reach something specific in this setting to follow up the discovery. Choose a simple physical obstruction from possible_actions that would actually be there. Match the technology and resources available here. Each action needs just one hand on one part. Follow the selected description exactly. You have no tools. Only name things that remain here, never the token or anything you carry. Pick two different, concrete nouns.
+        """You need to see or reach something specific in this setting to follow up the discovery. Choose a simple physical obstruction from possible_actions that would actually be there. Match the technology and resources available here. Each action needs just one hand on one part. Follow the selected description exactly. You have no tools. Only name things that remain here, never the token or anything you carry. Pick two different, concrete nouns. Say each command aloud with its chosen noun. Both must be physically possible. Name the part being moved, never what it uncovers.
 Give the player a useful observation or access to a place, not another complicated mechanism. The result should bring us closer to our goal. No deduction about someone's intent. Do not solve the original problem, take the final decision, bring in another person or add a new errand.""",
         {
             "purpose": "What do I hope to see or reach here? One sentence.",
@@ -226,7 +230,7 @@ Give the player a useful observation or access to a place, not another complicat
             "instrument": "The part the FIRST verb acts on, as described in the pattern. Noun only, no article.",
             "signal": "The DIFFERENT part the SECOND verb acts on, as in the pattern. Noun only, no article.",
             "instruction": "One short sentence describing how the first part physically blocks the second one. No outcome. 14 words.",
-            "effect": "What changes when the second part moves? One useful fact or new access. 16 words.",
+            "effect": "Final narration when the second part moves. One concrete, visible result supporting what we heard. Preserve the same facts. Present tense, 16 words.",
         },
         check=validate,
         temperature=0.56,
