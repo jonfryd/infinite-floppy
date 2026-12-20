@@ -73,6 +73,26 @@ def test_puzzle_motives_reach_the_scenes_that_explain_them():
         == disk["three"]["second"]
     )
     assert contexts["final_scene"]["payoff"] == plan["payoff"]
+    assert contexts["final_scene"]["events"]["greeting"] == disk["one"]["talk"]
+
+
+def test_last_puzzle_response_uses_the_actual_answer_and_document():
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            assert "solved" not in fields
+            assert "found" not in context.get("history", {})
+            return dict.fromkeys(fields, "The surface shines.")
+
+    for kind, answer in [("symbols", "owl"), ("clock", "11"), ("combination", "401")]:
+        disk = story()
+        disk["plan"]["trial"] = kind
+        disk["trial"]["answer"] = answer
+        disk["three"] = revelation(Reader(), disk)
+        reveal(Reader(), disk)
+        result = disk["three"]["solved"]
+        assert answer in result
+        assert disk["props"]["decision"] in result
+        assert answer not in disk["three"]["link"]
 
 
 def test_early_speakers_and_later_memory():

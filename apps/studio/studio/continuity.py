@@ -119,6 +119,8 @@ def on_stage(scenes):
     return {
         "opening": one["opening"],
         "note": one["letter"],
+        "observer": one["ally"],
+        "greeting": one["talk"],
         "entry": one["opened"],
         "meeting": two["entrance"],
         "invitation": two["invitation"],
@@ -129,6 +131,7 @@ def on_stage(scenes):
         "conversation": three["ask"],
         "request": three["order"],
         **({"what_happened_next": three["second"]} if "second" in three else {}),
+        **({"found": three["solved"]} if "solved" in three else {}),
     }
 
 

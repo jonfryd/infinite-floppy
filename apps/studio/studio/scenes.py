@@ -181,9 +181,16 @@ Next is the {o["test"]} at {p["trial"]}. Follow testReason. The engine supplies 
             "second": f"You {o['secondVerb']} the {o['signal']}. Show the result with a useful physical detail, without speculating about anyone. No instructions. 22 words.",
             "after": f"The changed scene here after your success. {LINE}",
             "instruction": f"What the {o['test']} looks like. No actions, solutions, symbols, numbers, commands or other objects. 12 words.",
-            "solved": f"You've worked it out. {a['testReason'].split('.')[0]}. Explain how that points to {p['finale']}. No new items or actions. 14 words.",
         },
     )
+    # Do not let a narrator invent a fourth emblem, an impossible hour
+    # or a different document. The solution only appears after success.
+    answer = disk["trial"]["answer"]
+    texts["solved"] = {
+        "symbols": f"The {answer} comes last. Its emblem marks the way to the {o['decision']}.",
+        "clock": f"At {answer} o'clock, the hands point to the entry for the {o['decision']}.",
+        "combination": f"On {answer} the lock clicks open. You can reach the {o['decision']} now.",
+    }[a["trial"]]
     texts["proof"] = a["instruction"]
     texts["link"] = {
         "symbols": f"One of the emblems will tell you where to find the {o['decision']}.",
