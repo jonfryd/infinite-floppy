@@ -59,11 +59,10 @@ def endings(writer, disk):
                 "friend",
                 "roles",
                 "constraints",
-                "question",
             )
         },
         "history": on_stage(disk),
-        "must_resolve": plan["progress"],
+        "must_resolve": plan["question"],
         "last_scene": [three["arrival"], three["document"]],
         "commitments": {k: plan[k] for k in FINALS},
     }

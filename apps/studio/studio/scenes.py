@@ -207,10 +207,11 @@ Next is the {o["test"]} at {p["trial"]}. Follow testReason. The engine supplies 
             "people": {a["lead"]: a["roles"]["lead"], friend: a["roles"]["friend"]},
             "events": on_stage(disk),
             "current_observation": texts["second"],
+            "explanation": a["turn"],
         },
-        """Bring the clues together as a short factual entry in the protagonist's notes, in third person. Who did what and why? What have we actually established? Answer the specific question in the request, or state the practical implication of this discovery. Stick to facts established in these scenes. Distinguish evidence from certainty. No additional complications, morals or instructions. Use people's NAMES, never 'you', 'your' or 'I'. Don't mention gameplay or labels.""",
+        """Bring the clues together as a short factual entry in the protagonist's notes, in third person. Who did what and why? What have we actually established? Answer the specific question in the request, or state the practical implication of this discovery. Draw the most important conclusion from these scenes. Use explanation to tie up the loose ends and make the reasons, the order and the actual solution clear. The events take priority over any notes. Neither person we spoke to has left. Never claim an object proves more than it shows. Distinguish evidence from certainty. No additional complications, morals or instructions. Use people's NAMES, never 'you', 'your' or 'I'. Don't mention gameplay or labels.""",
         {
-            "insight": "One or two clear, human sentences, using names and roles. 26 words."
+            "insight": "One or two clear, human sentences, using names and roles. 34 words."
         },
         temperature=0.38,
     )["insight"]

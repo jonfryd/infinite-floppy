@@ -92,7 +92,7 @@ def edit(writer, plan, props):
         "confirmation",
         "origin",
         "sign",
-        "progress",
+        "question",
         "task",
         "activity",
     )
@@ -169,24 +169,25 @@ def choices(writer, plan, props, *, scenes):
     context["last_document"] = scenes["three"]["document"]
     priorities = {
         "first": "Take the most natural direct option to accomplish the player's original goal.",
-        "second": "Commit to a real alternative. What else might a reasonable player want for these people, on the same facts?",
+        "second": "Consider someone else who cares about the outcome. What if I make their concern my priority as well? Commit to a second approach which gives a different result for someone.",
         "third": "Find a different, practical response. Give the player another way to use what they've learned. Consider a compromise, a graceful exit or a creative solution.",
     }
     final = writer.write(
         "decision",
         context,
-        f"""You have read the last document at {props["places"]["finale"]}. Design the last three choices for a player who has seen all these scenes and is ready to act. Give three concrete courses of action, all consistent with what we learned. Start from the outcomes. Resolve every part of the central question with each. A useful decision changes what actually happens to us or the other people. Give three honest, useful responses you might actually want to choose in that situation. Consider which actions are within the protagonist's power. Include the most natural direct option and all options expressly requested. Respect other people's agency, established relationships, physical constraints and the player's goal. Keep the scale right. Harmless fun can stay light. Be specific. Don't force heroics or sacrifices. No busywork like checking one more thing. No new facts, options that only differ by delay, reversals, punishments or invented deadlines. Ensure all three differ in substance as well as wording. No two versions of the same outcome. Do not assign anyone a new role or assume guilt without proof.""",
+        f"""You have read the last document at {props["places"]["finale"]}. Design the last three choices for a player who has seen all these scenes and is ready to act. Give three concrete courses of action, all consistent with what we learned. Start from the outcomes. Imagine I play again to see what would change. What would bring me back? Each choice must favour a different priority. Take into account the actual responsibility of my role, my limits and my duties to the people involved. Resolve every part of the central question with each. A useful decision changes what actually happens to us or the other people. Give three honest, useful responses you might actually want to choose in that situation. Consider which actions are within the protagonist's power. Include the most natural direct option and all options expressly requested. Respect other people's agency, established relationships, physical constraints and the player's goal. Keep the scale right. Do not take away the obstacle that made this a difficult decision. Harmless fun can stay light. Be specific. Don't force heroics or sacrifices. No busywork like checking one more thing. No new facts, options that only differ by delay, reversals, punishments or invented deadlines. Ensure all three differ in substance as well as wording. No two versions of the same outcome. Do not assign anyone a new role or assume guilt without proof.""",
         {
             k: {
                 "outcome": priorities[k]
                 + " State the distinct result and how we get there. 25 words.",
                 "intent": "Complete the sentence: You ... State exactly what you do. No judgement, prediction or outcome. 10 words.",
-                "command": "A natural imperative verb and object. Different verbs AND different objects for all three labels. Two or three words.",
+                "command": "A short imperative. Repeat the main verb and object from intent, omitting the articles. Two to four words.",
             }
             for k in FINALS
         },
         check=check,
         temperature=0.55,
+        deliberate=True,
     )
     # The legacy format uses "price" for the line shown at confirmation.
     for entry in final.values():

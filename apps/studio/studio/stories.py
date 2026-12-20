@@ -52,19 +52,15 @@ def is_person(name, cast):
 
 
 def account(writer, brief, protagonist):
-    """Solve the requested problem before casting speakers or assigning evidence."""
+    """Propose one answer before introducing names, objects or puzzles."""
     return writer.write(
         "account",
         {"request": brief, "protagonist": protagonist},
-        """Give a simple and convincing solution to this story prompt. For this private synopsis, write in the THIRD person. Use roles instead of pronouns. Leave names for later. Treat the request as complete. Put yourself in the protagonist's shoes. What do you most need to find out? Focus on that. Solve any mystery fully. Stop before the protagonist takes action. Keep the final decision open. If someone deliberately caused harm, name them and specify motive, method and telltale evidence. When the problem is practical, find an ordinary way forward that works with the limited resources and timing. For a personal situation a small human reason is enough. Deliver any specific revelation or rule requested.
-Use everyday common sense. Avoid adding new problems, coincidences, conspiracies, contraptions or extraordinary discoveries. Timing can matter: a cause can be much earlier than the result. If the audience wouldn't believe it, simplify it. Don't decide how it ends yet.""",
+        """Give away the simple answer to this story request. What ONE new thing do we learn? Honour any revelation the request gives away. Plain common sense. Events need not be simultaneous. No stunt, coincidence or elaborate device. For a practical problem, keep every obstacle real. Find an ordinary way around it, never a reason it can be ignored. No names. The protagonist has not acted yet. Leave the final choice open.""",
         {
-            "turn": "What do we learn? Give the complete solution. Who did what and why, in order. Plain English. Up to 52 words.",
-            "support": "Two specific observations that would let an ordinary person work this out. Each one needs to be convincing. 30 words.",
-            "progress": "Who or what from the request must each ending address? No spoilers. 18 words.",
+            "proposal": "One sentence. Answer the main question directly. Who did what and WHY, or what crucial fact do we learn? Under 22 words."
         },
-        temperature=0.57,
-        deliberate=True,
+        temperature=0.53,
     )
 
 
@@ -98,16 +94,15 @@ def evidence(writer, brief, story):
             "you": story["roles"]["you"],
             "lead": [lead, story["roles"]["lead"]],
             "observer": [friend, story["roles"]["friend"]],
-            "truth": story["turn"],
-            "support": story["support"],
-            "known_limits": story["constraints"],
+            "proposed_answer": story["proposal"],
         },
-        f"""Two different people help us piece together the discovery. Each can tell us one thing. Assign them what they can honestly know. Make both facts agree exactly with the truth and with each other, not two versions of what happened. Name the person being discussed and say what they did. Both {lead} and {friend} are alive and able to meet you in two different places. Never cast them as anyone absent or unreachable. If one of them is implicated, give that person an opportunity to explain or confess. Someone mentioned offstage may be central to the story. Other people can be talked about but are not here.
-Write both accounts as third-person narration, using names and roles throughout. Use names for {friend} and {lead}. The protagonist is not the subject of their observations.
-Then choose one ordinary small object {lead} lends you. Pick something they would use in what we do together. You carry it to {friend} as a reminder of what they witnessed. Use the exact object specified by the pitch if any. Nothing needs to be proved by the object itself. Do not invent another event.""",
+        f"""Check the idea against the original request, then give us the facts in the form of TWO eyewitness accounts. Fix the idea wherever necessary. The reader needs to understand every link in the chain, including who is involved, what each person did, when and above all WHY. Preserve timing, relationships and physical limits. Treat every obstacle as real. Do not make it weaker or harmless. Use ordinary means, no stunts or elaborate mechanisms. Where someone caused harm, include a real motive and a clear ordinary method. Where there is a practical problem, show a feasible way forward without solving it yet. The protagonist hasn't acted. The current situation is exactly as in the request.
+{friend} and {lead} are here to help. Keep their jobs straight. Both are alive, well and free to speak. Do not confuse them with other people, especially people out of reach. Refer to anyone else by role. Each person tells something known to them firsthand. If either is implicated, give them a chance to explain their own actions. Distinguish what someone saw from what they inferred. Together they make the answer clear to an ordinary reader. Tell us what they actually saw or did. Write as a third person narrator. Use names and roles in place of pronouns.
+Choose a small object {lead} lends the protagonist to show {friend}. Use the exact thing specified by the pitch if any. Otherwise something directly involved that both people can recognize. The object can be a reminder, never proof on its own.""",
         {
-            "observation": f"The exact useful fact {friend} can report. What did {friend} personally see or hear? One sentence, names and details, no conclusions.",
-            "confirmation": f"One new thing {lead} knows firsthand that completes the explanation. State any missing reason. One sentence.",
+            "observation": f"Narration beginning with the name {friend}. What exactly did {friend} personally see or hear? Identify WHO did what WHEN by name. No conclusions. One sentence.",
+            "confirmation": f"Narration beginning with the name {lead}. What else does {lead} know firsthand? Include the missing reason and complete the explanation. No repetition. 24 words.",
+            "turn": "One clear conclusion supported by both accounts, before anyone has taken action or left. No options or guesses. Give the solution. If there is a culprit, identify them and explain exactly how they did it and why. Use names and roles. 26 words.",
             "token": (keepsake,)
             if named
             else "The small object. One or two words. Omit the article.",
@@ -115,7 +110,8 @@ Then choose one ordinary small object {lead} lends you. Pick something they woul
             "origin": f"How {lead} has this object before our meeting. Whose is it? One sentence.",
         },
         check=validate,
-        temperature=0.44,
+        temperature=0.42,
+        deliberate=True,
     )
 
 
@@ -143,6 +139,7 @@ def design(writer: Author, brief: str):
             chosen[k] = chosen[k][: n + 1].rsplit(" ", 1)[0][:n]
     plan = dict(brief=brief, **story, **chosen)
     plan.pop("keepsake")
+    plan.pop("proposal")
     plan["map"] = random.Random(writer.seed).choice(("courtyard", "terraces", "quays"))
     plan.update(operation(writer, plan))
     # Don't invent a calendar date. A single explicit year is useful even

@@ -97,22 +97,48 @@ def test_planning_sees_the_premise_without_game_objects_and_bills_all_tokens(
     writer = Author("http://unused", "", 11, lambda **e: events.append(e))
 
     def complete(path, body, **kwargs):
-        assert body["chat_template_kwargs"] == {"enable_thinking": True}
         raw = body["messages"][-1]["content"].splitlines()[0]
-        assert json.loads(raw) == {"request": "A lost kite.", "protagonist": "tailor"}
-        result = dict(
-            turn="Wind tore the string.", support="A knot.", progress="Recover it."
-        )
+        step = body["response_format"]["json_schema"]["name"]
+        if step == "account":
+            assert body["chat_template_kwargs"] == {"enable_thinking": False}
+            assert json.loads(raw) == {
+                "request": "A lost kite.",
+                "protagonist": "tailor",
+            }
+            result = dict(proposal="Wind tore the string.")
+            count = 11
+        else:
+            assert step == "evidence"
+            assert body["chat_template_kwargs"] == {"enable_thinking": True}
+            assert json.loads(raw)["proposed_answer"] == "Wind tore the string."
+            result = dict(
+                turn="The wind caught the kite.",
+                observation="A gust took the kite.",
+                confirmation="The line frayed last week.",
+                token="string",
+                sign="a knot",
+                origin="Offcut from the spool.",
+            )
+            # Usage includes all the tokens spent checking the proposal.
+            count = 460
         return dict(
             choices=[
                 dict(message=dict(content=json.dumps(result)), finish_reason="stop")
             ],
-            usage=dict(prompt_tokens=188, completion_tokens=1060),
+            usage=dict(prompt_tokens=188, completion_tokens=count),
         )
 
     monkeypatch.setattr(writer, "request", complete)
-    assert account(writer, "A lost kite.", "tailor")["turn"] == "Wind tore the string."
-    assert events[0]["output_tokens"] == 1060
+    pitch = "A lost kite."
+    story = dict(
+        lead="Pat",
+        friend="Ann",
+        keepsake="none",
+        roles=dict(lead="carpenter", friend="baker", you="tailor"),
+        **account(writer, pitch, "tailor"),
+    )
+    assert evidence(writer, pitch, story)["turn"] == "The wind caught the kite."
+    assert [row["output_tokens"] for row in events] == [11, 460]
 
 
 def test_external_word_counts_do_not_change_punctuation():
@@ -677,8 +703,9 @@ def test_narrative_subjects_do_not_become_inventory():
 
 def test_named_keepsake_must_be_an_object_before_forcing_an_enum():
     class Reader:
-        def write(self, name, context, task, fields, *, check, temperature):
+        def write(self, name, context, task, fields, *, check, temperature, deliberate):
             assert name == "evidence"
+            assert deliberate
             with pytest.raises(ValueError, match="inanimate"):
                 check(dict(token="refugees"))
             return fields["token"]
@@ -702,7 +729,7 @@ def test_named_keepsake_must_be_an_object_before_forcing_an_enum():
         friend="Nel",
         keepsake="refugees",
         roles=dict(lead="visitor", friend="scout", you="guard"),
-        support="The river rose.",
+        proposal="The river rose.",
         observation="The bridge is gone.",
     )
     brief = "An orc brings refugees to the fire. His ring bears a mark."

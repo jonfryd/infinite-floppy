@@ -204,12 +204,12 @@ def local_author(seed: int, report: Callable):
             "--no-webui",
             "--alias",
             "floppy",
-            # Only the plot planning pass opts in. Keep it bounded on the
+            # Only the evidence and decision passes opt in. Keep it bounded on the
             # same GPU and charge its full token usage to the receipt.
             "--reasoning",
             "auto",
             "--reasoning-budget",
-            "920",
+            "410",
             "--batch-size",
             "512",
             "--ubatch-size",

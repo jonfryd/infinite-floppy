@@ -20,7 +20,6 @@ def story():
     plan.update(
         roles={"you": "photographer", "lead": "artist", "friend": "boatman"},
         goal="Meet at the pier.",
-        progress="Answer the invitation.",
         public="Meet at the pier.",
         occasion="A visit to the pier.",
         venue="The pier.",
@@ -385,6 +384,7 @@ def test_promises_survive_through_confirmation_in_any_setting():
                 options["check"](result)
                 return result
             assert name == "endings"
+            assert context["must_resolve"] == plan["question"]
             assert context["last_scene"][1] == invitation
             for key, entry in context["commitments"].items():
                 promises[key] = entry["price"]
@@ -433,6 +433,7 @@ def test_open_choice_uses_the_mandatory_dialogue_not_the_draft_or_confidence():
     class Reader:
         def write(self, name, context, task, fields, **options):
             assert name == "decision"
+            assert options["deliberate"]
             public = context["what_you_have_seen"]
             assert public["discovery"] == "The ticket belongs to Irene."
             assert public["opening"] == disk["one"]["opening"]
