@@ -16,7 +16,7 @@ from studio.author import Author, clean, schema
 from studio.compiler import Book
 from studio.editing import fair_clue, says
 from studio.finish import reminisce
-from studio.continuity import admission, guard_gate
+from studio.continuity import admission, guard_gate, on_stage
 from studio.visuals import paint_list, prompts_for
 from studio.selector import divider, quality
 from studio.layout import (
@@ -484,19 +484,34 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
         prepare(p, plan)
         assert p["places"]["arrival"] == "Driver's Cabin"
         d["trial"] = roll_trial(plan, p, i)
-        cases.append(Book(d, i).assemble(assets))
+        cases.append(
+            dict(
+                disk=Book(d, i).assemble(assets),
+                common=on_stage(d),
+                optional=d["two"]["confide"],
+            )
+        )
     script = """
       import { compile } from "@floppy/format";
       import { certify } from "./packages/verify/src/generated.ts";
       import fs from "node:fs";
       import { play } from "./packages/verify/src/proof.ts";
       import assert from "node:assert/strict";
-      for(const candidate of JSON.parse(fs.readFileSync(0,"utf8"))){
-        const result=compile(JSON.stringify(candidate));
+      import { transcript } from "./packages/verify/src/transcript.ts";
+      for(const { disk, common, optional } of JSON.parse(fs.readFileSync(0,"utf8"))){
+        const result=compile(JSON.stringify(disk));
         if(!result.ok)throw Error(JSON.stringify(result.errors));
         const game = result.game;
         const { routes } = certify(game);
         assert.ok(game.verbs.perform_one && game.verbs.perform_two);
+        // Every line the decision writer treats as known must have appeared
+        // before the decision, including for a player who never confided.
+        for (const [name, route] of Object.entries(routes)) {
+          const seen = transcript(game, route.slice(0, -1));
+          for (const [beat, passage] of Object.entries(common))
+            assert.ok(seen.includes(passage), name + " is missing " + beat);
+          assert.equal(seen.includes(optional), name.includes("confided"), name);
+        }
         if (game.entities.item.name === "film") {
           assert.equal(routes.first.at(-1), "ask for another date");
           assert.equal(routes.second.at(-1), "talk privately");
