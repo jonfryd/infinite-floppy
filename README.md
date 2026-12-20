@@ -32,7 +32,7 @@ Open the local address printed by Vite. In the production player, **Esc** during
 
 ## Write or play another disk
 
-The optional **[Disk Studio](docs/Generation.md)** runs separately on this branch. Start from any short English brief or edit a starter for a date on a pier, a high fantasy journey or Christmas Eve 2026. Generation uses a local GPU. Every finished disk is playable offline without a model, account or API key.
+The optional **[Disk Studio](docs/Generation.md)** runs separately from the player. Start from any short English brief or edit a starter for a date on a pier, a high fantasy journey or Christmas Eve 2026. Generation uses a local GPU. Every finished disk is playable offline without a model, account or API key.
 
 To try the three generated adventures from the [benchmark](benchmarks/README.md), run this command after `npm ci`. No Python installation or GPU is necessary to build these examples.
 
@@ -41,6 +41,10 @@ npm run build:showcase
 ```
 
 Open `playtest/Romance.html`, `playtest/High-Fantasy.html` or `playtest/Christmas-2026.html` in a desktop browser. Each has three endings and a personal variation of each ending. Press **Esc** on the title to skip straight to the opening. Use **HELP** to see available commands and **HINT** to ask for a nudge.
+
+See the [spoiler-free Studio player sheet](docs/StudioPlaytesting.md) for all three adventures.
+
+[![Disk Studio with illustrated covers for all three samples](docs/review/studio.png)](docs/Generation.md)
 
 ## Development
 
@@ -56,6 +60,9 @@ Open `playtest/Romance.html`, `playtest/High-Fantasy.html` or `playtest/Christma
 | `npm run verify` | Compare reachable states, labeled transitions, saved routes and reference transcripts. Output contains spoilers. |
 | `npm run studio` | Rebuild the three samples and start Disk Studio at http://127.0.0.1:8318 |
 | `npm run test:studio` | Test Studio, the sample packages and offline play in three browser engines |
+| `npm run studio:compare` | Compare interaction and text counts across the six routes in Neptune and each sample |
+| `npm run studio:variety` | Check maps and mechanics for repetition and compare the indexed pixels and four scores on each disk |
+| `npm run studio:layouts` | Replay each sample offline in three engines, checking four desktop sizes on arrival and after each ending |
 | `npm run studio:benchmark` | Generate 15 new disks locally and measure the wait from click to first playable room |
 | `npm run studio:costs` | Read token counts, time and energy from the local generation receipts. Use `-- --json` for all fields |
 | `npm run test:browser` | Build and run Playwright against the production files |
@@ -83,6 +90,6 @@ The two-room football fixture **The Trial** tests a change of genre using data a
 
 ## Review
 
-The automated M0–M2 checks pass. **First-time playtesting and a manual Safari check on macOS remain open.** The 20–30 minutes printed on the disk is the design target.
+The automated M0–M3 checks pass. See the [generation measurements and playtest notes](benchmarks/README.md) for timing, costs and limits. **First-time playtesting and a manual Safari check on macOS remain open.** The 20–30 minutes printed on the disk is the design target.
 
 The [QA report](docs/QA.md), [technical specification](docs/Infinite-Floppy-Spec-v0.1.md), [package notes](docs/Packages.md), and [art and source prompts](docs/Art.md) include spoilers. Keep them separate from a first playthrough.
