@@ -136,12 +136,13 @@ export const commonVerbs = {
 export function help(v: PlayerView) {
   const verbs = Object.entries(commonVerbs)
     .filter(([id]) => Object.hasOwn(v.grammar, id))
-    .map(([, label]) => label);
+    .map(([id, label]) => (id === "talk" ? v.grammar.talk!.phrases[0]!.toUpperCase() : label));
+  const movement = v.grammar.go?.phrases[0]?.toUpperCase();
   return [
     "ACTIONS suggests verbs you can try here.",
     "VERBS lists special commands discovered so far.",
     "LOOK (L)  ·  EXITS  ·  INVENTORY (I)",
-    "Move with N, E, S, W, GO NORTH or GO TO an exit.",
+    "Move with N, E, S, W, " + (movement ?? "GO") + " NORTH or GO TO an exit.",
     verbs.length ? "Try " + verbs.join(", ") + "." : "",
     "HINT builds from a nudge to an exact command.",
     "HISTORY shows your steps. UNDO reverses a turn.",

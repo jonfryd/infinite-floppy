@@ -12,6 +12,22 @@ const deck = view(g, initial);
 const route = proof.routes.rescue;
 const before = (command: string) => play(g, route.slice(0, route.indexOf(command))).state;
 
+test("Movement aliases are local, respect exit scope and yield to longer commands", () => {
+  const afloat = {
+    ...deck,
+    grammar: {
+      ...deck.grammar,
+      go: { phrases: ["drift", "glide"], args: [] },
+      escape: { phrases: ["drift away"], args: [] },
+    },
+  };
+  assert.deepEqual(parse("Drift north!", afloat), parse("N", deck));
+  assert.deepEqual(parse("GLIDE into the central hub", afloat), parse("go north", deck));
+  assert.deepEqual(parse("drift away", afloat), { kind: "act", verb: "escape", args: [] });
+  assert.equal(parse("drift to the workshop", afloat).kind, "error");
+  assert.equal(parse("drift north", deck).kind, "error");
+});
+
 test("P01 | scope, aliases, articles, whitespace, NFC, case and trailing punctuation", () => {
   for (const text of [" N ", "NORTH", " go   North! ", "\tWalk to NORTH..."])
     assert.deepEqual(parse(text, deck), { kind: "go", direction: "north" });

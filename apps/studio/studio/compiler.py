@@ -23,7 +23,7 @@ from .layout import (
 )
 from .outline import FINALS, PHYSICAL, anonymous
 from .naming import plain
-from .perspective import trail, signals
+from .perspective import RESERVED, trail, signals
 
 
 class Book:
@@ -48,6 +48,12 @@ class Book:
                 "signal to",
                 "communicate with",
             ]
+        # A movement alias is purely syntactic. Keep GO available and let
+        # explicitly authored actions win if they use the same word.
+        travel = self.plan.get("perspective", {}).get("movement", "")
+        actions = {self.plan.get(key) for key in ("firstVerb", "secondVerb", "cross")}
+        if re.fullmatch("[a-z]{2,16}", travel) and travel not in RESERVED | actions:
+            self.verbs["go"] = verb([travel])
         self.entities = {}
         self.topics = {}
         self.facts = {}

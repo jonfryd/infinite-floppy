@@ -94,11 +94,11 @@ def paint_list(writer, disk):
         },
         temperature=0.73,
     )
+    a.update(cover=art["cover"], shared=art["shared"], palette=art["palette"])
     for k in ROOMS:
         disk["rooms"][k]["visual"] = portrait(k, disk) if k in PORTRAITS else art[k]
     for k in FINALS:
         disk["endings"][k]["visual"] = art[k]
-    a.update(cover=art["cover"], shared=art["shared"], palette=art["palette"])
 
 
 def portrait(name, draft):

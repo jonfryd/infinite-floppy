@@ -129,16 +129,23 @@ function select(text: string, pending: Clarification): Action | undefined {
   return matches.length === 1 ? matches[0]!.intent : undefined;
 }
 
+function travel(target: string, v: PlayerView): Intent | ParseError | undefined {
+  const name = target.replace(/^(?:to|into) /, "");
+  if (Object.hasOwn(directions, name)) return { kind: "go", direction: directions[name]! };
+  const exits = v.exits.filter((exit) => alias(exit, withoutArticle(name)));
+  if (exits.length === 1) return { kind: "go", direction: exits[0]!.direction };
+  if (exits.length > 1) return error("More than one exit leads there. Use a direction from EXITS.");
+}
+
 export function parse(raw: string, v: PlayerView, pending?: Clarification): Parsed {
   if (!valid(raw)) return error("One command per line, up to 256 characters.");
   const text = normalize(raw);
   if (!text) return error("Type a command, or HELP.");
-  const direction = text.replace(/^(?:go|walk|move|head|enter)(?: to| into)? /, "");
-  if (Object.hasOwn(directions, direction)) return { kind: "go", direction: directions[direction]! };
-  if (direction !== text) {
-    const exits = v.exits.filter((exit) => alias(exit, withoutArticle(direction)));
-    if (exits.length === 1) return { kind: "go", direction: exits[0]!.direction };
-    if (exits.length > 1) return error("More than one exit leads there. Use a direction from EXITS.");
+  if (Object.hasOwn(directions, text)) return { kind: "go", direction: directions[text]! };
+  const destination = text.replace(/^(?:go|walk|move|head|enter) /, "");
+  if (destination !== text) {
+    const move = travel(destination, v);
+    if (move) return move;
   }
   if (Object.hasOwn(observations, text))
     return { kind: "observe", subject: observations[text as keyof typeof observations] };
@@ -165,6 +172,10 @@ export function parse(raw: string, v: PlayerView, pending?: Clarification): Pars
   }
   const { args } = v.grammar[verb]!;
   const rest = text.slice(phrase.length).trimStart();
+  // An optional zero-argument GO entry supplies local movement synonyms.
+  // Match longer authored phrases first. No additional destinations or rules.
+  if (verb === "go" && !args.length)
+    return travel(rest, v) ?? error("Where to? Try a direction or EXITS.");
   const possible = new Map<string, Noun[]>();
   const spent = new Map<string, Noun[]>();
   for (const parts of splits(rest, args.length)) {

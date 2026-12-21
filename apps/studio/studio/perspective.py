@@ -85,11 +85,23 @@ RESERVED = frozenset(
 )
 
 
-def action_word(value, *others):
-    word = value.lower().strip()
-    if not re.fullmatch("[a-z]{2,16}", word) or word in RESERVED or word in others:
+def action_word(value, target, *others):
+    """Accept an imperative or a full command for this exact target only."""
+    word = value.strip().lower()
+    # Do not silently drop a different target or a second action. Preserve
+    # a particle when it changes the movement ("pass" vs "pass under").
+    word = re.sub(r" (?:the |an? )?" + re.escape(target) + r"$", "", word)
+    verb = word.partition(" ")[0]
+    if (
+        not re.fullmatch(
+            r"[a-z]{2,16}(?: (?:through|into|over|under|around|across|along|past|at|with|on|to|off|up|out|away))?",
+            word,
+        )
+        or verb in RESERVED
+        or verb in {other.partition(" ")[0] for other in others}
+    ):
         raise ValueError(
-            f"Replace '{word}' with a distinctive single action verb taking a direct object."
+            f"Replace '{value}' with one distinctive verb only. No target, punctuation or other words."
         )
     return word
 
@@ -101,8 +113,10 @@ def field_task(writer, plan):
         for k in ("instrument", "signal", "device"):
             task[k] = plain(task[k]).lower()
         distinct(task["instrument"], task["signal"], task["device"], plan["token"])
-        task["firstVerb"] = action_word(task["firstVerb"])
-        task["secondVerb"] = action_word(task["secondVerb"], task["firstVerb"])
+        task["firstVerb"] = action_word(task["firstVerb"], task["instrument"])
+        task["secondVerb"] = action_word(
+            task["secondVerb"], task["signal"], task["firstVerb"]
+        )
 
     task = writer.write(
         "field_task",
@@ -145,11 +159,11 @@ def passage(writer, plan, encounter):
     """Learn a reliable way through a local obstacle instead of collecting a key."""
 
     def check(task):
-        task["cross"] = action_word(
-            task["cross"], plan["firstVerb"], plan["secondVerb"]
-        )
         for k in ("item", "keeper"):
             task[k] = plain(task[k]).lower()
+        task["cross"] = action_word(
+            task["cross"], task["keeper"], plan["firstVerb"], plan["secondVerb"]
+        )
         distinct(
             task["item"],
             task["keeper"],
@@ -179,7 +193,7 @@ def passage(writer, plan, encounter):
         {
             "keeper": "One distinctive natural obstacle. A concrete noun or two, no article.",
             "item": "Distinct local clue that demonstrates how to get past. A different noun or two, no article.",
-            "cross": "One transitive verb such as ride, slipstream, skirt, follow, cross or evade, acting on the named obstacle.",
+            "cross": "ONE WORD ONLY. An action verb such as ride, skirt, follow, cross or evade. Omit the obstacle.",
             "task": "What the clue demonstrates and exactly why the action works. 24 words.",
             "activity": "What you and the lead actually do and how the patterns relate. Stay on premise. 26 words.",
         },
