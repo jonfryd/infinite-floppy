@@ -68,6 +68,8 @@ def test_transitive_commands_can_only_repeat_their_declared_target():
     assert action_word("Ride the eddy", "eddy") == "ride"
     assert action_word("thread a kelp tangle", "kelp tangle") == "thread"
     assert action_word("Slip Through", "gap") == "slip through"
+    assert action_word("Glide beneath the arch", "arch") == "glide beneath"
+    assert action_word("Rise up to", "ledge") == "rise up to"
     assert action_word("slip through the gap", "gap") == "slip through"
     for text in (
         "ride the wave",
@@ -131,7 +133,7 @@ def test_portraits_use_the_palette_selected_in_the_same_pass():
             assert isinstance(task, str)
             if name == "character_design":
                 return dict(
-                    description="literal",
+                    comparison="none",
                     anatomy="bright ribbon",
                     medium="cool night air",
                 )
@@ -191,6 +193,38 @@ def test_independent_read_keeps_the_seed_and_bills_every_call(monkeypatch):
     assert context["viewpoint"]["movement"] == "drift"
     assert context["request"] == "Test"
     assert "handling" not in context["viewpoint"]
+
+
+def test_cold_design_pass_does_not_send_negative_sampling_temperatures(monkeypatch):
+    temperatures = []
+    author = Author("http://unused", "", 101, lambda **e: None)
+
+    def answer(path, data, **kw):
+        temperatures.append(data["temperature"])
+        return {
+            "choices": [
+                {
+                    "message": {"content": '{"detail":"A glassy surface."}'},
+                    "finish_reason": "stop",
+                }
+            ],
+            "usage": {"prompt_tokens": 23, "completion_tokens": 8},
+        }
+
+    def validate(data):
+        if len(temperatures) < 3:
+            raise ValueError("Try again.")
+
+    monkeypatch.setattr(author, "request", answer)
+    author.write(
+        "character_design",
+        {},
+        "Read.",
+        {"detail": "Form."},
+        check=validate,
+        temperature=0.0,
+    )
+    assert temperatures == [0, 0, 0]
 
 
 def test_distinctive_body_can_use_records_and_tools_and_keep_its_appearance():

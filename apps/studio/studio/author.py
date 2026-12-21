@@ -124,7 +124,7 @@ class Author:
     ):
         system = SYSTEM.format(
             appearance="Depict people fully clothed. Respect natural anatomy for other forms."
-            if self.viewpoint or name == "perspective"
+            if self.viewpoint or name in ("perspective", "character_design")
             else "Use fully clothed adult characters."
         )
         if self.viewpoint:
@@ -162,7 +162,7 @@ class Author:
                     "seed": (self.seed + self.index * 7919) % 2**31,
                     "chat_template_kwargs": {"enable_thinking": deliberate},
                     "max_tokens": tokens,
-                    "temperature": temperature - attempt * 0.1,
+                    "temperature": max(0.0, temperature - attempt * 0.1),
                     "top_p": 0.91,
                     "top_k": 40,
                     "repeat_penalty": 1.02,

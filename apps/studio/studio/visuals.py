@@ -15,21 +15,21 @@ PORTRAITS = {"meeting": "lead", "square": "friend"}
 def draw_body(writer, profile):
     artist = copy(writer)
     artist.viewpoint = {}
+    words = re.findall(r"\b[a-z]{3,24}\b", profile["form"].lower())
     return artist.write(
         "character_design",
         {"subject": profile["form"], "environment": profile["habitat"]},
         """You are a natural history illustrator. Translate a short description of a life form into an unambiguous visual prompt.
-1. Read the subject word by word. Is a man-made object used to describe the body's shape? Real species names, colors, materials, anatomy, and weather terms are always literal. A comparison is a specific human-made item used as a metaphor. For instance a creature with umbrella wings uses the word umbrella figuratively, but an insect with silver wings has no comparison.
+1. Which word in the subject normally names a manufactured object? Even if used as part of a creature's name or shape, select that word. For instance select umbrella for an umbrella creature. Otherwise select none. Never select an animal, color, material, body part or weather term.
 2. Now exclude the object word from the art. Give the original life form a precise design for the artist. Where the subject is a known animal use its actual name. Name the visible anatomy, color and markings. Describe what we can draw. Do not copy metaphors, technical words or negatives.
 3. For the background, imagine a tiny close-up of what's directly around this subject. Show just the immediate physical medium and textures, never the whole landscape.""",
         {
-            "description": ("literal", "compares shape to a manufactured object"),
-            "comparison": "One object noun copied from subject. If no such word, none.",
+            "comparison": tuple(dict.fromkeys([*words, "none"])),
             "reference": "Name the closest real living organism for this anatomy. If this is a real species, use that exact species. One or two words.",
             "anatomy": "A literal description for the artist. Six to ten concrete English words. Preserve the subject's own form and markings. Omit comparison.",
             "medium": "Visible surrounding matter. Include the medium, with its color, movement, texture. Five concrete words.",
         },
-        temperature=0.25,
+        temperature=0.0,
     )
 
 
@@ -85,14 +85,18 @@ def paint_list(writer, disk):
                 "feature": "Something already named in first_impression, one concrete noun. No article."
                 if k == "arrival"
                 else f"One permanent feature at {p[k]}. One short concrete noun. No article.",
-                "texture": f"Describe a sensory detail at {p[k]} including this EXACT feature. One crisp sentence, 10 to 15 words.",
-                "detail": "A sign of ordinary use visible on closer inspection. Something only noticed up close. One sentence, 12 to 18 words.",
+                "texture": f"At {p[k]}. One sensory detail naming this feature. A sentence of 8 to 10 words."
+                if organic
+                else f"Describe a sensory detail at {p[k]} including this EXACT feature. One crisp sentence, 10 to 15 words.",
+                "detail": "A different detail only noticed up close. One sentence, 10 words."
+                if organic
+                else "A sign of ordinary use visible on closer inspection. Something only noticed up close. One sentence, 12 to 18 words.",
             }
             for k in ROOMS
         },
     )
     direction = (
-        """Direct panoramic pixel illustrations for an artist who sees each image in isolation. Show a continuous habitat from INSIDE the environment. State the actual setting in every image. Describe only what is visible. Use literal physical nouns for the subjects, shape, distinctive anatomy, colors, material, light and scale. Never substitute a job, character name, emotion, human gesture or costume for the actual anatomy. Preserve the same silhouette and markings when someone appears again. Translate any figurative comparisons to literal geometry and texture. Give living things organic details that distinguish them from objects. Show only the immediate medium around the camera, never an outside view or a distant horizon. Depict activity by posture and motion within this medium. Use varied camera angles and contrast. No signage, lettering, captions, borders, UI or style words. 16-23 words per illustrated scene."""
+        """Direct panoramic pixel illustrations for an artist who sees each image in isolation. Show a continuous habitat from INSIDE the environment. State the actual setting in every image. Describe only what is visible. Use literal physical nouns for the subjects, shape, distinctive anatomy, colors, material, light and scale. Never substitute a job, character name, emotion, human gesture or costume for the actual anatomy. Preserve the same silhouette and markings when someone appears again. Translate any figurative comparisons to literal geometry and texture. Give living things organic details that distinguish them from objects. Show only the immediate medium around the camera, never an outside view or a distant horizon. Depict activity by posture and motion within this medium. Use varied camera angles and contrast. Show only the described subject in each scene. The cast appears only when requested. No signage, lettering, captions, borders, UI or style words. 12-15 words per scene."""
         if organic
         else """Describe the scenery, shared event and endings of one adventure to an artist who can only see ONE description at a time. Include concrete era, culture, weather, colors, lighting and architecture directly in each prompt. Draw each location from where the player stands, within the venue. If the characters are confined indoors, keep the camera inside. Emphasize the materials, light and objects of the interior. Only an ending may take us elsewhere. Vary scale between wide shots and close-ups at the actual locations. If a character is present specify their physical appearance including clothing, adult age and species, never a name. Show an inhabited world. Keep the same cast and match the setting, season, clothing and species throughout. Never show a person whose identity has not yet been revealed in an early scene. The two solo portraits already use the character sheets. Reuse those physical details when they appear again. Use only visible subjects. No letters, signs, UI, borders, captions, abstractions, character names or descriptions of emotions. Don't describe art style. 16-23 words per illustrated scene."""
     )
@@ -142,7 +146,7 @@ def paint_list(writer, disk):
         profile = a["perspective"]
         design = draw_body(writer, profile)
         a.update(anatomy=design["anatomy"], medium=design["medium"])
-        if design["description"] != "literal":
+        if design["comparison"] != "none":
             a["comparison"] = design["comparison"]
             a["anatomy"] = design["reference"] + " shape, " + a["anatomy"]
     for k in ROOMS:
@@ -176,7 +180,7 @@ def prompts_for(name, description, draft):
     if silhouette(plan):
         # Human portrait language can outweigh the character sheet in a
         # short diffusion prompt. Lead with the silhouette and its medium.
-        subject = " ".join(description.split()[:24])
+        subject = " ".join(description.split()[:19])
         if name in PORTRAITS:
             subject = "Close view of one living being, " + subject
         if name in ("cover", "arrival", "shared", *FINALS):
@@ -188,7 +192,7 @@ def prompts_for(name, description, draft):
             )
         subject = visible_form(plan, subject)
         medium = plan.get("medium", plan["perspective"].get("habitat", setting))
-        background = " ".join(setting.split()[:9])
+        background = " ".join(setting.split()[:6])
         return (
             f"{medium}, macro shot, {subject}. {background}, luminous rim light, detailed pixel art",
             f"Detailed pixel art, {subject}, immersed in {medium}. Layered depth, {background}",

@@ -113,12 +113,14 @@ def edit(writer, plan, props):
     )
     if trail(plan):
         possessions = "Nothing is portable. Remember sensory details and share them."
+        # Keep the initial meeting independent of later discoveries. Let the
+        # last scene reveal the evidence before the author proposes solutions.
+        del events["activity"], events["payoff"]
         events.update(
             task=f"Examining the {p['item']} at {p['places']['supply']} teaches you how to {visit} at {p['places']['gate']}. Explain the exact lesson and why it works.",
             memory=f"{hero}'s own words. After you identify the {p['topics']['true']} in the {p['souvenir']}, why does this shape bring the {p['token']} to mind? Give a precise link, naming both. Respect origin. Use I. No quotes, claims of proof or conclusions. 14 words.",
             reason=f"You remember the {p['token']}. What needs checking at {p['places']['stage']}? {plan['sequence']} This result only: {plan['effect']}.",
             testReason=f"A {p['test']} produces three signals in one burst. {last_step} Explain why the order matters, tying it to the {p['token']} without specifying the order or naming the signals.",
-            payoff=f"At {p['places']['finale']} examine the {p['decision']}. What physical evidence confirms the story? Give two different openings for action. A way to change where someone goes and a way to help them here. No new powers, records or twists. Never control environmental forces.",
         )
     source_keys = (
         "brief",
@@ -151,7 +153,7 @@ def edit(writer, plan, props):
     )
     if len(record["title"]) > 24:
         record["title"] = record["title"][:25].rsplit(" ", 1)[0][:24]
-    if early_exchange(record["activity"], p["token"]):
+    if "activity" in record and early_exchange(record["activity"], p["token"]):
         record["activity"] = ENCOUNTERS[plan["meeting"]]
     job = record["task"].lower()
     if not mentions(job, p["item"]) or mentions_gift(job, p):
@@ -232,18 +234,18 @@ def choices(writer, plan, props, *, scenes):
     if trail(plan):
         context["decision_limits"] = (
             "Respect the body's scale. The original cause may be irreversible. "
-            "A message can only convey information to a thinking being. It cannot change the surroundings, heal or transfer strength. "
-            "Keep every action within the stated limits of strength, movement and communication. "
+            "A signal lets someone know HOW or WHERE to move. Only that person's actions can help. "
+            "No control over the weather, terrain, temperature, currents or pressure. Use the surroundings as they are. "
             "Preserve the current location and condition of everyone who needs help. "
             "Choose different objectives. Different messages to the same party count as ONE option. "
-            "The command should name the goal, not the method. Use ordinary language."
+            "Use concrete commands naming the target or destination. No treaties or abstract plans. Use ordinary language."
         )
         # Pick the destinations before inventing how we get there. Three
         # ways of sending a message can otherwise yield the same ending.
         planning["futures"] = {
             "first": "What changes if you restore as much of the old life as possible? Concrete result, 10 words.",
             "second": "What changes if you adapt to life elsewhere or under new conditions? A different result, 10 words.",
-            "third": f"What new possibility opens up because you met {plan['lead']}? A lasting result for BOTH sides, 10 words.",
+            "third": f"What can you and {plan['lead']} actually do together right now? A different lasting result for both, 10 words.",
         }
         priorities = {
             k: f"Bring about the {k} future. Resolve the immediate need AND show the different longer-term result."

@@ -26,24 +26,22 @@ def decision_scene(writer, disk):
     final = writer.write(
         "final_scene",
         {
-            **{
-                k: a[k]
-                for k in ("brief", "world", "you", "question", "constraints", "payoff")
-            },
+            **{k: a[k] for k in ("brief", "world", "you", "question", "constraints")},
+            **({} if trail(a) else {"payoff": a["payoff"]}),
             "events": on_stage(disk),
             "people_elsewhere": {
                 a["lead"]: o["places"]["meeting"],
                 a["friend"]: o["places"]["square"],
             },
         },
-        f"""You reach {o["places"]["finale"]} alone. The {o["decision"]} is here. What can this body sense directly that confirms something important from the account? Show the evidence itself. Show the player two practical opportunities with different consequences. What do you notice within reach, even if the original cause cannot be changed? Base them on your abilities and the account. Respect the scale, abilities and medium throughout. No writing or quoted words. No new problem, speculation, solution, list of choices, or action taken yet. Preserve the facts of the story so far."""
+        f"""You reach {o["places"]["finale"]} alone. The {o["decision"]} is here. The situation in the conversation is still true. Describe only what is here. Give the player something specific to act on later. Identify where there is help or safety, and where others are now. Your body cannot control the environment. No solutions, decisions, suggestions, speculation, action, writing or quotes."""
         if trail(a)
         else f"""You have reached {o["places"]["finale"]}. The only thing left to do is read the {o["decision"]} and decide how to respond. It was already here before the events in the opening. It predates the problem. A routine entry from everyday life here. Give it a credible source. It CANNOT discuss what you just did or learned. Nobody is here to hand you anything. Which crucial claim from the conversation can the player check here? Corroborate it with a specific fact from an independent source. If an obstacle remains, show us an available way forward. Use an ordinary source the protagonist could credibly find here. A document already here can only say what its writer knew at the time. It cannot include a private conversation or hidden intentions. The actual events so far outweigh any proposed payoff. Preserve the cause of the incident, the timeline, the people and what the player can do. No new subplot, shock reversal, invented deadline, threats or list of options. No presumption that you have acted yet.""",
         {
             "arrival": f"Name the {o['decision']} where you find it. One specific sensory image. Under 16 words."
             if trail(a)
             else f"Introduce the {o['decision']} by name. How did it get here or who wrote it? One sentence under 16 words.",
-            "document": f"Examine the {o['decision']}. Show the physical evidence, then name TWO practical opportunities you now notice nearby. What can be reached from here? No instructions. Three sentences, 32 words."
+            "document": f"Examine the {o['decision']}. What confirms the explanation? What other places could you reach or see? Give two concrete sensory details. No actions, just observations. Three sentences, 32 words."
             if trail(a)
             else f"Exact words of the {o['decision']}. One short authentic entry. Give a detail recorded before the incident that now matters. No hindsight, investigations, conclusions or instructions. Under 28 words.",
         },

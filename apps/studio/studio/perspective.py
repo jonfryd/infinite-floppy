@@ -75,13 +75,13 @@ def viewpoint(profile):
         or profile["movement"] not in ("walk", "move")
     ):
         return {}
-    limits = "Respect this body's real size, anatomy, senses, movement and habitat in every sentence. Only use physically possible actions. Keep the other characters native to the setting unless specified."
+    limits = "Respect this body's scale, senses, habitat and capabilities throughout."
     if needs_trail(profile):
-        limits += " Let traces in the environment carry information. Nobody needs to carry equipment, manipulate mechanisms or use writing."
+        limits += " Follow physical traces without equipment or writing."
     if profile["scenery"] == "wild":
-        limits += " Everyone here belongs in this habitat. Describe the actual forms. No humans, architecture, machinery, or manufactured objects."
+        limits += " Native forms only. No humans, buildings or manufactured objects."
     if profile["communication"] == "signals":
-        limits += " Dialogue is a translation. Show the physical exchange in the action. Give only the meaning in quoted lines."
+        limits += " Signals convey information, never force. Show how each signal works and translate it in dialogue."
     # The author needs the real abilities. Classification flags are private
     # compiler choices, not story details, and cost tokens at every pass.
     body = {
@@ -122,7 +122,9 @@ def action_word(value, target, *others):
     verb = word.partition(" ")[0]
     if (
         not re.fullmatch(
-            r"[a-z]{2,16}(?: (?:through|into|over|under|around|across|along|against|past|from|at|with|on|to|off|up|out|away))?",
+            r"[a-z]{2,16}(?: (?:through|into|over|under|around|across|along|against|past|"
+            r"near|towards?|beside|beyond|beneath|behind|below|above|between|inside|"
+            r"from|at|with|on|to|off|up|out|away|upon|out of|up to))?",
             word,
         )
         or verb in RESERVED
@@ -174,16 +176,16 @@ def field_task(writer, plan):
                 "observation",
             )
         },
-        f"""Design a simple test of ONE part of the account. Two actions at ONE site, alone. First, change your position or affect something tiny within reach so you can sense something hidden. For instance, brush a loose layer away from a surface or light up a dark opening. Choose an action possible for the actual body and medium. The second action tests the newly accessible feature. What new fact does that reveal? The two actions must have DIFFERENT results. Use the protagonist's distinctive senses. No magic, control over forces of nature, trips elsewhere, helpers, tools, collection or repair. Leave the original problem untouched. The {plan["token"]} is elsewhere. Use three distinct new nouns for the overall feature and two targets.
+        f"""Design a simple test of ONE part of the account. Two actions at ONE site, alone. First, change your POSITION relative to the first feature, bringing the second feature within sensory reach. Leave both features completely unchanged. Only you move. Next use your body to actively sense something specific about the newly accessible feature. What does it reveal? The two actions must have DIFFERENT results. Use the protagonist's distinctive senses. No magic, control over forces of nature, trips elsewhere, helpers, tools, collection or repair. Leave the original problem untouched. The {plan["token"]} is elsewhere. Use three distinct new nouns for the overall feature and two targets.
 Each action must sound natural as 'You VERB the NOUN.' Choose two DIFFERENT active verbs. Include a preposition when needed, e.g. 'pass through' instead of 'pass'. No generic commands such as examine, use or move. Be specific to this protagonist. Name only concrete, perceivable things. Both targets must be noticeable upon arrival.""",
         {
             "purpose": "One thing to check in this account. Under 14 words.",
             "site": "Location within the setting, two words.",
             "device": "What feature of the environment are we investigating? Two words, no article.",
-            "instrument": "First target. One or two words without an article.",
-            "firstVerb": "What do you do to the first target? One verb with any necessary preposition. Omit the target.",
+            "instrument": "A feature shielding the second target. One or two words without an article.",
+            "firstVerb": "How do you maneuver past the first target? One verb with any necessary preposition. Omit the target.",
             "signal": "A different second target. One or two words without an article.",
-            "secondVerb": "What do you do to the second target? A different verb with any necessary preposition. Omit the target.",
+            "secondVerb": "How do you sense the second target up close? A different verb with any necessary preposition. Omit the target.",
             "instruction": "Why can you reach or sense the second target only after the first action? Name both targets. One sentence with articles. 16 words.",
             "effect": "You do the SECOND action. What does it reveal? One vivid observation corroborating the account. No new claims or people. Present tense, 18 words.",
         },
@@ -197,7 +199,7 @@ Each action must sound natural as 'You VERB the NOUN.' Choose two DIFFERENT acti
     return task
 
 
-def passage(writer, plan, encounter):
+def passage(writer, plan):
     """Learn a reliable way through a local obstacle instead of collecting a key."""
 
     def check(task):
@@ -229,15 +231,12 @@ def passage(writer, plan, encounter):
                 "sequence",
             )
         },
-        f"""Design only the first two tasks. Respect the body and medium.
-1. To reach {plan["lead"]} alone you need to negotiate a LOCAL natural obstacle. Somewhere nearby you can examine a clue which shows you a practical trick. Return and act on the obstacle in one action using what you learned. No objects carried. No permanent solution to the main problem yet. Use a short direct command 'VERB the OBSTACLE' that suits how you move. Avoid generic verbs, prepositions, and all nouns and verbs in sequence or token, reserved for later.
-2. {encounter} Three distinct natural shapes or patterns are visible nearby. One helps you recognize the {plan["token"]}. What links them? Respect the pitch and the origin of the trace.""",
+        f"""Before meeting {plan["lead"]}, negotiate a LOCAL obstacle in this medium. Examining a clue nearby teaches a practical trick. Return and act on the obstacle in one action using what you learned. Nothing carried. No permanent solution to the main problem yet. Use a natural command 'VERB the OBSTACLE' that suits how you move. Avoid generic verbs, prepositions, and all nouns and verbs in sequence or token, reserved for later.""",
         {
             "keeper": "One distinctive natural obstacle. A concrete noun or two, no article.",
             "item": "Distinct local clue that demonstrates how to get past. A different noun or two, no article.",
             "cross": "ONE WORD ONLY. A transitive verb taking the obstacle itself as object. For example skirt, follow, cross, ride or evade. Omit the target.",
             "task": "What the clue demonstrates and exactly why the action works. 24 words.",
-            "activity": "What you and the lead actually do and how the patterns relate. Stay on premise. 26 words.",
         },
         check=check,
         temperature=0.54,

@@ -180,7 +180,9 @@ def prologue(writer, a, o):
         f"""Write the opening scene for someone who has never seen the pitch. The room heading already says {o["places"]["arrival"]}. Locate the protagonist there and nowhere else. They have not yet met anyone or crossed an obstacle. Adapt only the facts in occasion to second person present. Preserve the event that sets things in motion. Do not invent a deadline or an intention. The protagonist is free to move and starts empty-handed. Keep the time, location, cause and who is in trouble exactly right. Make the specific central problem and goal obvious. Ordinary spoken English in complete sentences with articles and verbs. One memorable detail. No first names, story spoilers or dialogue.
 There is also a short {o["letter"]} about the {o["secret"]} from someone you will meet. {message} A short invitation to talk about the central problem, without any new facts. No names, riddles or instructions.""",
         {
-            "opening": f"Begin with You. Name the setting, the role {a['roles']['you']} and the central difficulty. Preserve all facts of the occasion but no instructions about writing. What has just happened? Who needs what? 35-48 words.",
+            "opening": f"Begin with You. Include the exact words '{a['roles']['you']}' and the setting. What just happened? Who needs help and what must you find out? Include a detail felt through your own body. 35-48 words."
+            if trail(a)
+            else f"Begin with You. Name the setting, the role {a['roles']['you']} and the central difficulty. Preserve all facts of the occasion but no instructions about writing. What has just happened? Who needs what? 35-48 words.",
             "letter": f"The translated invitation, mentioning the {o['secret']}. Under 12 words."
             if trail(a)
             else f"A personal note that mentions the {o['secret']}. Use only facts from the opening. Plain everyday words. Under 12 words.",
@@ -227,16 +229,26 @@ def encounter(writer, a, o, one):
             "meetingPlace": place,
             "left_elsewhere": {o["souvenir"]: o["places"]["memory"]},
             "activity": a["activity"],
+            **(
+                {
+                    "requested_encounter": a["encounter"],
+                    "form_of_contact": a["portraits"]["lead"],
+                }
+                if trail(a)
+                else {}
+            ),
             "speaker": a["leadRole"],
         },
         f"""You have left the starting area. The scene heading says {place}. You and {lead} are face to face here, alone. They {sent} the message to you. Nobody else is present. Anything left_elsewhere is out of sight. Nobody shows or hands over an object. Write a real conversation in this particular time and culture. Respond directly to each other. Perform the activity right here. If urgent stay on task. If lighthearted let us enjoy a joke. This is only the first encounter. No spoilers or mention of anything they might lend you. Keep your early conversation within what was said in the message and opening. Preserve every uncertainty. Ask open questions. Save any explanations for later.
 Each dialogue field is JUST the spoken words, no quotation marks or descriptions of speaking. No 'she said'. No other characters, instructions or change of location. In narration call the player YOU. In dialogue the player can say I.""",
         {
-            "entrance": f"Introduce {lead}, the {a['roles']['lead']}, with one unmistakable physical detail. Exactly one other being here. How do you know this body is aware of you? No other location. 18 words."
+            "entrance": f"Name {lead}, the {a['roles']['lead']}. Make the requested encounter explicit. Have you ever met anyone like this before? Show one physical difference as they notice you. No other location. 22 words."
             if trail(a)
             else f"Narration. You meet {lead}. Name {lead}, their role {a['roles']['lead']}, relationship to you and a posture. No other location or directions. 20 words.",
             "invitation": f"Voice of {lead}. {invitation} One short sentence.",
-            "activity": "Narration. Do the planned activity right now. One physical detail. No dialogue, at most 18 words.",
+            "activity": "Show each of you making a different physical gesture, so we see how you manage to understand each other. No dialogue, 18 words."
+            if trail(a)
+            else "Narration. Do the planned activity right now. One physical detail. No dialogue, at most 18 words.",
             "quip": f"Your voice. {response} Don't repeat what the message said. 12 words.",
         },
         temperature=0.63,

@@ -497,6 +497,21 @@ def test_prologue_sees_original_incident_without_the_hidden_identity_or_solution
     assert scene["letter"] == '"Keep your compass."'
 
 
+def test_observation_at_the_end_does_not_inherit_a_premature_solution():
+    disk = story()
+    disk["plan"]["entry"] = "traverse"
+
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            assert name == "final_scene"
+            assert "payoff" not in context
+            assert disk["three"]["ask"] in context["events"].values()
+            return dict(arrival="A ridge.", document="A trail of fine dust.")
+
+    decision_scene(Reader(), disk)
+    assert disk["three"]["document"] == "A trail of fine dust."
+
+
 def test_possible_futures_are_separate_from_the_choices_the_player_sees():
     disk = story()
     plan, props = disk["plan"], disk["props"]

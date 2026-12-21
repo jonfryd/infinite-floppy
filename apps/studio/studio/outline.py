@@ -359,7 +359,9 @@ Give the player a useful observation or access to a place, not another complicat
 
 def mechanics(writer, plan):
     if trail(plan):
-        return passage(writer, plan, ENCOUNTERS[plan["meeting"]])
+        # Their first exchange is already planned before any investigation.
+        # Don't let the later experiment become their shared activity.
+        return {"activity": plan["scene"], **passage(writer, plan)}
     entry = {
         "show": "Show your own identification or ticket to an attendant, appropriate to your exact role. You keep it.",
         "give": "Find a needed supply and give it to the attendant.",

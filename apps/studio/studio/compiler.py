@@ -604,7 +604,9 @@ class Book:
             ["proof"],
             diagram,
             hint=(
-                "Check the evidence with your own eyes.",
+                "Check the evidence for yourself."
+                if self.trail
+                else "Check the evidence with your own eyes.",
                 f"Examine the {o['proof']}.",
             ),
         )

@@ -324,6 +324,18 @@ def test_premise_roles_in_the_cast_and_introductions(role):
     )
 
 
+def test_editing_a_role_into_the_opener_cannot_erase_the_goal():
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            return {"line": "You are a scout on the ridge."}
+
+    text = (
+        "You reach the ridge alone. A flash of light below marks the broken path. "
+        "Two others are missing, and you must find them before dusk."
+    )
+    assert introduce(Reader(), {"roles": {"you": "scout"}}, "you", text) == text
+
+
 def test_puzzles_vary_within_the_setting():
     def kinds(period):
         return {deduction(period, seed) for seed in range(40)}

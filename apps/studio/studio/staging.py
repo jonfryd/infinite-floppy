@@ -108,4 +108,8 @@ def introduce(writer, plan, actor, line):
     )["line"]
     if addressed_to_reader(edit):
         return f"{name}, the {role}, waits here."
+    # This is a copy edit, not a rewrite. A role-only introduction can
+    # otherwise replace the whole opening, including the player's goal.
+    if len(edit.split()) < len(line.split()) * 0.75:
+        return line
     return edit if names_role(edit, name) and names_role(edit, role) else line
