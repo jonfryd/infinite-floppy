@@ -3,6 +3,7 @@
 from .continuity import choices, guard_gate, on_stage
 from .finish import decision_scene, endings, reminisce
 from .editing import prologue, encounter, revelation, fair_clue, says
+from .music import music_direction
 from .naming import mentions
 from .outline import PHYSICAL, anonymous
 from .stories import plan_disk
@@ -250,4 +251,9 @@ def write_scenes(writer, disk):
     echoes(writer, disk)
     report(stage="Scouting nine locations", progress=57)
     paint_list(writer, disk)
+    # Choose the score last. No music decisions or retries feed back into
+    # what the player reads, sees or has to solve.
+    report(stage="Directing the music", progress=60)
+    a["music"] = music_direction(writer, disk)
+    report(music=a["music"])
     return disk

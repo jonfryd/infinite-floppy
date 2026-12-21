@@ -7,7 +7,6 @@ from typing import NamedTuple
 from .naming import cast, distinct, mentions, plain, spellings
 
 FINALS = ("first", "second", "third")
-STYLES = ("waltz", "ballad", "procession", "nocturne", "swing")
 VISUAL = (
     "A composition for one panoramic illustration. 18 words. Concrete visible subject, "
     "clothing, architecture, landscape and light. No names, lettering or style words."
@@ -235,7 +234,6 @@ The last obstacle depends on local technology. Choose ancient when mechanical cl
         {
             "label": "In-world time, date or period. Use the stated date if given. No invented deadline or countdown. Max 8 characters.",
             "genre": "Two words of genre, at most 22 characters.",
-            "music": STYLES,
             "entry": ("show", "give", "repair", "build"),
             "meeting": tuple(ENCOUNTERS),
             "alternative": ("none", *ENCOUNTERS),
