@@ -227,19 +227,27 @@ def choices(writer, plan, props, *, scenes):
         "second": "Try another defensible answer. Consider another person's priority. Change who gets what or where we end up.",
         "third": "Find a practical third course. Consider a compromise or a different priority.",
     }
+    planning = {}
     problem = "original" if trail(plan) else "human"
     if trail(plan):
         context["decision_limits"] = (
             "Respect the body's scale. The original cause may be irreversible. "
             "A message can only convey information to a thinking being. It cannot change the surroundings, heal or transfer strength. "
-            "Nobody controls the environment or moves heavy objects. Help by moving, adapting, or communicating real information. "
+            "Keep every action within the stated limits of strength, movement and communication. "
+            "Preserve the current location and condition of everyone who needs help. "
             "Choose different objectives. Different messages to the same party count as ONE option. "
             "The command should name the goal, not the method. Use ordinary language."
         )
+        # Pick the destinations before inventing how we get there. Three
+        # ways of sending a message can otherwise yield the same ending.
+        planning["futures"] = {
+            "first": "What changes if you restore as much of the old life as possible? Concrete result, 10 words.",
+            "second": "What changes if you adapt to life elsewhere or under new conditions? A different result, 10 words.",
+            "third": f"What new possibility opens up because you met {plan['lead']}? A lasting result for BOTH sides, 10 words.",
+        }
         priorities = {
-            "first": "Take direct action yourself, using something you learned.",
-            "second": "Seek cooperation with another individual. Who would help, what could they do and why?",
-            "third": "Adapt to this situation in a different way. Change where or with whom we end up.",
+            k: f"Bring about the {k} future. Resolve the immediate need AND show the different longer-term result."
+            for k in FINALS
         }
     final = writer.write(
         "decision",
@@ -248,19 +256,25 @@ def choices(writer, plan, props, *, scenes):
 Start from the same facts, people and history each time. Respect the original reasons, obligations, scarce resources, and physical limits. Choose actions you can take with what we have actually seen. Don't add a way around an obstacle. A character's wish may still be impossible. No new problem, assumption, person, motive, relationship, supply or tool.
 Whose fate or relationship is still undecided? Include people out of sight. Follow each choice far enough to change their situation. Answer the main question before you stop. If someone needs help, the decision is how to help them. Don't end with an intermediate task complete and the {problem} problem forgotten. Someone else agreeing, an accusation being true or a lucky break is never automatic. If a long-term outcome is uncertain, show what the people concerned actually gain now. Keep the stakes in proportion to this story.""",
         {
-            k: {
-                "outcome": priorities[k]
-                + " Give the action, the known fact that makes it possible and what becomes of the people in the request, even if they are elsewhere. 32 words.",
-                "command": "What does the protagonist do to bring this about? Short imperative with specific verb and object. Omit articles. Two to four words.",
-                "intent": "Why might I do it? A specific reason in plain everyday English. No spoilers or promises. 10 words.",
-            }
-            for k in FINALS
+            **planning,
+            **{
+                k: {
+                    "outcome": priorities[k]
+                    + " Give the action, the known fact that makes it possible and what becomes of the people in the request, even if they are elsewhere. 32 words.",
+                    "command": "What does the protagonist do to bring this about? Short imperative with specific verb and object. Omit articles. Two to four words.",
+                    "intent": "Why might I do it? A specific reason in plain everyday English. No spoilers or promises. 10 words.",
+                }
+                for k in FINALS
+            },
         },
         check=check,
         temperature=0.55,
         deliberate=True,
     )
     # The legacy format uses "price" for the line shown at confirmation.
-    for entry in final.values():
+    futures = final.pop("futures", {})
+    for key, entry in final.items():
         entry["price"] = entry.pop("intent")
+        if key in futures:
+            entry["outcome"] += " " + futures[key]
     plan.update(final)

@@ -57,22 +57,28 @@ def paint_list(writer, disk):
         if organic
         else """Give each of the nine locations in this small walkable world a sense of place. One memorable, HUMAN detail of permanent scenery to examine in each place. Give only static surroundings. No player actions, clues, messages, effects, puzzles, claims about the plot or other people. People and story props are described elsewhere. Don't mention anyone by name or introduce objects the player would want to pick up. Be specific. For instance, for 'railing' the room sentence might be 'The railing is worn smooth at one end.' and closer inspection 'Only the underside still has flecks of paint.' Invent your own. No new locations or directions. No metaphor, no general statements about the air or about memories."""
     )
-    locations = context
-    if organic and "three" in disk:
-        locations = {
-            **context,
-            "existing_scenes": {
-                "supply": disk["one"]["find"],
-                "gate": disk["one"]["gate"],
-                "memory": disk["two"]["souvenir"],
-                "stage": disk["three"]["stage"],
-                "finale": disk["endings"]["arrival"],
-            },
-        }
-        medium += " Existing scene text appears immediately after your detail. Choose a DIFFERENT feature that agrees with it. Avoid repeated information."
+    if organic:
+        # Passing the entire opener for each location can cause a second
+        # model to quote it almost verbatim. Give only the reserved nouns.
+        medium += (
+            " Write about background features only. Avoid the following foreground subjects, which have their own descriptions: "
+            + ", ".join(
+                o[k]
+                for k in (
+                    "item",
+                    "keeper",
+                    "souvenir",
+                    "proof",
+                    "instrument",
+                    "signal",
+                    "test",
+                    "decision",
+                )
+            )
+        )
     disk["rooms"] = writer.write(
         "locations",
-        locations,
+        context,
         medium,
         {
             k: {

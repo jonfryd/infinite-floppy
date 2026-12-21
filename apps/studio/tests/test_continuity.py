@@ -497,6 +497,42 @@ def test_prologue_sees_original_incident_without_the_hidden_identity_or_solution
     assert scene["letter"] == '"Keep your compass."'
 
 
+def test_possible_futures_are_separate_from_the_choices_the_player_sees():
+    disk = story()
+    plan, props = disk["plan"], disk["props"]
+    plan.update(entry="traverse", cross="pass")
+    observation = "Three safe paths remain."
+    disk["three"]["document"] = observation
+    futures = {
+        "first": "We return home.",
+        "second": "We settle here.",
+        "third": "We join the visitors.",
+    }
+
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            assert name == "decision"
+            assert context["last_observation"] == observation
+            assert "last_document" not in context
+            assert list(fields) == ["futures", *futures]
+            assert fields["futures"].keys() == futures.keys()
+            results = {
+                k: dict(command=v, outcome="Choose a path.", intent="I can help.")
+                for k, v in zip(
+                    futures, ["Head back", "Stay here", "Meet newcomers"], strict=True
+                )
+            }
+            results["futures"] = futures
+            options["check"](results)
+            return results
+
+    choices(Reader(), plan, props, scenes=disk)
+    assert "futures" not in plan
+    for key, future in futures.items():
+        assert plan[key]["outcome"] == "Choose a path. " + future
+        assert plan[key]["price"] == "I can help."
+
+
 def test_promises_survive_through_confirmation_in_any_setting():
     disk = story()
     plan, props = disk["plan"], disk["props"]

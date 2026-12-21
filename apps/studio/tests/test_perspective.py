@@ -6,9 +6,11 @@ from pathlib import Path
 import pytest
 
 from studio.author import Author
+from studio.layout import with_scenery
 from studio.outline import direction
 from studio.perspective import (
     action_word,
+    complete_label,
     movement,
     needs_trail,
     perspective,
@@ -228,3 +230,17 @@ def test_standing_still_is_not_a_command_to_travel():
     assert movement("Glide.") == "glide"
     assert movement("Stand") == "move"
     assert movement("walk to the gate") == "move"
+
+
+def test_location_text_does_not_repeat_the_same_scene_or_lose_the_clue():
+    event = "The dark ridge rises above the broken wall.  ·  pale spots"
+    assert with_scenery("Dark ridge rises above the broken wall.", event) == event
+    assert with_scenery("The dark ridge rises above the wall.", event) == event
+    detail = "A trickle of warm air escapes from the ridge."
+    assert with_scenery(detail, event) == f"{detail} {event}"
+
+
+def test_clipped_descriptions_only_expand_given_a_unique_match():
+    assert complete_label("ir dust", "Iron dust settles in the gap.") == "iron dust"
+    assert complete_label("ir dust", "Iron dust and iridium dust.") == "ir dust"
+    assert complete_label("uv light", "The light fades.") == "uv light"

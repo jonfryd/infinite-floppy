@@ -128,7 +128,9 @@ class Author:
             else "Use fully clothed adult characters."
         )
         if self.viewpoint:
-            context = {**context, **self.viewpoint}
+            # Keep the fixed part of the user message first. The local
+            # server can reuse that prefix throughout this adventure.
+            context = {**self.viewpoint, **context}
         prompt = (
             compact(context)
             + "\n\n"

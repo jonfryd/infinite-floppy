@@ -283,6 +283,18 @@ def connect(rooms, plan, obstacles):
             }
 
 
+def with_scenery(detail, event):
+    """Keep the playable description intact if a scenery pass repeats it."""
+
+    def words(text):
+        return set(re.findall(r"[a-z]+", text.lower())) - {"the", "a", "an"}
+
+    background = words(detail)
+    if background and len(background & words(event)) >= 0.8 * len(background):
+        return event
+    return f"{detail} {event}"
+
+
 def rooms_for(disk):
     props, rooms = disk["props"], disk["rooms"]
     one, two, three, endings = (disk[k] for k in ("one", "two", "three", "endings"))
@@ -320,7 +332,9 @@ def rooms_for(disk):
             "name": name,
             "aliases": names(name),
             "exits": {},
-            "description": text[key] if key == "arrival" else f"{texture} {text[key]}",
+            "description": text[key]
+            if key == "arrival"
+            else with_scenery(texture, text[key]),
             "scene": key,
             "score": "tension" if key in ("stage", "trial", "finale") else "walk",
         }

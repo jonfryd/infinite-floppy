@@ -67,7 +67,7 @@ def account(writer, brief, story):
         "What would one of these people be able to do as part of their normal routine?"
     )
     if needs_trail(story.get("perspective")):
-        ordinary = "What do these characters perceive at first hand? Establish a practical opportunity for someone this size to help. Tie the requested encounter directly to the answer, including the origin of any mystery."
+        ordinary = "What do these characters perceive at first hand? Tie the requested encounter directly to the answer. Show how the person you meet knows what happened, even if they come from a different group."
         discovery += " Never quote the brief or its instructions. A requested goal is not news. Start with the simplest physical cause consistent with the events. Let impersonal events have natural causes. Nobody has to be responsible. No invented technology or culprit. Preserve the protagonist's and the other characters' real size and strength. Give the reader an opening for action which does not require reversing the physical cause."
     return writer.write(
         "account",
@@ -95,7 +95,11 @@ Write the actual passage the reader will see. {story["lead"]} tells us the answe
                     if revelations
                     else "This passage must answer the entire question on its own. "
                 )
-                + "Two sentences, 42 words."
+                + (
+                    "End with what is STILL true right now. Where is everyone and what help do they still need? Three sentences, 46 words."
+                    if needs_trail(story.get("perspective"))
+                    else "Two sentences, 42 words."
+                )
             ),
         },
         temperature=0.38,

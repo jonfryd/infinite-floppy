@@ -80,6 +80,7 @@ class Selector:
                     (
                         "a person standing in the landscape, a human silhouette, a human face",
                         "a building, a room with furniture, man-made machines",
+                        "product photography, arranged objects, ornaments or containers on a table",
                     )
                 )
             if solo:

@@ -10,6 +10,7 @@ def perspective(writer, brief):
     # This read is independent of the plot. Don't perturb the seeds of any
     # established writing passes. The copy shares the server and usage ledger.
     reader = copy(writer)
+    reader.viewpoint = {}
     profile = reader.write(
         "perspective",
         {"brief": brief},
@@ -133,12 +134,26 @@ def action_word(value, target, *others):
     return word
 
 
+def complete_label(label, account):
+    """Expand a clipped modifier only when the account identifies it uniquely."""
+    prefix, _, noun = label.partition(" ")
+    if not noun or len(prefix) > 2 or not prefix.isalpha():
+        return label
+    matches = set(
+        re.findall(
+            r"\b" + prefix + r"[a-z]+ " + re.escape(noun) + r"\b", account.lower()
+        )
+    )
+    return matches.pop() if len(matches) == 1 else label
+
+
 def field_task(writer, plan):
     """The same two gated rules as a mechanism, with world-specific causal actions."""
 
     def check(task):
         for k in ("instrument", "signal", "device"):
             task[k] = plain(task[k]).lower()
+            task[k] = complete_label(task[k], plan["confirmation"])
         distinct(task["instrument"], task["signal"], task["device"], plan["token"])
         task["firstVerb"] = action_word(task["firstVerb"], task["instrument"])
         task["secondVerb"] = action_word(
@@ -159,7 +174,7 @@ def field_task(writer, plan):
                 "observation",
             )
         },
-        """Invent a practical experiment to confirm ONE part of the account with your own senses. Use the protagonist's actual way of moving or affecting the environment. Two actions on two different targets at ONE site, alone. Make this a test, not a repair. First disturb or illuminate something tiny within reach. This makes an existing feature easier to sense. For the second action follow, compare or sample that newly clear feature. Describe the simple physical dependency. Leave the cause of the original problem untouched. Never affect or control a force of nature. Include the medium, the limits on movement and the available sense when choosing a plausible test. Do not invent a physical law to explain why an order matters. Do not collect, read or operate anything. No trips to another place. No speech or helpers. Do not resolve the central problem or decide the ending yet.
+        f"""Design a simple test of ONE part of the account. Two actions at ONE site, alone. First, change your position or affect something tiny within reach so you can sense something hidden. For instance, brush a loose layer away from a surface or light up a dark opening. Choose an action possible for the actual body and medium. The second action tests the newly accessible feature. What new fact does that reveal? The two actions must have DIFFERENT results. Use the protagonist's distinctive senses. No magic, control over forces of nature, trips elsewhere, helpers, tools, collection or repair. Leave the original problem untouched. The {plan["token"]} is elsewhere. Use three distinct new nouns for the overall feature and two targets.
 Each action must sound natural as 'You VERB the NOUN.' Choose two DIFFERENT active verbs. Include a preposition when needed, e.g. 'pass through' instead of 'pass'. No generic commands such as examine, use or move. Be specific to this protagonist. Name only concrete, perceivable things. Both targets must be noticeable upon arrival.""",
         {
             "purpose": "One thing to check in this account. Under 14 words.",
@@ -169,7 +184,7 @@ Each action must sound natural as 'You VERB the NOUN.' Choose two DIFFERENT acti
             "firstVerb": "What do you do to the first target? One verb with any necessary preposition. Omit the target.",
             "signal": "A different second target. One or two words without an article.",
             "secondVerb": "What do you do to the second target? A different verb with any necessary preposition. Omit the target.",
-            "instruction": "What hides the second target from your senses until you affect the first? Name both targets, complete sentence with articles. 16 words.",
+            "instruction": "Why can you reach or sense the second target only after the first action? Name both targets. One sentence with articles. 16 words.",
             "effect": "You do the SECOND action. What does it reveal? One vivid observation corroborating the account. No new claims or people. Present tense, 18 words.",
         },
         check=check,

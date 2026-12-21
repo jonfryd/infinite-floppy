@@ -75,7 +75,9 @@ def first_act(writer, a, o):
                 else f"What's wrong? Why would you want to {intended}? Suggest the solution. Use the words 'You could {intended}'. 20 words."
             ),
             "opened": f"Only now do you {intended}. Use the exact nouns. Show how that earns access. No change of location. Max 25 words.",
-            "after": f"On a later visit to {p['gate']}, the {keeper} no longer blocks your way. What you see, no new action. {LINE}",
+            "after": f"On a later visit, the {keeper} is unchanged but you know how to pass. {LINE}"
+            if trail(a)
+            else f"On a later visit to {p['gate']}, the {keeper} no longer blocks your way. What you see, no new action. {LINE}",
         },
     )
     text.update(start)
@@ -163,8 +165,11 @@ def relationship(writer, a, o, act1):
         a["sign"].lower() not in texts["present"].lower()
         or "inscription" in texts["present"].lower()
     ):
+        detail = a["sign"].rstrip(".")
         texts["present"] = (
-            f"On the {o['token']} you notice " + a["sign"].rstrip(".") + "."
+            f"You recognize the {o['token']} by {detail}."
+            if trace
+            else f"On the {o['token']} you notice {detail}."
         )
     if o["token"] in texts["later"].lower() or lead not in texts["later"]:
         texts["later"] = f"{lead} is still here."
@@ -222,7 +227,9 @@ Next is the {o["test"]} at {p["trial"]}. Follow testReason. The engine supplies 
             else f"Name the {a['device']}. Show how its parts fit together here at {p['stage']}. Where are the {o['proof']}, {o['instrument']} and {o['signal']}? All three nouns. No actions.",
             "instrument": f"What the {o['instrument']} looks like and why it's there. {LINE}",
             "signal": f"Examine the {o['signal']}. Why must you {o['firstVerb']} the {o['instrument']} first? {LINE}",
-            "first": f"You {o['firstVerb']} the {o['instrument']}. Immediate sensory result, one sentence. 13 words.",
+            "first": f"You {o['firstVerb']} the {o['instrument']}. Only show the {o['signal']} coming within reach. Do NOT report the result of the next action. One sentence, 13 words."
+            if trail(a)
+            else f"You {o['firstVerb']} the {o['instrument']}. Immediate sensory result, one sentence. 13 words.",
             "after": f"The changed scene here after your success. {LINE}",
             "instruction": f"How does this {o['test']} produce the same kind of signal as the {o['token']}? One clear observation. No solution, order or names of signals. 15 words."
             if trail(a)
