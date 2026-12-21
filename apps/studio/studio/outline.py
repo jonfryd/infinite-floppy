@@ -124,7 +124,7 @@ def read_pitch(writer, brief):
     adapted = bool(getattr(writer, "viewpoint", {}))
     travel = "reach" if adapted else "explore on foot"
     casting = (
-        "Cast three living individuals who can exchange information in this medium. YOU are the unnamed protagonist, LEAD is the main character you meet, FRIEND an independent observer. Start with the defining dramatic event of the requested story type. Who must we meet to experience it? Cast that individual as LEAD even if not previously mentioned. Distinguish an encounter with an unknown group from a reunion. Include requested characters, keeping anyone missing or out of reach offstage. Use what each individual physically IS, not a fictional title or occupation. No talking forces, objects, locations or magical guardians."
+        "Cast three distinct sentient individuals who can exchange information in this medium. YOU are the unnamed protagonist, LEAD is the main character you meet, FRIEND an independent observer. Start with the defining dramatic event of the requested story type. Who must we meet to experience it? Cast that individual as LEAD even if not previously mentioned. Distinguish an encounter with an unknown group from a reunion. Include requested characters, keeping anyone missing or out of reach offstage. Use what each individual physically IS, not a fictional title or occupation. No talking forces, objects, locations or magical guardians unless explicitly requested."
         if adapted
         else "Cast three different reachable adults. YOU are the unnamed protagonist, LEAD is the main person you must meet, FRIEND is an independent observer who can help interpret something. Use the actual people named or described in the pitch wherever possible. Pick the people with first-hand knowledge of the central question. Invent a role only for an unfilled place. Keep other people offstage, especially anyone absent or out of reach."
     )
@@ -150,7 +150,7 @@ For invent_rule pick the sentence number ONLY if the writer is explicitly asked 
                 else {}
             ),
             "roles": {
-                k: "A distinct living being fulfilling encounter. Omit names and abstract roles. Give a literal, concrete species or form. One to three lower-case words."
+                k: "A distinct individual fulfilling encounter. Omit names and abstract roles. Give a literal, concrete species or form. One to three lower-case words."
                 if adapted and k != "you"
                 else f"Short lower-case noun for {k.upper()}, including required species or profession. Natural everyday word or relationship people would use. No names, articles, ages, word adult or spoilers. One to three words."
                 for k in ("you", "lead", "friend")
@@ -259,7 +259,7 @@ def treatment(writer, brief):
 def direction(writer, brief, story):
     observe = needs_trail(story.get("perspective"))
     approach = (
-        "Learn to cross a natural obstacle by watching the environment."
+        "Learn to cross a local obstacle by observing the environment."
         if observe
         else "Use show for a pass, give for a needed object, build to attach one part to a fixture (especially if construction is requested), repair to clear a blockage or fix something with one tool."
     )

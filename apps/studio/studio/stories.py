@@ -549,7 +549,7 @@ def props(writer, plan):
     if trail(plan):
         # The same nine locations serve both designs. Clues come directly
         # from the surroundings and are compared from memory.
-        puzzle = f"""At ARRIVAL you perceive an invitation from the lead through this medium. At SUPPLY examining the {plan["item"]} teaches you to {plan["cross"]} the {plan["keeper"]} at GATE. At MEMORY a natural feature contains three distinct recognizable patterns. The right one reminds {plan["lead"]} of the {plan["token"]} at MEETING, a separate trace that you later describe from memory to {plan["friend"]}. At STAGE the {plan["device"]} can be investigated. At TRIAL three separate signals in a short burst help find evidence at FINALE. Everything is perceived directly. No artifacts, tools, writing or things to carry. Use unambiguous nouns from this environment, no abstract jargon. Never reuse the same name for two clues."""
+        puzzle = f"""At ARRIVAL you perceive an invitation from the lead through this medium. At SUPPLY examining the {plan["item"]} teaches you to {plan["cross"]} the {plan["keeper"]} at GATE. At MEMORY a feature in this setting contains three distinct recognizable patterns. The right one reminds {plan["lead"]} of the {plan["token"]} at MEETING, a separate trace that you later describe from memory to {plan["friend"]}. At STAGE the {plan["device"]} can be investigated. At TRIAL three separate signals in a short burst help find evidence at FINALE. Everything is perceived directly. No written clues or things to carry. Use unambiguous nouns from this environment, no abstract jargon. Never reuse the same name for two clues."""
         fields["places"].update(
             supply="Where you can perceive the first clue.",
             gate="Where a local obstacle blocks the way.",
@@ -560,7 +560,7 @@ def props(writer, plan):
             + NOUN,
             item=(plan["item"],),
             keeper=(plan["keeper"],),
-            souvenir="Natural surface or phenomenon in which three patterns appear. "
+            souvenir="Local surface or phenomenon in which three patterns appear. "
             + NOUN,
             topics={
                 k: (

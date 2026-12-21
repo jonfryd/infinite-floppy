@@ -233,7 +233,7 @@ def passage(writer, plan):
         },
         f"""Before meeting {plan["lead"]}, negotiate a LOCAL obstacle in this medium. Examining a clue nearby teaches a practical trick. Return and act on the obstacle in one action using what you learned. Nothing carried. No permanent solution to the main problem yet. Use a natural command 'VERB the OBSTACLE' that suits how you move. Avoid generic verbs, prepositions, and all nouns and verbs in sequence or token, reserved for later.""",
         {
-            "keeper": "One distinctive natural obstacle. A concrete noun or two, no article.",
+            "keeper": "One distinctive obstacle from this setting. A concrete noun or two, no article.",
             "item": "Distinct local clue that demonstrates how to get past. A different noun or two, no article.",
             "cross": "ONE WORD ONLY. A transitive verb taking the obstacle itself as object. For example skirt, follow, cross, ride or evade. Omit the target.",
             "task": "What the clue demonstrates and exactly why the action works. 24 words.",

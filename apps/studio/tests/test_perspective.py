@@ -133,7 +133,9 @@ def test_portraits_use_the_palette_selected_in_the_same_pass():
             assert isinstance(task, str)
             if name == "character_design":
                 return dict(
-                    comparison="none",
+                    nature="immaterial",
+                    comparison="ribbon",
+                    reference="a living thing",
                     anatomy="bright ribbon",
                     medium="cool night air",
                 )
@@ -142,6 +144,10 @@ def test_portraits_use_the_palette_selected_in_the_same_pass():
             return {k: "cold blue light" for k in fields}
 
     paint_list(Painter(), draft)
+    assert "comparison" not in plan
+    for prompt in prompts_for("arrival", "A bright ribbon", draft):
+        assert "bright ribbon" in prompt
+        assert "Living creature" not in prompt
     assert "a pale ring" in draft["rooms"]["meeting"]["visual"]
     assert "an amber coil" in draft["rooms"]["square"]["visual"]
     assert "cold blue light" in draft["rooms"]["meeting"]["visual"]

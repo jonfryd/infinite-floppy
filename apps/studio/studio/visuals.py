@@ -19,14 +19,14 @@ def draw_body(writer, profile):
     return artist.write(
         "character_design",
         {"subject": profile["form"], "environment": profile["habitat"]},
-        """You are a natural history illustrator. Translate a short description of a life form into an unambiguous visual prompt.
-1. Which word in the subject normally names a manufactured object? Even if used as part of a creature's name or shape, select that word. For instance select umbrella for an umbrella creature. Otherwise select none. Never select an animal, color, material, body part or weather term.
-2. Now exclude the object word from the art. Give the original life form a precise design for the artist. Where the subject is a known animal use its actual name. Name the visible anatomy, color and markings. Describe what we can draw. Do not copy metaphors, technical words or negatives.
-3. For the background, imagine a tiny close-up of what's directly around this subject. Show just the immediate physical medium and textures, never the whole landscape.""",
+        """Describe exactly what to draw. First identify what this subject really is. A real animal or person, an imaginary organism, a machine, or something without a solid body.
+Only for an imaginary organism, identify any word which normally names a manufactured object. For example, an umbrella creature uses umbrella to describe its shape. Choose none if there's no such word. A literal machine is not a comparison.
+Replace a comparison with literal anatomy. Keep colors and markings. For the background, imagine a close-up of the matter directly around this subject. Never describe a whole landscape.""",
         {
+            "nature": ("real organism", "imaginary organism", "machine", "immaterial"),
             "comparison": tuple(dict.fromkeys([*words, "none"])),
-            "reference": "Name the closest real living organism for this anatomy. If this is a real species, use that exact species. One or two words.",
-            "anatomy": "A literal description for the artist. Six to ten concrete English words. Preserve the subject's own form and markings. Omit comparison.",
+            "reference": "Only for a comparison, give the common name of a WHOLE animal with a similar silhouette. No organs or body parts. Otherwise none.",
+            "anatomy": "The subject's actual name or shape, surface, color and markings. No comparisons or negatives. Eight words.",
             "medium": "Visible surrounding matter. Include the medium, with its color, movement, texture. Five concrete words.",
         },
         temperature=0.0,
@@ -146,9 +146,11 @@ def paint_list(writer, disk):
         profile = a["perspective"]
         design = draw_body(writer, profile)
         a.update(anatomy=design["anatomy"], medium=design["medium"])
-        if design["comparison"] != "none":
+        a["nature"] = design["nature"]
+        if design["nature"] == "imaginary organism" and design["comparison"] != "none":
             a["comparison"] = design["comparison"]
-            a["anatomy"] = design["reference"] + " shape, " + a["anatomy"]
+            if design["reference"].lower() != "none":
+                a["anatomy"] = design["reference"] + " shape, " + a["anatomy"]
     for k in ROOMS:
         disk["rooms"][k]["visual"] = portrait(k, disk) if k in PORTRAITS else art[k]
     for k in FINALS:
@@ -182,10 +184,16 @@ def prompts_for(name, description, draft):
         # short diffusion prompt. Lead with the silhouette and its medium.
         subject = " ".join(description.split()[:19])
         if name in PORTRAITS:
-            subject = "Close view of one living being, " + subject
+            subject = "Close view of one character, " + subject
         if name in ("cover", "arrival", "shared", *FINALS):
+            framing = (
+                "Distinct silhouette"
+                if plan.get("nature") in ("machine", "immaterial")
+                else "Living creature"
+            )
             subject = (
-                "Living creature, "
+                framing
+                + ", "
                 + plan.get("anatomy", plan["perspective"]["form"])
                 + ", "
                 + subject
