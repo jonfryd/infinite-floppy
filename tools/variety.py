@@ -9,6 +9,7 @@ import hashlib
 import json
 import re
 from collections import Counter
+from fractions import Fraction
 from pathlib import Path
 
 from PIL import Image
@@ -32,6 +33,19 @@ def index(batches):
             yield root / "disks" / row["id"]
 
 
+def opening_hook(assets):
+    """Compare Studio's first four title notes across keys, tempi and voices."""
+    jingle = assets["sounds"]["insert"]["notes"]
+    lead = next(n["voice"] for n in jingle if n["voice"].startswith("pulse"))
+    title = assets["scores"]["title"]
+    notes = sorted(
+        (n for n in title["notes"] if n["voice"] == lead), key=lambda n: n["start"]
+    )[:4]
+    pitches = tuple(n["pitch"] - notes[0]["pitch"] for n in notes)
+    beats = tuple(Fraction(n["start"], title["stepsPerBeat"]) for n in notes)
+    return pitches, beats
+
+
 def measure(disks):
     with Image.open("games/neptune/assets/title.png") as original:
         palette = original.getpalette()
@@ -40,6 +54,7 @@ def measure(disks):
     interactions = Counter()
     tracks = {name: set() for name in TRACKS}
     albums = set()
+    hooks = set()
     scenes = set()
     colours = []
     ids = []
@@ -73,6 +88,7 @@ def measure(disks):
             tracks[key].add(fingerprint)
             album.append(fingerprint)
         albums.add(tuple(album))
+        hooks.add(opening_hook(game["assets"]))
         for key, scene in game["assets"]["scenes"].items():
             if key in SHELL:
                 continue
@@ -97,6 +113,9 @@ def measure(disks):
         "distinct_scene_pixels": len(scenes),
         "colours_used": [min(colours), max(colours)],
         "distinct_soundtracks": len(albums),
+        "distinct_title_hooks": len(hooks),
+        "distinct_hook_rhythms": len({beats for _, beats in hooks}),
+        "distinct_hook_pitch_patterns": len({pitches for pitches, _ in hooks}),
         "distinct_tracks": {k: len(v) for k, v in tracks.items()},
         "disks_per_layout": sorted(maps.values(), reverse=True),
         "disks_per_action_pair": sorted(devices.values(), reverse=True),

@@ -2,7 +2,7 @@
 
 **30 of 30 new adventures were playable in under five minutes.** The median wait was 175.2 seconds and the slowest was 181.5 seconds. We started the clock on **Write disk** and stopped it when the first room was painted and the command line had focus. Every published adventure passed six browser playthroughs. Those tests ran after the timer stopped.
 
-See the [four new Studio briefs](premises/) for the later tests of storytelling beyond the three starter themes.
+See the [four new Studio briefs](premises/) for the later tests of storytelling beyond the three starter themes. The [soundtrack comparison](music/) covers the new composer and two fresh generation runs.
 
 ## Play the measured disks
 
