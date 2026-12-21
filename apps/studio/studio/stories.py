@@ -66,7 +66,8 @@ def account(writer, brief, story):
     ordinary = (
         "What would one of these people be able to do as part of their normal routine?"
     )
-    if needs_trail(story.get("perspective")):
+    trace = needs_trail(story.get("perspective"))
+    if trace:
         ordinary = "What do these characters perceive at first hand? Tie the requested encounter directly to the answer. Show how the person you meet knows what happened, even if they come from a different group."
         discovery += " Never quote the brief or its instructions. A requested goal is not news. Use ONE simple cause and one consequence, in everyday words. Displacement can be enough. Nothing irreversible or fatal unless requested. Preserve scale and direction. No invented technology or culprit. Give the reader an opening for action that does not require reversing the physical cause."
     return writer.write(
@@ -87,7 +88,16 @@ def account(writer, brief, story):
 If someone needs help, find an ordinary way of helping them within the limits. Do not mistake someone else's wish for the protagonist's objective. When the question is what happened, explain the whole event in time order. Give a deliberate act one cause and a name. Include the person's motivation and what made the event possible as well as anything that seemed puzzling. Stop before the protagonist decides what to do next.
 Write the actual passage the reader will see. {story["lead"]} tells us the answer. What does this person know at first hand? Third person narration. No quotations or stage directions. Names and everyday English.""",
         {
-            "opportunity": "One routine thing someone here can do. Who can normally do this and what means are already at their disposal? 16 words.",
+            **(
+                {
+                    "cause": "Just one simple cause for the original problem. Name the agent or force and the specific change. 12 words.",
+                    "situation": "Who needs help and what routes or resources remain available to them? No solution. 14 words.",
+                }
+                if trace
+                else {
+                    "opportunity": "One routine thing someone here can do. Who can normally do this and what means are already at their disposal? 16 words."
+                }
+            ),
             "confirmation": (
                 f"Begin with {story['lead']}. Give the complete explanation. Include who, why, how. "
                 + (
@@ -96,8 +106,8 @@ Write the actual passage the reader will see. {story["lead"]} tells us the answe
                     else "This passage must answer the entire question on its own. "
                 )
                 + (
-                    "End on who needs help RIGHT NOW, where and why. Preserve their ability to act. No plans or solutions. Three sentences, 40 words."
-                    if needs_trail(story.get("perspective"))
+                    "Retell cause then situation in those exact terms. No other events, causes or objects. End on who needs what help RIGHT NOW and where. Three sentences, 38 words."
+                    if trace
                     else "Two sentences, 42 words."
                 )
             ),
@@ -173,7 +183,7 @@ def evidence(writer, brief, story):
     )
     friend = story["friend"]
     exchange = (
-        f"{lead} points out a distinctive, recurring sensory trace of the event. Give it a simple concrete name. Later we describe it from memory to {friend} who recognizes it. Nothing changes hands. Use something this body could really perceive, not a document, artifact or portable object. It is a clue, not proof."
+        f"{lead} points out a recurring sensation caused by this event. It can be perceived at a distance and remembered, long before you reach the actual site. Later we describe the sensation to {friend} who recognizes it. The cause itself remains out of sight. Nothing changes hands. Keep the answer hidden."
         if trace
         else f"{lead} lends us a small object to show {friend}. Use the exact thing in the pitch where specified. Otherwise use something present in the events above that {friend} would recognize. It can jog the memory. Never proof on its own. It stays in {lead}'s possession until the lending."
     )
@@ -193,12 +203,12 @@ def evidence(writer, brief, story):
 {exchange}""",
         {
             "observation": f"Begin with {friend}. The specific detail they noticed that now matters. Refer to people by name. One sentence. 20 words.",
-            "token": "The trace. A distinctive phenomenon the protagonist can detect. One or two words without an article."
+            "token": "Name the distant effect only, such as a sound, a scent, a vibration or a glow. One or two words. Omit the article."
             if trace
             else (keepsake,)
             if named
             else "The small object. One or two words. Omit the article.",
-            "sign": "A specific sensory detail of this trace. A noun phrase with article, under five words."
+            "sign": "A sensory detail, e.g. a rising pitch. Noun phrase with article, under five words."
             if trace
             else "One distinctive visible detail on that object. A noun phrase including the article. Under 5 words.",
             "origin": f"How {lead} can reveal this trace, and why {friend} would recognize it from a description."
@@ -552,7 +562,7 @@ def props(writer, plan):
     if trail(plan):
         # The same nine locations serve both designs. Clues come directly
         # from the surroundings and are compared from memory.
-        puzzle = f"""At ARRIVAL you perceive an invitation from the lead through this medium. At SUPPLY examining the {plan["item"]} teaches you to {plan["cross"]} the {plan["keeper"]} at GATE. At MEMORY a feature in this setting contains three distinct recognizable patterns. The right one reminds {plan["lead"]} of the {plan["token"]} at MEETING, a separate trace that you later describe from memory to {plan["friend"]}. At STAGE the {plan["device"]} can be investigated. At TRIAL compare another burst of signals with the token to find evidence at FINALE. Everything is perceived directly. No written clues or things to carry. Use unambiguous nouns from this environment, no abstract jargon. Never reuse the same name for two clues."""
+        puzzle = f"""At ARRIVAL you perceive an invitation from the lead through this medium. At SUPPLY examining the {plan["item"]} teaches you to {plan["cross"]} the {plan["keeper"]} at GATE. At MEMORY a feature in this setting contains three distinct recognizable patterns. The right one marks where {plan["lead"]} first noticed the {plan["token"]}. You observe the same trace at MEETING and describe it from memory to {plan["friend"]}. At STAGE the {plan["device"]} can be investigated. At TRIAL compare another burst of signals with the token to find evidence at FINALE. Everything is perceived directly. No written clues or things to carry. Use unambiguous nouns from this environment, no abstract jargon. Never reuse the same name for two clues."""
         fields["places"].update(
             supply="Where you can perceive the first clue.",
             gate="Where a local obstacle blocks the way.",
@@ -567,7 +577,7 @@ def props(writer, plan):
             + NOUN,
             topics={
                 k: (
-                    "A recognizable shape connected to the trace. "
+                    "A distinctive shape that serves as a landmark. "
                     if k == "true"
                     else "A different familiar shape. "
                 )

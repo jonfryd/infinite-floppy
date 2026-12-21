@@ -41,7 +41,7 @@ def decision_scene(writer, disk):
             "arrival": f"Name the {o['decision']} where you find it. One specific sensory image. Under 16 words."
             if trail(a)
             else f"Introduce the {o['decision']} by name. How did it get here or who wrote it? One sentence under 16 words.",
-            "document": f"Examine the {o['decision']}. What confirms the explanation? What other places could you reach or see? Give two concrete sensory details. No actions, just observations. Three sentences, 32 words."
+            "document": f"Examine the {o['decision']}. What confirms the explanation? What other places could you reach or see? Two concrete observations. Second person present. No speech or actions. 25 words."
             if trail(a)
             else f"Exact words of the {o['decision']}. One short authentic entry. Give a detail recorded before the incident that now matters. No hindsight, investigations, conclusions or instructions. Under 28 words.",
         },

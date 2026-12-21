@@ -124,7 +124,7 @@ def edit(writer, plan, props):
         del events["activity"], events["payoff"]
         events.update(
             task=f"Examining the {p['item']} at {p['places']['supply']} teaches you how to {visit} at {p['places']['gate']}. Explain the exact lesson and why it works.",
-            memory=f"{hero} compares the {p['topics']['true']} to the {p['token']}. Start 'The {p['topics']['true']}'. Name both and describe just ONE shared quality. No pronouns, story, explanation or conclusion. 14 words.",
+            memory=f"{hero}'s own words. The {p['topics']['true']} is a landmark. What did you first notice about the {p['token']} near that landmark? Begin 'I'. Name both. No explanation, comparisons or conclusions. 15 words.",
             reason=f"You remember the {p['token']}. What needs checking at {p['places']['stage']}? {plan['sequence']} This result only: {plan['effect']}.",
             testReason=f"The {p['test']} and the {p['token']} each produce a pair of signals. {last_step} Explain their connection. No names of signals."
             if plan["trial"] == "echoes"

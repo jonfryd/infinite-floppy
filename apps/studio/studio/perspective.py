@@ -182,7 +182,7 @@ def field_task(writer, plan):
                 "observation",
             )
         },
-        f"""Design a simple test of ONE part of the account. Two actions at ONE site, alone. First, change your POSITION relative to the first feature, bringing the second feature within sensory reach. Leave both features completely unchanged. Only you move. Next use your body to actively sense something specific about the newly accessible feature. What does it reveal? The two actions must have DIFFERENT results. Use the protagonist's distinctive senses. No magic, control over forces of nature, trips elsewhere, helpers, tools, collection or repair. Leave the original problem untouched. The {plan["token"]} is elsewhere. Use three distinct new nouns for the overall feature and two targets.
+        f"""Design a simple test of ONE part of the account. Two actions at ONE site, alone. First, change your POSITION relative to the first feature, bringing the second feature within sensory reach. Leave both features completely unchanged. Only you move. Next observe the second target using ONE of your senses. No pushing, moving, breaking or altering it. What do you notice? The two actions must have DIFFERENT results. Use the protagonist's distinctive senses. No magic, control over forces of nature, trips elsewhere, helpers, tools, collection or repair. Leave the original problem untouched. The {plan["token"]} is elsewhere. Use three distinct new nouns for the overall feature and two targets.
 Each action must sound natural as 'You VERB the NOUN.' Choose two DIFFERENT active verbs. The first can include a preposition, e.g. 'pass through'. The second takes a direct object. No generic commands such as examine, use or move. Be specific to this protagonist. Name only concrete, perceivable things. Both targets must be noticeable upon arrival.""",
         {
             "purpose": "One thing to check in this account. Under 14 words.",
@@ -190,8 +190,8 @@ Each action must sound natural as 'You VERB the NOUN.' Choose two DIFFERENT acti
             "device": "What feature of the environment are we investigating? Two words, no article.",
             "instrument": "A feature shielding the second target. One or two words without an article.",
             "firstVerb": "How do you maneuver past the first target? One verb with any necessary preposition. Omit the target.",
-            "signal": "A different second target. One or two words without an article.",
-            "secondVerb": "ONE transitive verb with the second target as direct object. How do you sense it, for instance feel, track, taste, scan, probe? No preposition or target.",
+            "signal": "The specific physical stimulus you can detect now. One or two words without an article.",
+            "secondVerb": "ONE sensory verb only, e.g. feel, track, taste, scan, smell, detect, trace or watch. No preposition or target.",
             "instruction": "What hides the second target from your senses at first? Explain why. Name both targets. One sentence with articles. 14 words.",
             "effect": "You do the SECOND action. What does it reveal? One vivid observation corroborating the account. No new claims or people. Present tense, 18 words.",
         },
