@@ -45,6 +45,7 @@ class Book:
             self.verbs["recall"] = verb(["recall", "remember"], noun(kind="topic"))
             self.verbs["traverse"] = verb([self.plan["cross"]], noun())
         self.greet = "Signal" if signals(self.plan) else "Talk to"
+        self.speak = "Signal" if signals(self.plan) else "Speak to"
         if signals(self.plan):
             self.verbs["talk"]["phrases"][:0] = [
                 "signal",
@@ -217,7 +218,7 @@ class Book:
             one["talk"],
             hint=(
                 "Find someone who sees things differently.",
-                f"{self.greet} {friend}.",
+                f"{self.speak} {friend}.",
             ),
         )
         self.rule("theory", "square", "ask", ["friend", "secret"], one["ask"])
@@ -402,7 +403,7 @@ class Book:
             action,
             args,
             two["exchange"] + "\n" + two["clue"],
-            needs=[fact("met", blocked=f"{self.greet} {lead} first.")],
+            needs=[fact("met", blocked=f"{self.speak} {lead} first.")],
             repeat=two["clue"],
             cue_name="pickup",
             hint=(two["invitation"], f"Answer {lead}'s invitation."),
@@ -441,7 +442,12 @@ class Book:
             "examine",
             ["souvenir"],
             inscription,
-            hint=("Look for a clue to the past.", f"Study the {o['souvenir']}."),
+            hint=(
+                "Look for a clue to the past."
+                if self.trail
+                else "Look for a record of the past.",
+                f"Study the {o['souvenir']}.",
+            ),
         )
         for key in ("other", "last"):
             self.rule(
@@ -473,7 +479,12 @@ class Book:
             ["lead", "true"],
             two["reply"] + " " + offer,
             needs=[
-                fact("met", blocked=f"{self.greet} {lead} first."),
+                fact(
+                    "met",
+                    blocked=f"Signal {lead} first."
+                    if signals(self.plan)
+                    else f"Listen to {lead}'s question first.",
+                ),
                 fact("shared", blocked=invitation),
                 fact("remembered"),
             ],
@@ -672,7 +683,10 @@ class Book:
             "examine",
             ["test"],
             text,
-            hint=("Study the obstacle before committing.", f"Examine the {o['test']}."),
+            hint=(
+                "Study the obstacle before committing.",
+                f"{self.inspect.capitalize()} the {o['test']}.",
+            ),
         )
         self.rule(
             "matched",

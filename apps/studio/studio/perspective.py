@@ -72,6 +72,7 @@ def viewpoint(profile):
         needs_trail(profile)
         or profile["communication"] == "signals"
         or profile["composition"] == "silhouette"
+        or profile["scenery"] == "wild"
         or profile["movement"] not in ("walk", "move")
     ):
         return {}

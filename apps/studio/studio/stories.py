@@ -241,7 +241,9 @@ def design(writer: Author, brief: str):
     )
     writer.viewpoint = viewpoint(profile)
     story = treatment(writer, brief)
-    story["perspective"] = profile
+    # For ordinary adventures preserve the original draft and save identity.
+    if writer.viewpoint:
+        story["perspective"] = profile
     chosen = direction(writer, brief, story)
     chosen["trial"] = deduction(chosen["technology"], writer.seed)
     # Anchor the mechanics in tangible facts. Keep the evidence, its owner
