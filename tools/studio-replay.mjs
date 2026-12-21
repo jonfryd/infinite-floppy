@@ -16,7 +16,7 @@ export async function start(page) {
   });
 }
 
-export async function exercise(page, folder, onEnding) {
+export async function exercise(page, folder, { onEnding, onFirstRoute } = {}) {
   const { routes } = JSON.parse(await readFile(join(folder, "proof.json"), "utf8"));
   assert.equal(Object.keys(routes).length, 6);
   let previous = [];
@@ -44,6 +44,7 @@ export async function exercise(page, folder, onEnding) {
         puzzle = solution.puzzle;
         typed = solution.command;
       }
+      if (onFirstRoute && !verified.length) await onFirstRoute(typed);
       await page.keyboard.insertText(typed);
       await page.keyboard.press("Enter");
     }

@@ -18,8 +18,7 @@ const results = [];
 
 // Exercise the disk's own directions through the guide and the command line.
 // Proof routes still run unchanged from a fresh page afterwards.
-async function testTravel(page, folder) {
-  const { verbs, startRoom, rooms } = JSON.parse(await readFile(join(folder, "game.json"), "utf8"));
+async function testTravel(page, { verbs, startRoom, rooms }) {
   if (verbs.go?.args.length !== 0) return {};
   const movement = verbs.go.phrases[0];
   const greeting = verbs.talk.phrases[0];
@@ -41,6 +40,35 @@ async function testTravel(page, folder) {
   await page.reload();
   await start(page);
   return { movement, greeting };
+}
+
+// A certified solution isn't enough if a player can't discover an unusual
+// action. Ask before typing it, while the evidence is visible in the game.
+function checkDiscovery(page, verbs) {
+  const actions = ["traverse", "perform_one", "perform_two", "recall", "select"];
+  const remaining = new Set(actions.map((id) => verbs[id].phrases[0]));
+  const discovered = [];
+  return {
+    async check(typed) {
+      const phrase = [...remaining].find((word) => typed.startsWith(word + " "));
+      if (!phrase) return;
+      for (const command of ["actions", "verbs"]) {
+        await page.keyboard.insertText(command);
+        await page.keyboard.press("Enter");
+        const answer = await page.locator("#log > :last-child").innerText();
+        assert.ok(
+          answer.split("·").some((word) => word.trim() === phrase.toUpperCase()),
+          answer,
+        );
+      }
+      remaining.delete(phrase);
+      discovered.push(phrase);
+    },
+    complete() {
+      assert.equal(discovered.length, actions.length);
+      return discovered;
+    },
+  };
 }
 
 async function inspect(browser, engine, { id, seed, folder, file }) {
@@ -90,8 +118,14 @@ async function inspect(browser, engine, { id, seed, folder, file }) {
       await page.setViewportSize({ width: 1440, height: 900 });
     }
     await checkLayout("arrival");
-    const travel = await testTravel(page, folder);
-    const played = await exercise(page, folder, checkLayout);
+    const game = JSON.parse(await readFile(join(folder, "game.json"), "utf8"));
+    const travel = await testTravel(page, game);
+    const discovery = game.verbs.traverse ? checkDiscovery(page, game.verbs) : undefined;
+    const played = await exercise(page, folder, {
+      onEnding: checkLayout,
+      onFirstRoute: discovery?.check,
+    });
+    if (discovery) travel.discovered = discovery.complete();
     assert.deepEqual(errors, []);
     return { engine, version: browser.version(), id, seed, layouts, issues, ...travel, ...played };
   } finally {
