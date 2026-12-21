@@ -242,15 +242,20 @@ class Book:
             portable=not self.trail,
             inspect="examine" if self.trail else None,
         )
+        # A sensory clue stays here. Describe the observation before the
+        # imagined crossing so the reader knows where the action occurs.
+        discovery = one["take"]
+        if self.trail:
+            discovery = f"{one['item']}\nYou picture the crossing. {discovery}"
         self.rule(
             "collected",
             "supply",
             "examine" if self.trail else "take",
             ["item"],
-            one["take"],
+            discovery,
             effects=[] if self.trail else [move("item", "inventory")],
             cue_name="pickup",
-            repeat=one["take"]
+            repeat=discovery
             if self.trail
             else f"You've already picked up the {o['item']}.",
             hint=(
@@ -665,7 +670,12 @@ class Book:
         o, p = self.props, self.places
         three, puzzle = self.draft["three"], self.draft["trial"]
         if self.trail:
-            evidence = "You remember the order. " + puzzle["stamp"]
+            memory = (
+                "You remember the earlier pair."
+                if self.plan["trial"] == "echoes"
+                else "You remember the order."
+            )
+            evidence = memory + " " + puzzle["stamp"]
             examine = f"Recall the {o['token']} that {self.plan['lead']} showed you."
         else:
             evidence = (

@@ -249,7 +249,9 @@ Each dialogue field is JUST the spoken words, no quotation marks or descriptions
             "activity": "Show each of you making a different physical gesture, so we see how you manage to understand each other. No dialogue, 18 words."
             if trail(a)
             else "Narration. Do the planned activity right now. One physical detail. No dialogue, at most 18 words.",
-            "quip": f"Your voice. {response} Don't repeat what the message said. 12 words.",
+            "quip": f"You, the {a['roles']['you']}, answer {lead}. {response} Stay on the problem. No mention of either body. 10 words."
+            if trail(a)
+            else f"Your voice. {response} Don't repeat what the message said. 12 words.",
         },
         temperature=0.63,
     )

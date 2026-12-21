@@ -42,6 +42,10 @@ def first_act(writer, a, o):
         **start,
     }
     if anonymous(a):
+        # Even with a hidden identity the practical lesson has to be the
+        # same on both sides of the crossing.
+        if trail(a) and not mentions(a["task"], lead):
+            context["task"] = a["task"]
         greeting = "Stay with what you see now. Nobody knows the stranger's name, gender, role or relationship."
     else:
         context.update(lead=lead, lead_role=a["roles"]["lead"], task=a["task"])
@@ -61,7 +65,7 @@ def first_act(writer, a, o):
             "item": f"Describe the {o['item']} as this body perceives it. {LINE}"
             if trail(a)
             else f"Examining the {o['item']} up close hints at its use. {LINE}",
-            "take": f"You examine the {o['item']}. What exactly does it teach you about how to {intended}? Practical trick, no action yet. 18 words."
+            "take": f"Imagine a future attempt to {intended} based on this observation. Start 'You could'. Show a practical trick. 15 words."
             if trail(a)
             else f"You pick up the {o['item']} from that spot. Touch or sound. No other discoveries. {LINE}",
             "gate": (
@@ -74,7 +78,9 @@ def first_act(writer, a, o):
                 if living
                 else f"What's wrong? Why would you want to {intended}? Suggest the solution. Use the words 'You could {intended}'. 20 words."
             ),
-            "opened": f"Only now do you {intended}. Use the exact nouns. Show how that earns access. No change of location. Max 25 words.",
+            "opened": f"Begin with 'You'. Show how you {intended}, using what you learned. No change of location. 15 words."
+            if trail(a)
+            else f"Only now do you {intended}. Use the exact nouns. Show how that earns access. No change of location. Max 25 words.",
             "after": f"On a later visit, the {keeper} is unchanged but you know how to pass. {LINE}"
             if trail(a)
             else f"On a later visit to {p['gate']}, the {keeper} no longer blocks your way. What you see, no new action. {LINE}",
@@ -240,6 +246,7 @@ Next is the {o["test"]} at {p["trial"]}. Follow testReason. The engine supplies 
     # or a different document. The solution only appears after success.
     answer = disk["trial"]["answer"]
     texts["solved"] = {
+        "echoes": f"{answer.capitalize()} is the only signal you recognize at both sites. It leads you to the {o['decision']}.",
         "patterns": f"{answer.capitalize()} comes last. Following it brings you within reach of the {o['decision']}.",
         "symbols": f"The {answer} comes last. Its emblem marks the way to the {o['decision']}.",
         "clock": f"At {answer} o'clock, the hands point to the entry for the {o['decision']}.",
@@ -247,6 +254,7 @@ Next is the {o["test"]} at {p["trial"]}. Follow testReason. The engine supplies 
     }[a["trial"]]
     texts["proof"] = a["instruction"]
     texts["link"] = {
+        "echoes": f"Follow the signal you recognize at both sites to find the {o['decision']}.",
         "patterns": f"Follow the last signal in each burst to find the {o['decision']}.",
         "symbols": f"One of the emblems will tell you where to find the {o['decision']}.",
         "clock": f"Work out the hour and you'll know which {o['decision']} to look for.",

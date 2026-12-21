@@ -68,7 +68,7 @@ def account(writer, brief, story):
     )
     if needs_trail(story.get("perspective")):
         ordinary = "What do these characters perceive at first hand? Tie the requested encounter directly to the answer. Show how the person you meet knows what happened, even if they come from a different group."
-        discovery += " Never quote the brief or its instructions. A requested goal is not news. Start with the simplest physical cause consistent with the events. Let impersonal events have natural causes. Nobody has to be responsible. No invented technology or culprit. Preserve the protagonist's and the other characters' real size and strength. Give the reader an opening for action which does not require reversing the physical cause."
+        discovery += " Never quote the brief or its instructions. A requested goal is not news. Use ONE simple cause and one consequence, in everyday words. Displacement can be enough. Nothing irreversible or fatal unless requested. Preserve scale and direction. No invented technology or culprit. Give the reader an opening for action that does not require reversing the physical cause."
     return writer.write(
         "account",
         {
@@ -96,7 +96,7 @@ Write the actual passage the reader will see. {story["lead"]} tells us the answe
                     else "This passage must answer the entire question on its own. "
                 )
                 + (
-                    "End with what is STILL true right now. Where is everyone and what help do they still need? Three sentences, 46 words."
+                    "End on who needs help RIGHT NOW, where and why. Preserve their ability to act. No plans or solutions. Three sentences, 40 words."
                     if needs_trail(story.get("perspective"))
                     else "Two sentences, 42 words."
                 )
@@ -214,7 +214,7 @@ def deduction(technology, seed):
     # The author decides what belongs in this world. A seeded draw avoids
     # always choosing the same kind of device for otherwise different tales.
     available = {
-        "natural": ("patterns",),
+        "natural": ("patterns", "echoes"),
         "ancient": ("symbols",),
         "clockwork": ("symbols", "clock"),
         "modern": ("symbols", "clock", "combination"),
@@ -267,9 +267,10 @@ def design(writer: Author, brief: str):
 
 
 def stage_props(kind):
-    if kind == "patterns":
+    if kind in {"patterns", "echoes"}:
+        count = "two" if kind == "echoes" else "three"
         return {
-            "test": "Where the SAME sensory trace as the token is perceived more clearly. Name a source which produces three signals in one burst. "
+            "test": f"Where the SAME kind of sensory trace as the token is perceived. Name a source which produces {count} signals in one burst. "
             + NOUN,
             "marks": {
                 s: "One short distinct English word for a color, sound or shape perceived in this trace. All three clearly different, of one kind and in the same sense as the token."
@@ -551,7 +552,7 @@ def props(writer, plan):
     if trail(plan):
         # The same nine locations serve both designs. Clues come directly
         # from the surroundings and are compared from memory.
-        puzzle = f"""At ARRIVAL you perceive an invitation from the lead through this medium. At SUPPLY examining the {plan["item"]} teaches you to {plan["cross"]} the {plan["keeper"]} at GATE. At MEMORY a feature in this setting contains three distinct recognizable patterns. The right one reminds {plan["lead"]} of the {plan["token"]} at MEETING, a separate trace that you later describe from memory to {plan["friend"]}. At STAGE the {plan["device"]} can be investigated. At TRIAL three separate signals in a short burst help find evidence at FINALE. Everything is perceived directly. No written clues or things to carry. Use unambiguous nouns from this environment, no abstract jargon. Never reuse the same name for two clues."""
+        puzzle = f"""At ARRIVAL you perceive an invitation from the lead through this medium. At SUPPLY examining the {plan["item"]} teaches you to {plan["cross"]} the {plan["keeper"]} at GATE. At MEMORY a feature in this setting contains three distinct recognizable patterns. The right one reminds {plan["lead"]} of the {plan["token"]} at MEETING, a separate trace that you later describe from memory to {plan["friend"]}. At STAGE the {plan["device"]} can be investigated. At TRIAL compare another burst of signals with the token to find evidence at FINALE. Everything is perceived directly. No written clues or things to carry. Use unambiguous nouns from this environment, no abstract jargon. Never reuse the same name for two clues."""
         fields["places"].update(
             supply="Where you can perceive the first clue.",
             gate="Where a local obstacle blocks the way.",
@@ -635,6 +636,21 @@ def roll_trial(plan, props, seed):
                 wrong="Leave each digit in place as you work out the next.",
                 answer=f"{left}{middle}{right}",
             )
+        case "echoes":
+            # Both observations are needed. Neither one alone identifies
+            # which signal is common to the two sources.
+            first, same, other = rng.sample(list(props["marks"].values()), 3)
+
+            def pair(a, b):
+                return " and ".join(rng.sample([a, b], 2))
+
+            return dict(
+                clue=f"The second pair of signals is {pair(other, same)}.",
+                stamp=f"The first pair of signals is {pair(first, same)}.",
+                instruction="CHOOSE the signal common to both pairs.",
+                wrong="Compare the two pairs. Only one signal appears twice.",
+                answer=same,
+            )
         case "symbols" | "patterns":
             marks = list(props["marks"].values())
             first, center, end = rng.sample(marks, k=3)
@@ -643,7 +659,7 @@ def roll_trial(plan, props, seed):
             names = ", ".join(rng.sample(marks, k=3))
             if plan["trial"] == "patterns":
                 return dict(
-                    clue=f"One burst of three signals, {names}. {left.capitalize()} and {right.lower()} never follow each other directly.",
+                    clue=f"Three signals, in no particular order, {names}. {left.capitalize()} and {right.lower()} never follow each other directly.",
                     stamp=f"{early.capitalize()} comes before {late.lower()}.",
                     instruction="CHOOSE the last signal.",
                     wrong=f"{end.capitalize()} and {first.lower()} go at opposite ends. Which comes after {center.lower()}?",

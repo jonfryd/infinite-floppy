@@ -606,7 +606,7 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
             cross="ride",
             entry="traverse",
             meeting=meeting,
-            trial="patterns",
+            trial="patterns" if i < 2 else "echoes",
             map=list(MAPS)[i % len(MAPS)],
         )
         p.pop("match", None)
@@ -629,6 +629,8 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
         rules = {r["id"]: r for r in game["rules"]}
         for key in ("trusted", "matched"):
             assert d["trial"]["stamp"] in rules[key]["success"]
+        clue = rules["collected"]["success"]
+        assert d["one"]["item"] in clue and d["one"]["take"] in clue
         assert game["verbs"]["go"]["phrases"] == ["glide"]
         assert game["topics"]["trace"]["when"] == [
             {"op": "fact", "id": "trusted", "value": True}

@@ -2,6 +2,7 @@
 
 import re
 from copy import copy
+from random import Random
 
 from .naming import distinct, plain
 
@@ -162,6 +163,10 @@ def field_task(writer, plan):
         task["secondVerb"] = action_word(
             task["secondVerb"], task["signal"], task["firstVerb"]
         )
+        if " " in task["secondVerb"]:
+            raise ValueError(
+                "Choose a single transitive verb to sense the second target. No preposition."
+            )
 
     task = writer.write(
         "field_task",
@@ -178,7 +183,7 @@ def field_task(writer, plan):
             )
         },
         f"""Design a simple test of ONE part of the account. Two actions at ONE site, alone. First, change your POSITION relative to the first feature, bringing the second feature within sensory reach. Leave both features completely unchanged. Only you move. Next use your body to actively sense something specific about the newly accessible feature. What does it reveal? The two actions must have DIFFERENT results. Use the protagonist's distinctive senses. No magic, control over forces of nature, trips elsewhere, helpers, tools, collection or repair. Leave the original problem untouched. The {plan["token"]} is elsewhere. Use three distinct new nouns for the overall feature and two targets.
-Each action must sound natural as 'You VERB the NOUN.' Choose two DIFFERENT active verbs. Include a preposition when needed, e.g. 'pass through' instead of 'pass'. No generic commands such as examine, use or move. Be specific to this protagonist. Name only concrete, perceivable things. Both targets must be noticeable upon arrival.""",
+Each action must sound natural as 'You VERB the NOUN.' Choose two DIFFERENT active verbs. The first can include a preposition, e.g. 'pass through'. The second takes a direct object. No generic commands such as examine, use or move. Be specific to this protagonist. Name only concrete, perceivable things. Both targets must be noticeable upon arrival.""",
         {
             "purpose": "One thing to check in this account. Under 14 words.",
             "site": "Location within the setting, two words.",
@@ -186,8 +191,8 @@ Each action must sound natural as 'You VERB the NOUN.' Choose two DIFFERENT acti
             "instrument": "A feature shielding the second target. One or two words without an article.",
             "firstVerb": "How do you maneuver past the first target? One verb with any necessary preposition. Omit the target.",
             "signal": "A different second target. One or two words without an article.",
-            "secondVerb": "How do you sense the second target up close? A different verb with any necessary preposition. Omit the target.",
-            "instruction": "Why can you reach or sense the second target only after the first action? Name both targets. One sentence with articles. 16 words.",
+            "secondVerb": "ONE transitive verb with the second target as direct object. How do you sense it, for instance feel, track, taste, scan, probe? No preposition or target.",
+            "instruction": "What hides the second target from your senses at first? Explain why. Name both targets. One sentence with articles. 14 words.",
             "effect": "You do the SECOND action. What does it reveal? One vivid observation corroborating the account. No new claims or people. Present tense, 18 words.",
         },
         check=check,
@@ -217,6 +222,15 @@ def passage(writer, plan):
             plan["signal"],
         )
 
+    # Vary what a clue teaches even when the setting stays the same.
+    question = Random(f"passage:{writer.seed}").choice(
+        (
+            "When is the safest moment to pass?",
+            "What is the safest route around the hazard?",
+            "What motion can you follow to get past?",
+            "How can you slip through without disturbing anything?",
+        )
+    )
     return writer.write(
         "connections",
         {
@@ -232,7 +246,7 @@ def passage(writer, plan):
                 "sequence",
             )
         },
-        f"""Before meeting {plan["lead"]}, negotiate a LOCAL obstacle in this medium. Examining a clue nearby teaches a practical trick. Return and act on the obstacle in one action using what you learned. Nothing carried. No permanent solution to the main problem yet. Use a natural command 'VERB the OBSTACLE' that suits how you move. Avoid generic verbs, prepositions, and all nouns and verbs in sequence or token, reserved for later.""",
+        f"""Before meeting {plan["lead"]}, negotiate a LOCAL obstacle in this medium. Examining a clue nearby answers this question. {question} Return and act on the obstacle in one action using what you learned. Nothing carried. No permanent solution to the main problem yet. Use a natural command 'VERB the OBSTACLE' that suits how you move. Avoid generic verbs, prepositions, and all nouns and verbs in sequence or token, reserved for later.""",
         {
             "keeper": "One distinctive obstacle from this setting. A concrete noun or two, no article.",
             "item": "Distinct local clue that demonstrates how to get past. A different noun or two, no article.",

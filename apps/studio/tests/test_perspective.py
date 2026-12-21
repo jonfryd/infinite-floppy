@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from studio.author import Author
+from studio.continuity import guard_gate
 from studio.layout import with_scenery
 from studio.outline import direction
 from studio.perspective import (
@@ -18,6 +19,7 @@ from studio.perspective import (
     silhouette,
     viewpoint,
 )
+from studio.stories import roll_trial
 from studio.visuals import prompts_for, paint_list
 
 
@@ -256,7 +258,7 @@ def test_illustrations_can_use_literal_anatomy_without_repeating_a_comparison():
         ),
         anatomy="translucent diamond-shaped membrane",
         comparison="kite",
-        palette="amber",
+        palette="amber kites",
     )
     for prompt in prompts_for(
         "arrival", "A kite in a burst of lightning", {"plan": plan}
@@ -284,3 +286,33 @@ def test_clipped_descriptions_only_expand_given_a_unique_match():
     assert complete_label("ir dust", "Iron dust settles in the gap.") == "iron dust"
     assert complete_label("ir dust", "Iron dust and iridium dust.") == "ir dust"
     assert complete_label("uv light", "The light fades.") == "uv light"
+
+
+def test_crossing_uses_the_players_point_of_view():
+    plan = {"entry": "traverse", "cross": "ride"}
+    props = dict(item="curl", token="glow", keeper="draft", places={"meeting": "Sky"})
+    scene = dict(
+        find="A curl.",
+        item="Light as air.",
+        take="A little lift.",
+        opened="I ride the draft.",
+        after="Clear.",
+    )
+    guard_gate(plan, props, scene)
+    assert (
+        scene["opened"] == "You remember the curl and ride the draft. The way is clear."
+    )
+
+
+def test_echoes_always_have_one_common_signal_in_both_pairs():
+    marks = {"a": "deep", "b": "low", "c": "high"}
+    answers = set()
+    for seed in range(32):
+        trial = roll_trial({"trial": "echoes"}, {"marks": marks}, seed)
+        old, new = (
+            {m for m in marks.values() if m in trial[key]} for key in ("stamp", "clue")
+        )
+        assert len(old) == len(new) == 2
+        assert old & new == {trial["answer"]}
+        answers.add(trial["answer"])
+    assert answers == set(marks.values())

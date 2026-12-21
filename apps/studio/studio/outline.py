@@ -264,7 +264,7 @@ def direction(writer, brief, story):
         else "Use show for a pass, give for a needed object, build to attach one part to a fixture (especially if construction is requested), repair to clear a blockage or fix something with one tool."
     )
     trial = (
-        "The last obstacle relies on the natural order of three signals."
+        "The last obstacle relies on recognizing natural signals."
         if observe
         else "The last obstacle depends on local technology. Choose ancient when mechanical clocks would be out of place, clockwork if they exist but keypads don't, modern if both are credible."
     )

@@ -71,7 +71,12 @@ def guard_gate(plan, p, opening):
     # "You slide the wedge under the latch" explains how a repair
     # works even if the labels are "iron wedge" and "door latch".
     names = (p["keeper"],) if trail(plan) else (p["item"], p["keeper"])
-    if not all(mentions(opening["opened"], name.split()[-1]) for name in names):
+    switched_person = trail(plan) and re.search(
+        r"\b(?:I|my|me)\b", opening["opened"], re.I
+    )
+    if switched_person or not all(
+        mentions(opening["opened"], name.split()[-1]) for name in names
+    ):
         opening["opened"] = backup["opened"]
 
 
@@ -95,6 +100,7 @@ def edit(writer, plan, props):
     # carved symbol needn't physically open a door in every setting.
     last_step = {
         "patterns": "The last signal in a short burst leads to the final clue.",
+        "echoes": "One signal is the same at both sites and leads to the final clue.",
         "symbols": "The last emblem identifies where to find the document.",
         "clock": "Reconstructing the correct hour identifies the entry to look up.",
         "combination": "A three-digit combination gives access to the document.",
@@ -118,9 +124,11 @@ def edit(writer, plan, props):
         del events["activity"], events["payoff"]
         events.update(
             task=f"Examining the {p['item']} at {p['places']['supply']} teaches you how to {visit} at {p['places']['gate']}. Explain the exact lesson and why it works.",
-            memory=f"{hero}'s own words. After you identify the {p['topics']['true']} in the {p['souvenir']}, why does this shape bring the {p['token']} to mind? Give a precise link, naming both. Respect origin. Use I. No quotes, claims of proof or conclusions. 14 words.",
+            memory=f"{hero} compares the {p['topics']['true']} to the {p['token']}. Start 'The {p['topics']['true']}'. Name both and describe just ONE shared quality. No pronouns, story, explanation or conclusion. 14 words.",
             reason=f"You remember the {p['token']}. What needs checking at {p['places']['stage']}? {plan['sequence']} This result only: {plan['effect']}.",
-            testReason=f"A {p['test']} produces three signals in one burst. {last_step} Explain why the order matters, tying it to the {p['token']} without specifying the order or naming the signals.",
+            testReason=f"The {p['test']} and the {p['token']} each produce a pair of signals. {last_step} Explain their connection. No names of signals."
+            if plan["trial"] == "echoes"
+            else f"A {p['test']} produces three signals in one burst. {last_step} Explain why the order matters, tying it to the {p['token']} without specifying the order or naming the signals.",
         )
     source_keys = (
         "brief",
@@ -245,7 +253,7 @@ def choices(writer, plan, props, *, scenes):
         planning["futures"] = {
             "first": "What changes if you restore as much of the old life as possible? Concrete result, 10 words.",
             "second": "What changes if you adapt to life elsewhere or under new conditions? A different result, 10 words.",
-            "third": f"What can you and {plan['lead']} actually do together right now? A different lasting result for both, 10 words.",
+            "third": f"How can you and {plan['lead']} help those affected together? A lasting result for them, beyond messages and plans. 12 words.",
         }
         priorities = {
             k: f"Bring about the {k} future. Resolve the immediate need AND show the different longer-term result."
