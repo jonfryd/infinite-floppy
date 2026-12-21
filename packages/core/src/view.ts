@@ -136,8 +136,10 @@ export const commonVerbs = {
 export function help(v: PlayerView) {
   const verbs = Object.entries(commonVerbs)
     .filter(([id]) => Object.hasOwn(v.grammar, id))
-    .map(([id, label]) => (id === "talk" ? v.grammar.talk!.phrases[0]!.toUpperCase() : label));
-  const movement = v.grammar.go?.phrases[0]?.toUpperCase();
+    .map(([id, label]) =>
+      id === "talk" || id === "read" ? v.grammar[id]!.phrases[0]!.toUpperCase() : label,
+    );
+  const movement = v.grammar.go?.args.length === 0 ? v.grammar.go.phrases[0]?.toUpperCase() : undefined;
   return [
     "ACTIONS suggests verbs you can try here.",
     "VERBS lists special commands discovered so far.",

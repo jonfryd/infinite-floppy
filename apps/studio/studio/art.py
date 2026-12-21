@@ -211,7 +211,7 @@ def illustrate(draft, target: Path, artist, seed, report, *, takes=4):
             profile = draft["plan"]["perspective"]
             focus = profile["habitat"] + ". "
             if name in ("cover", "arrival", "shared", *FINALS):
-                focus += profile["form"] + ". "
+                focus += draft["plan"].get("anatomy", profile["form"]) + ". "
         image = artist.selector.choose(
             focus + description, candidates, solo=solo, wild=wild
         )

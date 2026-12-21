@@ -174,7 +174,7 @@ export function parse(raw: string, v: PlayerView, pending?: Clarification): Pars
   const rest = text.slice(phrase.length).trimStart();
   // An optional zero-argument GO entry supplies local movement synonyms.
   // Match longer authored phrases first. No additional destinations or rules.
-  if (verb === "go" && !args.length)
+  if (verb === "go" && !args.length && rest)
     return travel(rest, v) ?? error("Where to? Try a direction or EXITS.");
   const possible = new Map<string, Noun[]>();
   const spent = new Map<string, Noun[]>();

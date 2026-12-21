@@ -29,7 +29,8 @@ export function fieldGuide(view: PlayerView) {
     ["HISTORY", "Review your steps"],
     ["UNDO", "Undo a turn or an ending"],
   ]);
-  const movement = view.grammar.go?.phrases[0]?.toUpperCase();
+  const movement =
+    view.grammar.go?.args.length === 0 ? view.grammar.go.phrases[0]?.toUpperCase() : undefined;
   group("Exploring", [
     ["LOOK (L)", "Describe the room"],
     ["EXITS", "Show ways out"],
@@ -40,7 +41,7 @@ export function fieldGuide(view: PlayerView) {
   ]);
   const patterns: Record<string, Row> = {
     examine: ["EXAMINE (X)", "an object"],
-    read: ["READ", "a message"],
+    read: view.grammar.read?.phrases[0] === "study" ? ["STUDY", "a detail"] : ["READ", "a message"],
     take: ["TAKE", "an item"],
     use: ["USE", "item ON target"],
     talk: [view.grammar.talk?.phrases[0]?.toUpperCase() ?? "TALK TO", "someone nearby"],

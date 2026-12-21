@@ -52,7 +52,9 @@ def first_act(writer, a, o):
         STYLE
         + f"""Three separate scenes after this opening. Do not reveal anything about the later plot. You can freely visit {p["square"]} where {friend} waits, {p["supply"]} where you find the {o["item"]}, and {p["gate"]} in ANY order. The story is just beginning. Nobody except {friend} is at {p["square"]}. At {p["gate"]} the only obstacle is {keeper}. Only here can you {intended}. The protagonist is a {a["roles"]["you"]}. If identification is needed, it belongs to the protagonist in that role. Never impersonate anyone. Nothing else to collect. Show each step separately, never act ahead of the player.""",
         {
-            "ally": f"Introduce {friend} by name AND role {a['roles']['friend']}, doing something distinctive. {LINE}",
+            "ally": f"Introduce {friend} by name AND role {a['roles']['friend']}, doing something fitting their anatomy. {LINE}"
+            if trail(a)
+            else f"Introduce {friend} by name AND role {a['roles']['friend']}, doing something distinctive. {LINE}",
             "talk": f"{friend}'s greeting. {greeting} No directions or instructions. {VOICE}",
             "friendMemory": f"{friend} recalls something about the person you meet later. One observed gesture or habit. {VOICE}",
             "find": f"Describe the {o['item']} at {p['supply']}, within reach. Use the exact noun. Explain why it's here. No actions by the reader. {LINE}",
@@ -142,7 +144,9 @@ def relationship(writer, a, o, act1):
         {
             "response": f"{lead}'s immediate reply to our last words. Make a brief statement about what you need to remember. No questions or instructions. No new facts, answer, metaphor or named picture. Under 14 words.",
             "clue": f"{lead} asks you to look at the {o['souvenir']} at {p['memory']}, and describes a well-known characteristic of a {t['true']} that neither of the others has. The player has ONLY the names of the pictures. No invented visual details. Don't use that word. {VOICE}",
-            "souvenir": f"Where the {o['souvenir']} sits at {p['memory']}, far from {lead}. {LINE}",
+            "souvenir": f"New scene. You are now at {p['memory']}. Describe the {o['souvenir']} here. Use the exact noun. {LINE}"
+            if trace
+            else f"Where the {o['souvenir']} sits at {p['memory']}, far from {lead}. {LINE}",
             "details": f"On closer inspection of the {o['souvenir']}, a detail of its material or origin. DON'T describe the three pictures. The reader sees these separately. {LINE}",
             "other": f"{lead} reacts to your guess of {t['other']}, giving an indirect hint toward the right picture without naming it. {VOICE}",
             "last": f"{lead} reacts to your guess of {t['last']}, explaining why that picture does not fit. {VOICE}",
@@ -213,7 +217,7 @@ def reveal(writer, disk):
 At {p["stage"]}, use the {a["device"]}. {a["sequence"]} You have no tools. The only result is this: {a["effect"]}. You do not collect anything. Describe what you can actually see. Do not draw any conclusions about past events here.
 Next is the {o["test"]} at {p["trial"]}. Follow testReason. The engine supplies ALL numbers, instructions, links, symbols and clues. You have not yet {inspect} the {o["decision"]}. Remain alone throughout.""",
         {
-            "stage": f"Give a complete vivid sentence placing the {o['instrument']}, {o['signal']} and {o['proof']} near each other at {p['stage']}. One observation that makes you want to examine the {o['proof']}. No actions."
+            "stage": f"Give a vivid complete sentence describing the {o['proof']} at {p['stage']}. Name the {o['instrument']} and {o['signal']} in relation to it. Do not list objects. No actions."
             if trail(a)
             else f"Name the {a['device']}. Show how its parts fit together here at {p['stage']}. Where are the {o['proof']}, {o['instrument']} and {o['signal']}? All three nouns. No actions.",
             "instrument": f"What the {o['instrument']} looks like and why it's there. {LINE}",

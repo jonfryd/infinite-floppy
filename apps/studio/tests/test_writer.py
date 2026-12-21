@@ -583,7 +583,10 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
         d = deepcopy(source)
         plan, p = d["plan"], d["props"]
         plan.update(
-            perspective={"communication": "signals" if i % 2 else "speech"},
+            perspective={
+                "communication": "signals" if i % 2 else "speech",
+                "movement": "glide",
+            },
             firstVerb="scatter",
             instrument="dust",
             secondVerb="trace",
@@ -611,6 +614,10 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
         game = Book(d, i).assemble(assets)
         assert not any(e["portable"] for e in game["entities"].values())
         assert not any("take" in v["phrases"] for v in game["verbs"].values())
+        rules = {r["id"]: r for r in game["rules"]}
+        for key in ("trusted", "matched"):
+            assert d["trial"]["stamp"] in rules[key]["success"]
+        assert game["verbs"]["go"]["phrases"] == ["glide"]
         assert game["topics"]["trace"]["when"] == [
             {"op": "fact", "id": "trusted", "value": True}
         ]
@@ -642,6 +649,8 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
           assert.ok(route.includes("examine faint echo") && route.includes("recall faint echo"));
           assert.ok(route.includes("scatter dust") && route.includes("trace arc"));
           assert.ok(route.includes("examine nest") && route.includes("examine call"));
+          const gliding = route.map(c => c.replace(/^go /, "glide "));
+          assert.deepEqual(play(game, gliding).state, play(game, route).state);
           const other = route.map(c => c.replace(/^(ask|tell) (.+) about faint echo$/u,
             (_, verb, who) => (verb === "ask" ? "tell " : "ask ") + who + " about faint echo"));
           assert.notDeepEqual(route, other);

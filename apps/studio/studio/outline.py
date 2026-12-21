@@ -124,15 +124,15 @@ def read_pitch(writer, brief):
     adapted = bool(getattr(writer, "viewpoint", {}))
     travel = "reach" if adapted else "explore on foot"
     casting = (
-        "Cast three different inhabitants physically at home in this environment. A requested kind of encounter is essential, not merely a tone. Make the LEAD the one we are asked to encounter, with the necessary relationship and origin. Keep every other character compatible with the premise. Use a short concrete noun for what each one physically IS, even for an unnamed role."
+        "Cast three living individuals who can exchange information in this medium. YOU are the unnamed protagonist, LEAD is the main character you meet, FRIEND an independent observer. Start with the defining dramatic event of the requested story type. Who must we meet to experience it? Cast that individual as LEAD even if not previously mentioned. Distinguish an encounter with an unknown group from a reunion. Include requested characters, keeping anyone missing or out of reach offstage. Use what each individual physically IS, not a fictional title or occupation. No talking forces, objects, locations or magical guardians."
         if adapted
-        else "Cast three different reachable adults."
+        else "Cast three different reachable adults. YOU are the unnamed protagonist, LEAD is the main person you must meet, FRIEND is an independent observer who can help interpret something. Use the actual people named or described in the pitch wherever possible. Pick the people with first-hand knowledge of the central question. Invent a role only for an unfilled place. Keep other people offstage, especially anyone absent or out of reach."
     )
     reading = writer.write(
         "premise",
         {"pitch_in_order": excerpts},
         f"""You are the script supervisor, not yet writing the story. Record only what the pitch says. Separate what the protagonist KNOWS at the start from what the author wants the player to discover later. An uncertainty or a claim stays uncertain. Do not invent a solution, conflict, obstacle, deadline or choice.
-{casting} YOU are the unnamed protagonist, LEAD is the main person you must meet, FRIEND is an independent observer who can help interpret something. Use the actual people named or described in the pitch wherever possible. Pick the people with first-hand knowledge of the central question. Invent a role only for an unfilled place. Keep other people offstage, especially anyone absent or out of reach. Account for requested groups or species with distinct roles. Never include a group the pitch excludes. Withhold the lead's identity only if recognizing them when you meet is itself a reveal.
+{casting} Account for requested groups or species with distinct roles. Never include a group the pitch excludes. Withhold the lead's identity only if recognizing them when you meet is itself a reveal.
 For limits, select keep for every sentence that imposes a condition on what could happen. Include practical constraints on how, when or where someone can act. Keep requests about the outcome. A character's wish is their wish, not necessarily the protagonist's goal.
 For invent_rule pick the sentence number ONLY if the writer is explicitly asked to invent a rule governing this world. Pick none for an existing constraint, a request to respect a period or to make the story realistic, or if no such invention was requested.""",
         {
@@ -142,13 +142,17 @@ For invent_rule pick the sentence number ONLY if the writer is explicitly asked 
             "occasion": "The EXACT situation at the start. State time, location, cause and who is where. No names, deductions, spoilers or added facts. 35 words.",
             **(
                 {
-                    "encounter": "What kind of meeting has the writer asked for? Who meets whom? Preserve that relationship exactly. 15 words."
+                    "trope": "If a type of story or trope is requested, give that exact phrase. Otherwise none.",
+                    "convention": "What is the definition of the trope in general? What groups must the protagonists come from? Ignore this specific plot. If none, none. 18 words.",
+                    "encounter": "Without using anyone from the pitch, describe the kind of being the LEAD must be and how they must differ from YOU to satisfy the definition. Mention any differences in origin or identity explicitly. 18 words.",
                 }
                 if adapted
                 else {}
             ),
             "roles": {
-                k: f"Short lower-case noun for {k.upper()}, including required species or profession. Natural everyday word or relationship people would use. No names, articles, ages, word adult or spoilers. One to three words."
+                k: "A distinct living being fulfilling encounter. Omit names and abstract roles. Give a literal, concrete species or form. One to three lower-case words."
+                if adapted and k != "you"
+                else f"Short lower-case noun for {k.upper()}, including required species or profession. Natural everyday word or relationship people would use. No names, articles, ages, word adult or spoilers. One to three words."
                 for k in ("you", "lead", "friend")
             },
             "identity": ("known", "withheld"),

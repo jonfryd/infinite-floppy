@@ -14,7 +14,7 @@ def perspective(writer, brief):
         "perspective",
         {"brief": brief},
         """Read only for the protagonist's body and the immediate physical environment, before inventing any plot. Do not copy instructions or include names, relationships, news, goals or secrets. Infer ordinary abilities for the requested form and setting. If unspecified assume a typical adult in the stated time and place.
-Choose tools ONLY if the protagonist can naturally carry several things, present an object and work a small mechanical catch without help. Choose records ONLY if the protagonist can read AND would actually find written notes and illustrated objects here. No invented exceptions, magic aids, or extra limbs. Use signals when the principal dialogue would be interpreted from movements, patterns or other communication rather than speech. Use portrait ONLY for an upright humanoid who can be pictured from the waist up. Any other body shape needs silhouette. Use wild for a completely natural environment with no human figures or built structures, built for towns and interiors, mixed if both belong.""",
+Choose tools ONLY if the protagonist can naturally carry several things, present an object and work a small mechanical catch without help. Choose records ONLY if the protagonist can read AND would actually find written notes and illustrated objects here. No invented exceptions, magic aids, or extra limbs. Use signals when the principal dialogue would be interpreted from movements, patterns or other communication rather than speech. Use portrait for ordinary human anatomy. Choose silhouette if the protagonist has a distinctive body plan, even when upright or able to use tools. Use wild for a completely natural environment with no human figures or built structures, built for towns and interiors, mixed if both belong.""",
         {
             "form": "For an artist. Lead with the specific living thing or geometric shape, then color, surface and markings. Omit comparisons, props or negatives. Eight words.",
             "scenery": ("wild", "built", "mixed"),
@@ -97,7 +97,7 @@ RESERVED = frozenset(
     """
     look x examine inspect check search read study take get pick grab collect use apply
     give hand offer bring show present talk speak greet ask question tell confide
-    signal communicate join listen hear challenge confront doubt recall remember
+    signal communicate join listen hear focus challenge confront doubt recall remember
     choose select touch set dial adjust go walk move head enter decide
     actions verbs inventory exits help save load undo history hint restart music sound crt
 """.split()
@@ -113,7 +113,7 @@ def action_word(value, target, *others):
     verb = word.partition(" ")[0]
     if (
         not re.fullmatch(
-            r"[a-z]{2,16}(?: (?:through|into|over|under|around|across|along|past|at|with|on|to|off|up|out|away))?",
+            r"[a-z]{2,16}(?: (?:through|into|over|under|around|across|along|against|past|from|at|with|on|to|off|up|out|away))?",
             word,
         )
         or verb in RESERVED
@@ -151,17 +151,17 @@ def field_task(writer, plan):
                 "observation",
             )
         },
-        """Invent a practical experiment to confirm ONE part of the account with your own senses. Use the protagonist's actual way of moving or affecting the environment. Two actions on two different targets at ONE site, alone. Make this a test, not a repair. First create a small, short-lived change within your power. This reveals something specific for the second action to follow or test. Describe the simple physical dependency. Leave the cause of the original problem untouched. A small or weightless creature can disturb tiny particles, never shift an obstacle. Do not invent a physical law to explain why an order matters. Do not collect, read or operate anything. No trips to another place. No speech or helpers. Do not resolve the central problem or decide the ending yet.
-Each action must sound natural as 'You VERB the NOUN.' Choose two DIFFERENT direct transitive verbs, e.g. disturb, circle, match, scatter, echo, follow. No prepositions or generic commands such as examine, use or move. Be specific to this protagonist. Name only concrete, perceivable things. Both targets must be noticeable upon arrival.""",
+        """Invent a practical experiment to confirm ONE part of the account with your own senses. Use the protagonist's actual way of moving or affecting the environment. Two actions on two different targets at ONE site, alone. Make this a test, not a repair. First disturb or illuminate something tiny within reach. This makes an existing feature easier to sense. For the second action follow, compare or sample that newly clear feature. Describe the simple physical dependency. Leave the cause of the original problem untouched. Never affect or control a force of nature. Include the medium, the limits on movement and the available sense when choosing a plausible test. Do not invent a physical law to explain why an order matters. Do not collect, read or operate anything. No trips to another place. No speech or helpers. Do not resolve the central problem or decide the ending yet.
+Each action must sound natural as 'You VERB the NOUN.' Choose two DIFFERENT active verbs. Include a preposition when needed, e.g. 'pass through' instead of 'pass'. No generic commands such as examine, use or move. Be specific to this protagonist. Name only concrete, perceivable things. Both targets must be noticeable upon arrival.""",
         {
             "purpose": "One thing to check in this account. Under 14 words.",
             "site": "Location within the setting, two words.",
             "device": "What feature of the environment are we investigating? Two words, no article.",
-            "firstVerb": "Single active verb, imperative.",
-            "instrument": "Target of first verb. One or two words without an article.",
-            "secondVerb": "A different single active verb, imperative.",
-            "signal": "Target of second verb. One or two words without an article.",
-            "instruction": "Visible reason the second action is impossible before the first. Name both targets, no commands. 16 words.",
+            "instrument": "First target. One or two words without an article.",
+            "firstVerb": "What do you do to the first target? One verb with any necessary preposition. Omit the target.",
+            "signal": "A different second target. One or two words without an article.",
+            "secondVerb": "What do you do to the second target? A different verb with any necessary preposition. Omit the target.",
+            "instruction": "What hides the second target from your senses until you affect the first? Name both targets, complete sentence with articles. 16 words.",
             "effect": "You do the SECOND action. What does it reveal? One vivid observation corroborating the account. No new claims or people. Present tense, 18 words.",
         },
         check=check,

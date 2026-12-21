@@ -144,6 +144,8 @@ def evidence(writer, brief, story):
         # This phrase can appear in the middle of a sentence.
         items["sign"] = re.sub(r"^(?:A|An|The) ", lambda m: m[0].lower(), items["sign"])
         distinct(items["token"])
+        if trace:
+            distinct(items["token"], story["subject"], story["lead"], story["friend"])
         if is_person(items["token"], story):
             if trace:
                 raise ValueError("Name an observable pattern, not a person.")
@@ -285,6 +287,32 @@ def separate_symbols(p):
             marks[key] = next(spare)
 
 
+def separate_inventory(p, plan):
+    """Anything picked up can share scope with every object in the game."""
+    if p["letter"] == p["decision"]:
+        p["decision"] = "sealed " + p["decision"]
+    if p["souvenir"] == p["token"].split()[-1]:
+        p["souvenir"] = "sketchbook" if p["souvenir"] == "album" else "album"
+    if "marks" in p:
+        separate_symbols(p)
+        distinct(p["test"], *p["marks"].values())
+    one, two = plan["instrument"], plan["signal"]
+    if p["proof"] in (one, two, p["souvenir"]):
+        p["proof"] = next(
+            n
+            for n in ("instructions", "directions", "guide", "markings")
+            if n not in (one, two, p["souvenir"])
+        )
+    fixed = [plan["lead"], plan["friend"], one, two, *p.get("marks", {}).values()]
+    fixed.extend(
+        p[k] for k in ("letter", "keeper", "souvenir", "proof", "test", "decision")
+    )
+    for key, prefix in (("item", "spare"), ("token", "keepsake")):
+        while p[key] in [name.lower() for name in fixed]:
+            p[key] = prefix + " " + p[key]
+        fixed.append(p[key])
+
+
 def prepare(p, plan):
     # Normalize before writing any prose, so the exact same names drive text,
     # aliases, testing and rendering. Invented names never become package IDs.
@@ -342,32 +370,14 @@ def prepare(p, plan):
         # Information that travels by memory is a conversational topic.
         # It must resolve independently of every other learned topic.
         distinct(p["secret"], p["token"], plan["lead"], *p["topics"].values())
-        distinct(p["letter"], p["decision"])
+        if p["letter"] == p["decision"]:
+            p["decision"] = f"{p['decision']} source"
+        p["marks"] = {key: value.lower() for key, value in p["marks"].items()}
         distinct(p["test"], *p["marks"].values())
         distinct(p["proof"], plan["instrument"], plan["signal"])
-    elif p["letter"] == p["decision"]:
-        p["decision"] = "sealed " + p["decision"]
-    if not trail(plan) and p["souvenir"] == p["token"].split()[-1]:
-        p["souvenir"] = "sketchbook" if p["souvenir"] == "album" else "album"
-    if "marks" in p and not trail(plan):
-        separate_symbols(p)
-        distinct(p["test"], *p["marks"].values())
-    one, two = plan["instrument"], plan["signal"]
-    if not trail(plan) and p["proof"] in (one, two, p["souvenir"]):
-        p["proof"] = next(
-            n
-            for n in ("instructions", "directions", "guide", "markings")
-            if n not in (one, two, p["souvenir"])
-        )
+    else:
+        separate_inventory(p, plan)
     p.update({k: plan[k] for k in ("firstVerb", "instrument", "secondVerb", "signal")})
-    fixed = [plan["lead"], plan["friend"], one, two, *p.get("marks", {}).values()]
-    fixed.extend(
-        p[k] for k in ("letter", "keeper", "souvenir", "proof", "test", "decision")
-    )
-    for key, prefix in (("item", "spare"), ("token", "keepsake")):
-        while not trail(plan) and p[key] in [name.lower() for name in fixed]:
-            p[key] = prefix + " " + p[key]
-        fixed.append(p[key])
     for key, room in p["places"].items():
         if room.lower() == key and trail(plan):
             raise ValueError(f"Name a real feature of the habitat instead of {key}.")
@@ -412,7 +422,7 @@ def props(writer, plan):
                 )
         prepare(items, plan)
 
-    human = plan["entry"] not in PHYSICAL
+    attended = plan["entry"] not in PHYSICAL
     item = "Thing you pick up for the initial task. Different noun from token. " + NOUN
     if plan["entry"] == "show":
         item = (
@@ -447,7 +457,7 @@ def props(writer, plan):
         "secret": (plan["subject"],),
         "item": item,
         "keeper": "A third person at the entrance. A different first name only, no title."
-        if human
+        if attended
         else (
             "Fixed object to build onto. "
             if plan["entry"] == "build"
@@ -537,8 +547,9 @@ def props(writer, plan):
                 + "One easy concrete noun from this habitat, never the token or the opening topic."
                 for k in ("true", "other", "last")
             },
-            proof="A clue in the environment revealing how to perform the two steps. Different from both targets. "
-            + NOUN,
+            # Studying the feature itself teaches the experiment. Its name
+            # was already disambiguated from both targets in field_task.
+            proof=(plan["device"],),
             decision="A physical feature which will confirm some part of the central discovery when examined. "
             + NOUN,
         )
@@ -607,7 +618,7 @@ def roll_trial(plan, props, seed):
             if plan["trial"] == "patterns":
                 return dict(
                     clue=f"One burst of three signals, {names}. {left.capitalize()} and {right.lower()} never follow each other directly.",
-                    stamp=f"You remember the order. {early.capitalize()} comes before {late.lower()}.",
+                    stamp=f"{early.capitalize()} comes before {late.lower()}.",
                     instruction="CHOOSE the last signal.",
                     wrong=f"{end.capitalize()} and {first.lower()} go at opposite ends. Which comes after {center.lower()}?",
                     answer=end,

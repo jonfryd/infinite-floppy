@@ -70,6 +70,13 @@ def paint_list(writer, disk):
         },
         direction,
         {
+            **(
+                {
+                    "anatomy": "Design the protagonist as a living organism. Start with the tangible anatomy, shape and color. Describe animal life literally. For any invented creature, replace all comparisons to manufactured objects with the organic geometry of its actual flesh or membrane. No negatives or comparisons. Up to 10 words."
+                }
+                if silhouette(a)
+                else {}
+            ),
             "palette": "Materials and light visible from inside this setting. Convey the period. Six concrete words.",
             "cover": "Striking key art illustrating the opening situation. Central character prominently framed against the landmark. "
             + shot,
@@ -95,6 +102,8 @@ def paint_list(writer, disk):
         temperature=0.73,
     )
     a.update(cover=art["cover"], shared=art["shared"], palette=art["palette"])
+    if "anatomy" in art:
+        a["anatomy"] = art["anatomy"]
     for k in ROOMS:
         disk["rooms"][k]["visual"] = portrait(k, disk) if k in PORTRAITS else art[k]
     for k in FINALS:
@@ -119,9 +128,9 @@ def prompts_for(name, description, draft):
         # short diffusion prompt. Lead with the silhouette and its medium.
         subject = " ".join(description.split()[:24])
         if name in PORTRAITS:
-            subject = "Close view of one " + subject
+            subject = "Close view of one living being, " + subject
         if name in ("cover", "arrival", "shared", *FINALS):
-            subject = plan["perspective"]["form"] + ", " + subject
+            subject = plan.get("anatomy", plan["perspective"]["form"]) + ", " + subject
         medium = plan["perspective"].get("habitat", setting)
         background = " ".join(setting.split()[:9])
         return (

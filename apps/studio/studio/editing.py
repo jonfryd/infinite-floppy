@@ -207,8 +207,10 @@ def encounter(writer, a, o, one):
             f"Ask about the {subject}. A real question that follows from the message.",
         ),
         "witness": (
-            "Ask me to listen to something specific you remember.",
-            "React to what you heard.",
+            "Ask me to focus on a memory you are about to share."
+            if signals(a)
+            else "Ask me to listen to something specific you remember.",
+            "React to what you noticed." if signals(a) else "React to what you heard.",
         ),
         "challenge": (
             "Give a tentative opinion about what we should do next. No claims about past events.",
@@ -344,7 +346,9 @@ def revelation(writer, disk):
         },
         f"""One spoken line from {lead} to you. Suggest a specific place to go next, mentioning the device and what we want to see there. Speak to the person directly. No names, quotations or narration. Don't tell them how to use it. Nothing to collect.""",
         {
-            "order": f"Start with 'Try the {a['device']}' and give the purpose. Under 17 words."
+            "order": f"Suggest exploring the {a['device']} at {o['places']['stage']}. Plain language. Under 17 words."
+            if trail(a)
+            else f"Start with 'Try the {a['device']}' and give the purpose. Under 17 words."
         },
         temperature=0.48,
     )
