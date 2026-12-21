@@ -144,7 +144,7 @@ For invent_rule pick the sentence number ONLY if the writer is explicitly asked 
                 {
                     "trope": "If a type of story or trope is requested, give that exact phrase. Otherwise none.",
                     "convention": "What is the definition of the trope in general? What groups must the protagonists come from? Ignore this specific plot. If none, none. 18 words.",
-                    "encounter": "Without using anyone from the pitch, describe the kind of being the LEAD must be and how they must differ from YOU to satisfy the definition. Mention any differences in origin or identity explicitly. 18 words.",
+                    "encounter": "Without using anyone from the pitch, describe the kind of being the LEAD must be and how they must differ from YOU to satisfy the definition. Mention any differences in origin or identity explicitly. Preserve an explicitly requested relationship. 18 words.",
                 }
                 if adapted
                 else {}

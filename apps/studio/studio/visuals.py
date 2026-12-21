@@ -1,5 +1,8 @@
 """Stage distinct set pieces. Never put a required clue only in the art."""
 
+from copy import copy
+import re
+
 from .stories import ROOMS, FINALS
 from .outline import VISUAL
 from .perspective import silhouette, trail
@@ -7,6 +10,27 @@ from .perspective import silhouette, trail
 # These locations show one specific cast member. Reuse the character
 # sheet directly, including for ranking and alt text.
 PORTRAITS = {"meeting": "lead", "square": "friend"}
+
+
+def draw_body(writer, profile):
+    artist = copy(writer)
+    artist.viewpoint = {}
+    return artist.write(
+        "character_design",
+        {"subject": profile["form"], "environment": profile["habitat"]},
+        """You are a natural history illustrator. Translate a short description of a life form into an unambiguous visual prompt.
+1. Read the subject word by word. Is a man-made object used to describe the body's shape? Real species names, colors, materials, anatomy, and weather terms are always literal. A comparison is a specific human-made item used as a metaphor. For instance a creature with umbrella wings uses the word umbrella figuratively, but an insect with silver wings has no comparison.
+2. Now exclude the object word from the art. Give the original life form a precise design for the artist. Where the subject is a known animal use its actual name. Name the visible anatomy, color and markings. Describe what we can draw. Do not copy metaphors, technical words or negatives.
+3. For the background, imagine a tiny close-up of what's directly around this subject. Show just the immediate physical medium and textures, never the whole landscape.""",
+        {
+            "description": ("literal", "compares shape to a manufactured object"),
+            "comparison": "One object noun copied from subject. If no such word, none.",
+            "reference": "Name the closest real living organism for this anatomy. If this is a real species, use that exact species. One or two words.",
+            "anatomy": "A literal description for the artist. Six to ten concrete English words. Preserve the subject's own form and markings. Omit comparison.",
+            "medium": "Visible surrounding matter. Include the medium, with its color, movement, texture. Five concrete words.",
+        },
+        temperature=0.25,
+    )
 
 
 def paint_list(writer, disk):
@@ -29,13 +53,26 @@ def paint_list(writer, disk):
     context["first_impression"] = disk["one"]["opening"]
     organic = silhouette(a) or trail(a)
     medium = (
-        "Give each location a vivid physical detail belonging to the habitat. Keep the environment physically consistent, seen at the protagonist's scale from inside the medium. No props, characters, actions, clues, messages, directions or metaphors. One enduring feature per location. Let the player notice a fresh detail on closer inspection. Use concrete sensory language, vary the type of feature and sense used from scene to scene."
+        "Give each location a vivid physical detail belonging to the setting. Keep the environment physically consistent, seen at the protagonist's scale from inside the medium. No props, characters, actions, clues, messages, directions or metaphors. One enduring feature per location. Let the player notice a fresh detail on closer inspection. Use concrete sensory language, vary the type of feature and sense used from scene to scene."
         if organic
         else """Give each of the nine locations in this small walkable world a sense of place. One memorable, HUMAN detail of permanent scenery to examine in each place. Give only static surroundings. No player actions, clues, messages, effects, puzzles, claims about the plot or other people. People and story props are described elsewhere. Don't mention anyone by name or introduce objects the player would want to pick up. Be specific. For instance, for 'railing' the room sentence might be 'The railing is worn smooth at one end.' and closer inspection 'Only the underside still has flecks of paint.' Invent your own. No new locations or directions. No metaphor, no general statements about the air or about memories."""
     )
+    locations = context
+    if organic and "three" in disk:
+        locations = {
+            **context,
+            "existing_scenes": {
+                "supply": disk["one"]["find"],
+                "gate": disk["one"]["gate"],
+                "memory": disk["two"]["souvenir"],
+                "stage": disk["three"]["stage"],
+                "finale": disk["endings"]["arrival"],
+            },
+        }
+        medium += " Existing scene text appears immediately after your detail. Choose a DIFFERENT feature that agrees with it. Avoid repeated information."
     disk["rooms"] = writer.write(
         "locations",
-        context,
+        locations,
         medium,
         {
             k: {
@@ -70,13 +107,6 @@ def paint_list(writer, disk):
         },
         direction,
         {
-            **(
-                {
-                    "anatomy": "Design the protagonist as a living organism. Start with the tangible anatomy, shape and color. Describe animal life literally. For any invented creature, replace all comparisons to manufactured objects with the organic geometry of its actual flesh or membrane. No negatives or comparisons. Up to 10 words."
-                }
-                if silhouette(a)
-                else {}
-            ),
             "palette": "Materials and light visible from inside this setting. Convey the period. Six concrete words.",
             "cover": "Striking key art illustrating the opening situation. Central character prominently framed against the landmark. "
             + shot,
@@ -102,8 +132,13 @@ def paint_list(writer, disk):
         temperature=0.73,
     )
     a.update(cover=art["cover"], shared=art["shared"], palette=art["palette"])
-    if "anatomy" in art:
-        a["anatomy"] = art["anatomy"]
+    if silhouette(a):
+        profile = a["perspective"]
+        design = draw_body(writer, profile)
+        a.update(anatomy=design["anatomy"], medium=design["medium"])
+        if design["description"] != "literal":
+            a["comparison"] = design["comparison"]
+            a["anatomy"] = design["reference"] + " shape, " + a["anatomy"]
     for k in ROOMS:
         disk["rooms"][k]["visual"] = portrait(k, disk) if k in PORTRAITS else art[k]
     for k in FINALS:
@@ -119,6 +154,15 @@ def portrait(name, draft):
     return f"{plan['roles'][person]}, {plan['portraits'][person]} at {room}."
 
 
+def visible_form(plan, text):
+    # A comparison to a manufactured object can dominate a short image
+    # prompt. Keep it in the prose but use the artist's anatomy for drawing.
+    word = plan.get("comparison", "none").lower()
+    if word != "none" and re.fullmatch("[a-z]{3,24}", word):
+        text = re.sub(r"\b" + word + r"s?\b", "", text, flags=re.I)
+    return " ".join(text.split())
+
+
 def prompts_for(name, description, draft):
     """Furnish a background, including for portraits on very wide canvases."""
     plan = draft["plan"]
@@ -130,8 +174,14 @@ def prompts_for(name, description, draft):
         if name in PORTRAITS:
             subject = "Close view of one living being, " + subject
         if name in ("cover", "arrival", "shared", *FINALS):
-            subject = plan.get("anatomy", plan["perspective"]["form"]) + ", " + subject
-        medium = plan["perspective"].get("habitat", setting)
+            subject = (
+                "Living creature, "
+                + plan.get("anatomy", plan["perspective"]["form"])
+                + ", "
+                + subject
+            )
+        subject = visible_form(plan, subject)
+        medium = plan.get("medium", plan["perspective"].get("habitat", setting))
         background = " ".join(setting.split()[:9])
         return (
             f"{medium}, macro shot, {subject}. {background}, luminous rim light, detailed pixel art",

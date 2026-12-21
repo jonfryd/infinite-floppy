@@ -5,8 +5,17 @@ from pathlib import Path
 
 import pytest
 
+from studio.author import Author
 from studio.outline import direction
-from studio.perspective import action_word, needs_trail, signals, silhouette, viewpoint
+from studio.perspective import (
+    action_word,
+    movement,
+    needs_trail,
+    perspective,
+    signals,
+    silhouette,
+    viewpoint,
+)
 from studio.visuals import prompts_for, paint_list
 
 
@@ -107,13 +116,23 @@ def test_portraits_use_the_palette_selected_in_the_same_pass():
     plan.pop("palette", None)
     plan.update(
         venue="An open sky",
-        perspective={"composition": "silhouette"},
+        perspective={
+            "composition": "silhouette",
+            "form": "bright ribbon",
+            "habitat": "an open sky",
+        },
         portraits={"lead": "a pale ring", "friend": "an amber coil"},
     )
 
     class Painter:
         def write(self, name, context, task, fields, **options):
             assert isinstance(task, str)
+            if name == "character_design":
+                return dict(
+                    description="literal",
+                    anatomy="bright ribbon",
+                    medium="cool night air",
+                )
             if name == "locations":
                 return {k: {"feature": "mist"} for k in fields}
             return {k: "cold blue light" for k in fields}
@@ -122,3 +141,90 @@ def test_portraits_use_the_palette_selected_in_the_same_pass():
     assert "a pale ring" in draft["rooms"]["meeting"]["visual"]
     assert "an amber coil" in draft["rooms"]["square"]["visual"]
     assert "cold blue light" in draft["rooms"]["meeting"]["visual"]
+
+
+def test_independent_read_keeps_the_seed_and_bills_every_call(monkeypatch):
+    usage = []
+    calls = []
+    author = Author("http://unused", "", 101, lambda **e: usage.append(e))
+    body = {
+        "form": "a weightless membrane",
+        "scenery": "wild",
+        "habitat": "an endless ocean",
+        "movement": "Drift.",
+        "senses": "pressure",
+        "influence": "deform the membrane",
+        "limit": "cannot lift stones",
+        "exchange": "changes in pressure",
+        "handling": "unaided",
+        "information": "observations",
+        "communication": "signals",
+        "composition": "silhouette",
+    }
+
+    def answer(path, data, **kw):
+        calls.append(data)
+        name = data["response_format"]["json_schema"]["name"]
+        result = body if name == "perspective" else {"note": "ripples"}
+        return {
+            "choices": [
+                {"message": {"content": json.dumps(result)}, "finish_reason": "stop"}
+            ],
+            "usage": {"prompt_tokens": 23, "completion_tokens": 8},
+        }
+
+    monkeypatch.setattr(author, "request", answer)
+    profile = perspective(author, "I move by riding waves.")
+    assert profile["movement"] == "drift"
+    author.viewpoint = viewpoint(profile)
+    author.write("premise", {"request": "Test"}, "Read.", {"note": "One word."})
+    assert author.index == 1
+    assert calls[-1]["seed"] == 101 + 7919
+    assert [row["call"] for row in usage] == ["perspective", "premise"]
+    assert sum(row["input_tokens"] for row in usage) == 46
+    system, request = calls[-1]["messages"]
+    assert body["limit"] not in system["content"]
+    context = json.loads(request["content"].splitlines()[0])
+    assert context["viewpoint"]["limit"] == body["limit"]
+    assert context["viewpoint"]["movement"] == "drift"
+    assert context["request"] == "Test"
+    assert "handling" not in context["viewpoint"]
+
+
+def test_distinctive_body_can_use_records_and_tools_and_keep_its_appearance():
+    profile = dict(
+        handling="tools",
+        information="records",
+        composition="silhouette",
+        communication="speech",
+        movement="walk",
+        scenery="built",
+        form="a many-armed surveyor",
+    )
+    assert not needs_trail(profile)
+    assert viewpoint(profile)["viewpoint"]["form"] == profile["form"]
+    assert not signals({"perspective": profile})
+    assert silhouette({"perspective": profile})
+
+
+def test_illustrations_can_use_literal_anatomy_without_repeating_a_comparison():
+    plan = dict(
+        perspective=dict(
+            composition="silhouette", form="shaped like a kite", habitat="high clouds"
+        ),
+        anatomy="translucent diamond-shaped membrane",
+        comparison="kite",
+        palette="amber",
+    )
+    for prompt in prompts_for(
+        "arrival", "A kite in a burst of lightning", {"plan": plan}
+    ):
+        assert plan["anatomy"] in prompt and "kite" not in prompt
+        assert "a burst of lightning" in prompt
+        assert "high clouds" in prompt
+
+
+def test_standing_still_is_not_a_command_to_travel():
+    assert movement("Glide.") == "glide"
+    assert movement("Stand") == "move"
+    assert movement("walk to the gate") == "move"

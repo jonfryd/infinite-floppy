@@ -118,7 +118,7 @@ def edit(writer, plan, props):
             memory=f"{hero}'s own words. After you identify the {p['topics']['true']} in the {p['souvenir']}, why does this shape bring the {p['token']} to mind? Give a precise link, naming both. Respect origin. Use I. No quotes, claims of proof or conclusions. 14 words.",
             reason=f"You remember the {p['token']}. What needs checking at {p['places']['stage']}? {plan['sequence']} This result only: {plan['effect']}.",
             testReason=f"A {p['test']} produces three signals in one burst. {last_step} Explain why the order matters, tying it to the {p['token']} without specifying the order or naming the signals.",
-            payoff=f"At {p['places']['finale']} examine the {p['decision']}. Show a specific condition that both confirms the account and opens up two practical ways to help. What can this protagonist actually reach, use or relay, even if too weak to change the cause? No records or twists.",
+            payoff=f"At {p['places']['finale']} examine the {p['decision']}. What physical evidence confirms the story? Give two different openings for action. A way to change where someone goes and a way to help them here. No new powers, records or twists. Never control environmental forces.",
         )
     source_keys = (
         "brief",
@@ -230,13 +230,17 @@ def choices(writer, plan, props, *, scenes):
     problem = "original" if trail(plan) else "human"
     if trail(plan):
         context["decision_limits"] = (
-            "The original cause may be irreversible. Respect the limit in viewpoint as binding. "
-            "Never give a small body the force to shift heavy objects, even with help. "
-            "Use what was discovered to offer genuinely different futures. Think about "
-            "where, how and with whom to live or help, including a way to adapt. "
-            "No new resources or unseen powers. Start each command with an ordinary verb. "
-            "Say exactly what the choice does, in language the character would use."
+            "Respect the body's scale. The original cause may be irreversible. "
+            "A message can only convey information to a thinking being. It cannot change the surroundings, heal or transfer strength. "
+            "Nobody controls the environment or moves heavy objects. Help by moving, adapting, or communicating real information. "
+            "Choose different objectives. Different messages to the same party count as ONE option. "
+            "The command should name the goal, not the method. Use ordinary language."
         )
+        priorities = {
+            "first": "Take direct action yourself, using something you learned.",
+            "second": "Seek cooperation with another individual. Who would help, what could they do and why?",
+            "third": "Adapt to this situation in a different way. Change where or with whom we end up.",
+        }
     final = writer.write(
         "decision",
         context,

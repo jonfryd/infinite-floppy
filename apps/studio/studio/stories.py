@@ -220,6 +220,21 @@ def deduction(technology, seed):
 
 def design(writer: Author, brief: str):
     profile = perspective(writer, brief)
+    # Keep prompt-derived prose in the private draft. A receipt can show
+    # how Studio interpreted the request without giving away the puzzles.
+    writer.report(
+        capabilities={
+            key: profile[key]
+            for key in (
+                "handling",
+                "information",
+                "communication",
+                "composition",
+                "scenery",
+                "movement",
+            )
+        }
+    )
     writer.viewpoint = viewpoint(profile)
     story = treatment(writer, brief)
     story["perspective"] = profile
@@ -373,8 +388,13 @@ def prepare(p, plan):
         if p["letter"] == p["decision"]:
             p["decision"] = f"{p['decision']} source"
         p["marks"] = {key: value.lower() for key, value in p["marks"].items()}
+        # Don't give the signal and the experiment in the previous room
+        # the same command. They supply different pieces of evidence.
+        targets = (p["proof"], plan["instrument"], plan["signal"])
+        if p["test"] in targets:
+            p["test"] = "returning " + p["token"]
         distinct(p["test"], *p["marks"].values())
-        distinct(p["proof"], plan["instrument"], plan["signal"])
+        distinct(*targets)
     else:
         separate_inventory(p, plan)
     p.update({k: plan[k] for k in ("firstVerb", "instrument", "secondVerb", "signal")})

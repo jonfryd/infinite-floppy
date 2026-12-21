@@ -31,8 +31,16 @@ Choose tools ONLY if the protagonist can naturally carry several things, present
         },
         temperature=0.1,
     )
-    profile["movement"] = plain(profile["movement"]).lower()
+    profile["movement"] = movement(profile["movement"])
     return profile
+
+
+def movement(value):
+    """Keep normal navigation when the model gives a pose or a full phrase."""
+    word = plain(value).lower()
+    if word in ("stand", "sit", "stay", "wait", "stop", "rest"):
+        return "move"
+    return word if re.fullmatch("[a-z]{2,16}", word) else "move"
 
 
 def needs_trail(profile):
@@ -63,7 +71,7 @@ def viewpoint(profile):
         needs_trail(profile)
         or profile["communication"] == "signals"
         or profile["composition"] == "silhouette"
-        or profile["movement"] != "walk"
+        or profile["movement"] not in ("walk", "move")
     ):
         return {}
     limits = "Respect this body's real size, anatomy, senses, movement and habitat in every sentence. Only use physically possible actions. Keep the other characters native to the setting unless specified."

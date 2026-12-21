@@ -232,7 +232,9 @@ def encounter(writer, a, o, one):
         f"""You have left the starting area. The scene heading says {place}. You and {lead} are face to face here, alone. They {sent} the message to you. Nobody else is present. Anything left_elsewhere is out of sight. Nobody shows or hands over an object. Write a real conversation in this particular time and culture. Respond directly to each other. Perform the activity right here. If urgent stay on task. If lighthearted let us enjoy a joke. This is only the first encounter. No spoilers or mention of anything they might lend you. Keep your early conversation within what was said in the message and opening. Preserve every uncertainty. Ask open questions. Save any explanations for later.
 Each dialogue field is JUST the spoken words, no quotation marks or descriptions of speaking. No 'she said'. No other characters, instructions or change of location. In narration call the player YOU. In dialogue the player can say I.""",
         {
-            "entrance": f"Narration. You meet {lead}. Name {lead}, their role {a['roles']['lead']}, relationship to you and a posture. No other location or directions. 20 words.",
+            "entrance": f"Introduce {lead}, the {a['roles']['lead']}, with one unmistakable physical detail. Exactly one other being here. How do you know this body is aware of you? No other location. 18 words."
+            if trail(a)
+            else f"Narration. You meet {lead}. Name {lead}, their role {a['roles']['lead']}, relationship to you and a posture. No other location or directions. 20 words.",
             "invitation": f"Voice of {lead}. {invitation} One short sentence.",
             "activity": "Narration. Do the planned activity right now. One physical detail. No dialogue, at most 18 words.",
             "quip": f"Your voice. {response} Don't repeat what the message said. 12 words.",

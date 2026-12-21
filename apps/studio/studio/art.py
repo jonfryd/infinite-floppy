@@ -9,7 +9,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 from .models import ROOT
 from .perspective import silhouette
-from .visuals import prompts_for
+from .visuals import prompts_for, visible_form
 from .stories import FINALS, ROOMS
 
 BRAND = ROOT / "games" / "neptune" / "assets"
@@ -209,11 +209,14 @@ def illustrate(draft, target: Path, artist, seed, report, *, takes=4):
         )
         if silhouette(draft["plan"]):
             profile = draft["plan"]["perspective"]
-            focus = profile["habitat"] + ". "
+            focus = draft["plan"].get("medium", profile["habitat"]) + ". "
             if name in ("cover", "arrival", "shared", *FINALS):
                 focus += draft["plan"].get("anatomy", profile["form"]) + ". "
         image = artist.selector.choose(
-            focus + description, candidates, solo=solo, wild=wild
+            visible_form(draft["plan"], focus + description),
+            candidates,
+            solo=solo,
+            wild=wild,
         )
         if name == "cover":
             for key, screen in furniture(image, draft["plan"]["title"]):

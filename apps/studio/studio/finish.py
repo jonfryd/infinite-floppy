@@ -43,7 +43,7 @@ def decision_scene(writer, disk):
             "arrival": f"Name the {o['decision']} where you find it. One specific sensory image. Under 16 words."
             if trail(a)
             else f"Introduce the {o['decision']} by name. How did it get here or who wrote it? One sentence under 16 words.",
-            "document": f"You examine the {o['decision']}. Show the independent evidence and why it matters for your goal, in two vivid sentences. No writing or instructions. Under 28 words."
+            "document": f"Examine the {o['decision']}. Show the physical evidence, then name TWO practical opportunities you now notice nearby. What can be reached from here? No instructions. Three sentences, 32 words."
             if trail(a)
             else f"Exact words of the {o['decision']}. One short authentic entry. Give a detail recorded before the incident that now matters. No hindsight, investigations, conclusions or instructions. Under 28 words.",
         },
@@ -76,7 +76,8 @@ def endings(writer, disk):
     if trail(plan):
         context["intent"] = (
             "Respect the physical limits even in the final action. Never grant extra strength or tools to make a plan work. "
-            "Use real changes in the surroundings and responses from others. Let each ending deliver a different future. "
+            "Signs convey information. Only living things can respond. The environment is indifferent. No control over physical forces. "
+            "Let each ending deliver a different future. "
             "Close with a vivid sensory detail specific to this way of living. No slogan or moral."
         )
     outcomes = writer.write(
@@ -91,7 +92,9 @@ Write like a storyteller. Second person present tense. Natural, complete sentenc
                 "action": f"You choose to {plan[k]['command']}. Show the precise moment you act. A gesture or spoken words. Don't repeat the menu. Start with You. 12 words.",
                 "epilogue": f"Intent: {plan[k]['price']} Plan: {plan[k]['outcome']} Show the practical steps and their consequence. Two sentences, 26 words.",
                 "resolution": "Finish the scene by showing how things change for the person or group at the heart of must_resolve, even if they are elsewhere. One visible detail in a full sentence. Never list people's fates. 16 words.",
-                "closing": "One specific gesture or spoken line from the person most affected by this decision. No summary, lesson or explanation. 10 words.",
+                "closing": "One last detail perceived with this body's senses. No human mannerisms, commentary or new people. 10 words."
+                if trail(plan)
+                else "One specific gesture or spoken line from the person most affected by this decision. No summary, lesson or explanation. 10 words.",
             }
             for k in FINALS
         },
