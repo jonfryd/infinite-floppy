@@ -85,6 +85,18 @@ function edited(edit: (game: Game) => void) {
   return result.game;
 }
 
+test("Perceived signals require both clues, in either inspection order", () => {
+  const pattern =
+    "One burst of three signals, red, blue, gold. Blue and red never follow each other directly. CHOOSE the last signal.";
+  const memory = "You remember the order. Gold comes before blue.";
+  for (const log of [pattern + "\n" + memory, memory + "\n" + pattern]) {
+    assert.deepEqual(deduce(log), { puzzle: "patterns", command: "choose blue" });
+  }
+  assert.throws(() => deduce(pattern), /Missing signal clues/);
+  assert.throws(() => deduce(pattern + " An arrow. Gold comes before blue."), /Missing signal clues/);
+  assert.throws(() => deduce(pattern + " " + memory.replace("blue", "gold")), /one order/);
+});
+
 test("Published clues need a mark and a unique solution", () => {
   const clue = "Three emblems, star, blue moon, sun. Star and sun never touch. CHOOSE the last emblem.";
   const mark = "Two emblems joined by a tiny arrow. Blue moon comes before star.";

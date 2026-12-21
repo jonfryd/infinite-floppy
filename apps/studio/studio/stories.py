@@ -63,12 +63,17 @@ def account(writer, brief, story):
         if revelations
         else "What simple discovery answers the question?"
     )
+    ordinary = (
+        "What would one of these people be able to do as part of their normal routine?"
+    )
     if needs_trail(story.get("perspective")):
-        discovery += " Never quote the brief or its instructions. A requested goal is not news. Start with the simplest physical cause consistent with the events. No invented technology or culprit. Give the player something specific they can act on with this body, at this scale."
+        ordinary = "What do these characters perceive at first hand? Establish a practical opportunity for someone this size to help. Tie the requested encounter directly to the answer, including the origin of any mystery."
+        discovery += " Never quote the brief or its instructions. A requested goal is not news. Start with the simplest physical cause consistent with the events. Let impersonal events have natural causes. Nobody has to be responsible. No invented technology or culprit. Preserve the protagonist's and the other characters' real size and strength. Give the reader an opening for action which does not require reversing the physical cause."
     return writer.write(
         "account",
         {
             "request": brief,
+            **({"encounter": story["encounter"]} if "encounter" in story else {}),
             "protagonist": story["roles"]["you"],
             "talking_to_me_now": {
                 story[k]: story["roles"][k] for k in ("lead", "friend")
@@ -78,7 +83,7 @@ def account(writer, brief, story):
             "limits": story["constraints"],
             **({"local_rule": story["custom"]} if story["custom"] else {}),
         },
-        f"""{discovery} Work backwards from the actual request. What would one of these people be able to do as part of their normal routine? Use ordinary means as intended. No tricks, coincidences, new machinery, subplot, punishment or extra complication. Both people talking to me are alive and here now. Anyone absent or out of reach is a different person.
+        f"""{discovery} Work backwards from the actual request. {ordinary} Use ordinary means as intended. No tricks, coincidences, new machinery, subplot, punishment or extra complication. Both people talking to me are alive and here now. Anyone absent or out of reach is a different person.
 If someone needs help, find an ordinary way of helping them within the limits. Do not mistake someone else's wish for the protagonist's objective. When the question is what happened, explain the whole event in time order. Give a deliberate act one cause and a name. Include the person's motivation and what made the event possible as well as anything that seemed puzzling. Stop before the protagonist decides what to do next.
 Write the actual passage the reader will see. {story["lead"]} tells us the answer. What does this person know at first hand? Third person narration. No quotations or stage directions. Names and everyday English.""",
         {
@@ -241,10 +246,10 @@ def design(writer: Author, brief: str):
 def stage_props(kind):
     if kind == "patterns":
         return {
-            "test": "A natural source of three repeating signals or patterns in this setting. "
+            "test": "Where the SAME sensory trace as the token is perceived more clearly. Name a source which produces three signals in one burst. "
             + NOUN,
             "marks": {
-                s: "One short distinct English word for a color, sound or shape. All three of the same kind."
+                s: "One short distinct English word for a color, sound or shape perceived in this trace. All three clearly different, of one kind and in the same sense as the token."
                 for s in ("a", "b", "c")
             },
         }

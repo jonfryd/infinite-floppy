@@ -118,7 +118,7 @@ def edit(writer, plan, props):
             memory=f"{hero}'s own words. After you identify the {p['topics']['true']} in the {p['souvenir']}, why does this shape bring the {p['token']} to mind? Give a precise link, naming both. Respect origin. Use I. No quotes, claims of proof or conclusions. 14 words.",
             reason=f"You remember the {p['token']}. What needs checking at {p['places']['stage']}? {plan['sequence']} This result only: {plan['effect']}.",
             testReason=f"A {p['test']} produces three signals in one burst. {last_step} Explain why the order matters, tying it to the {p['token']} without specifying the order or naming the signals.",
-            payoff=f"What can you find out for yourself by examining the {p['decision']} at {p['places']['finale']}? Show a specific physical detail that matters for your goal. No record or author. No twists.",
+            payoff=f"At {p['places']['finale']} examine the {p['decision']}. Show a specific condition that both confirms the account and opens up two practical ways to help. What can this protagonist actually reach, use or relay, even if too weak to change the cause? No records or twists.",
         )
     source_keys = (
         "brief",
@@ -155,7 +155,7 @@ def edit(writer, plan, props):
         record["activity"] = ENCOUNTERS[plan["meeting"]]
     job = record["task"].lower()
     if not mentions(job, p["item"]) or mentions_gift(job, p):
-        record["task"] = admission(plan, p)
+        record["task"] = plan["task"] if trail(plan) else admission(plan, p)
     record["testReason"] = last_step + " " + record["testReason"]
     plan.update(record)
 
@@ -228,6 +228,15 @@ def choices(writer, plan, props, *, scenes):
         "third": "Find a practical third course. Consider a compromise or a different priority.",
     }
     problem = "original" if trail(plan) else "human"
+    if trail(plan):
+        context["decision_limits"] = (
+            "The original cause may be irreversible. Respect the limit in viewpoint as binding. "
+            "Never give a small body the force to shift heavy objects, even with help. "
+            "Use what was discovered to offer genuinely different futures. Think about "
+            "where, how and with whom to live or help, including a way to adapt. "
+            "No new resources or unseen powers. Start each command with an ordinary verb. "
+            "Say exactly what the choice does, in language the character would use."
+        )
     final = writer.write(
         "decision",
         context,

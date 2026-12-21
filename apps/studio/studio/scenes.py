@@ -213,26 +213,30 @@ def reveal(writer, disk):
 At {p["stage"]}, use the {a["device"]}. {a["sequence"]} You have no tools. The only result is this: {a["effect"]}. You do not collect anything. Describe what you can actually see. Do not draw any conclusions about past events here.
 Next is the {o["test"]} at {p["trial"]}. Follow testReason. The engine supplies ALL numbers, instructions, links, symbols and clues. You have not yet {inspect} the {o["decision"]}. Remain alone throughout.""",
         {
-            "stage": f"Name the {a['device']}. Show how its parts fit together here at {p['stage']}. Where are the {o['proof']}, {o['instrument']} and {o['signal']}? All three nouns. No actions.",
+            "stage": f"Give a complete vivid sentence placing the {o['instrument']}, {o['signal']} and {o['proof']} near each other at {p['stage']}. One observation that makes you want to examine the {o['proof']}. No actions."
+            if trail(a)
+            else f"Name the {a['device']}. Show how its parts fit together here at {p['stage']}. Where are the {o['proof']}, {o['instrument']} and {o['signal']}? All three nouns. No actions.",
             "instrument": f"What the {o['instrument']} looks like and why it's there. {LINE}",
             "signal": f"Examine the {o['signal']}. Why must you {o['firstVerb']} the {o['instrument']} first? {LINE}",
             "first": f"You {o['firstVerb']} the {o['instrument']}. Immediate sensory result, one sentence. 13 words.",
             "after": f"The changed scene here after your success. {LINE}",
-            "instruction": f"What the {o['test']} looks like. No actions, solutions, symbols, numbers, commands or other objects. 12 words.",
+            "instruction": f"How does this {o['test']} produce the same kind of signal as the {o['token']}? One clear observation. No solution, order or names of signals. 15 words."
+            if trail(a)
+            else f"What the {o['test']} looks like. No actions, solutions, symbols, numbers, commands or other objects. 12 words.",
         },
     )
     # Do not let a narrator invent a fourth emblem, an impossible hour
     # or a different document. The solution only appears after success.
     answer = disk["trial"]["answer"]
     texts["solved"] = {
-        "patterns": f"{answer.capitalize()} comes last. Following that signal brings you within reach of the {o['decision']}.",
+        "patterns": f"{answer.capitalize()} comes last. Following it brings you within reach of the {o['decision']}.",
         "symbols": f"The {answer} comes last. Its emblem marks the way to the {o['decision']}.",
         "clock": f"At {answer} o'clock, the hands point to the entry for the {o['decision']}.",
         "combination": f"On {answer} the lock clicks open. You can reach the {o['decision']} now.",
     }[a["trial"]]
     texts["proof"] = a["instruction"]
     texts["link"] = {
-        "patterns": f"The last signal in each burst leads to the {o['decision']}.",
+        "patterns": f"Follow the last signal in each burst to find the {o['decision']}.",
         "symbols": f"One of the emblems will tell you where to find the {o['decision']}.",
         "clock": f"Work out the hour and you'll know which {o['decision']} to look for.",
         "combination": f"With the right code you can get to the {o['decision']}.",

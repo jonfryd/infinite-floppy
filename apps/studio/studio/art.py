@@ -207,6 +207,11 @@ def illustrate(draft, target: Path, artist, seed, report, *, takes=4):
                 "shared": "Two people together. ",
             }.get(name, "")
         )
+        if silhouette(draft["plan"]):
+            profile = draft["plan"]["perspective"]
+            focus = profile["habitat"] + ". "
+            if name in ("cover", "arrival", "shared", *FINALS):
+                focus += profile["form"] + ". "
         image = artist.selector.choose(
             focus + description, candidates, solo=solo, wild=wild
         )

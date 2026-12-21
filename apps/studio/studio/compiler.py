@@ -282,7 +282,7 @@ class Book:
                     fact("requested", blocked=f"Examine the {keeper} first."),
                     fact(
                         "collected",
-                        blocked=f"Watch the {o['item']} at {p['supply']} first.",
+                        blocked=f"Examine the {o['item']} at {p['supply']} first.",
                     ),
                 ],
                 repeat=one["after"],
@@ -476,10 +476,15 @@ class Book:
                 f"ASK {lead.upper()} ABOUT one of the {subject}s on the {o['souvenir']}.",
             ),
         )
+        observation = two["present"]
+        if self.trail:
+            # Give the reader the sensory clue at the original encounter.
+            # RECALL at the trial repeats the clue, without adding information.
+            observation += " " + self.draft["trial"]["stamp"]
         self.object(
             "token",
             "meeting",
-            two["present"],
+            observation,
             portable=not self.trail,
             visible="invited",
             inspect="examine",
@@ -489,10 +494,10 @@ class Book:
             "meeting",
             "examine" if self.trail else "take",
             ["token"],
-            two["present"] + "\n" + two["carry"],
+            observation + "\n" + two["carry"],
             effects=[] if self.trail else [move("token", "inventory")],
             cue_name="pickup",
-            repeat=two["present"],
+            repeat=observation,
             hint=(
                 "What detail can you remember for later?",
                 f"Examine the {o['token']}.",

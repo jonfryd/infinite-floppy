@@ -7,7 +7,7 @@ import pytest
 
 from studio.outline import direction
 from studio.perspective import action_word, needs_trail, signals, silhouette, viewpoint
-from studio.visuals import prompts_for
+from studio.visuals import prompts_for, paint_list
 
 
 @pytest.mark.parametrize(
@@ -45,7 +45,7 @@ def test_puzzles_depend_on_capability_and_available_evidence(
     plan = {"lead": "Luz", "perspective": profile}
     assert needs_trail(profile) == observe
     assert signals(plan) and silhouette(plan)
-    assert viewpoint(profile)["viewpoint"] == profile
+    assert viewpoint(profile)["viewpoint"]["movement"] == "glide"
     direction(Reader(), "An unnamed visitor.", plan)
     profile.update(communication="speech", composition="portrait", movement="walk")
     assert not signals(plan) and not silhouette(plan)
@@ -99,3 +99,26 @@ def test_silhouette_prompts_use_the_right_body_and_no_human_portrait_cues():
             )
             for anatomy in ("face", "waist", "eyes", "people", "person"):
                 assert anatomy not in prompt
+
+
+def test_portraits_use_the_palette_selected_in_the_same_pass():
+    draft = json.loads(Path(__file__).with_name("draft.json").read_text())
+    plan = draft["plan"]
+    plan.pop("palette", None)
+    plan.update(
+        venue="An open sky",
+        perspective={"composition": "silhouette"},
+        portraits={"lead": "a pale ring", "friend": "an amber coil"},
+    )
+
+    class Painter:
+        def write(self, name, context, task, fields, **options):
+            assert isinstance(task, str)
+            if name == "locations":
+                return {k: {"feature": "mist"} for k in fields}
+            return {k: "cold blue light" for k in fields}
+
+    paint_list(Painter(), draft)
+    assert "a pale ring" in draft["rooms"]["meeting"]["visual"]
+    assert "an amber coil" in draft["rooms"]["square"]["visual"]
+    assert "cold blue light" in draft["rooms"]["meeting"]["visual"]

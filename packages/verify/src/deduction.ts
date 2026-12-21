@@ -39,7 +39,7 @@ export function deduce(log: string) {
   const mark = temporal
     ? text.match(/you remember the order\. ([^.]+) comes before ([^.]+)\./)
     : text.match(/arrow\. ([^.]+) comes before ([^.]+)\./);
-  assert.ok(emblems && mark, "Missing order clues.");
+  assert.ok(emblems && mark, temporal ? "Missing signal clues." : "Missing emblem clues.");
   const names = emblems[1]!.split(", ");
   assert.equal(names.length, 3);
   assert.equal(new Set(names).size, 3);

@@ -49,7 +49,7 @@ def paint_list(writer, disk):
         },
     )
     direction = (
-        """Direct panoramic pixel illustrations for an artist who sees each image in isolation. Show a continuous habitat from INSIDE the environment. State the actual setting in every image. Describe only what is visible. Use literal physical nouns for the subjects, shape, distinctive anatomy, colors, material, light and scale. Never substitute a job, character name, emotion, human gesture or costume for the actual anatomy. Preserve the same silhouette and markings when someone appears again. Depict activity by posture and motion within this medium. Use varied camera angles and contrast. No signage, lettering, captions, borders, UI or style words. 16-23 words per illustrated scene."""
+        """Direct panoramic pixel illustrations for an artist who sees each image in isolation. Show a continuous habitat from INSIDE the environment. State the actual setting in every image. Describe only what is visible. Use literal physical nouns for the subjects, shape, distinctive anatomy, colors, material, light and scale. Never substitute a job, character name, emotion, human gesture or costume for the actual anatomy. Preserve the same silhouette and markings when someone appears again. Translate any figurative comparisons to literal geometry and texture. Give living things organic details that distinguish them from objects. Show only the immediate medium around the camera, never an outside view or a distant horizon. Depict activity by posture and motion within this medium. Use varied camera angles and contrast. No signage, lettering, captions, borders, UI or style words. 16-23 words per illustrated scene."""
         if organic
         else """Describe the scenery, shared event and endings of one adventure to an artist who can only see ONE description at a time. Include concrete era, culture, weather, colors, lighting and architecture directly in each prompt. Draw each location from where the player stands, within the venue. If the characters are confined indoors, keep the camera inside. Emphasize the materials, light and objects of the interior. Only an ending may take us elsewhere. Vary scale between wide shots and close-ups at the actual locations. If a character is present specify their physical appearance including clothing, adult age and species, never a name. Show an inhabited world. Keep the same cast and match the setting, season, clothing and species throughout. Never show a person whose identity has not yet been revealed in an early scene. The two solo portraits already use the character sheets. Reuse those physical details when they appear again. Use only visible subjects. No letters, signs, UI, borders, captions, abstractions, character names or descriptions of emotions. Don't describe art style. 16-23 words per illustrated scene."""
     )
@@ -106,7 +106,7 @@ def portrait(name, draft):
     plan = draft["plan"]
     room = draft["props"]["places"][name]
     if silhouette(plan):
-        return f"{plan['portraits'][person]} at {room}, {plan['palette']}."
+        return f"{plan['portraits'][person].rstrip('.')} at {room}, {plan['palette']}."
     return f"{plan['roles'][person]}, {plan['portraits'][person]} at {room}."
 
 
@@ -117,17 +117,18 @@ def prompts_for(name, description, draft):
     if silhouette(plan):
         # Human portrait language can outweigh the character sheet in a
         # short diffusion prompt. Lead with the silhouette and its medium.
-        subject = " ".join(description.split()[:26])
+        subject = " ".join(description.split()[:24])
         if name in PORTRAITS:
             subject = "Close view of one " + subject
         if name in ("cover", "arrival", "shared", *FINALS):
             subject = plan["perspective"]["form"] + ", " + subject
-        background = " ".join(setting.split()[:12])
+        medium = plan["perspective"].get("habitat", setting)
+        background = " ".join(setting.split()[:9])
         return (
-            f"{subject}. {background}, luminous rim lighting, detailed pixel art panorama",
-            f"Detailed pixel art, {background}. {subject}. Layered depth, indigo shadows",
-            f"{subject}. Epic cinematic wide angle, {background}, 16-bit pixel art",
-            f"Retro pixel game panorama, {subject}. Dramatic light, rich colors. {background}",
+            f"{medium}, macro shot, {subject}. {background}, luminous rim light, detailed pixel art",
+            f"Detailed pixel art, {subject}, immersed in {medium}. Layered depth, {background}",
+            f"{medium}, close up, {subject}. Surrounded by {medium}, vivid 16-bit pixel art",
+            f"Retro pixel art, {subject}. {medium}, side light, {background}, high contrast",
         )
     foreground = ""
     if name in PORTRAITS:

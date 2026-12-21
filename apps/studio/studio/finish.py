@@ -36,7 +36,7 @@ def decision_scene(writer, disk):
                 a["friend"]: o["places"]["square"],
             },
         },
-        f"""You reach {o["places"]["finale"]} alone. The {o["decision"]} is here. What can this body sense directly that confirms something important from the account? Show the evidence itself. Give us a practical way forward based on observed conditions. Respect the scale, abilities and medium throughout. No writing or quoted words. No new problem, speculation, solution, list of choices, or action taken yet. Preserve the facts of the story so far."""
+        f"""You reach {o["places"]["finale"]} alone. The {o["decision"]} is here. What can this body sense directly that confirms something important from the account? Show the evidence itself. Show the player two practical opportunities with different consequences. What do you notice within reach, even if the original cause cannot be changed? Base them on your abilities and the account. Respect the scale, abilities and medium throughout. No writing or quoted words. No new problem, speculation, solution, list of choices, or action taken yet. Preserve the facts of the story so far."""
         if trail(a)
         else f"""You have reached {o["places"]["finale"]}. The only thing left to do is read the {o["decision"]} and decide how to respond. It was already here before the events in the opening. It predates the problem. A routine entry from everyday life here. Give it a credible source. It CANNOT discuss what you just did or learned. Nobody is here to hand you anything. Which crucial claim from the conversation can the player check here? Corroborate it with a specific fact from an independent source. If an obstacle remains, show us an available way forward. Use an ordinary source the protagonist could credibly find here. A document already here can only say what its writer knew at the time. It cannot include a private conversation or hidden intentions. The actual events so far outweigh any proposed payoff. Preserve the cause of the incident, the timeline, the people and what the player can do. No new subplot, shock reversal, invented deadline, threats or list of options. No presumption that you have acted yet.""",
         {
@@ -73,6 +73,12 @@ def endings(writer, disk):
         "last_scene": [three["arrival"], three["document"]],
         "commitments": {k: plan[k] for k in FINALS},
     }
+    if trail(plan):
+        context["intent"] = (
+            "Respect the physical limits even in the final action. Never grant extra strength or tools to make a plan work. "
+            "Use real changes in the surroundings and responses from others. Let each ending deliver a different future. "
+            "Close with a vivid sensory detail specific to this way of living. No slogan or moral."
+        )
     outcomes = writer.write(
         "endings",
         context,

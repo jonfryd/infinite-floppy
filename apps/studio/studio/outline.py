@@ -121,12 +121,18 @@ def read_pitch(writer, brief):
     # substitute invented events for the player's actual premise.
     lines = re.split(r"(?<=[.!?])\s+|[\r\n]+", brief.strip(), maxsplit=15)
     excerpts = {str(i): text for i, text in enumerate(lines) if text}
-    travel = "reach" if getattr(writer, "viewpoint", {}) else "explore on foot"
+    adapted = bool(getattr(writer, "viewpoint", {}))
+    travel = "reach" if adapted else "explore on foot"
+    casting = (
+        "Cast three different inhabitants physically at home in this environment. A requested kind of encounter is essential, not merely a tone. Make the LEAD the one we are asked to encounter, with the necessary relationship and origin. Keep every other character compatible with the premise. Use a short concrete noun for what each one physically IS, even for an unnamed role."
+        if adapted
+        else "Cast three different reachable adults."
+    )
     reading = writer.write(
         "premise",
         {"pitch_in_order": excerpts},
-        """You are the script supervisor, not yet writing the story. Record only what the pitch says. Separate what the protagonist KNOWS at the start from what the author wants the player to discover later. An uncertainty or a claim stays uncertain. Do not invent a solution, conflict, obstacle, deadline or choice.
-Cast three different reachable adults. YOU are the unnamed protagonist, LEAD is the main person you must meet, FRIEND is an independent observer who can help interpret something. Use the actual people named or described in the pitch wherever possible. Pick the people with first-hand knowledge of the central question. Invent a role only for an unfilled place. Keep other people offstage, especially anyone absent or out of reach. Account for requested groups or species with distinct roles. Never include a group the pitch excludes. Withhold the lead's identity only if recognizing them when you meet is itself a reveal.
+        f"""You are the script supervisor, not yet writing the story. Record only what the pitch says. Separate what the protagonist KNOWS at the start from what the author wants the player to discover later. An uncertainty or a claim stays uncertain. Do not invent a solution, conflict, obstacle, deadline or choice.
+{casting} YOU are the unnamed protagonist, LEAD is the main person you must meet, FRIEND is an independent observer who can help interpret something. Use the actual people named or described in the pitch wherever possible. Pick the people with first-hand knowledge of the central question. Invent a role only for an unfilled place. Keep other people offstage, especially anyone absent or out of reach. Account for requested groups or species with distinct roles. Never include a group the pitch excludes. Withhold the lead's identity only if recognizing them when you meet is itself a reveal.
 For limits, select keep for every sentence that imposes a condition on what could happen. Include practical constraints on how, when or where someone can act. Keep requests about the outcome. A character's wish is their wish, not necessarily the protagonist's goal.
 For invent_rule pick the sentence number ONLY if the writer is explicitly asked to invent a rule governing this world. Pick none for an existing constraint, a request to respect a period or to make the story realistic, or if no such invention was requested.""",
         {
@@ -134,6 +140,13 @@ For invent_rule pick the sentence number ONLY if the writer is explicitly asked 
             "invent_rule": ("none", *excerpts),
             "venue": f"Name the whole building, vessel, site or district the player can {travel}. The enclosing location, NOT a single room. Time and place. Under 14 words.",
             "occasion": "The EXACT situation at the start. State time, location, cause and who is where. No names, deductions, spoilers or added facts. 35 words.",
+            **(
+                {
+                    "encounter": "What kind of meeting has the writer asked for? Who meets whom? Preserve that relationship exactly. 15 words."
+                }
+                if adapted
+                else {}
+            ),
             "roles": {
                 k: f"Short lower-case noun for {k.upper()}, including required species or profession. Natural everyday word or relationship people would use. No names, articles, ages, word adult or spoilers. One to three words."
                 for k in ("you", "lead", "friend")
@@ -178,9 +191,14 @@ def treatment(writer, brief):
     adapted = bool(getattr(writer, "viewpoint", {}))
     travel = "reach" if adapted else "walk to"
     portrait = (
-        "One clear visible subject. Start with a literal drawable body shape, distinctive anatomy, texture, markings and color. Respect each different role, omit clothing unless worn here. No names or actions. 12 words."
+        "Begin with the specific kind of living thing in simple English or a literal body shape. Then color, markings, anatomy and texture. Give each a different look. No props, jobs, names or actions. 12 words."
         if adapted
         else "One person. Species if relevant, distinctive facial features, hair, adult age, period dress and colour. No names. 12 words."
+    )
+    anatomy = (
+        " Inhabit this medium literally. The encounter must happen on the page. Adapt ALL characters to the setting and show how communication is possible. Give each a concrete, physically credible form and preserve what they can and cannot do. Never add hands, faces, clothes or tools to a body that lacks them."
+        if adapted
+        else ""
     )
     rule_request = reading.pop("rule_request")
     rng = Random(writer.seed)
@@ -205,14 +223,18 @@ def treatment(writer, brief):
     return writer.write(
         "treatment",
         {"pitch": brief, **reading},
-        f"""Set up a short story in one continuous stretch of time. Stay literal and true to the pitch. Keep the three cast members separate from any other people. You can {travel} LEAD and FRIEND. They stay at two different accessible places. Everyone else stays where the pitch put them. Preserve the difference between a fact, a claim and a wish. Do not invent the solution yet. The public cast descriptions must be safe to show a reader right after their introduction. Give each a distinct point of view. There may be others in the story, including people who are out of reach.""",
+        f"""Set up a short story in one continuous stretch of time. Stay literal and true to the pitch. Keep the three cast members separate from any other people. You can {travel} LEAD and FRIEND. They stay at two different accessible places. Everyone else stays where the pitch put them. Preserve the difference between a fact, a claim and a wish. Do not invent the solution yet. The public cast descriptions must be safe to show a reader right after their introduction. Give each a distinct point of view. There may be others in the story, including people who are out of reach.{anatomy}""",
         {
             "world": "A view from INSIDE the venue where the player is now. Exact place, period, weather and light. 16 words.",
             "you": "Your role and reason for being here. No age, name or backstory. 12 words.",
             "lead": f"One given name for LEAD, starting with {lead} if possible. Respect any name requested.",
-            "leadRole": "Role, adult age and relationship to you. No secrets. 14 words.",
+            "leadRole": "Physical form and relationship to you. Match the requested encounter. No secrets. 14 words."
+            if adapted
+            else "Role, adult age and relationship to you. No secrets. 14 words.",
             "friend": f"One given name for FRIEND, starting with {ally} unless specified.",
-            "friendRole": "Role, adult age and relationship to you. No secrets. 14 words.",
+            "friendRole": "Physical form and relationship to you. No secrets. 14 words."
+            if adapted
+            else "Role, adult age and relationship to you. No secrets. 14 words.",
             "portraits": {k: portrait for k in ("you", "lead", "friend")},
             "goal": "Your immediate attainable objective as you arrive. No spoilers. 12 words.",
             **(

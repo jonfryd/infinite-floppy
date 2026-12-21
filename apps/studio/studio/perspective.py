@@ -14,14 +14,15 @@ def perspective(writer, brief):
         "perspective",
         {"brief": brief},
         """Read only for the protagonist's body and the immediate physical environment, before inventing any plot. Do not copy instructions or include names, relationships, news, goals or secrets. Infer ordinary abilities for the requested form and setting. If unspecified assume a typical adult in the stated time and place.
-Choose tools ONLY if the protagonist can naturally carry several things, present an object and work a small mechanical catch without help. Choose records ONLY if the protagonist can read AND would actually find written notes and illustrated objects here. No invented exceptions, magic aids, or extra limbs. Use signals when the principal dialogue would be interpreted from movements, patterns or other communication rather than speech. Choose silhouette if the protagonist lacks a conventional head, face or upright torso OR the requested anatomy is essential to the art. Use wild for a completely natural environment with no human figures or built structures, built for towns and interiors, mixed if both belong.""",
+Choose tools ONLY if the protagonist can naturally carry several things, present an object and work a small mechanical catch without help. Choose records ONLY if the protagonist can read AND would actually find written notes and illustrated objects here. No invented exceptions, magic aids, or extra limbs. Use signals when the principal dialogue would be interpreted from movements, patterns or other communication rather than speech. Use portrait ONLY for an upright humanoid who can be pictured from the waist up. Any other body shape needs silhouette. Use wild for a completely natural environment with no human figures or built structures, built for towns and interiors, mixed if both belong.""",
         {
-            "form": "Literal, drawable physical shape, surface and color of the protagonist. Use a concrete organism or physical shape, not an analogy, profession or prop. No role, pose or surroundings. Eight words.",
+            "form": "For an artist. Lead with the specific living thing or geometric shape, then color, surface and markings. Omit comparisons, props or negatives. Eight words.",
             "scenery": ("wild", "built", "mixed"),
-            "habitat": "Medium and physical constraints shared by every scene. Eight words.",
+            "habitat": "Start with the exact physical medium in which the camera and protagonist are immersed. Then name the habitat. Positive visual words. Six words.",
             "movement": "One verb in the imperative for how this body normally moves. No target or preposition.",
             "senses": "How the protagonist notices a useful detail. Eight words.",
-            "influence": "Two precise things this body can do and any physical limits. No new abilities. 15 words.",
+            "influence": "Two precise things this body can do at its actual scale, using available anatomy. 12 words.",
+            "limit": "What forces or weights are too great to affect, what physical acts are impossible? 14 words.",
             "exchange": "How two characters send and receive information. Eight words.",
             "handling": ("tools", "unaided"),
             "information": ("records", "observations"),
@@ -50,7 +51,10 @@ def signals(plan):
 
 
 def silhouette(plan):
-    return plan.get("perspective", {}).get("composition") == "silhouette"
+    profile = plan.get("perspective", {})
+    return (
+        profile.get("composition") == "silhouette" or profile.get("scenery") == "wild"
+    )
 
 
 def viewpoint(profile):
@@ -69,7 +73,22 @@ def viewpoint(profile):
         limits += " Everyone here belongs in this habitat. Describe the actual forms. No humans, architecture, machinery, or manufactured objects."
     if profile["communication"] == "signals":
         limits += " Dialogue is a translation. Show the physical exchange in the action. Give only the meaning in quoted lines."
-    return {"viewpoint": profile, "physical_limits": limits}
+    # The author needs the real abilities. Classification flags are private
+    # compiler choices, not story details, and cost tokens at every pass.
+    body = {
+        k: profile[k]
+        for k in (
+            "form",
+            "habitat",
+            "movement",
+            "senses",
+            "influence",
+            "limit",
+            "exchange",
+        )
+        if k in profile
+    }
+    return {"viewpoint": body, "physical_limits": limits}
 
 
 # Program control, navigation, conversation and puzzle commands are already
@@ -132,7 +151,7 @@ def field_task(writer, plan):
                 "observation",
             )
         },
-        """Invent a practical experiment to confirm ONE part of the account with your own senses. Use the protagonist's actual way of moving or affecting the environment. Two actions on two different targets at ONE site, alone. First change a local condition, ONLY THEN can the second action work. Describe the physical dependency. Only use features that belong here. Do not collect, read or operate anything. No trips to another place. No speech or helpers. Do not resolve the central problem or decide the ending yet.
+        """Invent a practical experiment to confirm ONE part of the account with your own senses. Use the protagonist's actual way of moving or affecting the environment. Two actions on two different targets at ONE site, alone. Make this a test, not a repair. First create a small, short-lived change within your power. This reveals something specific for the second action to follow or test. Describe the simple physical dependency. Leave the cause of the original problem untouched. A small or weightless creature can disturb tiny particles, never shift an obstacle. Do not invent a physical law to explain why an order matters. Do not collect, read or operate anything. No trips to another place. No speech or helpers. Do not resolve the central problem or decide the ending yet.
 Each action must sound natural as 'You VERB the NOUN.' Choose two DIFFERENT direct transitive verbs, e.g. disturb, circle, match, scatter, echo, follow. No prepositions or generic commands such as examine, use or move. Be specific to this protagonist. Name only concrete, perceivable things. Both targets must be noticeable upon arrival.""",
         {
             "purpose": "One thing to check in this account. Under 14 words.",
@@ -193,7 +212,7 @@ def passage(writer, plan, encounter):
         {
             "keeper": "One distinctive natural obstacle. A concrete noun or two, no article.",
             "item": "Distinct local clue that demonstrates how to get past. A different noun or two, no article.",
-            "cross": "ONE WORD ONLY. An action verb such as ride, skirt, follow, cross or evade. Omit the obstacle.",
+            "cross": "ONE WORD ONLY. A transitive verb taking the obstacle itself as object. For example skirt, follow, cross, ride or evade. Omit the target.",
             "task": "What the clue demonstrates and exactly why the action works. 24 words.",
             "activity": "What you and the lead actually do and how the patterns relate. Stay on premise. 26 words.",
         },
