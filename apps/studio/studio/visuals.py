@@ -19,13 +19,14 @@ def draw_body(writer, profile):
     return artist.write(
         "character_design",
         {"subject": profile["form"], "environment": profile["habitat"]},
-        """Describe exactly what to draw. First identify what this subject really is. A real animal or person, an imaginary organism, a machine, or something without a solid body.
-Only for an imaginary organism, identify any word which normally names a manufactured object. For example, an umbrella creature uses umbrella to describe its shape. Choose none if there's no such word. A literal machine is not a comparison.
-Replace a comparison with literal anatomy. Keep colors and markings. For the background, imagine a close-up of the matter directly around this subject. Never describe a whole landscape.""",
+        """You are an illustrator. Translate a one-line description into an unambiguous visual prompt.
+1. Which word in the subject normally names a manufactured object? Even if used as part of a creature's name or shape, select that word. For instance select umbrella for an umbrella creature. Otherwise select none. Never select an animal, color, material, body part or weather term.
+2. Now classify the subject itself. Describe its literal appearance, colors and markings. Omit comparisons, technical words and negatives. For a real animal or machine keep its own name.
+3. For the background, imagine a tiny close-up of what's directly around this subject. Show just the immediate physical medium and textures, never the whole landscape.""",
         {
-            "nature": ("real organism", "imaginary organism", "machine", "immaterial"),
             "comparison": tuple(dict.fromkeys([*words, "none"])),
-            "reference": "Only for a comparison, give the common name of a WHOLE animal with a similar silhouette. No organs or body parts. Otherwise none.",
+            "nature": ("real organism", "imaginary organism", "machine", "immaterial"),
+            "reference": "Name one real living creature with this silhouette. Whole animal, no organs or body parts. One or two words.",
             "anatomy": "The subject's actual name or shape, surface, color and markings. No comparisons or negatives. Eight words.",
             "medium": "Visible surrounding matter. Include the medium, with its color, movement, texture. Five concrete words.",
         },
@@ -199,8 +200,10 @@ def prompts_for(name, description, draft):
                 + subject
             )
         subject = visible_form(plan, subject)
-        medium = plan.get("medium", plan["perspective"].get("habitat", setting))
-        background = " ".join(setting.split()[:6])
+        medium = visible_form(
+            plan, plan.get("medium", plan["perspective"].get("habitat", setting))
+        )
+        background = " ".join(visible_form(plan, setting).split()[:6])
         return (
             f"{medium}, macro shot, {subject}. {background}, luminous rim light, detailed pixel art",
             f"Detailed pixel art, {subject}, immersed in {medium}. Layered depth, {background}",
