@@ -241,7 +241,8 @@ def choices(writer, plan, props, *, scenes):
     problem = "original" if trail(plan) else "human"
     if trail(plan):
         context["decision_limits"] = (
-            "Respect the body's scale. The original cause may be irreversible. "
+            "No character can displace a heavy obstacle without the demonstrated strength. "
+            "Help those affected directly, even when the cause cannot be undone. "
             "A signal lets someone know HOW or WHERE to move. Only that person's actions can help. "
             "No control over the weather, terrain, temperature, currents or pressure. Use the surroundings as they are. "
             "Preserve the current location and condition of everyone who needs help. "
@@ -250,13 +251,17 @@ def choices(writer, plan, props, *, scenes):
         )
         # Pick the destinations before inventing how we get there. Three
         # ways of sending a message can otherwise yield the same ending.
+        planning["fixed"] = (
+            "Name the obstacle or natural force beyond the physical abilities of EVERY character. "
+            "It stays exactly as it is in all three futures. Under 14 words."
+        )
         planning["futures"] = {
-            "first": "What changes if you restore as much of the old life as possible? Concrete result, 10 words.",
+            "first": "Meet the immediate need with something still available nearby. Concrete result, 10 words.",
             "second": "What changes if you adapt to life elsewhere or under new conditions? A different result, 10 words.",
             "third": f"How can you and {plan['lead']} help those affected together? A lasting result for them, beyond messages and plans. 12 words.",
         }
         priorities = {
-            k: f"Bring about the {k} future. Resolve the immediate need AND show the different longer-term result."
+            k: f"Bring about the {k} future without altering what is fixed. Resolve the immediate need AND show the longer-term result."
             for k in FINALS
         }
     final = writer.write(
@@ -282,6 +287,8 @@ Whose fate or relationship is still undecided? Include people out of sight. Foll
         deliberate=True,
     )
     # The legacy format uses "price" for the line shown at confirmation.
+    if "fixed" in final:
+        plan["fixed"] = final.pop("fixed")
     futures = final.pop("futures", {})
     for key, entry in final.items():
         entry["price"] = entry.pop("intent")

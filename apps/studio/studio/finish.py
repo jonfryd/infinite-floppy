@@ -72,6 +72,7 @@ def endings(writer, disk):
         "commitments": {k: plan[k] for k in FINALS},
     }
     if trail(plan):
+        context["cannot_change"] = plan["fixed"]
         context["intent"] = (
             "Respect the physical limits even in the final action. Never grant extra strength or tools to make a plan work. "
             "Signs convey information. Only living things can respond. The environment is indifferent. No control over physical forces. "

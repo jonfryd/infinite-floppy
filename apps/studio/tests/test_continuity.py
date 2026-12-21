@@ -529,7 +529,7 @@ def test_possible_futures_are_separate_from_the_choices_the_player_sees():
             assert name == "decision"
             assert context["last_observation"] == observation
             assert "last_document" not in context
-            assert list(fields) == ["futures", *futures]
+            assert list(fields) == ["fixed", "futures", *futures]
             assert fields["futures"].keys() == futures.keys()
             results = {
                 k: dict(command=v, outcome="Choose a path.", intent="I can help.")
@@ -537,11 +537,13 @@ def test_possible_futures_are_separate_from_the_choices_the_player_sees():
                     futures, ["Head back", "Stay here", "Meet newcomers"], strict=True
                 )
             }
+            results["fixed"] = "The cliff stays in place."
             results["futures"] = futures
             options["check"](results)
             return results
 
     choices(Reader(), plan, props, scenes=disk)
+    assert plan["fixed"] == "The cliff stays in place."
     assert "futures" not in plan
     for key, future in futures.items():
         assert plan[key]["outcome"] == "Choose a path. " + future
