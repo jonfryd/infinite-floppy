@@ -74,7 +74,12 @@ export type RestoreResult = { ok: true; session: Session } | { ok: false; error:
 const invalid = (error: string): RestoreResult => ({ ok: false, error });
 
 /** Rebuild independently. Never deserialize state, events, or a proposed ending. */
-export function restore(g: CompiledGame, digest: string, raw: string): RestoreResult {
+export function restore(
+  g: CompiledGame,
+  digest: string,
+  raw: string,
+  previous: { revision: number; digest: string } | null = null,
+): RestoreResult {
   const parsed = readJSON(raw, 8 * 1024 * 1024);
   if (!parsed.ok) return invalid("Invalid save file. " + parsed.errors[0]!.message);
   const input = parsed.value;
@@ -88,12 +93,10 @@ export function restore(g: CompiledGame, digest: string, raw: string): RestoreRe
     input.seed > 0xffffffff
   )
     return invalid("Malformed save. Check the file and try again.");
-  if (
-    input.version !== 1 ||
-    input.gameId !== g.gameId ||
-    input.revision !== g.revision ||
-    input.digest !== digest
-  )
+  // The host can pin one compatible release. Both identities require a full replay.
+  const current = input.revision === g.revision && input.digest === digest;
+  const upgrade = previous && input.revision === previous.revision && input.digest === previous.digest;
+  if (input.version !== 1 || input.gameId !== g.gameId || !(current || upgrade))
     return invalid("This save belongs to a different game or revision.");
   let state = start(g, input.seed);
   const entries: Entry[] = [];

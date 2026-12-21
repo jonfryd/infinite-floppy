@@ -169,7 +169,7 @@ You can add a sentence to your premise, such as “Give it a wistful music-box w
 
 Mood shapes the chord progression, energy changes the pace and density, and rhythm sets the metre and accents. Harmony picks the scale. The melodic shape guides the four-note theme. The composer uses the seed, premise, title and opening to vary the key, phrasing and answering melody. A repeated seed can give two different stories different tunes.
 
-The player still uses two pulse voices, triangle bass and noise. Studio evokes instruments such as plucked strings or bells by changing register, note length, pulse width and the way the two melodies interact. Each disk carries the notes and timing, so the music works offline. Existing games keep their original scores. See the [composer measurements](../benchmarks/music/).
+The player still uses two pulse voices, triangle bass and noise. Studio evokes instruments such as plucked strings or bells by changing register, note length, pulse width and the way the two melodies interact. Each disk carries the notes and timing, so the music works offline. Generating a new disk leaves the scores on your shelf unchanged. See the [composer measurements](../benchmarks/music/).
 
 ## Files and receipts
 

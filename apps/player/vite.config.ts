@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import { compile } from "@floppy/format";
+import upgrades from "../../games/save-upgrades.json" with { type: "json" };
 
 function packageHash(root: string) {
   const json = readFileSync(join(root, "game.json"), "utf8");
@@ -97,11 +98,15 @@ export default defineConfig(({ mode }) => {
     mode === "studio" && process.env.FLOPPY_DISK
       ? resolve(process.env.FLOPPY_DISK)
       : fileURLToPath(new URL("../../games/" + folder, import.meta.url));
+  // Only an exact, reviewed release can inherit a previous disk's saves.
+  const hash = packageHash(root);
+  const previous = new Map(Object.entries(upgrades)).get(hash);
   return {
     base: "./",
     resolve: { alias: { "@disk": root } },
     define: {
-      __PACKAGE_HASH__: JSON.stringify(packageHash(root)),
+      __PACKAGE_HASH__: JSON.stringify(hash),
+      __PREVIOUS_PACKAGE__: JSON.stringify(previous ?? null),
       __STANDALONE__: JSON.stringify(["studio", "playtest", "trial-playtest"].includes(mode)),
     },
     build: {

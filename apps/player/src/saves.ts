@@ -3,6 +3,12 @@ import { game, digest } from "./disk.ts";
 import { Slots, type Slot } from "./storage.ts";
 import { Panel, byId, type Option } from "./ui.ts";
 
+declare const __PREVIOUS_PACKAGE__: { revision: number; digest: string } | null;
+
+function loadSave(raw: string) {
+  return restore(game, digest, raw, __PREVIOUS_PACKAGE__);
+}
+
 export class Saves {
   private slots = new Slots(game.gameId);
   private input = byId<HTMLInputElement>("import");
@@ -59,7 +65,7 @@ export class Saves {
     this.input.click();
   }
   private preview(label: string, raw: string) {
-    const loaded = restore(game, digest, raw);
+    const loaded = loadSave(raw);
     if (!loaded.ok) {
       this.notify(loaded.error + " Current progress kept.");
       return;
@@ -87,7 +93,7 @@ export class Saves {
       for (const slot of ["manual", "auto"] as const) {
         const raw = await this.slots.read(slot);
         const label = slot === "manual" ? "Manual" : "Autosave";
-        const loaded = raw ? restore(game, digest, raw) : undefined;
+        const loaded = raw ? loadSave(raw) : undefined;
         const description = loaded?.ok
           ? "Turn " + loaded.session.state.turn + " · " + view(game, loaded.session.state).name
           : raw
