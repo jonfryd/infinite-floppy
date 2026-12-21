@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { start, step, view } from "@floppy/core";
+import { help, start, step, view } from "@floppy/core";
 import { normalize, parse, uiCommand } from "@floppy/parser";
 import { fixture } from "../packages/verify/src/fixture.ts";
 import { play } from "../packages/verify/src/proof.ts";
@@ -26,6 +26,21 @@ test("Movement aliases are local, respect exit scope and yield to longer command
   assert.deepEqual(parse("drift away", afloat), { kind: "act", verb: "escape", args: [] });
   assert.equal(parse("drift to the workshop", afloat).kind, "error");
   assert.equal(parse("drift north", deck).kind, "error");
+});
+
+test("HELP describes the local way to move and communicate without suggesting gear", () => {
+  const words = help({
+    ...deck,
+    grammar: {
+      go: { phrases: ["glide"], args: [] },
+      talk: { ...deck.grammar.talk!, phrases: ["signal"] },
+      read: { ...deck.grammar.read!, phrases: ["study"] },
+    },
+  });
+  assert.match(words, /GLIDE NORTH/);
+  assert.match(words, /STUDY, SIGNAL/);
+  assert.doesNotMatch(words, /INVENTORY|TAKE|TALK TO|READ/);
+  assert.match(help(deck), /INVENTORY/);
 });
 
 test("P01 | scope, aliases, articles, whitespace, NFC, case and trailing punctuation", () => {

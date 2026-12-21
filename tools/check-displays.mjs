@@ -1,5 +1,7 @@
 /** Independent of the five-minute timer. Run against the same bytes as the player. */
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium, firefox, webkit } from "@playwright/test";
 import { exercise, start } from "./studio-replay.mjs";
@@ -13,6 +15,33 @@ const viewports = [
 ];
 const disks = measuredDisks(process.argv.slice(2));
 const results = [];
+
+// Exercise the disk's own directions through the guide and the command line.
+// Proof routes still run unchanged from a fresh page afterwards.
+async function testTravel(page, folder) {
+  const { verbs, startRoom, rooms } = JSON.parse(await readFile(join(folder, "game.json"), "utf8"));
+  if (verbs.go?.args.length !== 0) return {};
+  const movement = verbs.go.phrases[0];
+  const greeting = verbs.talk.phrases[0];
+  await page.keyboard.press("F1");
+  await page.waitForSelector("#content dt");
+  const terms = await page.locator("#content dt").allTextContents();
+  assert.ok(terms.includes(movement.toUpperCase() + " N"));
+  assert.ok(terms.includes(greeting.toUpperCase()));
+  if (!verbs.take) {
+    assert.ok(terms.includes("STUDY"));
+    for (const command of ["TAKE", "USE", "INVENTORY (I)"]) assert.ok(!terms.includes(command));
+  }
+  await page.keyboard.press("Enter");
+  await page.waitForSelector("#command:focus");
+  const [direction, exit] = Object.entries(rooms[startRoom].exits).find(([, e]) => !e.when.length);
+  await page.keyboard.insertText(movement + " " + direction);
+  await page.keyboard.press("Enter");
+  await page.waitForSelector('canvas[data-scene="' + rooms[exit.target].scene + '"]');
+  await page.reload();
+  await start(page);
+  return { movement, greeting };
+}
 
 async function inspect(browser, engine, { id, seed, folder, file }) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -61,9 +90,10 @@ async function inspect(browser, engine, { id, seed, folder, file }) {
       await page.setViewportSize({ width: 1440, height: 900 });
     }
     await checkLayout("arrival");
+    const travel = await testTravel(page, folder);
     const played = await exercise(page, folder, checkLayout);
     assert.deepEqual(errors, []);
-    return { engine, version: browser.version(), id, seed, layouts, issues, ...played };
+    return { engine, version: browser.version(), id, seed, layouts, issues, ...travel, ...played };
   } finally {
     await page.close();
   }
