@@ -4,9 +4,10 @@ import re
 from .continuity import on_stage
 from .editing import line, says
 from .outline import FINALS
+from .perspective import trail
 
 
-def reminisce(person, words):
+def reminisce(person, words, plan=None):
     """A third-person recollection belongs to the narrator."""
     action = re.match(
         r"^(?:he|she|they)\s+((?:recall|remember|explain|recount|describe|reminisce|tell|share)s?\b.*)",
@@ -16,7 +17,7 @@ def reminisce(person, words):
     if action:
         verb, _, line = action[1].partition(" ")
         return f"{person} {verb.removesuffix('s')}s {line}"
-    return says(person, words)
+    return says(person, words, plan)
 
 
 def decision_scene(writer, disk):
@@ -35,10 +36,16 @@ def decision_scene(writer, disk):
                 a["friend"]: o["places"]["square"],
             },
         },
-        f"""You have reached {o["places"]["finale"]}. The only thing left to do is read the {o["decision"]} and decide how to respond. It was already here before the events in the opening. It predates the problem. A routine entry from everyday life here. Give it a credible source. It CANNOT discuss what you just did or learned. Nobody is here to hand you anything. Which crucial claim from the conversation can the player check here? Corroborate it with a specific fact from an independent source. If an obstacle remains, show us an available way forward. Use an ordinary source the protagonist could credibly find here. A document already here can only say what its writer knew at the time. It cannot include a private conversation or hidden intentions. The actual events so far outweigh any proposed payoff. Preserve the cause of the incident, the timeline, the people and what the player can do. No new subplot, shock reversal, invented deadline, threats or list of options. No presumption that you have acted yet.""",
+        f"""You reach {o["places"]["finale"]} alone. The {o["decision"]} is here. What can this body sense directly that confirms something important from the account? Show the evidence itself. Give us a practical way forward based on observed conditions. Respect the scale, abilities and medium throughout. No writing or quoted words. No new problem, speculation, solution, list of choices, or action taken yet. Preserve the facts of the story so far."""
+        if trail(a)
+        else f"""You have reached {o["places"]["finale"]}. The only thing left to do is read the {o["decision"]} and decide how to respond. It was already here before the events in the opening. It predates the problem. A routine entry from everyday life here. Give it a credible source. It CANNOT discuss what you just did or learned. Nobody is here to hand you anything. Which crucial claim from the conversation can the player check here? Corroborate it with a specific fact from an independent source. If an obstacle remains, show us an available way forward. Use an ordinary source the protagonist could credibly find here. A document already here can only say what its writer knew at the time. It cannot include a private conversation or hidden intentions. The actual events so far outweigh any proposed payoff. Preserve the cause of the incident, the timeline, the people and what the player can do. No new subplot, shock reversal, invented deadline, threats or list of options. No presumption that you have acted yet.""",
         {
-            "arrival": f"Introduce the {o['decision']} by name. How did it get here or who wrote it? One sentence under 16 words.",
-            "document": f"Exact words of the {o['decision']}. One short authentic entry. Give a detail recorded before the incident that now matters. No hindsight, investigations, conclusions or instructions. Under 28 words.",
+            "arrival": f"Name the {o['decision']} where you find it. One specific sensory image. Under 16 words."
+            if trail(a)
+            else f"Introduce the {o['decision']} by name. How did it get here or who wrote it? One sentence under 16 words.",
+            "document": f"You examine the {o['decision']}. Show the independent evidence and why it matters for your goal, in two vivid sentences. No writing or instructions. Under 28 words."
+            if trail(a)
+            else f"Exact words of the {o['decision']}. One short authentic entry. Give a detail recorded before the incident that now matters. No hindsight, investigations, conclusions or instructions. Under 28 words.",
         },
         temperature=0.46,
     )
@@ -88,4 +95,8 @@ Write like a storyteller. Second person present tense. Natural, complete sentenc
         event["epilogue"] = " ".join(
             [event["epilogue"], event.pop("resolution"), event.pop("closing")]
         )
-    return {"arrival": three["arrival"], "dilemma": line(three["document"]), **outcomes}
+    return {
+        "arrival": three["arrival"],
+        "dilemma": three["document"] if trail(plan) else line(three["document"]),
+        **outcomes,
+    }

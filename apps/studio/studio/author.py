@@ -94,6 +94,7 @@ class Author:
         self.seed = seed
         self.report = report
         self.index = 0
+        self.viewpoint = {}
         self.http = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
     def request(self, path, body=None, timeout=1):
@@ -121,6 +122,13 @@ class Author:
         check=None,
         temperature=0.76,
     ):
+        system = SYSTEM
+        if self.viewpoint or name == "perspective":
+            system = system.replace(
+                "Use fully clothed adult characters.",
+                "Depict people fully clothed. Respect natural anatomy for other forms.",
+            )
+            context = {**context, **self.viewpoint}
         prompt = (
             compact(context)
             + "\n\n"
@@ -138,7 +146,7 @@ class Author:
                 {
                     "model": "floppy",
                     "messages": [
-                        {"role": "system", "content": SYSTEM},
+                        {"role": "system", "content": system},
                         {"role": "user", "content": prompt + problem},
                     ],
                     "response_format": {

@@ -4,6 +4,7 @@ import random
 import re
 
 from .author import Author
+from .perspective import perspective, viewpoint, needs_trail, trail
 from .continuity import edit
 from .naming import distinct, first_name, mentions, plain
 from .outline import FINALS as FINALS
@@ -62,6 +63,8 @@ def account(writer, brief, story):
         if revelations
         else "What simple discovery answers the question?"
     )
+    if needs_trail(story.get("perspective")):
+        discovery += " Never quote the brief or its instructions. A requested goal is not news. Start with the simplest physical cause consistent with the events. No invented technology or culprit. Give the player something specific they can act on with this body, at this scale."
     return writer.write(
         "account",
         {
@@ -129,12 +132,16 @@ def check_attribution(writer, story, observation, token):
 
 
 def evidence(writer, brief, story):
+    trace = needs_trail(story.get("perspective"))
+
     def validate(items):
         items["token"] = plain(items["token"]).lower()
         # This phrase can appear in the middle of a sentence.
         items["sign"] = re.sub(r"^(?:A|An|The) ", lambda m: m[0].lower(), items["sign"])
         distinct(items["token"])
         if is_person(items["token"], story):
+            if trace:
+                raise ValueError("Name an observable pattern, not a person.")
             raise ValueError(
                 "A keepsake must be an inanimate object. Use a little brooch or medal carried by the person instead."
             )
@@ -154,6 +161,11 @@ def evidence(writer, brief, story):
         and re.search(r"\b" + re.escape(keepsake) + r"\b", brief, re.I)
     )
     friend = story["friend"]
+    exchange = (
+        f"{lead} points out a distinctive, recurring sensory trace of the event. Give it a simple concrete name. Later we describe it from memory to {friend} who recognizes it. Nothing changes hands. Use something this body could really perceive, not a document, artifact or portable object. It is a clue, not proof."
+        if trace
+        else f"{lead} lends us a small object to show {friend}. Use the exact thing in the pitch where specified. Otherwise use something present in the events above that {friend} would recognize. It can jog the memory. Never proof on its own. It stays in {lead}'s possession until the lending."
+    )
     return writer.write(
         "evidence",
         {
@@ -167,14 +179,20 @@ def evidence(writer, brief, story):
             **({"local_rule": story["custom"]} if story["custom"] else {}),
         },
         f"""The reader will visit {friend} and {lead} in turn. We have already written the later explanation. Write the clue that comes just before it. Give the reader a fair chance to work something out before hearing the explanation. What did {friend} see or hear that links a particular person to a particular action, or shows a way forward? State the connection clearly. Keep it literal and simple. Do not introduce any other explanation, actors, subplot, times or dates. No conclusions or orders. Third person with actual names. No quotations or stage directions.
-{lead} lends us a small object to show {friend}. Use the exact thing in the pitch where specified. Otherwise use something present in the events above that {friend} would recognize. It can jog the memory. Never proof on its own. It stays in {lead}'s possession until the lending.""",
+{exchange}""",
         {
             "observation": f"Begin with {friend}. The specific detail they noticed that now matters. Refer to people by name. One sentence. 20 words.",
-            "token": (keepsake,)
+            "token": "The trace. A distinctive phenomenon the protagonist can detect. One or two words without an article."
+            if trace
+            else (keepsake,)
             if named
             else "The small object. One or two words. Omit the article.",
-            "sign": "One distinctive visible detail on that object. A noun phrase including the article. Under 5 words.",
-            "origin": f"Why {lead} carries this and how {friend} would recognize it. One sentence.",
+            "sign": "A specific sensory detail of this trace. A noun phrase with article, under five words."
+            if trace
+            else "One distinctive visible detail on that object. A noun phrase including the article. Under 5 words.",
+            "origin": f"How {lead} can reveal this trace, and why {friend} would recognize it from a description."
+            if trace
+            else f"Why {lead} carries this and how {friend} would recognize it. One sentence.",
         },
         check=validate,
         temperature=0.42,
@@ -185,6 +203,7 @@ def deduction(technology, seed):
     # The author decides what belongs in this world. A seeded draw avoids
     # always choosing the same kind of device for otherwise different tales.
     available = {
+        "natural": ("patterns",),
         "ancient": ("symbols",),
         "clockwork": ("symbols", "clock"),
         "modern": ("symbols", "clock", "combination"),
@@ -193,7 +212,10 @@ def deduction(technology, seed):
 
 
 def design(writer: Author, brief: str):
+    profile = perspective(writer, brief)
+    writer.viewpoint = viewpoint(profile)
     story = treatment(writer, brief)
+    story["perspective"] = profile
     chosen = direction(writer, brief, story)
     chosen["trial"] = deduction(chosen["technology"], writer.seed)
     # Anchor the mechanics in tangible facts. Keep the evidence, its owner
@@ -217,6 +239,15 @@ def design(writer: Author, brief: str):
 
 
 def stage_props(kind):
+    if kind == "patterns":
+        return {
+            "test": "A natural source of three repeating signals or patterns in this setting. "
+            + NOUN,
+            "marks": {
+                s: "One short distinct English word for a color, sound or shape. All three of the same kind."
+                for s in ("a", "b", "c")
+            },
+        }
     if kind == "symbols":
         return {
             "test": "Surface bearing 3 distinct emblems, e.g. a seal. " + NOUN,
@@ -302,15 +333,22 @@ def prepare(p, plan):
         *(v.lower() for v in p["topics"].values()),
     ]:
         p["secret"] = "old " + p["secret"]
-    if p["letter"] == p["decision"]:
+    if trail(plan):
+        # Information that travels by memory is a conversational topic.
+        # It must resolve independently of every other learned topic.
+        distinct(p["secret"], p["token"], plan["lead"], *p["topics"].values())
+        distinct(p["letter"], p["decision"])
+        distinct(p["test"], *p["marks"].values())
+        distinct(p["proof"], plan["instrument"], plan["signal"])
+    elif p["letter"] == p["decision"]:
         p["decision"] = "sealed " + p["decision"]
-    if p["souvenir"] == p["token"].split()[-1]:
+    if not trail(plan) and p["souvenir"] == p["token"].split()[-1]:
         p["souvenir"] = "sketchbook" if p["souvenir"] == "album" else "album"
-    if "marks" in p:
+    if "marks" in p and not trail(plan):
         separate_symbols(p)
         distinct(p["test"], *p["marks"].values())
     one, two = plan["instrument"], plan["signal"]
-    if p["proof"] in (one, two, p["souvenir"]):
+    if not trail(plan) and p["proof"] in (one, two, p["souvenir"]):
         p["proof"] = next(
             n
             for n in ("instructions", "directions", "guide", "markings")
@@ -322,10 +360,12 @@ def prepare(p, plan):
         p[k] for k in ("letter", "keeper", "souvenir", "proof", "test", "decision")
     )
     for key, prefix in (("item", "spare"), ("token", "keepsake")):
-        while p[key] in [name.lower() for name in fixed]:
+        while not trail(plan) and p[key] in [name.lower() for name in fixed]:
             p[key] = prefix + " " + p[key]
         fixed.append(p[key])
     for key, room in p["places"].items():
+        if room.lower() == key and trail(plan):
+            raise ValueError(f"Name a real feature of the habitat instead of {key}.")
         if room.lower() == key:
             room = {
                 "arrival": "Entrance",
@@ -346,6 +386,9 @@ def prepare(p, plan):
 
 def props(writer, plan):
     def validate(items):
+        if trail(plan):
+            prepare(items, plan)
+            return
         if is_person(plain(items["item"]), plan):
             raise ValueError(
                 "Your first item must be a physical tool or object you can pick up, never a person."
@@ -371,6 +414,130 @@ def props(writer, plan):
             "The protagonist's own identification or ticket appropriate to this role. "
             + NOUN
         )
+    fields = {
+        "places": {
+            "arrival": f"Central place inside {plan['venue']} before passing the obstacle. No character names.",
+            "square": "A central area where FRIEND waits.",
+            "supply": "Where you find your first item.",
+            "gate": "First physical obstacle, a person or device.",
+            "meeting": f"A private spot to talk with {plan['roles']['lead']}.",
+            "memory": "A space with an illustrated memento, near the encounter.",
+            "stage": f"Work area for the {plan['device']}, such as {plan['site']}.",
+            "trial": "A different area the protagonist could freely use, with the last small obstacle.",
+            "finale": f"Where a {plan['roles']['you']} can face this decision, still within {plan['venue']}.",
+        },
+        "letter": (
+            "letter",
+            "message",
+            "note",
+            "scroll",
+            "postcard",
+            "telegram",
+            "invitation",
+            "envelope",
+            "text message",
+            "map",
+            "notice",
+        ),
+        "secret": (plan["subject"],),
+        "item": item,
+        "keeper": "A third person at the entrance. A different first name only, no title."
+        if human
+        else (
+            "Fixed object to build onto. "
+            if plan["entry"] == "build"
+            else "The gate device to fix. "
+        )
+        + NOUN,
+        "souvenir": (
+            "painting",
+            "photo",
+            "mural",
+            "sketchbook",
+            "tapestry",
+            "carving",
+            "poster",
+            "album",
+            "banner",
+            "tile",
+            "diagram",
+            "chart",
+            "sketch",
+            "plan",
+            "print",
+            "guidebook",
+        ),
+        "topics": {
+            "true": f"Something that belongs with the {plan['token']} or its owner. A literal connection. "
+            + SYMBOL,
+            "other": "A very different shape. " + SYMBOL,
+            "last": "A third distinct shape. " + SYMBOL,
+        },
+        "token": (plan["token"],),
+        "proof": (
+            "diagram",
+            "inscription",
+            "instructions",
+            "legend",
+            "sketch",
+            "manual",
+            "plaque",
+            "chart",
+            "drawing",
+        ),
+        **stage_props(plan["trial"]),
+        "decision": (
+            "invitation",
+            "letter",
+            "pledge",
+            "decree",
+            "notice",
+            "card",
+            "message",
+            "appeal",
+            "vow",
+            "note",
+            "schedule",
+            "telegram",
+            "postcard",
+            "report",
+            "log",
+            "record",
+            "display",
+        ),
+    }
+    puzzle = f"""The opening message is readable. Your first item enables access at GATE. At MEMORY a flat object clearly shows three pictures. The one correct image is directly related to {plan["lead"]}'s experience. Make all three choices pictures of real physical things, easy to name and distinguish. At MEETING you learn about an entirely separate token. You take it to SQUARE to show {plan["friend"]}. At STAGE use the {plan["device"]}. Finally deal with the {plan["trial"]} at TRIAL and read the document at FINALE. Do not mix up the four obstacles."""
+    if trail(plan):
+        # The same nine locations serve both designs. Clues come directly
+        # from the surroundings and are compared from memory.
+        puzzle = f"""At ARRIVAL you perceive an invitation from the lead through this medium. At SUPPLY examining the {plan["item"]} teaches you to {plan["cross"]} the {plan["keeper"]} at GATE. At MEMORY a natural feature contains three distinct recognizable patterns. The right one reminds {plan["lead"]} of the {plan["token"]} at MEETING, a separate trace that you later describe from memory to {plan["friend"]}. At STAGE the {plan["device"]} can be investigated. At TRIAL three separate signals in a short burst help find evidence at FINALE. Everything is perceived directly. No artifacts, tools, writing or things to carry. Use unambiguous nouns from this environment, no abstract jargon. Never reuse the same name for two clues."""
+        fields["places"].update(
+            supply="Where you can perceive the first clue.",
+            gate="Where a local obstacle blocks the way.",
+            memory="Home of the three patterns, near the encounter.",
+        )
+        fields.update(
+            letter="A trace of a call or invitation detectable in this medium, a short noun. "
+            + NOUN,
+            item=(plan["item"],),
+            keeper=(plan["keeper"],),
+            souvenir="Natural surface or phenomenon in which three patterns appear. "
+            + NOUN,
+            topics={
+                k: (
+                    "A recognizable shape connected to the trace. "
+                    if k == "true"
+                    else "A different familiar shape. "
+                )
+                + "One easy concrete noun from this habitat, never the token or the opening topic."
+                for k in ("true", "other", "last")
+            },
+            proof="A clue in the environment revealing how to perform the two steps. Different from both targets. "
+            + NOUN,
+            decision="A physical feature which will confirm some part of the central discovery when examined. "
+            + NOUN,
+        )
+    areas = "reachable" if trail(plan) else "walkable"
     return writer.write(
         "props",
         {
@@ -393,100 +560,9 @@ def props(writer, plan):
                 "technology",
             )
         },
-        f"""Place all nine scenes inside this boundary: {plan["venue"]}. Keep everyone in the same place and period as the request. This is a simple inventory of short, concrete, distinct nouns. No articles, no descriptions, no punctuation. Name nine walkable areas within this ONE location, in one or two words each. Stay inside the actual setting in the pitch. Include only areas the protagonist can reach legitimately in the time and space available. Use a room or a distinct area, never a piece of furniture. Make their purpose easy to recognise. Do not echo the JSON field names. Use a different last noun for every prop and name every place differently. The rest of the names are already fixed. All characters stay put, only you move between rooms.
-The opening message is readable. Your first item enables access at GATE. At MEMORY a flat object clearly shows three pictures. The one correct image is directly related to {plan["lead"]}'s experience. Make all three choices pictures of real physical things, easy to name and distinguish. At MEETING you learn about an entirely separate token. You take it to SQUARE to show {plan["friend"]}. At STAGE use the {plan["device"]}. Finally deal with the {plan["trial"]} at TRIAL and read the document at FINALE. Do not mix up the four obstacles.""",
-        {
-            "places": {
-                "arrival": f"Central place inside {plan['venue']} before passing the obstacle. No character names.",
-                "square": "A central area where FRIEND waits.",
-                "supply": "Where you find your first item.",
-                "gate": "First physical obstacle, a person or device.",
-                "meeting": f"A private spot to talk with {plan['roles']['lead']}.",
-                "memory": "A space with an illustrated memento, near the encounter.",
-                "stage": f"Work area for the {plan['device']}, such as {plan['site']}.",
-                "trial": "A different area the protagonist could freely use, with the last small obstacle.",
-                "finale": f"Where a {plan['roles']['you']} can face this decision, still within {plan['venue']}.",
-            },
-            "letter": (
-                "letter",
-                "message",
-                "note",
-                "scroll",
-                "postcard",
-                "telegram",
-                "invitation",
-                "envelope",
-                "text message",
-                "map",
-                "notice",
-            ),
-            "secret": (plan["subject"],),
-            "item": item,
-            "keeper": "A third person at the entrance. A different first name only, no title."
-            if human
-            else (
-                "Fixed object to build onto. "
-                if plan["entry"] == "build"
-                else "The gate device to fix. "
-            )
-            + NOUN,
-            "souvenir": (
-                "painting",
-                "photo",
-                "mural",
-                "sketchbook",
-                "tapestry",
-                "carving",
-                "poster",
-                "album",
-                "banner",
-                "tile",
-                "diagram",
-                "chart",
-                "sketch",
-                "plan",
-                "print",
-                "guidebook",
-            ),
-            "topics": {
-                "true": f"Something that belongs with the {plan['token']} or its owner. A literal connection. "
-                + SYMBOL,
-                "other": "A very different shape. " + SYMBOL,
-                "last": "A third distinct shape. " + SYMBOL,
-            },
-            "token": (plan["token"],),
-            "proof": (
-                "diagram",
-                "inscription",
-                "instructions",
-                "legend",
-                "sketch",
-                "manual",
-                "plaque",
-                "chart",
-                "drawing",
-            ),
-            **stage_props(plan["trial"]),
-            "decision": (
-                "invitation",
-                "letter",
-                "pledge",
-                "decree",
-                "notice",
-                "card",
-                "message",
-                "appeal",
-                "vow",
-                "note",
-                "schedule",
-                "telegram",
-                "postcard",
-                "report",
-                "log",
-                "record",
-                "display",
-            ),
-        },
+        f"""Place all nine scenes inside this boundary: {plan["venue"]}. Keep everyone in the same place and period as the request. This is a simple inventory of short, concrete, distinct nouns. No articles, no descriptions, no punctuation. Name nine {areas} areas within this ONE location, in one or two words each. Stay inside the actual setting in the pitch. Include only areas the protagonist can reach legitimately in the time and space available. Use a room or a distinct area, never a piece of furniture. Make their purpose easy to recognise. Do not echo the JSON field names. Use a different last noun for every prop and name every place differently. The rest of the names are already fixed. All characters stay put, only you move between rooms.
+{puzzle}""",
+        fields,
         check=validate,
         temperature=0.69,
     )
@@ -517,13 +593,22 @@ def roll_trial(plan, props, seed):
                 wrong="Leave each digit in place as you work out the next.",
                 answer=f"{left}{middle}{right}",
             )
-        case "symbols":
+        case "symbols" | "patterns":
             marks = list(props["marks"].values())
             first, center, end = rng.sample(marks, k=3)
             left, right = rng.sample([first, end], k=2)
             early, late = rng.choice([(first, center), (center, end)])
+            names = ", ".join(rng.sample(marks, k=3))
+            if plan["trial"] == "patterns":
+                return dict(
+                    clue=f"One burst of three signals, {names}. {left.capitalize()} and {right.lower()} never follow each other directly.",
+                    stamp=f"You remember the order. {early.capitalize()} comes before {late.lower()}.",
+                    instruction="CHOOSE the last signal.",
+                    wrong=f"{end.capitalize()} and {first.lower()} go at opposite ends. Which comes after {center.lower()}?",
+                    answer=end,
+                )
             return dict(
-                clue=f"Three emblems, {', '.join(rng.sample(marks, k=3))}. {left.capitalize()} and {right.lower()} never touch.",
+                clue=f"Three emblems, {names}. {left.capitalize()} and {right.lower()} never touch.",
                 stamp=f"Two emblems joined by a tiny arrow. {early.capitalize()} comes before {late.lower()}.",
                 instruction="CHOOSE the last emblem.",
                 wrong=f"{end.capitalize()} and {first.lower()} go at opposite ends. Which comes after {center.lower()}?",
@@ -579,7 +664,8 @@ def plan_disk(writer, brief, seed):
     plan = design(writer, brief)
     writer.report(stage="Casting the story", progress=14)
     objects = props(writer, plan)
-    inventory_review(writer, plan, objects)
+    if not trail(plan):
+        inventory_review(writer, plan, objects)
     edit(writer, plan, objects)
     writer.report(title=plan["title"])
     return dict(plan=plan, props=objects, trial=roll_trial(plan, objects, seed))

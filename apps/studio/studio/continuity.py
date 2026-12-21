@@ -2,6 +2,7 @@
 
 import re
 
+from .perspective import trail
 from .naming import distinct, mentions, plain
 from .outline import ENCOUNTERS, FINALS, PHYSICAL
 
@@ -9,6 +10,8 @@ from .outline import ENCOUNTERS, FINALS, PHYSICAL
 def admission(plan, p):
     """The actual first puzzle. Keep its solution separate from the later gift."""
     key, keeper = p["item"], p["keeper"]
+    if trail(plan):
+        return f"You remember the {key} and {plan['cross']} the {keeper}. The way is clear."
     return {
         "build": f"You fasten the {key} to the {keeper}. It holds.",
         "repair": f"You use the {key} on the {keeper}. It moves a fraction, sticks, then gives way.",
@@ -47,7 +50,9 @@ def guard_gate(plan, p, opening):
     present = p["item"].lower()
     backup = {
         "find": f"You spot the {present} within reach.",
-        "take": f"You pick up the {present}.",
+        "take": f"You recognize the pattern of the {present}."
+        if trail(plan)
+        else f"You pick up the {present}.",
         "item": f"Just the thing for getting into {p['places']['meeting']}.",
         "opened": admission(plan, p),
         "after": f"The way to {p['places']['meeting']} is clear.",
@@ -65,7 +70,7 @@ def guard_gate(plan, p, opening):
         )
     # "You slide the wedge under the latch" explains how a repair
     # works even if the labels are "iron wedge" and "door latch".
-    names = (p["item"], p["keeper"])
+    names = (p["keeper"],) if trail(plan) else (p["item"], p["keeper"])
     if not all(mentions(opening["opened"], name.split()[-1]) for name in names):
         opening["opened"] = backup["opened"]
 
@@ -74,17 +79,22 @@ def edit(writer, plan, props):
     p = props
     hero = plan["lead"]
     ally = plan["friend"]
-    visit = {
-        "build": f"build the required device by attaching the {p['item']} to the {p['keeper']}",
-        "repair": f"use the {p['item']} on the {p['keeper']}",
-        "give": f"give the {p['item']} to a third person, {p['keeper']}",
-        "show": f"show the {p['item']} to a third person, {p['keeper']}",
-    }[plan["entry"]]
+    visit = (
+        f"{plan['cross']} the {p['keeper']}"
+        if trail(plan)
+        else {
+            "build": f"build the required device by attaching the {p['item']} to the {p['keeper']}",
+            "repair": f"use the {p['item']} on the {p['keeper']}",
+            "give": f"give the {p['item']} to a third person, {p['keeper']}",
+            "show": f"show the {p['item']} to a third person, {p['keeper']}",
+        }[plan["entry"]]
+    )
     # The first draft proposed actions before their objects were cast. From
     # here on the fixed tangible props win over any earlier suggestions.
     # Solving an index can tell you where to go. A hand on a clock or a
     # carved symbol needn't physically open a door in every setting.
     last_step = {
+        "patterns": "The last signal in a short burst leads to the final clue.",
         "symbols": "The last emblem identifies where to find the document.",
         "clock": "Reconstructing the correct hour identifies the entry to look up.",
         "combination": "A three-digit combination gives access to the document.",
@@ -98,6 +108,18 @@ def edit(writer, plan, props):
         "testReason": f"At {p['places']['trial']} is a {p['test']}. {last_step} Explain its modest purpose here.",
         "payoff": f"What key fact is still missing after the two accounts? At {p['places']['finale']} an existing {p['decision']} should help us check it. Give one specific independent detail its author could have recorded at the time. This must help answer the central question. No twists.",
     }
+    possessions = (
+        f"You never acquire anything except the {p['item']} and the {p['token']}."
+    )
+    if trail(plan):
+        possessions = "Nothing is portable. Remember sensory details and share them."
+        events.update(
+            task=f"Examining the {p['item']} at {p['places']['supply']} teaches you how to {visit} at {p['places']['gate']}. Explain the exact lesson and why it works.",
+            memory=f"{hero}'s own words. After you identify the {p['topics']['true']} in the {p['souvenir']}, why does this shape bring the {p['token']} to mind? Give a precise link, naming both. Respect origin. Use I. No quotes, claims of proof or conclusions. 14 words.",
+            reason=f"You remember the {p['token']}. What needs checking at {p['places']['stage']}? {plan['sequence']} This result only: {plan['effect']}.",
+            testReason=f"A {p['test']} produces three signals in one burst. {last_step} Explain why the order matters, tying it to the {p['token']} without specifying the order or naming the signals.",
+            payoff=f"What can you find out for yourself by examining the {p['decision']} at {p['places']['finale']}? Show a specific physical detail that matters for your goal. No record or author. No twists.",
+        )
     source_keys = (
         "brief",
         "world",
@@ -123,7 +145,7 @@ def edit(writer, plan, props):
         "continuity",
         {key: plan[key] for key in source_keys},
         f"""Edit the outline to fit the ACTUAL places, objects and actions below. The premise outranks any draft. Preserve its cause, priorities and timeline. Every step must be a practical thing someone in this situation would do. Keep the chain of evidence simple enough to retell. Explain how each action causes the next. Drop distractions.
-{ally} stays at {p["places"]["square"]}. {hero} stays at {p["places"]["meeting"]}. No new characters, tools or obstacles. All characters are available until the decision. You never acquire anything except the {p["item"]} and the {p["token"]}. Each event under 24 words.""",
+{ally} stays at {p["places"]["square"]}. {hero} stays at {p["places"]["meeting"]}. No new characters, tools or obstacles. All characters are available until the decision. {possessions} Each event under 24 words.""",
         events,
         temperature=0.4,
     )
@@ -197,18 +219,21 @@ def choices(writer, plan, props, *, scenes):
         )
     context["what_you_have_seen"] = on_stage(scenes)
     context["last_scene"] = scenes["three"]["arrival"]
-    context["last_document"] = scenes["three"]["document"]
+    context["last_observation" if trail(plan) else "last_document"] = scenes["three"][
+        "document"
+    ]
     priorities = {
         "first": "Pursue the protagonist's immediate goal as directly as possible.",
         "second": "Try another defensible answer. Consider another person's priority. Change who gets what or where we end up.",
         "third": "Find a practical third course. Consider a compromise or a different priority.",
     }
+    problem = "original" if trail(plan) else "human"
     final = writer.write(
         "decision",
         context,
         f"""Read the story as the protagonist, standing at {props["places"]["finale"]}. What have you learned? Answer the actual question in the brief with three different decisions a person in this role could make right now. Give each a distinct, plausible result for a person in the story. Three techniques to reach the same result are ONE option. Think of one moment we could play out for each. If a necessary step is obvious, make it common to all three options and vary what matters after that. Make each a defensible decision. Never force betrayal, abandonment or cruelty just to create a cost.
 Start from the same facts, people and history each time. Respect the original reasons, obligations, scarce resources, and physical limits. Choose actions you can take with what we have actually seen. Don't add a way around an obstacle. A character's wish may still be impossible. No new problem, assumption, person, motive, relationship, supply or tool.
-Whose fate or relationship is still undecided? Include people out of sight. Follow each choice far enough to change their situation. Answer the main question before you stop. If someone needs help, the decision is how to help them. Don't end with an intermediate task complete and the human problem forgotten. Someone else agreeing, an accusation being true or a lucky break is never automatic. If a long-term outcome is uncertain, show what the people concerned actually gain now. Keep the stakes in proportion to this story.""",
+Whose fate or relationship is still undecided? Include people out of sight. Follow each choice far enough to change their situation. Answer the main question before you stop. If someone needs help, the decision is how to help them. Don't end with an intermediate task complete and the {problem} problem forgotten. Someone else agreeing, an accusation being true or a lucky break is never automatic. If a long-term outcome is uncertain, show what the people concerned actually gain now. Keep the stakes in proportion to this story.""",
         {
             k: {
                 "outcome": priorities[k]

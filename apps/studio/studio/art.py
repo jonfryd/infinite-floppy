@@ -8,6 +8,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 from .models import ROOT
+from .perspective import silhouette
 from .visuals import prompts_for
 from .stories import FINALS, ROOMS
 
@@ -177,6 +178,7 @@ def illustrate(draft, target: Path, artist, seed, report, *, takes=4):
         if animated:
             records[name]["layers"] = lights(plate, seed + len(records))
 
+    wild = draft["plan"].get("perspective", {}).get("scenery") == "wild"
     prompts = {"cover": draft["plan"]["cover"], "shared": draft["plan"]["shared"]}
     prompts.update({key: draft["rooms"][key]["visual"] for key in ROOMS})
     prompts.update({key: draft["endings"][key]["visual"] for key in FINALS})
@@ -196,12 +198,18 @@ def illustrate(draft, target: Path, artist, seed, report, *, takes=4):
             )
             for n in range(takes + (2 if solo else 0))
         ]
-        focus = {
-            "meeting": "A close up portrait of one face, sharp detailed eyes. ",
-            "square": "A person in the foreground. ",
-            "shared": "Two people together. ",
-        }.get(name, "") + description
-        image = artist.selector.choose(focus, candidates, solo=solo)
+        focus = (
+            ""
+            if silhouette(draft["plan"])
+            else {
+                "meeting": "A close up portrait of one face, sharp detailed eyes. ",
+                "square": "A person in the foreground. ",
+                "shared": "Two people together. ",
+            }.get(name, "")
+        )
+        image = artist.selector.choose(
+            focus + description, candidates, solo=solo, wild=wild
+        )
         if name == "cover":
             for key, screen in furniture(image, draft["plan"]["title"]):
                 description_by_scene = {

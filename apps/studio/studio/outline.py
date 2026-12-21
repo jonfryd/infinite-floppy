@@ -4,6 +4,7 @@ from random import Random
 import re
 from typing import NamedTuple
 
+from .perspective import field_task, needs_trail, passage, trail
 from .naming import cast, distinct, mentions, plain, spellings
 
 FINALS = ("first", "second", "third")
@@ -106,7 +107,7 @@ ENCOUNTERS = {
 }
 
 
-PHYSICAL = ("repair", "build")
+PHYSICAL = ("repair", "build", "traverse")
 
 
 def anonymous(plan):
@@ -120,6 +121,7 @@ def read_pitch(writer, brief):
     # substitute invented events for the player's actual premise.
     lines = re.split(r"(?<=[.!?])\s+|[\r\n]+", brief.strip(), maxsplit=15)
     excerpts = {str(i): text for i, text in enumerate(lines) if text}
+    travel = "reach" if getattr(writer, "viewpoint", {}) else "explore on foot"
     reading = writer.write(
         "premise",
         {"pitch_in_order": excerpts},
@@ -130,7 +132,7 @@ For invent_rule pick the sentence number ONLY if the writer is explicitly asked 
         {
             "visibility": {k: ("known", "later", "instruction") for k in excerpts},
             "invent_rule": ("none", *excerpts),
-            "venue": "Name the whole building, vessel, site or district the player can explore on foot. The enclosing location, NOT a single room. Time and place. Under 14 words.",
+            "venue": f"Name the whole building, vessel, site or district the player can {travel}. The enclosing location, NOT a single room. Time and place. Under 14 words.",
             "occasion": "The EXACT situation at the start. State time, location, cause and who is where. No names, deductions, spoilers or added facts. 35 words.",
             "roles": {
                 k: f"Short lower-case noun for {k.upper()}, including required species or profession. Natural everyday word or relationship people would use. No names, articles, ages, word adult or spoilers. One to three words."
@@ -173,6 +175,13 @@ For invent_rule pick the sentence number ONLY if the writer is explicitly asked 
 
 def treatment(writer, brief):
     reading = read_pitch(writer, brief)
+    adapted = bool(getattr(writer, "viewpoint", {}))
+    travel = "reach" if adapted else "walk to"
+    portrait = (
+        "One clear visible subject. Start with a literal drawable body shape, distinctive anatomy, texture, markings and color. Respect each different role, omit clothing unless worn here. No names or actions. 12 words."
+        if adapted
+        else "One person. Species if relevant, distinctive facial features, hair, adult age, period dress and colour. No names. 12 words."
+    )
     rule_request = reading.pop("rule_request")
     rng = Random(writer.seed)
     lead, ally = rng.sample("ABCDEFGHIJKLMNPRSTVWYZ", k=2)
@@ -196,7 +205,7 @@ def treatment(writer, brief):
     return writer.write(
         "treatment",
         {"pitch": brief, **reading},
-        """Set up a short story in one continuous stretch of time. Stay literal and true to the pitch. Keep the three cast members separate from any other people. You can walk to LEAD and FRIEND. They stay at two different accessible places. Everyone else stays where the pitch put them. Preserve the difference between a fact, a claim and a wish. Do not invent the solution yet. The public cast descriptions must be safe to show a reader right after their introduction. Give each a distinct point of view. There may be others in the story, including people who are out of reach.""",
+        f"""Set up a short story in one continuous stretch of time. Stay literal and true to the pitch. Keep the three cast members separate from any other people. You can {travel} LEAD and FRIEND. They stay at two different accessible places. Everyone else stays where the pitch put them. Preserve the difference between a fact, a claim and a wish. Do not invent the solution yet. The public cast descriptions must be safe to show a reader right after their introduction. Give each a distinct point of view. There may be others in the story, including people who are out of reach.""",
         {
             "world": "A view from INSIDE the venue where the player is now. Exact place, period, weather and light. 16 words.",
             "you": "Your role and reason for being here. No age, name or backstory. 12 words.",
@@ -204,10 +213,7 @@ def treatment(writer, brief):
             "leadRole": "Role, adult age and relationship to you. No secrets. 14 words.",
             "friend": f"One given name for FRIEND, starting with {ally} unless specified.",
             "friendRole": "Role, adult age and relationship to you. No secrets. 14 words.",
-            "portraits": {
-                k: "One person. Species if relevant, distinctive facial features, hair, adult age, period dress and colour. No names. 12 words."
-                for k in ("you", "lead", "friend")
-            },
+            "portraits": {k: portrait for k in ("you", "lead", "friend")},
             "goal": "Your immediate attainable objective as you arrive. No spoilers. 12 words.",
             **(
                 {
@@ -225,19 +231,32 @@ def treatment(writer, brief):
 
 
 def direction(writer, brief, story):
+    observe = needs_trail(story.get("perspective"))
+    approach = (
+        "Learn to cross a natural obstacle by watching the environment."
+        if observe
+        else "Use show for a pass, give for a needed object, build to attach one part to a fixture (especially if construction is requested), repair to clear a blockage or fix something with one tool."
+    )
+    trial = (
+        "The last obstacle relies on the natural order of three signals."
+        if observe
+        else "The last obstacle depends on local technology. Choose ancient when mechanical clocks would be out of place, clockwork if they exist but keypads don't, modern if both are credible."
+    )
     chosen = writer.write(
         "direction",
-        {"pitch": brief, **story},
+        {"pitch": brief, **{k: v for k, v in story.items() if k != "perspective"}},
         f"""Choose the mechanics that need the least explanation in this exact situation. Match the technology and resources available here. Think about what a person in your role would naturally have to do.
-First earn access to meet {story["lead"]}. Use show for a pass, give for a needed object, build to attach one part to a fixture (especially if construction is requested), repair to clear a blockage or fix something with one tool. Choose how you would meet from {ENCOUNTERS}. Pick the best fit. If another approach would also feel natural to the characters, offer it as an alternative. If the pitch requests a specific activity, preserve it and select none as the alternative.
-The last obstacle depends on local technology. Choose ancient when mechanical clocks would be out of place, clockwork if they exist but keypads don't, modern if both are credible.""",
+First earn access to meet {story["lead"]}. {approach} Choose how you would meet from {ENCOUNTERS}. Pick the best fit. If another approach would also feel natural to the characters, offer it as an alternative. If the pitch requests a specific activity, preserve it and select none as the alternative.
+{trial}""",
         {
             "label": "In-world time, date or period. Use the stated date if given. No invented deadline or countdown. Max 8 characters.",
             "genre": "Two words of genre, at most 22 characters.",
-            "entry": ("show", "give", "repair", "build"),
+            "entry": ("traverse",) if observe else ("show", "give", "repair", "build"),
             "meeting": tuple(ENCOUNTERS),
             "alternative": ("none", *ENCOUNTERS),
-            "technology": ("modern", "clockwork", "ancient"),
+            "technology": ("natural",)
+            if observe
+            else ("modern", "clockwork", "ancient"),
         },
         temperature=0.58,
     )
@@ -254,6 +273,8 @@ The last obstacle depends on local technology. Choose ancient when mechanical cl
 def operation(writer, plan):
     """Design a practical two-step task from the discovery in this story."""
 
+    if trail(plan):
+        return field_task(writer, plan)
     patterns = mechanisms(plan, writer.seed)
 
     def validate(task):
@@ -311,6 +332,8 @@ Give the player a useful observation or access to a place, not another complicat
 
 
 def mechanics(writer, plan):
+    if trail(plan):
+        return passage(writer, plan, ENCOUNTERS[plan["meeting"]])
     entry = {
         "show": "Show your own identification or ticket to an attendant, appropriate to your exact role. You keep it.",
         "give": "Find a needed supply and give it to the attendant.",

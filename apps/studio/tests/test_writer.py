@@ -577,6 +577,44 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
                 optional=d["two"]["confide"],
             )
         )
+    # A trail uses the same engine, with conversation topics standing in
+    # for physical evidence. Exercise every encounter and layout.
+    for i, meeting in enumerate(ENCOUNTERS):
+        d = deepcopy(source)
+        plan, p = d["plan"], d["props"]
+        plan.update(
+            perspective={"communication": "signals" if i % 2 else "speech"},
+            firstVerb="scatter",
+            instrument="dust",
+            secondVerb="trace",
+            signal="arc",
+            cross="ride",
+            entry="traverse",
+            meeting=meeting,
+            trial="patterns",
+            map=list(MAPS)[i % len(MAPS)],
+        )
+        p.pop("match", None)
+        p.update(
+            letter="call",
+            keeper="updraft",
+            item="plume",
+            token="faint echo",
+            souvenir="fringe",
+            proof="ripples",
+            decision="nest",
+            test="wave",
+            marks=dict(a="red", b="blue", c="gold"),
+        )
+        prepare(p, plan)
+        d["trial"] = roll_trial(plan, p, i)
+        game = Book(d, i).assemble(assets)
+        assert not any(e["portable"] for e in game["entities"].values())
+        assert not any("take" in v["phrases"] for v in game["verbs"].values())
+        assert game["topics"]["trace"]["when"] == [
+            {"op": "fact", "id": "trusted", "value": True}
+        ]
+        cases.append(dict(disk=game, common=on_stage(d), optional=d["two"]["confide"]))
     script = """
       import { compile } from "@floppy/format";
       import { certify } from "./packages/verify/src/generated.ts";
@@ -597,6 +635,17 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
           for (const [beat, passage] of Object.entries(common))
             assert.ok(seen.includes(passage), name + " is missing " + beat);
           assert.equal(seen.includes(optional), name.includes("confided"), name);
+        }
+        if (game.verbs.traverse) {
+          const route = routes.first;
+          assert.ok(route.includes("examine plume") && route.includes("ride updraft"));
+          assert.ok(route.includes("examine faint echo") && route.includes("recall faint echo"));
+          assert.ok(route.includes("scatter dust") && route.includes("trace arc"));
+          assert.ok(route.includes("examine nest") && route.includes("examine call"));
+          const other = route.map(c => c.replace(/^(ask|tell) (.+) about faint echo$/u,
+            (_, verb, who) => (verb === "ask" ? "tell " : "ask ") + who + " about faint echo"));
+          assert.notDeepEqual(route, other);
+          assert.deepEqual(play(game, other).state, play(game, route).state);
         }
         if (game.entities.item.name === "film") {
           assert.equal(routes.first.at(-1), "ask for another date");

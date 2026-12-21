@@ -26,10 +26,20 @@ export function deduce(log: string) {
     assert.match(digits, /^\d{3}$/);
     return { puzzle: "combination", command: "set " + target.toLowerCase() + " to " + digits };
   }
-  assert.match(log, /CHOOSE the last emblem\./);
-  const emblems = log.toLowerCase().match(/three emblems, ([^.]+)\. ([^.]+) and ([^.]+) never touch/);
-  const mark = log.toLowerCase().match(/arrow\. ([^.]+) comes before ([^.]+)\./);
-  assert.ok(emblems && mark, "Missing emblem clues.");
+  // The same constraint puzzle can describe a spatial arrangement or
+  // a sequence in time. Keep both pieces of evidence in the same medium.
+  const temporal = log.includes("CHOOSE the last signal.");
+  const text = log.toLowerCase();
+  if (!temporal) assert.match(log, /CHOOSE the last emblem\./);
+  const emblems = temporal
+    ? text.match(
+        /one burst of three signals, ([^.]+)\. ([^.]+) and ([^.]+) never follow each other directly\./,
+      )
+    : text.match(/three emblems, ([^.]+)\. ([^.]+) and ([^.]+) never touch/);
+  const mark = temporal
+    ? text.match(/you remember the order\. ([^.]+) comes before ([^.]+)\./)
+    : text.match(/arrow\. ([^.]+) comes before ([^.]+)\./);
+  assert.ok(emblems && mark, "Missing order clues.");
   const names = emblems[1]!.split(", ");
   assert.equal(names.length, 3);
   assert.equal(new Set(names).size, 3);
@@ -45,5 +55,5 @@ export function deduce(log: string) {
     }
   }
   assert.equal(options.length, 1, "The clues must identify one order.");
-  return { puzzle: "symbols", command: "choose " + options[0] };
+  return { puzzle: temporal ? "patterns" : "symbols", command: "choose " + options[0] };
 }

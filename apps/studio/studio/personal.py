@@ -2,7 +2,7 @@
 
 import re
 
-from .editing import spoken, line, says
+from .editing import spoken, line, says, respond
 from .outline import FINALS
 
 
@@ -40,9 +40,9 @@ Invent your own. No poetry, symbolism, grand statements or advice. Never define 
         temperature=0.82,
     )
     y["trust"] = spoken(private["confession"])
-    y["confide"] = f"You say, {line(y['trust'])}\n{says(lead, private['reply'])}"
-    y["wonder"] = says(lead, private["aside"])
-    x["ask"] = says(ally, private["guess"])
+    y["confide"] = f"{respond(a, y['trust'])}\n{says(lead, private['reply'], a)}"
+    y["wonder"] = says(lead, private["aside"], a)
+    x["ask"] = says(ally, private["guess"], a)
 
 
 def echoes(writer, disk):
@@ -116,4 +116,4 @@ def align_dialogue(writer, disk):
         temperature=0.25,
     )
     for key, words in corrected.items():
-        opening[key] = says(ally, words)
+        opening[key] = says(ally, words, plan)
