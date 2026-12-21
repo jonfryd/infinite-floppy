@@ -16,8 +16,8 @@ from studio.author import Author, clean, schema
 from studio.compiler import Book
 from studio.editing import fair_clue, says
 from studio.finish import reminisce
-from studio.continuity import admission, guard_gate
-from studio.visuals import prompts_for, panel_for
+from studio.continuity import admission, guard_gate, on_stage
+from studio.visuals import paint_list, prompts_for
 from studio.selector import divider, quality
 from studio.layout import (
     MAPS,
@@ -31,9 +31,9 @@ from studio.layout import (
 )
 from studio.models import HASHES, ROOT, sources
 from studio.music import soundtrack
-from studio.outline import DEVICES, ENCOUNTERS, STYLES
+from studio.outline import OPERATIONS, ENCOUNTERS, STYLES, operation, mechanisms
+from studio.examples import BRIEFS
 from studio.stories import (
-    BRIEFS,
     prepare,
     roll_trial,
     separate_symbols,
@@ -41,8 +41,9 @@ from studio.stories import (
     inventory_review,
     evidence,
     is_person,
+    account,
 )
-from studio.naming import both_requested, cast, first_name, identity
+from studio.naming import cast, first_name, mentions
 from studio.staging import introduce
 
 SAMPLES = ROOT / "benchmarks" / "showcase"
@@ -64,6 +65,7 @@ def test_schema_retry_and_usage(monkeypatch):
 
     def fake(path, body, **opts):
         assert path == "/v1/chat/completions"
+        assert body["chat_template_kwargs"]["enable_thinking"] is False
         assert body["response_format"]["json_schema"]["schema"] == schema(fields)
         if seen:
             assert "$.character.name" in body["messages"][-1]["content"]
@@ -85,6 +87,151 @@ def test_schema_retry_and_usage(monkeypatch):
         clean({"x": "<script>"}, {"x": "text"})
     with pytest.raises(ValueError):
         clean("red", ("blue", "green"))
+
+
+def test_planning_sees_the_premise_without_game_objects_and_bills_all_tokens(
+    monkeypatch,
+):
+    events = []
+    writer = Author("http://unused", "", 11, lambda **e: events.append(e))
+
+    def complete(path, body, **kwargs):
+        raw = body["messages"][-1]["content"].splitlines()[0]
+        step = body["response_format"]["json_schema"]["name"]
+        if step == "account":
+            assert body["chat_template_kwargs"] == {"enable_thinking": True}
+            assert json.loads(raw) == {
+                "request": "A lost kite.",
+                "protagonist": "tailor",
+                "talking_to_me_now": {"Pat": "carpenter", "Ann": "baker"},
+                "question": "What took the kite?",
+                "limits": "A lost kite.",
+            }
+            result = dict(
+                opportunity="Pat can inspect the broken string.",
+                confirmation="Pat explains that the wind tore the frayed string.",
+            )
+            count = 330
+        else:
+            assert step == "evidence"
+            assert body["chat_template_kwargs"] == {"enable_thinking": False}
+            context = json.loads(raw)
+            assert (
+                context["later_explanation"]
+                == "Pat explains that the wind tore the frayed string."
+            )
+            assert "opportunity" not in context
+            assert context["constraints"] == "A lost kite."
+            assert context["question"] == "What took the kite?"
+            assert "local_rule" not in context
+            result = dict(
+                observation="A gust took the kite.",
+                token="string",
+                sign="A knot",
+                origin="Offcut from the spool.",
+            )
+            count = 131
+        return dict(
+            choices=[
+                dict(message=dict(content=json.dumps(result)), finish_reason="stop")
+            ],
+            usage=dict(prompt_tokens=188, completion_tokens=count),
+        )
+
+    monkeypatch.setattr(writer, "request", complete)
+    pitch = "A lost kite."
+    story = dict(
+        lead="Pat",
+        friend="Ann",
+        keepsake="none",
+        roles=dict(lead="carpenter", friend="baker", you="tailor"),
+        custom="",
+        constraints=pitch,
+        question="What took the kite?",
+    )
+    story["confirmation"] = account(writer, pitch, story)["confirmation"]
+    clues = evidence(writer, pitch, story)
+    assert clues["observation"] == "A gust took the kite."
+    assert clues["sign"] == "a knot"
+    assert "confirmation" not in clues
+    assert [row["output_tokens"] for row in events] == [330, 131]
+
+
+def test_hidden_news_is_revealed_before_the_actual_decision():
+    news = "Your brother is the lighthouse keeper."
+    question = "Will you sign on for the winter?"
+
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            assert name == "account"
+            assert context["news_to_reveal"] == [news]
+            assert context["question"] == question
+            assert "Nothing is agreed or decided yet" in fields["confirmation"]
+            return {"confirmation": "Hal explains that he tends the light."}
+
+    account(
+        Reader(),
+        "A coastal walk.",
+        dict(
+            roles=dict(you="visitor", lead="brother", friend="cook"),
+            lead="Hal",
+            friend="Sue",
+            custom="",
+            constraints="On a small island.",
+            revelations=[news],
+            question=question,
+        ),
+    )
+
+
+def test_actor_check_retries_a_reversed_handover_and_counts_the_review(monkeypatch):
+    events = []
+    writer = Author("http://unused", "", 7, lambda **e: events.append(e))
+    story = dict(
+        lead="Kit",
+        friend="Jo",
+        roles=dict(you="reader", lead="librarian", friend="messenger"),
+        keepsake="none",
+        confirmation="Kit explains how Jo mailed the book.",
+        constraints="One book only.",
+        question="What happened to the book?",
+        custom="",
+    )
+
+    def complete(path, body, **kwargs):
+        name = body["response_format"]["json_schema"]["name"]
+        if name == "attribution":
+            context = json.loads(body["messages"][-1]["content"].splitlines()[0])
+            assert context == {
+                "earlier": "Jo saw Kit mail the book.",
+                "later": story["confirmation"],
+            }
+            assert body["chat_template_kwargs"]["enable_thinking"]
+            result = dict(action="mail book", earlier="Kit", later="Jo")
+        else:
+            assert name == "evidence"
+            result = dict(
+                observation="Jo saw the book at the depot."
+                if events
+                else "Jo saw Kit mail the book.",
+                token="old book",
+                sign="a torn cover",
+                origin="Returned to sender.",
+            )
+        return dict(
+            choices=[
+                dict(message=dict(content=json.dumps(result)), finish_reason="stop")
+            ],
+            usage=dict(prompt_tokens=42, completion_tokens=17),
+        )
+
+    monkeypatch.setattr(writer, "request", complete)
+    assert evidence(writer, "A day at work.", story)["observation"] == (
+        "Jo saw the book at the depot."
+    )
+    assert sorted(e["call"] for e in events) == ["attribution", "evidence", "evidence"]
+    assert sum(bool(e.get("rejected")) for e in events) == 1
+    assert sum(e["output_tokens"] for e in events) == 51
 
 
 def test_external_word_counts_do_not_change_punctuation():
@@ -109,6 +256,20 @@ def test_keep_canonical_parser_names():
         reserve_names(table)
 
 
+def test_cast_uses_the_given_name_when_the_role_is_also_supplied():
+    story = dict(
+        lead="Mentor Ada",
+        friend="Cora",
+        roles={"lead": "mentor"},
+        leadRole="Your mentor",
+    )
+    cast(story)
+    assert story["lead"] == "Ada"
+    story["lead"] = "Mentor"
+    with pytest.raises(ValueError, match="personal name"):
+        cast(story)
+
+
 def test_character_names_and_placeholder_text():
     assert first_name("Jonas Bell") == "Jonas"
     assert first_name("alba") == "Alba"
@@ -124,43 +285,45 @@ def test_character_names_and_placeholder_text():
         cast(dict(lead="Orin", friend="Orin Vale"))
 
 
-def test_fantasy_cast_in_the_story_and_the_portraits():
-    assert identity("shelf in the orchard") is None
-    assert both_requested("Elfs and orcs. No magic.")
-    assert not both_requested("A valley of elves without orcs.")
-    assert not both_requested("An orc scout. The elves have vanished.")
-    brief = "An adventure with elves and orcs, old songs and a lost kingdom."
+@pytest.mark.parametrize("role", ["orc scout", "diver", "copper smith"])
+def test_premise_roles_in_the_cast_and_introductions(role):
+    assert not mentions("shelf in the orchard", "elf")
     story = dict(
-        brief=brief,
+        roles={"you": "bard", "lead": "mentor", "friend": role},
         you="A wandering bard",
         lead="Haelen",
         friend="Yara",
         leadRole="Haelen, elf mentor, knows the old orc songs.",
         friendRole="Yara, local guide.",
     )
-    with pytest.raises(ValueError, match="elf AND an orc"):
-        cast(story, brief)
-    story["friendRole"] = "Yara, orc scout and local guide."
-    cast(story, brief)
+    with pytest.raises(ValueError, match=role):
+        cast(story)
+    story["friendRole"] = f"Yara, {role} and local guide."
+    cast(story)
     original = "Yara sharpens a dagger."
     assert (
-        introduce(None, story, "lead", "Haelen is your elven mentor.")
-        == "Haelen is your elven mentor."
+        introduce(None, story, "lead", "Haelen is your mentor.")
+        == "Haelen is your mentor."
     )
-    assert introduce(None, story, "you", "You hum.") == "You hum."
+    assert introduce(None, story, "you", "You hum, a bard.") == "You hum, a bard."
 
     class Writer:
+        result = original
+
         def write(self, name, context, task, fields, **args):
             assert context["original"] == original
-            with pytest.raises(ValueError):
-                args["check"]({"line": original})
-            with pytest.raises(ValueError):
-                args["check"]({"line": "An orc sharpens a dagger."})
-            result = {"line": "Yara, the orc scout, sharpens a dagger."}
-            args["check"](result)
-            return result
+            assert context["role"] == role
+            return {"line": self.result}
 
-    assert "orc scout" in introduce(Writer(), story, "friend", original)
+    writer = Writer()
+    writer.result = f"A {role} sharpens a dagger."
+    assert introduce(writer, story, "friend", original) == original
+    writer.result = f"Yara, the {role}, sharpens a dagger."
+    assert introduce(writer, story, "friend", original) == writer.result
+    writer.result = f"You, Yara, the {role}, sharpen a dagger."
+    assert (
+        introduce(writer, story, "friend", original) == f"Yara, the {role}, waits here."
+    )
 
 
 def test_puzzles_vary_within_the_setting():
@@ -287,6 +450,81 @@ def test_plain_final_actions_do_not_steal_an_existing_noun_or_shortcut():
         assert phrase not in forms
 
 
+def test_new_action_pairs_are_bounded_and_use_different_local_targets():
+    plan = dict(
+        brief="Sort the letters.",
+        world="Post office",
+        you="sorter",
+        goal="Find a letter.",
+        confirmation="The post is late.",
+        token="stamp",
+        lead="Ana",
+        friend="Jo",
+        observation="No deliveries.",
+        constraints="No power.",
+        technology="clockwork",
+    )
+
+    class Reader:
+        seed = 120
+
+        def write(self, name, context, task, fields, **options):
+            assert name == "operation"
+            patterns = fields["pattern"]
+            assert len(patterns) == 6 and list(patterns) == list(
+                context["possible_actions"]
+            )
+            assert "signal" not in fields and "instrument" not in fields
+            assert "instruction" not in fields
+            assert {word for pair in OPERATIONS for word in pair}.isdisjoint(
+                p for form in vocabulary().values() for p in form["phrases"]
+            )
+            result = dict(
+                device="sorting bench",
+                pattern=patterns[0],
+                effect="A timestamp is visible.",
+            )
+            for wrong in (
+                dict(device="!!"),
+                dict(device=context["token"]),
+                dict(effect="You find a faded stamp in the drawer."),
+            ):
+                with pytest.raises(ValueError):
+                    options["check"]({**result, **wrong})
+            options["check"](result)
+            return result
+
+    task = operation(Reader(), plan)
+    operation(Reader(), {**plan, "token": "penny stamp"})
+    first, second = task["firstVerb"], task["secondVerb"]
+    parts = OPERATIONS[first, second]
+    a, b = task["instrument"], task["signal"]
+    assert a in parts.first and b in parts.second
+    assert task["sequence"] == (
+        f"{first.capitalize()} the {a} then {second} the {b}. "
+        + parts.obstruction.format(a, b)
+    )
+
+
+def test_physical_commands_keep_their_parts_and_skip_reserved_objects():
+    plan = dict(lead="Bår", friend="Düst", token="brass pin")
+    seen = set()
+    for seed in range(100):
+        options = mechanisms(plan, seed)
+        assert len(options) == 6 and options == mechanisms(plan, seed)
+        for label, relation in options.items():
+            first, a, join, second, b = label.split()
+            assert join == "then"
+            assert {a, b}.isdisjoint({"bar", "dust", "pin"})
+            parts = OPERATIONS[first, second]
+            assert a in parts.first and b in parts.second
+            assert relation == parts.obstruction.format(a, b)
+            if second == "unroll":
+                assert b in ("mat", "scroll")
+            seen.add((first, second))
+    assert seen == set(OPERATIONS)
+
+
 def test_every_grammar_family_reaches_all_endings_in_m1():
     # Rotate the mechanisms and map independently of the model. Reuse an
     # actual writing pass and real art records. This is a structural test,
@@ -294,19 +532,47 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
     source = json.loads(DRAFT.read_text())
     assets = json.loads((SAMPLES / "romance" / "game.json").read_text())["assets"]
     cases = []
-    for i, device in enumerate(DEVICES):
+    # Exercise all the previously shipped forms plus newly authored pairs.
+    pairs = [
+        ("draw", "curtain", "press", "shutter"),
+        ("thread", "film", "start", "projector"),
+        ("select", "record", "drop", "needle"),
+        ("raise", "banner", "sound", "horn"),
+        ("lower", "bridge", "lift", "barrier"),
+        ("light", "brazier", "strike", "gong"),
+        ("rewind", "footage", "press", "play button"),
+        ("unplug", "heater", "reset", "breaker"),
+        ("hold", "button", "speak", "password"),
+        ("extend", "aerial", "tune", "radio"),
+        ("uncover", "lens", "focus", "eyepiece"),
+        ("ink", "plate", "pull", "handle"),
+        ("untie", "rope", "raise", "sail"),
+        ("dim", "lights", "open", "curtain"),
+        ("place", "sheet", "switch on", "lamp"),
+        ("engage", "chain", "turn", "crank"),
+        ("clamp", "sample", "brush", "surface"),
+        ("slide", "latch", "turn", "wheel"),
+        ("raise", "bar", "lift", "lid"),
+        ("place", "sheet", "turn", "screw"),
+    ]
+    for (a, b), parts in OPERATIONS.items():
+        pairs.extend((a, x, b, y) for x in parts.first for y in parts.second)
+    for i, (first, instrument, second, signal) in enumerate(pairs):
         d = deepcopy(source)
         plan = d["plan"]
         p = d["props"]
         plan.update(
-            device=device,
+            firstVerb=first,
+            instrument=instrument,
+            secondVerb=second,
+            signal=signal,
             entry=("show", "give", "repair", "build")[i % 4],
-            map=list(MAPS)[i // 5],
+            map=list(MAPS)[(i // 5) % len(MAPS)],
             meeting=list(ENCOUNTERS)[i % len(ENCOUNTERS)],
             trial=("symbols", "combination", "clock")[(i // 2) % 3],
         )
         if plan["entry"] == "build":
-            plan["brief"] = "Build an alarm."
+            plan["construction"] = "alarm" if i == 3 else "kite"
         p.update(
             letter="note",
             token="crumpled note",
@@ -316,7 +582,8 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
             else "Augustine",
         )
         p.pop("marks", None)
-        if device == "photo booth":
+        p.pop("match", None)  # Legacy treatment, unused by the player.
+        if instrument == "curtain":
             plan.update(friend="Bjørn")
             plan["first"]["command"] = "Ask for another date"
             plan["second"]["command"] = "Talk privately"
@@ -328,20 +595,38 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
             p.update(test="plate", marks=dict(a="owl", b="ash", c="rain"))
         else:
             p.update(test="dial")
+        p["places"]["arrival"] = "driver's cabin"
         prepare(p, plan)
+        assert p["places"]["arrival"] == "Driver's Cabin"
         d["trial"] = roll_trial(plan, p, i)
-        cases.append(Book(d, i).assemble(assets))
+        cases.append(
+            dict(
+                disk=Book(d, i).assemble(assets),
+                common=on_stage(d),
+                optional=d["two"]["confide"],
+            )
+        )
     script = """
       import { compile } from "@floppy/format";
       import { certify } from "./packages/verify/src/generated.ts";
       import fs from "node:fs";
       import { play } from "./packages/verify/src/proof.ts";
       import assert from "node:assert/strict";
-      for(const candidate of JSON.parse(fs.readFileSync(0,"utf8"))){
-        const result=compile(JSON.stringify(candidate));
+      import { transcript } from "./packages/verify/src/transcript.ts";
+      for(const { disk, common, optional } of JSON.parse(fs.readFileSync(0,"utf8"))){
+        const result=compile(JSON.stringify(disk));
         if(!result.ok)throw Error(JSON.stringify(result.errors));
         const game = result.game;
         const { routes } = certify(game);
+        assert.ok(game.verbs.perform_one && game.verbs.perform_two);
+        // Every line the decision writer treats as known must have appeared
+        // before the decision, including for a player who never confided.
+        for (const [name, route] of Object.entries(routes)) {
+          const seen = transcript(game, route.slice(0, -1));
+          for (const [beat, passage] of Object.entries(common))
+            assert.ok(seen.includes(passage), name + " is missing " + beat);
+          assert.equal(seen.includes(optional), name.includes("confided"), name);
+        }
         if (game.entities.item.name === "film") {
           assert.equal(routes.first.at(-1), "ask for another date");
           assert.equal(routes.second.at(-1), "talk privately");
@@ -359,11 +644,12 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
             assert.ok(route.includes(command), command);
           assert.deepEqual(play(game, route).state, play(game, routes.first).state);
         }
-        if (game.verbs.build_alarm) {
-          const index = routes.first.findIndex(line => line.startsWith("use ") || game.verbs.build_alarm.phrases.includes(line));
+        if (game.verbs.construct) {
+          assert.ok(game.verbs.construct.phrases.some(p => /^build (alarm|kite)$/.test(p)));
+          const index = routes.first.findIndex(line => line.startsWith("use ") || game.verbs.construct.phrases.includes(line));
           assert.ok(index >= 0);
           const before = play(game, routes.first.slice(0, index));
-          for (const command of [...game.verbs.build_alarm.phrases, "hang concert pass on broken latch", "tape concert pass to broken latch", "wrap concert pass around broken latch"]) {
+          for (const command of [...game.verbs.construct.phrases, "hang concert pass on broken latch", "tape concert pass to broken latch", "wrap concert pass around broken latch"]) {
             const alt = play(game, [command], before);
             assert.deepEqual(alt.state, play(game, routes.first.slice(0, index + 1)).state);
           }
@@ -421,6 +707,9 @@ def test_picture_clue_second_opinion_without_key():
             assert "Grotto" in dialogue["clue"]
             assert "crescent" not in dialogue["clue"]
             assert len(set(dialogue["annotations"].values())) == 3
+            for key in ("other", "last"):
+                assert dialogue["annotations"][key] in dialogue[key]
+                assert "crescent" not in dialogue[key]
 
 
 def test_screen_out_flat_or_repeated_tiles():
@@ -458,6 +747,16 @@ def test_separate_narration_and_quote_punctuation():
     assert reminisce("Parker", "I remember it.") == 'Parker says, "I remember it."'
 
 
+def test_gatekeeper_cannot_be_mistaken_for_the_observer():
+    draft = json.loads(DRAFT.read_text())
+    plan, p = draft["plan"], draft["props"]
+    plan.update(entry="show", friend="Jo", roles={"friend": "gallery attendant"})
+    p.pop("match")  # Historical draft note, no longer a prop.
+    p["keeper"] = "Jo"
+    with pytest.raises(ValueError, match="different first name"):
+        prepare(p, plan)
+
+
 def test_gate_never_consumes_the_later_gift_in_its_description():
     draft = json.loads(DRAFT.read_text())
     plan, p, text = draft["plan"], draft["props"], draft["one"]
@@ -469,6 +768,7 @@ def test_gate_never_consumes_the_later_gift_in_its_description():
     guard_gate(plan, p, text)
     assert "iron ring" not in text["item"]
     assert text["opened"] == admission(plan, p)
+    assert "Tor" in text["gate"]
     assert "pass key" in text["opened"]
     assert text["find"] == "The pass key is right here."
     # A perfectly legal first item may share the same last noun.
@@ -477,19 +777,55 @@ def test_gate_never_consumes_the_later_gift_in_its_description():
     assert text["find"] == "The pass key is right here."
 
 
+def test_gate_accepts_short_names_and_does_not_find_a_ring_in_a_spring():
+    draft = json.loads(DRAFT.read_text())
+    plan, p, text = draft["plan"], draft["props"], draft["one"]
+    plan["entry"] = "repair"
+    p.update(keeper="door latch", item="iron wedge", token="ring")
+    opened = "You slide the wedge under the latch to release the spring."
+    text.update(opened=opened)
+    guard_gate(plan, p, text)
+    assert text["opened"] == opened
+    text["opened"] = "You slide the wedge through the ring in the latch."
+    guard_gate(plan, p, text)
+    assert text["opened"] == admission(plan, p)
+    p.update(item="pin", token="spindle")
+    text["opened"] = "You pull the pin and use the spindle on the latch."
+    guard_gate(plan, p, text)
+    assert text["opened"] == admission(plan, p)
+
+
 def test_portrait_uses_the_correct_character_sheet():
     draft = json.loads(DRAFT.read_text())
     draft["plan"].update(
-        leadRole="Arv, your oldest orc friend.",
-        friendRole="Mae, an elf scout in blue.",
+        roles={"lead": "orc guide", "friend": "elf scout"},
+        portraits={
+            "lead": "Orc with green skin",
+            "friend": "An elf with long pointed ears",
+        },
+        venue="A mountain refuge",
         palette="mountain winter snow",
     )
-    friend = panel_for("square", "A young orc with a sword.", draft)
+
+    class Painter:
+        def write(self, name, context, task, fields, **options):
+            assert context["venue"] == "A mountain refuge"
+            if name == "locations":
+                return {k: {"feature": "bench"} for k in fields}
+            assert name == "art_direction"
+            assert "square" not in fields and "meeting" not in fields
+            assert context["last_room"] == draft["endings"]["arrival"]
+            assert draft["props"]["decision"] in fields["finale"]
+            return {k: f"The {k} in the snow." for k in fields}
+
+    paint_list(Painter(), draft)
+    friend = draft["rooms"]["square"]["visual"]
     for s in prompts_for("square", friend, draft):
-        assert "An elf with long pointed ears" in s and "young orc" not in s
-    lead = panel_for("meeting", "An elf on a hill.", draft)
+        assert "An elf with long pointed ears" in s and "Orc with green skin" not in s
+    lead = draft["rooms"]["meeting"]["visual"]
     for s in prompts_for("meeting", lead, draft):
-        assert "Orc with green skin" in s and "An elf on a hill" not in s
+        assert "Orc with green skin" in s and "An elf with long pointed ears" not in s
+    assert draft["rooms"]["finale"]["visual"] == "The finale in the snow."
 
 
 def test_printed_names_work_without_changing_shared_grammar():
@@ -529,29 +865,54 @@ def test_narrative_subjects_do_not_become_inventory():
     class Reviewer:
         def write(self, name, context, task, fields, **kwargs):
             assert name == "inventory_review"
-            assert set(context) == {"item", "token"}
+            assert context == {
+                "item": "trust",
+                "token": {"name": "refugees", "visible_detail": "carrying bundles"},
+            }
             return {"item": "idea", "token": "object"}
 
-    plan = dict(**cast, entry="show", token="refugees")
+    plan = dict(**cast, entry="show", token="refugees", sign="carrying bundles")
     objects = dict(item="trust", keeper="keeper", token="refugees", letter="pass")
     inventory_review(Reviewer(), plan, objects)
     assert objects["item"] == "ticket"
     assert objects["token"] == plan["token"] == "brooch"
+    assert "brooch" in plan["origin"] and "Yarrok" in plan["origin"]
+    assert plan["sign"]
 
 
 def test_named_keepsake_must_be_an_object_before_forcing_an_enum():
     class Reader:
-        def write(self, name, context, task, fields, *, check, temperature):
+        def write(
+            self, name, context, task, fields, *, check, temperature, deliberate=False
+        ):
             assert name == "evidence"
+            assert not deliberate
+            assert context["later_explanation"] == "The river rose."
             with pytest.raises(ValueError, match="inanimate"):
-                check(dict(token="refugees"))
+                check(dict(token="refugees", sign="a ribbon"))
             return fields["token"]
 
     story = {
         k: "background"
-        for k in ("you", "leadRole", "friendRole", "world", "turn", "promise", "custom")
+        for k in (
+            "you",
+            "leadRole",
+            "friendRole",
+            "world",
+            "turn",
+            "promise",
+            "custom",
+            "constraints",
+            "question",
+        )
     }
-    story.update(lead="Oran", friend="Nel", focus="oath", keepsake="refugees")
+    story.update(
+        lead="Oran",
+        friend="Nel",
+        keepsake="refugees",
+        roles=dict(lead="visitor", friend="scout", you="guard"),
+        confirmation="The river rose.",
+    )
     brief = "An orc brings refugees to the fire. His ring bears a mark."
     assert isinstance(evidence(Reader(), brief, story), str)
     story["keepsake"] = "ring"

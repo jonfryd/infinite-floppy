@@ -1,8 +1,10 @@
 """Make the dramatic question and the movement of evidence explicit before writing."""
 
 from random import Random
+import re
+from typing import NamedTuple
 
-from .naming import cast
+from .naming import cast, distinct, mentions, plain, spellings
 
 FINALS = ("first", "second", "third")
 STYLES = ("waltz", "ballad", "procession", "nocturne", "swing")
@@ -11,261 +13,354 @@ VISUAL = (
     "clothing, architecture, landscape and light. No names, lettering or style words."
 )
 
-# Physical constraints the author can cast in different settings. The nouns,
-# verbs and order here also become the real grammar and third puzzle.
-DEVICES = {
-    "photo booth": (
-        "draw",
-        "curtain",
-        "press",
-        "shutter",
-        "Keep out the glare before taking a picture. There's an extra photo on the strip. Who was in here before you? The background gives away where they went.",
+
+class Mechanism(NamedTuple):
+    """The first part physically prevents moving the second one."""
+
+    first: tuple[str, ...]
+    second: tuple[str, ...]
+    obstruction: str
+
+
+# Each verb has a small set of parts it can actually move. Choosing the
+# nouns independently of the verbs used to yield orders like "unroll slab".
+OPERATIONS = {
+    ("untie", "unroll"): Mechanism(
+        ("cord", "string"), ("mat", "scroll"), "The {0} holds the {1} rolled up."
     ),
-    "projection room": (
-        "thread",
-        "film",
-        "start",
-        "projector",
-        "Feed the reel through before turning on the lamp. The film reveals the next place.",
+    ("release", "lift"): Mechanism(
+        ("catch", "latch"), ("lid", "hatch"), "The {0} holds the {1} shut."
     ),
-    "jukebox": (
-        "select",
-        "record",
-        "drop",
-        "needle",
-        "Select the right record before lowering the needle. The song is a personal message.",
+    ("open", "turn"): Mechanism(
+        ("cover",), ("page",), "The {1} is tucked under the {0}."
     ),
-    "signal tower": (
-        "raise",
-        "banner",
-        "sound",
-        "horn",
-        "The watchers must see your colours before the call. They grant passage.",
+    ("loosen", "remove"): Mechanism(
+        ("screw", "nut"), ("plate", "cover"), "One tight {0} holds the {1} in place."
     ),
-    "crossing": (
-        "lower",
-        "bridge",
-        "lift",
-        "barrier",
-        "Set the bridge in place before lifting the safety bar. This opens a crossing.",
+    ("raise", "slide"): Mechanism(
+        ("bar", "latch"),
+        ("panel", "shutter"),
+        "The {0} blocks the track of the sliding {1}.",
     ),
-    "ceremony": (
-        "light",
-        "brazier",
-        "strike",
-        "gong",
-        "The flame must catch before the ceremony starts. The sound calls the witnesses.",
+    ("pull", "unfold"): Mechanism(
+        ("tab", "loop"),
+        ("flap", "sheet"),
+        "The {0} sticks out of a slot that holds the {1} folded.",
     ),
-    "security camera": (
-        "rewind",
-        "footage",
-        "press",
-        "play button",
-        "Scroll the recording back before playing it. The video reveals what the lead did just BEFORE meeting you. You already know who arrived.",
+    ("brush", "trace"): Mechanism(
+        ("dust", "dirt"),
+        ("grooves", "outline"),
+        "A layer of {0} hides part of the {1}.",
     ),
-    "power cut": (
-        "unplug",
-        "heater",
-        "reset",
-        "breaker",
-        "Reduce the load before restoring the lights. That lets you see what is next.",
+    ("unhook", "lower"): Mechanism(
+        ("chain", "strap"),
+        ("board", "panel"),
+        "The {1} hangs from a hook by a short {0}.",
     ),
-    "intercom": (
-        "hold",
-        "button",
-        "speak",
-        "password",
-        "Keep the channel open as you speak. A person at the other end lets you through.",
+    ("uncover", "focus"): Mechanism(
+        ("lens",), ("eyepiece",), "The {0} is covered. No light reaches the {1}."
     ),
-    "radio": (
-        "extend",
-        "aerial",
-        "tune",
-        "radio",
-        "Pull up the antenna before tuning in. The new transmission tells you where to go.",
+    ("lift", "draw"): Mechanism(
+        ("flap", "guard"), ("bolt",), "The {0} covers the handle of the sliding {1}."
     ),
-    "telescope": (
-        "uncover",
-        "lens",
-        "focus",
-        "eyepiece",
-        "Take the cap off before bringing the view into focus. You can now see where to go.",
+    ("turn", "pull"): Mechanism(
+        ("catch", "knob"),
+        ("drawer", "tray"),
+        "The rotating {0} holds the {1} in place.",
     ),
-    "printing press": (
-        "ink",
-        "plate",
-        "pull",
-        "handle",
-        "Apply ink before you make a print. The new page gives a missing location.",
-    ),
-    "boat": (
-        "untie",
-        "rope",
-        "raise",
-        "sail",
-        "Cast off before you catch the wind. You can now cross the water.",
-    ),
-    "stage show": (
-        "dim",
-        "lights",
-        "open",
-        "curtain",
-        "Darken the house before revealing the stage. An audience can see the next act.",
-    ),
-    "archive": (
-        "slide",
-        "latch",
-        "turn",
-        "wheel",
-        "Disengage the latch before turning the wheel. The shelves part to reveal a passage.",
+    ("press", "rotate"): Mechanism(
+        ("button", "pin"),
+        ("wheel", "dial"),
+        "The spring-loaded {0} keeps the {1} from turning.",
     ),
 }
+
+
+def mechanisms(plan, seed):
+    """Offer different working arrangements, excluding props already cast."""
+    rng = Random(f"actions:{seed}")
+    reserved = set()
+    for key in ("lead", "friend", "token"):
+        noun = plan[key].lower().split()[-1]
+        reserved.update((noun, *spellings(noun)))
+    options = {}
+    for verbs in rng.sample(list(OPERATIONS), k=len(OPERATIONS)):
+        parts = OPERATIONS[verbs]
+        first = [x for x in parts.first if x not in reserved]
+        second = [x for x in parts.second if x not in reserved]
+        if first and second:
+            a, b = rng.choice(first), rng.choice(second)
+            action = f"{verbs[0]} {a} then {verbs[1]} {b}"
+            options[action] = parts.obstruction.format(a, b)
+            if len(options) == 6:
+                break
+    return options
+
 
 # Each mode changes the second puzzle, the point at which the player can
 # solve it, and which encounter is needed to reach the next part of the map.
 ENCOUNTERS = {
-    "join": "You join the lead in a shared activity. Perfect for a date, a game or an outing.",
+    "join": "You join the lead in a shared activity. Perform a task together.",
     "witness": "You listen to the lead tell a story, an old law, or testimony.",
     "investigate": "You ask the lead about the opening message. Their explanation contains the clue.",
-    "challenge": "You openly challenge the lead's version of the past. They give a clue in reply.",
-}
-
-
-# These describe relationship dynamics and plausible *kinds* of obstacles.
-# All locations, individuals, stakes, dialogue and outcomes come from the brief.
-FOCUS = {
-    "first date": "It is your very first date. Nobody owes anyone anything. Chemistry, wit, a joke you invent together, an awkward discovery. Let one ending include an actual kiss, a happy surprise for you both. The choice is the future of this connection. Let both people keep their own aspirations. You might agree to a second date, to friendship, or to treasure just this evening.",
-    "reunion": "The unexpected visitor IS the lead. The object they give you reveals why they're here. The reunion happens halfway through the story. You still have to decide what you owe one another. The stakes are small and emotional. The secret is a thoughtful act or family ritual. Leave careers, money and property out of it. Lean into practical family comedy.",
-    "oath": "The oath-breaker is the lead. Specify the exact words of one strange law and the price of breaking it. Give us people on both sides worth saving. Show an old friend's disloyalty through an object you recognize, and let us understand why they did it.",
-    "investigation": "A mundane detail throws a different light on a crime or mystery. There must be a consequence to letting a secret out.",
-    "rescue": "An urgent, physical crisis. The people you care about are in immediate danger. Every solution has human consequences.",
-    "other": "Stay true to the exact brief. A distinctive shared activity, a startling revelation and a choice with a real cost.",
+    "challenge": "You question the lead's opinion about what to do next. They give a clue in reply.",
 }
 
 
 PHYSICAL = ("repair", "build")
 
 
-def surprise_visitor(plan):
-    """Some mysteries start with an unknown visitor, even outside a reunion."""
-    return plan["focus"] == "reunion" or (
-        plan["focus"] == "investigation" and "home alone" in plan["brief"].lower()
+def anonymous(plan):
+    """Should we withhold the lead’s identity until the first meeting?"""
+    return plan.get("identity") == "withheld"
+
+
+def read_pitch(writer, brief):
+    """Extract obligations before inventing people, props or solutions."""
+    # Classify excerpts, then use the original words. Do not let a synopsis
+    # substitute invented events for the player's actual premise.
+    lines = re.split(r"(?<=[.!?])\s+|[\r\n]+", brief.strip(), maxsplit=15)
+    excerpts = {str(i): text for i, text in enumerate(lines) if text}
+    reading = writer.write(
+        "premise",
+        {"pitch_in_order": excerpts},
+        """You are the script supervisor, not yet writing the story. Record only what the pitch says. Separate what the protagonist KNOWS at the start from what the author wants the player to discover later. An uncertainty or a claim stays uncertain. Do not invent a solution, conflict, obstacle, deadline or choice.
+Cast three different reachable adults. YOU are the unnamed protagonist, LEAD is the main person you must meet, FRIEND is an independent observer who can help interpret something. Use the actual people named or described in the pitch wherever possible. Pick the people with first-hand knowledge of the central question. Invent a role only for an unfilled place. Keep other people offstage, especially anyone absent or out of reach. Account for requested groups or species with distinct roles. Never include a group the pitch excludes. Withhold the lead's identity only if recognizing them when you meet is itself a reveal.
+For limits, select keep for every sentence that imposes a condition on what could happen. Include practical constraints on how, when or where someone can act. Keep requests about the outcome. A character's wish is their wish, not necessarily the protagonist's goal.
+For invent_rule pick the sentence number ONLY if the writer is explicitly asked to invent a rule governing this world. Pick none for an existing constraint, a request to respect a period or to make the story realistic, or if no such invention was requested.""",
+        {
+            "visibility": {k: ("known", "later", "instruction") for k in excerpts},
+            "invent_rule": ("none", *excerpts),
+            "venue": "Name the whole building, vessel, site or district the player can explore on foot. The enclosing location, NOT a single room. Time and place. Under 14 words.",
+            "occasion": "The EXACT situation at the start. State time, location, cause and who is where. No names, deductions, spoilers or added facts. 35 words.",
+            "roles": {
+                k: f"Short lower-case noun for {k.upper()}, including required species or profession. Natural everyday word or relationship people would use. No names, articles, ages, word adult or spoilers. One to three words."
+                for k in ("you", "lead", "friend")
+            },
+            "identity": ("known", "withheld"),
+            "subject": "One ordinary concrete noun from the known opening situation. A safe topic for the opening message. No names, places, secret news or identity. Just one word.",
+            "limits": {k: ("keep", "other") for k in excerpts},
+            "question": "What does this protagonist want to find out or decide? Keep the actual request. No assumptions. 18 words.",
+            "direction": "Requested tone, scale, stakes and pace. 12 words.",
+        },
+        temperature=0.18,
     )
-
-
-def makes_alarm(plan):
-    return plan["entry"] == "build" and "alarm" in plan["brief"].lower()
+    # Reuse whole sentences including qualifications and negations. A
+    # guess about a missing detail must not constrain the rest of the story.
+    limits = reading.pop("limits")
+    reading["constraints"] = (
+        " ".join(text for k, text in excerpts.items() if limits[k] == "keep") or brief
+    )
+    visible = reading.pop("visibility")
+    # New rules need a direct request. Asking the author to fill this
+    # field unconditionally can introduce a second cause for the incident.
+    reading["rule_request"] = excerpts.get(reading.pop("invent_rule"), "")
+    reading["public"] = " ".join(
+        text for k, text in excerpts.items() if visible[k] == "known"
+    )
+    # A secret the player must learn belongs in the conversation.
+    # It is different from the question the player still gets to decide.
+    later = [text for k, text in excerpts.items() if visible[k] == "later"]
+    if later:
+        reading["revelations"] = later
+    # The topic is learned from the very first message. Keep the writer
+    # who chooses it separate from the later evidence and resolution.
+    topic = plain(reading["subject"]).lower()
+    reading["subject"] = (
+        topic if topic and topic[0].isalpha() and len(topic) <= 23 else "message"
+    )
+    return reading
 
 
 def treatment(writer, brief):
+    reading = read_pitch(writer, brief)
+    rule_request = reading.pop("rule_request")
     rng = Random(writer.seed)
     lead, ally = rng.sample("ABCDEFGHIJKLMNPRSTVWYZ", k=2)
-    colour = rng.choice(
-        (
-            "rust red",
-            "forest green",
-            "indigo",
-            "violet",
-            "sky blue",
-            "snow white",
-            "orange",
-            "burgundy",
-            "plum",
-            "copper",
-            "teal",
-        )
-    )
-    setting = {
-        "pitch": brief,
-        "costume": f"A {colour} garment suits this character, if it fits the pitch.",
-    }
-    if "abroad" in brief.lower():
-        setting["journey"] = (
-            f"If the destination is unspecified, use a real city starting with {rng.choice('ABCDFGHLMPQRSTV')}. Give the traveller a very particular line of work there."
-        )
+
+    def validate(story):
+        story.update(reading)
+        if not rule_request:
+            story["custom"] = ""
+        # Give every consumer the same role without spending another long
+        # model call on a missing adjective or a plural.
+        for person, key in (
+            ("you", "you"),
+            ("lead", "leadRole"),
+            ("friend", "friendRole"),
+        ):
+            role = reading["roles"][person]
+            if not mentions(story[key], role):
+                story[key] = role + ". " + story[key]
+        cast(story)
+
     return writer.write(
         "treatment",
-        setting,
-        """Write the spine of a small personal adventure. Follow the pitch literally. The revelation IS the central news specified in it. Build the whole story round the object in the pitch if it names one. Play it straight. No secret missions, inheritance, relocation or crime subplot unless requested. Give YOU one concrete goal a newcomer can explain in a sentence. Let the news complicate that goal and the final choice settle it. Match the stakes to the pitch. An awkward date can stay an awkward date. Keep the style intimate and conversational. Show emotions through actions. If it's a comedy put a real joke in it.
-For example 'You arrive twenty minutes early. So has he. Neither of you mentions it.'
-Or 'There are two mugs by the sink. You live alone.'
-Or 'You recognise the shield pattern. You taught him to paint it.'
-It's all about precise details, like finding your own handwriting on a ransom note. Come up with your own! Make the player care in the very first line. Include the requested key scenes. Include the year and occasion if given. One evening, a small setting. The two people you meet are LEAD (the main relationship, even if they are called a friend or a family member in the pitch) and FRIEND (a second opinion). You're the protagonist. No name for you.""",
+        {"pitch": brief, **reading},
+        """Set up a short story in one continuous stretch of time. Stay literal and true to the pitch. Keep the three cast members separate from any other people. You can walk to LEAD and FRIEND. They stay at two different accessible places. Everyone else stays where the pitch put them. Preserve the difference between a fact, a claim and a wish. Do not invent the solution yet. The public cast descriptions must be safe to show a reader right after their introduction. Give each a distinct point of view. There may be others in the story, including people who are out of reach.""",
         {
-            "focus": tuple(FOCUS),
-            "keepsake": "Only if the pitch names a small INANIMATE keepsake that fits in one hand, copy that exact noun. For people, groups, locations or anything else use none.",
-            "promise": "State the two or three concrete things a reader of this pitch would expect to experience. Include the premise and physical actions. No abstractions.",
-            "custom": "One unusual rule of this world. For an oath write the EXACT law of magic, who is bound by it and the concrete price of breaking it. Otherwise a private joke or an intimate habit. 20 words.",
-            "you": "Your role and age in the story, 10 words.",
-            "lead": f"Full given name for your visitor or the person you came to meet. At least 3 letters. Start with the letter {lead} if possible.",
-            "leadRole": "Begin with their exact name. A specific occupation, relationship to YOU, age, species if relevant, one distinctive garment, hair and a personal hope rooted in this relationship. No unrelated career or backstory. 24 words.",
-            "friend": f"A third party who saw something. First name starting with {ally} unless specified.",
-            "friendRole": "Begin with their exact name. How they know you, their age and distinctive clothes. 18 words.",
-            "world": "Specific place name, geography, date, time and weather. Keep all events here.",
-            "opening": "You have just arrived ALONE. Why are you here? What do you want to do now, and what gets in the way? Start before you meet anyone. No spoilers. 32 words.",
-            "spark": "A short personal message about something you expect to see or use here. Quote it. No spoilers.",
-            "scene": "A moment with the person named earlier. Use their exact name. A gesture and two lines of dialogue that work only in this particular encounter, 55 words.",
-            "turn": "What exactly do we learn about LEAD, and how? Stick to the pitch. One sentence.",
-            "decision": "What question naturally arises from what you learn? Give three ways to respond. Only use a deadline already in the premise.",
+            "world": "A view from INSIDE the venue where the player is now. Exact place, period, weather and light. 16 words.",
+            "you": "Your role and reason for being here. No age, name or backstory. 12 words.",
+            "lead": f"One given name for LEAD, starting with {lead} if possible. Respect any name requested.",
+            "leadRole": "Role, adult age and relationship to you. No secrets. 14 words.",
+            "friend": f"One given name for FRIEND, starting with {ally} unless specified.",
+            "friendRole": "Role, adult age and relationship to you. No secrets. 14 words.",
+            "portraits": {
+                k: "One person. Species if relevant, distinctive facial features, hair, adult age, period dress and colour. No names. 12 words."
+                for k in ("you", "lead", "friend")
+            },
+            "goal": "Your immediate attainable objective as you arrive. No spoilers. 12 words.",
+            **(
+                {
+                    "custom": f"Fulfil this request: {rule_request} Give one simple rule and its exact terms. 18 words."
+                }
+                if rule_request
+                else {}
+            ),
+            "keepsake": "If the pitch specifies a small INANIMATE thing the lead brings, copy its exact noun. Otherwise none.",
+            "scene": "What requested activity do you actually do with LEAD on first meeting? Before news, evidence or resolutions. No speculation, trades or other characters. 24 words.",
         },
-        check=lambda story: cast(story, brief),
-        temperature=0.92,
+        check=validate,
+        temperature=0.6,
     )
 
 
 def direction(writer, brief, story):
-    return writer.write(
+    chosen = writer.write(
         "direction",
-        {"premise": brief, "canon": story},
-        f"""Choose the best structure for this story. Keep the cast, situation and dilemma exactly as given. Use specific, plain language.
-{FOCUS[story["focus"]]}
-First you earn access to meet {story["lead"]}. Choose 'show' to show an attendant a pass, 'give' for a human favour or trade with an attendant, or 'build' if the brief includes building a device or alarm, or 'repair' to use a tool on a jammed device or broken gate. For a first date pick join and a photo booth where possible. For an investigation favour the camera or radio. For a home choose build if something needs making, or repair, plus a security camera or power cut. Favour witness or challenge when two peoples have a disagreement. Never reference modern technology in a pre-industrial world. Then choose a personal encounter from {ENCOUNTERS}.
-After learning the truth from {story["friend"]}, use a two-action mechanism to reach the last area. Choose one plausible for this genre and period. Finally you find your way past a locked obstacle. Describe what technology is plausible in this world. Pick 'modern' for contemporary settings and later, 'clockwork' for historical settings with mechanical clocks and 'ancient' for older or magical settings without clocks.""",
+        {"pitch": brief, **story},
+        f"""Choose the mechanics that need the least explanation in this exact situation. Match the technology and resources available here. Think about what a person in your role would naturally have to do.
+First earn access to meet {story["lead"]}. Use show for a pass, give for a needed object, build to attach one part to a fixture (especially if construction is requested), repair to clear a blockage or fix something with one tool. Choose how you would meet from {ENCOUNTERS}. Pick the best fit. If another approach would also feel natural to the characters, offer it as an alternative. If the pitch requests a specific activity, preserve it and select none as the alternative.
+The last obstacle depends on local technology. Choose ancient when mechanical clocks would be out of place, clockwork if they exist but keypads don't, modern if both are credible.""",
         {
-            "title": "Memorable title inspired by a main event of the pitch. Use words that actually occur in this story. Max 20 characters. Avoid secrets, shadows, echoes and whispers.",
-            "label": "In-world time or date for status bar. Max 8 characters.",
+            "label": "In-world time, date or period. Use the stated date if given. No invented deadline or countdown. Max 8 characters.",
             "genre": "Two words of genre, at most 22 characters.",
             "music": STYLES,
             "entry": ("show", "give", "repair", "build"),
             "meeting": tuple(ENCOUNTERS),
-            "device": tuple(DEVICES),
+            "alternative": ("none", *ENCOUNTERS),
             "technology": ("modern", "clockwork", "ancient"),
-            "dilemma": "What makes these three responses different in this moment? Avoid forced trade-offs.",
-            "cover": VISUAL
-            + " A dramatic close-up of the central relationship against this setting.",
         },
-        temperature=0.66,
+        temperature=0.58,
     )
+    # Vary the encounter only when the writer found two credible ways
+    # to meet. Keep that draw independent of map and puzzle selection.
+    other = chosen.pop("alternative")
+    if other != "none":
+        chosen["meeting"] = Random(f"meeting:{writer.seed}").choice(
+            (chosen["meeting"], other)
+        )
+    return chosen
+
+
+def operation(writer, plan):
+    """Design a practical two-step task from the discovery in this story."""
+
+    patterns = mechanisms(plan, writer.seed)
+
+    def validate(task):
+        task["device"] = plain(task["device"]).lower()
+        if len(task["device"].split()) > 3:
+            raise ValueError("Name the device in one or two words.")
+        distinct(task["device"], plan["token"])
+        # A change of adjective must not make us find our own prop again.
+        if mentions(task["effect"], plan["token"].split()[-1]):
+            raise ValueError(
+                f"You already carry the {plan['token']}. Reveal a different object, place or clue."
+            )
+
+    task = writer.write(
+        "operation",
+        {
+            **{
+                k: plan[k]
+                for k in (
+                    "brief",
+                    "world",
+                    "you",
+                    "goal",
+                    "confirmation",
+                    "token",
+                    "observation",
+                    "constraints",
+                    "technology",
+                )
+            },
+            "possible_actions": patterns,
+        },
+        """You need to see or reach something specific in this setting to follow up the discovery. Pick a pair from possible_actions that would actually be there. Match the technology and resources available here. The exact verbs, parts and how they fit together are fixed. Imagine the spot where you could use them with your bare hands. Only name things that remain here, never the token or anything you carry.
+Give the player a useful observation or access to a place, not another complicated mechanism. The result should bring us closer to our goal. No deduction about someone's intent. Do not solve the original problem, take the final decision, bring in another person or add a new errand.""",
+        {
+            "purpose": "What do I hope to see or reach here? One sentence.",
+            "pattern": tuple(patterns),
+            "device": "What stationary feature of the setting has these parts? Two words, no article.",
+            "site": "Suitable work area for this device within the location. A place, not furniture. Two words.",
+            "effect": "The first action has already happened. Describe ONLY what moving the second part reveals. One visible result supporting what we heard. No new facts or conclusions. Present tense, 16 words.",
+        },
+        check=validate,
+        temperature=0.56,
+    )
+    pattern = task.pop("pattern")
+    first, second = pattern.split(" then ")
+    task["firstVerb"], task["instrument"] = first.split(" ", 1)
+    task["secondVerb"], task["signal"] = second.split(" ", 1)
+    task["instruction"] = patterns[pattern]
+    task["sequence"] = (
+        f"{task['firstVerb'].capitalize()} the {task['instrument']} then {task['secondVerb']} the {task['signal']}. "
+        + task["instruction"]
+    )
+    return task
 
 
 def mechanics(writer, plan):
     entry = {
-        "show": "Find an appropriate pass or paper and show it to an attendant.",
-        "give": "Find a gift or needed supply and give it to the attendant.",
-        "build": "Build the device the premise asks for. Name ONE portable component and ONE stationary object you attach it to. Explain the physics. A home alarm can be as ridiculous as cutlery dangling from a moving doorknob to strike a frying pan.",
-        "repair": "Find a small tool and use it to get a gate, door or first route open.",
+        "show": "Show your own identification or ticket to an attendant, appropriate to your exact role. You keep it.",
+        "give": "Find a needed supply and give it to the attendant.",
+        "build": "Build something by attaching ONE portable component to ONE stationary fixture. Explain how it works.",
+        "repair": "Use a small tool to fix something that blocks access.",
     }[plan["entry"]]
-    if makes_alarm(plan):
-        entry = "An improvised door chime. Suspend something comically noisy from a moving doorknob. What rattles when someone tries the door? Use ordinary items and no electricity."
-    trial = {
-        "clock": "A twelve hour clock, stopped. A written correction tells you how many hours to advance the hands.",
-        "combination": "A three digit lock with a short mathematical clue. No numbers in your prose, those come later.",
-        "symbols": "Three emblems puzzle. Work out which is LAST to identify the right door, path or locker.",
-    }[plan["trial"]]
-    v1, one, v2, two, effect = DEVICES[plan["device"]]
+
+    def validate(result):
+        if "construction" in result:
+            thing = plain(result["construction"]).lower()
+            if (
+                not thing
+                or not thing[0].isalpha()
+                or len(thing) > 24
+                or len(thing.split()) > 3
+            ):
+                raise ValueError("Name what you build with one or two short words.")
+            result["construction"] = thing
+
     return writer.write(
         "connections",
-        plan,
-        f"""Make a continuity sheet. Every scene must fit this ONE evening. Keep things literal. Describe how each physical action causes the next part of the story. Stick to this exact order. No new actors, items or events.
-1. {entry} This is a practical problem, never a metaphor. You start empty-handed.
-2. {ENCOUNTERS[plan["meeting"]]} A specific physical activity. Look at an illustrated object in a nearby room for a clue to a memory. Ask about it and receive a separate personal item.
-3. Show that item to {plan["friend"]} to learn the truth. Return to {plan["lead"]} to ask about it. That person sends you to the {plan["device"]}. At the {plan["device"]} you {v1} the {one} then {v2} the {two}. {effect}
-4. {trial} Make it appropriate to the time and place. Finally read one document before deciding. Each mechanism opens a different path, no second opening of the same thing.""",
         {
-            "task": "Name the tool or offering, who or what needs it, and why that opens the path to your meeting.",
-            "activity": f"What you and {plan['lead']} do or talk about. A memorable incident, leading to a particular memory.",
-            "reason": f"Why using the {plan['device']} is the natural next step after the revelation. What becomes accessible?",
-            "testReason": "Where is the last test and why is it there? What document does it lead to and how does that document force a choice?",
+            k: plan[k]
+            for k in (
+                "brief",
+                "occasion",
+                "roles",
+                "lead",
+                "scene",
+                "token",
+                "origin",
+                "technology",
+            )
         },
-        temperature=0.54,
+        f"""Design only the first two tasks. Use objects and technology a person in this exact situation would have.
+1. {entry} You must do this alone before you can meet {plan["lead"]}. Explain what blocks your way and how you get through. Do not involve the {plan["token"]} yet.
+2. {ENCOUNTERS[plan["meeting"]]} A nearby illustrated object shows three pictures. One reminds them of something that explains why they offer you the {plan["token"]}. Keep to the requested activity.""",
+        {
+            "task": "Which component or object, what it acts on, why it is needed and the immediate result. 24 words.",
+            **(
+                {
+                    "construction": "What you build. Short noun only, no article. One or two words."
+                }
+                if plan["entry"] == "build"
+                else {}
+            ),
+            "activity": "What you and the lead actually do and how the pictures relate. Stay on premise. 26 words.",
+        },
+        check=validate,
+        temperature=0.52,
     )

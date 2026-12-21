@@ -80,10 +80,11 @@ def names(name):
 # Scoped to props, never to people, topics, destinations or final choices.
 EQUIVALENTS = [
     ("photo", "photograph", "polaroid", "snapshot", "picture"),
+    ("film", "film roll", "roll of film", "film canister"),
     ("cloth", "rag"),
     ("flashlight", "torch"),
     ("play button", "play"),
-    ("ornament", "bauble", "christmas ornament", "decoration"),
+    ("ornament", "bauble", "decoration"),
     ("pass key", "passkey", "key"),
     ("doorknob", "knob", "door handle", "handle"),
     ("footage", "video", "recording", "tape"),
@@ -104,12 +105,7 @@ def prop_names(label, text):
     for group in EQUIVALENTS:
         if group[0] in words or base in group:
             result.extend(group)
-    if "film" in base.split():
-        result.extend(
-            ("film", "film roll", "roll of film", "roll", "film canister", "canister")
-        )
-    # A common expansion of e.g. 'film' to 'film canister' or 'photo'
-    # to 'photo strip'. Accept exactly the phrase the reader just saw.
+    # Also accept the container alone if the prose describes a packaged item.
     for container in (
         "case",
         "box",
@@ -240,7 +236,7 @@ def choice_phrases(phrase, verbs, nouns):
     return [phrase, *qualified]
 
 
-def dynamic_verb(verbs, identifier, phrase):
+def dynamic_verb(verbs, identifier, phrase, *, reserve=None):
     synonyms = (
         ("draw", "close", "shut", "pull"),
         ("rewind", "wind back", "scroll back"),
@@ -265,7 +261,7 @@ def dynamic_verb(verbs, identifier, phrase):
         for group in synonyms
         if phrase in group
         for p in group
-        if p != phrase and p not in used
+        if p != phrase and p not in used and p != reserve
     ]
     verbs[identifier] = verb([phrase, *extra], noun())
     return identifier
@@ -305,7 +301,7 @@ def rooms_for(disk):
         "stage": anchored(
             three["stage"], props["proof"], props["instrument"], props["signal"]
         ),
-        "trial": f"The {props['test']} bears the same mark as your {props['token']}. "
+        "trial": f"The {props['test']} bears a mark like the one on the back of your {props['token']}. "
         + three.get("link", ""),
         "finale": anchored(endings["arrival"], props["decision"]),
     }

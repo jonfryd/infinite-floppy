@@ -1,14 +1,14 @@
 """A continuity pass with the actual cast, props and movement rules in hand."""
 
-from .naming import distinct, plain
-from .outline import ENCOUNTERS, FINALS, makes_alarm
+import re
+
+from .naming import distinct, mentions, plain
+from .outline import ENCOUNTERS, FINALS, PHYSICAL
 
 
 def admission(plan, p):
     """The actual first puzzle. Keep its solution separate from the later gift."""
     key, keeper = p["item"], p["keeper"]
-    if makes_alarm(plan):
-        return f"You hang the {key} on the {keeper}. One small turn and the whole street can hear it."
     return {
         "build": f"You fasten the {key} to the {keeper}. It holds.",
         "repair": f"You use the {key} on the {keeper}. It moves a fraction, sticks, then gives way.",
@@ -17,15 +17,34 @@ def admission(plan, p):
     }[plan["entry"]]
 
 
+def mentions_gift(text, p):
+    # A ring is not a spring. The full name of the early object wins
+    # where both it and the gift end in the same word.
+    early = r"(?<!\w)" + re.escape(p["item"]) + r"(?!\w)"
+    return mentions(re.sub(early, " ", text, flags=re.I), p["token"])
+
+
+def early_exchange(text, token):
+    """The gift changes hands exactly once, after identifying the picture."""
+    # A character may wear an object or tell us how they recognize it.
+    # A transfer uses the noun as its object, sometimes without adjectives.
+    noun = token.rsplit(" ", 1)[-1]
+    return bool(
+        re.search(
+            r"(?<!without )\b(?:hands?|handing|pass(?:es|ing)?|giv(?:es?|ing)|lend(?:s|ing)?|"
+            r"accept(?:s|ing)?|receiv(?:es?|ing))\b[^.!?\n]*?\b"
+            + re.escape(noun)
+            + r"\b",
+            text,
+            re.I,
+        )
+    )
+
+
 def guard_gate(plan, p, opening):
     # The writer knows about both objects. The protagonist has only the
     # first one. Catch accidental substitutions even after the final edit.
-    late = p["token"].lower()
     present = p["item"].lower()
-
-    def has_gift(text):
-        return late in text.lower().replace(present, "")
-
     backup = {
         "find": f"You spot the {present} within reach.",
         "take": f"You pick up the {present}.",
@@ -34,12 +53,20 @@ def guard_gate(plan, p, opening):
         "after": f"The way to {p['places']['meeting']} is clear.",
     }
     for k, line in backup.items():
-        if has_gift(opening[k]):
+        if mentions_gift(opening[k], p):
             opening[k] = line
     if (
-        plan["entry"] in ("show", "give")
-        and p["keeper"].lower() not in opening["opened"].lower()
+        plan["entry"] not in PHYSICAL
+        and "gate" in opening
+        and not mentions(opening["gate"], p["keeper"])
     ):
+        opening["gate"] = (
+            f"{p['keeper']} stands between you and {p['places']['meeting']}."
+        )
+    # "You slide the wedge under the latch" explains how a repair
+    # works even if the labels are "iron wedge" and "door latch".
+    names = (p["item"], p["keeper"])
+    if not all(mentions(opening["opened"], name.split()[-1]) for name in names):
         opening["opened"] = backup["opened"]
 
 
@@ -55,98 +82,99 @@ def edit(writer, plan, props):
     }[plan["entry"]]
     # The first draft proposed actions before their objects were cast. From
     # here on the fixed tangible props win over any earlier suggestions.
+    # Solving an index can tell you where to go. A hand on a clock or a
+    # carved symbol needn't physically open a door in every setting.
+    last_step = {
+        "symbols": "The last emblem identifies where to find the document.",
+        "clock": "Reconstructing the correct hour identifies the entry to look up.",
+        "combination": "A three-digit combination gives access to the document.",
+    }[plan["trial"]]
     events = {
-        "title": f"Give the disk a vivid title under 22 characters. Use a word from one of the named places or objects: {p['item']}, {p['token']}, {p['places']['arrival']}, {p['places']['meeting']}, {p['places']['finale']}. No spoilers.",
-        "spark": f"At {p['places']['arrival']}, alone with the {p['letter']}. It mentions {p['secret']}. The tiniest personal reference, a few words from someone shy or scared. How does it hint at the sign on the object without giving any news away?",
-        "task": f"Find the {p['item']} at {p['places']['supply']}, then {visit}. Show the physical cause and effect. Why does that let you approach {hero}? If you build an alarm, tell us how your homemade contraption actually makes a racket.",
-        "activity": f"Alone together at {p['places']['meeting']}. {ENCOUNTERS[plan['meeting']]} What do you actually do? Keep this the emotional centre of the brief.",
-        "memory": f"The {p['souvenir']} elsewhere depicts {', '.join(p['topics'].values())}. Why does {p['topics']['true']} recall a particular moment for {hero}?",
-        "reason": f"What question about {hero} is still open after the news? Why use the {plan['device']} at {p['places']['stage']} to answer it? {plan['sequence']} The {p['proof']} helps you understand it.",
-        "testReason": f"At {p['places']['trial']}, the {p['test']} has a {plan['trial']} problem. Why is it here in everyday use? How does the previous discovery lead here and solving this without tools get you to the {p['decision']}?",
-        "dilemma": f"At {p['places']['finale']}, reading the {p['decision']} gives you a choice. Why now? Stick to the original decision and present ALL three viable courses.",
+        "title": "Short memorable title using a detail already in this story. Two to four words, max 22 characters. No spoilers.",
+        "task": f"Find the {p['item']} at {p['places']['supply']}, then {visit}. Explain exactly how that lets you approach {hero}.",
+        "activity": f"At {p['places']['meeting']}. {ENCOUNTERS[plan['meeting']]} What do you actually do? Keep the central action of the brief. Before obtaining evidence, a physical action involving only the two people. The {p['souvenir']} is somewhere else. No items change hands. No mention of the device, token or truth yet.",
+        "memory": f"{hero}'s actual spoken line after you identify the {p['topics']['true']} on the {p['souvenir']}. Why does that picture remind you of your {p['token']}? Name the {p['topics']['true']} and a specific link to the appearance, owner or use of the {p['token']}. Respect origin. Use I. No quotes, conclusion about what happened or claims of proof. 14 words.",
+        "reason": f"You carry the {p['token']}. What do you need to see or reach at {p['places']['stage']}? {plan['sequence']} This result only: {plan['effect']}. You take nothing.",
+        "testReason": f"At {p['places']['trial']} is a {p['test']}. {last_step} Explain its modest purpose here.",
+        "payoff": f"What key fact is still missing after the two accounts? At {p['places']['finale']} an existing {p['decision']} should help us check it. Give one specific independent detail its author could have recorded at the time. This must help answer the central question. No twists.",
     }
-    if plan["focus"] in SCENE_CHOICES:
-        events.pop("dilemma")
     source_keys = (
         "brief",
         "world",
         "you",
         "lead",
         "leadRole",
-        "promise",
-        "custom",
         "friend",
         "friendRole",
+        "goal",
+        "constraints",
+        "custom",
         "direction",
         "scene",
-        "turn",
-        "decision",
+        "observation",
+        "confirmation",
+        "origin",
+        "sign",
+        "question",
+        "task",
+        "activity",
     )
     record = writer.write(
         "continuity",
         {key: plan[key] for key in source_keys},
-        f"""You're the script editor. Reconcile this rough pitch against the ACTUAL events below. Write a new clean synopsis, replacing any implausible plot point and making the events follow each other in time. Keep the requested genre and period exact, and make the relationships and motivations credible. The premise in 'brief' outranks the rough pitch. This is one short evening. No character moves, except you. {ally} is only ever at {p["places"]["square"]}. {hero} is only at {p["places"]["meeting"]}. The opening, first task, meeting, proof and finale must all matter. Never invent extra objects, characters or tasks to solve the problem. Physical events are literal and practical. There is no symbolism to explain. Use 20 to 35 words for each event.""",
+        f"""Edit the outline to fit the ACTUAL places, objects and actions below. The premise outranks any draft. Preserve its cause, priorities and timeline. Every step must be a practical thing someone in this situation would do. Keep the chain of evidence simple enough to retell. Explain how each action causes the next. Drop distractions.
+{ally} stays at {p["places"]["square"]}. {hero} stays at {p["places"]["meeting"]}. No new characters, tools or obstacles. All characters are available until the decision. You never acquire anything except the {p["item"]} and the {p["token"]}. Each event under 24 words.""",
         events,
-        temperature=0.46,
+        temperature=0.4,
     )
-    if len(record["title"]) > 24 or len(record["title"].split()) < 2:
-        del record["title"]
+    if len(record["title"]) > 24:
+        record["title"] = record["title"][:25].rsplit(" ", 1)[0][:24]
+    if early_exchange(record["activity"], p["token"]):
+        record["activity"] = ENCOUNTERS[plan["meeting"]]
     job = record["task"].lower()
-    if p["item"] not in job or p["token"] in job.replace(p["item"], ""):
+    if not mentions(job, p["item"]) or mentions_gift(job, p):
         record["task"] = admission(plan, p)
-    plan.pop("decision")
+    record["testReason"] = last_step + " " + record["testReason"]
     plan.update(record)
-    if plan["focus"] not in SCENE_CHOICES:
-        choices(writer, plan, props)
-    plan.pop("dilemma", None)
 
 
-# Three directions for a relationship. Each is a constraint for the author,
-# never a command, character, place, line of dialogue or ending in a disk.
-STAKES = {
-    "reunion": (
-        "Sit down for a private talk with the visitor. Let the family call go unanswered.",
-        "Make a video call to the family together. Give up the chance of a private talk.",
-        "Arrange a meeting for tomorrow and say goodnight. Rest now. No celebration together tonight.",
-    ),
-    "oath": (
-        "Apply the law even though someone you love is caught in it.",
-        "Protect the person who broke it and accept a concrete penalty yourself.",
-        "Replace the old bargain with a new one. What does each side give up?",
-    ),
-}
+def on_stage(scenes):
+    """Mandatory story beats, as they actually appear to the player."""
+    one, two, three = (scenes[k] for k in ("one", "two", "three"))
+    return {
+        "opening": one["opening"],
+        "note": one["letter"],
+        "observer": one["ally"],
+        "greeting": one["talk"],
+        "entry": one["opened"],
+        "meeting": two["entrance"],
+        "invitation": two["invitation"],
+        "together": two["exchange"],
+        "clue": two["reply"],
+        "evidence": two["present"],
+        "discovery": three["show"],
+        "conversation": three["ask"],
+        "request": three["order"],
+        **({"what_happened_next": three["second"]} if "second" in three else {}),
+        **({"found": three["solved"]} if "solved" in three else {}),
+    }
 
 
-# Keep commands literal for recurring choices. A metaphor like
-# "Switch lenses" is hard to discover and might mean a change of scene.
-ACTIONS = {
-    "reunion": (
-        ("Talk privately", "Stay together", "Sit together"),
-        ("Call the family", "Make a video call", "Phone home"),
-        ("Say goodnight", "Meet tomorrow", "Talk tomorrow"),
-    ),
-}
+def choices(writer, plan, props, *, scenes):
+    """Plan all three outcomes from what the player was guaranteed to see."""
 
-
-# For a mystery or an open brief the question grows out of what was
-# actually discovered. The stakes of a rescue are set up front.
-SCENE_CHOICES = {"investigation", "other"}
-
-
-# These are different answers to the same invitation. Use the same promise
-# for writing the scene, displaying the option and confirming the command.
-DATE_CHOICES = (
-    ("Plan another date", "Agree on when to see each other again."),
-    ("Kiss goodnight", "Share a kiss. Leave future plans open."),
-    ("Choose friendship", "Say you would like to stay in touch as friends."),
-)
-
-
-def choices(writer, plan, props, *, scenes=None):
-    if plan["focus"] == "first date":
-        for key, (command, promise) in zip(FINALS, DATE_CHOICES, strict=True):
-            plan[key] = dict(command=command, price=promise)
-        return
+    def check(final):
+        labels = []
+        for k in FINALS:
+            entry = final[k]
+            entry["command"] = plain(entry["command"])
+            label = entry["command"].lower()
+            labels.append(label)
+            if not 2 <= len(label.split()) <= 5 or len(label) > 34:
+                raise ValueError(
+                    "Use a short verb and object for each action. No more than 34 characters."
+                )
+        distinct(*labels)
 
     context = {
         k: plan[k]
@@ -155,71 +183,46 @@ def choices(writer, plan, props, *, scenes=None):
             "direction",
             "you",
             "lead",
-            "leadRole",
-            "turn",
-            "custom",
+            "roles",
+            "friend",
+            "constraints",
+            "question",
         )
     }
-    paths = STAKES.get(
-        plan["focus"],
-        (
-            "The first course of action.",
-            "An incompatible second course.",
-            "A third way requiring a real concession.",
-        ),
-    )
-
-    def action(i, goal):
-        return {
-            "command": ACTIONS[plan["focus"]][i]
-            if plan["focus"] in ACTIONS
-            else f"{goal} What verb and object would a person naturally type? Two or three words. E.g. 'Book passage'. Avoid ask, tell, take, give, show and go.",
-            "price": f"{goal} A gain and sacrifice. One concrete short sentence beginning 'You'. What exactly do you give up TONIGHT?",
-        }
-
-    def check(final):
-        for k in FINALS:
-            final[k]["command"] = plain(final[k]["command"])
-        labels = [final[k]["command"].lower() for k in FINALS]
-        distinct(*labels)
-        if any(len(label.split()) < 2 or len(label) > 34 for label in labels):
-            raise ValueError(
-                "Write three different short commands with both a verb and an object."
-            )
-
-    setting = (
-        "The rest of the family is away. They can only join by phone."
-        if plan["focus"] == "reunion"
-        else ""
-    )
-    if scenes is None and plan["focus"] not in STAKES:
-        context["dilemma"] = plan["dilemma"]
-    if scenes is not None:
-        paths = (
-            "Give ONE side what they want. Deny the other side.",
-            "Take the OPPOSITE side. Reverse who gets their wish and who goes without.",
-            "Neither side wins outright. Find another way, with a specific concession on BOTH sides.",
+    if plan.get("revelations"):
+        context["after_the_news"] = (
+            "The characters have just shared the news. Give the player different "
+            "answers to the original question. If either yes or no is possible, "
+            "include both. Leave each person free to decide."
         )
-        # Only the public account. The optional confidence can be skipped.
-        context.pop("turn")
-        one, two, three = (scenes[k] for k in ("one", "two", "three"))
-        context["what_you_have_seen"] = {
-            "opening": one["opening"],
-            "meeting": two["entrance"],
-            "together": two["exchange"],
-            "evidence": props["token"],
-            "discovery": three["show"],
-            "conversation": three["ask"],
-            "what_happened_next": three["second"],
-        }
-        setting = """Use ONLY facts the reader has seen. Start from the actual situation in the opening, discovery and conversation. The final choice must be the one promised by the brief. If someone lied, the ONLY lie is the one already told. No new crime, documents, curse, reward, punishment, sponsor, official or deadline. No invented history or third-party demands. One question has to connect all three choices, each with a genuinely different answer. Make all three tempting. Each price takes at most 18 words. Don't award the same thing twice. An example in another story would be to credit yourself, credit the other musician, or present the composition anonymously."""
+    context["what_you_have_seen"] = on_stage(scenes)
+    context["last_scene"] = scenes["three"]["arrival"]
+    context["last_document"] = scenes["three"]["document"]
+    priorities = {
+        "first": "Pursue the protagonist's immediate goal as directly as possible.",
+        "second": "Try another defensible answer. Consider another person's priority. Change who gets what or where we end up.",
+        "third": "Find a practical third course. Consider a compromise or a different priority.",
+    }
     final = writer.write(
         "decision",
         context,
-        f"""You have ALREADY met {plan["lead"]} and heard the full story. The issue now is what you do about that. Don't suggest opening or closing a door or investigating any further. What could you do at {props["places"]["finale"]} right now? Three EQUALLY compelling and mutually exclusive directions for the main relationship. Follow the exact brief.
-{setting} Never replace an ordinary human gesture with a symbolic act. Imagine tomorrow morning. What did your choice change? Write what you're committing to. Example 'Catch the train' costs 'You go home for your sister’s wedding. Someone else gets the part.' Invent your own. Let the cost be some small thing happening now. Never predict the whole future or talk about abstract pain or loss. Concrete and unambiguous. Something you can actually DO in this moment. Keep BOTH the gain and the sacrifice about the relationship in this story. No arbitrary loss of possessions, fare payments or sleeping arrangements. Don't invent another opportunity to miss. If the person must leave tomorrow, that still happens in every ending. The cost cannot be money unless the premise is about money. Choose plain words for your actions, for example "Book a ticket", "Call Dad", "Take the blame". Never use abstract actions like preserve, delay or forge. Different commands starting with different verbs.""",
-        {k: action(i, paths[i]) for i, k in enumerate(FINALS)},
+        f"""Read the story as the protagonist, standing at {props["places"]["finale"]}. What have you learned? Answer the actual question in the brief with three different decisions a person in this role could make right now. Give each a distinct, plausible result for a person in the story. Three techniques to reach the same result are ONE option. Think of one moment we could play out for each. If a necessary step is obvious, make it common to all three options and vary what matters after that. Make each a defensible decision. Never force betrayal, abandonment or cruelty just to create a cost.
+Start from the same facts, people and history each time. Respect the original reasons, obligations, scarce resources, and physical limits. Choose actions you can take with what we have actually seen. Don't add a way around an obstacle. A character's wish may still be impossible. No new problem, assumption, person, motive, relationship, supply or tool.
+Whose fate or relationship is still undecided? Include people out of sight. Follow each choice far enough to change their situation. Answer the main question before you stop. If someone needs help, the decision is how to help them. Don't end with an intermediate task complete and the human problem forgotten. Someone else agreeing, an accusation being true or a lucky break is never automatic. If a long-term outcome is uncertain, show what the people concerned actually gain now. Keep the stakes in proportion to this story.""",
+        {
+            k: {
+                "outcome": priorities[k]
+                + " Give the action, the known fact that makes it possible and what becomes of the people in the request, even if they are elsewhere. 32 words.",
+                "command": "What does the protagonist do to bring this about? Short imperative with specific verb and object. Omit articles. Two to four words.",
+                "intent": "Why might I do it? A specific reason in plain everyday English. No spoilers or promises. 10 words.",
+            }
+            for k in FINALS
+        },
         check=check,
-        temperature=0.7,
+        temperature=0.55,
+        deliberate=True,
     )
+    # The legacy format uses "price" for the line shown at confirmation.
+    for entry in final.values():
+        entry["price"] = entry.pop("intent")
     plan.update(final)

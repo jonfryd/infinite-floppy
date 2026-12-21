@@ -1,0 +1,472 @@
+{
+  "commit": "bec7dbbd19e3d404765f959516c9c1f922b2be5f",
+  "dirty": false,
+  "start": "2026-12-20T22:20:53.716Z",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "ram_bytes": 66903937024,
+  "browser": "Chromium 161.0.8219.4",
+  "node": "v24.21.0",
+  "python": "Python 3.13.5",
+  "prompts": {
+    "submarine": "A disaster aboard a civilian research submarine under the Arctic ice. I'm the duty engineer. A collision has cut power and left two crew members trapped aft. The captain wants to surface, but there's ice overhead. Give me a tense, believable rescue where my decisions matter.",
+    "courtroom": "A present-day courtroom drama. I'm a junior defence lawyer during the last recess of a fraud trial. My client insists the signature on a contract is forged. A witness has changed their story. I need to find out why and decide how to respond when court resumes.",
+    "viking": "A Viking expedition to Greenland around the year 1000. I'm the navigator. After days of fog we have landed in an unfamiliar fjord. Someone has been here before. Our supplies are low and the crew is divided about whether to press on. Keep it grounded in the period.",
+    "train": "A murder mystery on an overnight train crossing the Alps in 1932. I'm a detective travelling off duty. A passenger has been found dead in a locked sleeping compartment. Give me fair clues, a plausible explanation for the locked door and a culprit I can identify before the next stop."
+  },
+  "schedule": [
+    {
+      "genre": "submarine",
+      "seed": 51700
+    },
+    {
+      "genre": "courtroom",
+      "seed": 51701
+    },
+    {
+      "genre": "viking",
+      "seed": 51702
+    },
+    {
+      "genre": "train",
+      "seed": 51703
+    }
+  ],
+  "results": [
+    {
+      "genre": "submarine",
+      "seed": 51700,
+      "status": "passed",
+      "id": "9c50ce1b9e6a4b02b404c8efb44a0ca2",
+      "preview_seconds": 138.338,
+      "result_seconds": 170.721,
+      "playable_seconds": 170.957,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-20T22:20:53+00:00",
+      "title": "Ice Beneath",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 170.012,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 12.5852,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0037756
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 21977,
+      "output_tokens": 5035,
+      "size": 756031,
+      "game_id": "disk_7dc332f500dbfabb",
+      "author_seconds": 117.254,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.051
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.248
+        },
+        {
+          "name": "Casting the story",
+          "at": 40.995
+        },
+        {
+          "name": "Writing the opening",
+          "at": 51.438
+        },
+        {
+          "name": "Writing conversations",
+          "at": 58.223
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 65.225
+        },
+        {
+          "name": "Following the evidence",
+          "at": 68.854
+        },
+        {
+          "name": "Checking the story",
+          "at": 74.03
+        },
+        {
+          "name": "Writing three endings",
+          "at": 96.227
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 104.904
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 123.676
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 129.874
+        },
+        {
+          "name": "Composing the score",
+          "at": 168.558
+        },
+        {
+          "name": "Testing every route",
+          "at": 168.561
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 168.769
+        }
+      ],
+      "game_sha256": "0224c261786f51488367051b38c324d1fb8630e48f277fea0d1e9bacd61dd336",
+      "routes_tested": 6,
+      "puzzle": "clock"
+    },
+    {
+      "genre": "courtroom",
+      "seed": 51701,
+      "status": "passed",
+      "id": "9b01c9f53a5c44369c00654da32f2a87",
+      "preview_seconds": 139.341,
+      "result_seconds": 171.239,
+      "playable_seconds": 171.457,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-20T22:23:45+00:00",
+      "title": "The Torn Corner",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 170.708,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 12.7353,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0038206
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 410,
+      "variants": 6,
+      "turns": {
+        "first": 36,
+        "second": 36,
+        "third": 36,
+        "first_confided": 37,
+        "second_confided": 37,
+        "third_confided": 37
+      },
+      "input_tokens": 23751,
+      "output_tokens": 5099,
+      "size": 739256,
+      "game_id": "disk_10df0d45f969e520",
+      "author_seconds": 118.166,
+      "retries": 2,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.046
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.245
+        },
+        {
+          "name": "Casting the story",
+          "at": 45.589
+        },
+        {
+          "name": "Writing the opening",
+          "at": 55.743
+        },
+        {
+          "name": "Writing conversations",
+          "at": 62.612
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 69.355
+        },
+        {
+          "name": "Following the evidence",
+          "at": 71.577
+        },
+        {
+          "name": "Checking the story",
+          "at": 76.614
+        },
+        {
+          "name": "Writing three endings",
+          "at": 96.772
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 106.079
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 124.636
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 130.645
+        },
+        {
+          "name": "Composing the score",
+          "at": 169.247
+        },
+        {
+          "name": "Testing every route",
+          "at": 169.251
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 169.455
+        }
+      ],
+      "game_sha256": "a704bdc0a1db6ac779d6dbc191b99aa8edd3e9898cc8d5071dd1a0cdf05ba5fd",
+      "routes_tested": 6,
+      "puzzle": "clock"
+    },
+    {
+      "genre": "viking",
+      "seed": 51702,
+      "status": "passed",
+      "id": "2c38c4312bc7402cb5256c11c47a1dc1",
+      "preview_seconds": 147.358,
+      "result_seconds": 179.759,
+      "playable_seconds": 179.974,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-20T22:26:37+00:00",
+      "title": "The Notched Blade",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 179.161,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 13.4299,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.004029
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 410,
+      "variants": 6,
+      "turns": {
+        "first": 36,
+        "second": 36,
+        "third": 36,
+        "first_confided": 37,
+        "second_confided": 37,
+        "third_confided": 37
+      },
+      "input_tokens": 24247,
+      "output_tokens": 5485,
+      "size": 724886,
+      "game_id": "disk_a8fe069fbaf17352",
+      "author_seconds": 126.284,
+      "retries": 2,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.049
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.244
+        },
+        {
+          "name": "Casting the story",
+          "at": 42.191
+        },
+        {
+          "name": "Writing the opening",
+          "at": 64.237
+        },
+        {
+          "name": "Writing conversations",
+          "at": 71.476
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 77.714
+        },
+        {
+          "name": "Following the evidence",
+          "at": 80.138
+        },
+        {
+          "name": "Checking the story",
+          "at": 85.333
+        },
+        {
+          "name": "Writing three endings",
+          "at": 106.591
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 114.878
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 132.754
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 139.007
+        },
+        {
+          "name": "Composing the score",
+          "at": 177.66
+        },
+        {
+          "name": "Testing every route",
+          "at": 177.663
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 177.886
+        }
+      ],
+      "game_sha256": "82d3c0e381b1859aa3b2e5c5b9a6745e0af231ee2c4b84b8aeb471ebc1d51c5b",
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    },
+    {
+      "genre": "train",
+      "seed": 51703,
+      "status": "passed",
+      "id": "985fffba44ac4fdab048e1f64884f0ed",
+      "preview_seconds": 139.312,
+      "result_seconds": 171.695,
+      "playable_seconds": 171.917,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-20T22:29:37+00:00",
+      "title": "The Brass Tag",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 170.786,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 12.7171,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0038151
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 36,
+        "second": 36,
+        "third": 36,
+        "first_confided": 37,
+        "second_confided": 37,
+        "third_confided": 37
+      },
+      "input_tokens": 23384,
+      "output_tokens": 5069,
+      "size": 767219,
+      "game_id": "disk_8d64df7bc34ccb18",
+      "author_seconds": 117.997,
+      "retries": 1,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.046
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.244
+        },
+        {
+          "name": "Casting the story",
+          "at": 40.297
+        },
+        {
+          "name": "Writing the opening",
+          "at": 55.128
+        },
+        {
+          "name": "Writing conversations",
+          "at": 62.126
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 68.921
+        },
+        {
+          "name": "Following the evidence",
+          "at": 71.274
+        },
+        {
+          "name": "Checking the story",
+          "at": 76.607
+        },
+        {
+          "name": "Writing three endings",
+          "at": 97.534
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 106.602
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 124.466
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 130.702
+        },
+        {
+          "name": "Composing the score",
+          "at": 169.315
+        },
+        {
+          "name": "Testing every route",
+          "at": 169.319
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 169.542
+        }
+      ],
+      "game_sha256": "cfb17af2112de9ab3c15897492f8b0808e32065a7873b97468e6f75ce64eabdc",
+      "routes_tested": 6,
+      "puzzle": "clock"
+    }
+  ]
+}

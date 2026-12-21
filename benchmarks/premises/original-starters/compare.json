@@ -1,0 +1,90 @@
+[
+  {
+    "game": "neptune",
+    "title": "Echoes of Neptune",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 23,
+    "scores": 4,
+    "hints": 17,
+    "commands": [
+      32,
+      36
+    ],
+    "actions": [
+      17,
+      18
+    ],
+    "words": [
+      957,
+      1021
+    ]
+  },
+  {
+    "game": "disk_1b06d4926a00f34c",
+    "title": "Carousel Rim Blur",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      781,
+      830
+    ]
+  },
+  {
+    "game": "disk_20b0a687dfe7dc77",
+    "title": "The Snow Gate",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      918,
+      959
+    ]
+  },
+  {
+    "game": "disk_43446e44e1dfea42",
+    "title": "The Tin Can Alarm",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      789,
+      840
+    ]
+  }
+]

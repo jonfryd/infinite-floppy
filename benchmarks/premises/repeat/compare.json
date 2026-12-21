@@ -1,0 +1,112 @@
+[
+  {
+    "game": "neptune",
+    "title": "Echoes of Neptune",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 23,
+    "scores": 4,
+    "hints": 17,
+    "commands": [
+      32,
+      36
+    ],
+    "actions": [
+      17,
+      18
+    ],
+    "words": [
+      957,
+      1021
+    ]
+  },
+  {
+    "game": "disk_7dc332f500dbfabb",
+    "title": "Ice Beneath",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      842,
+      894
+    ]
+  },
+  {
+    "game": "disk_10df0d45f969e520",
+    "title": "The Torn Corner",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      36,
+      37
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      800,
+      847
+    ]
+  },
+  {
+    "game": "disk_a8fe069fbaf17352",
+    "title": "The Notched Blade",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      36,
+      37
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      809,
+      864
+    ]
+  },
+  {
+    "game": "disk_8d64df7bc34ccb18",
+    "title": "The Brass Tag",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      36,
+      37
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      823,
+      875
+    ]
+  }
+]

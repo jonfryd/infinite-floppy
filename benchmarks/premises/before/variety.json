@@ -1,0 +1,45 @@
+{
+  "games": [
+    "disk_06d3ed70b2b87c93",
+    "disk_0e4451f017ff1d44",
+    "disk_204467057451a986",
+    "disk_30503389b5a2834e",
+    "disk_3935bba070742d78",
+    "disk_4d63d33905b0ca4f",
+    "disk_79322d58ed499107",
+    "disk_9633c69f0eb5196d",
+    "disk_9a82e5043cb0918a",
+    "disk_a073b2940e5351fa",
+    "disk_a30dfc9e1a1c6833",
+    "disk_e23f65b98bd9b49e"
+  ],
+  "scenes_excluding_shell": 180,
+  "distinct_scene_pixels": 180,
+  "colours_used": [
+    16,
+    32
+  ],
+  "distinct_soundtracks": 12,
+  "distinct_tracks": {
+    "title": 12,
+    "walk": 12,
+    "tension": 12,
+    "resolution": 12
+  },
+  "disks_per_layout": [
+    5,
+    5,
+    2
+  ],
+  "disks_per_action_pair": [
+    6,
+    3,
+    2,
+    1
+  ],
+  "encounters": {
+    "ask": 10,
+    "challenge": 1,
+    "witness": 1
+  }
+}

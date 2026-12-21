@@ -18,10 +18,10 @@ def reports(folder="runs"):
         yield json.loads(path.read_text(encoding="utf-8"))
 
 
-def test_measured_schedule_and_cost_per_attempt():
+def checked_attempts(batches):
     rows = []
     revisions = set()
-    for report in reports():
+    for report in batches:
         assert not report["dirty"]
         revisions.add(report["commit"])
         for entry, result in zip(report["schedule"], report["results"], strict=True):
@@ -52,9 +52,14 @@ def test_measured_schedule_and_cost_per_attempt():
             assert price["estimated_gpu_usd"] == pytest.approx(expected, abs=1e-7)
             rows.append(result)
     assert len(revisions) == 1
-    assert len(rows) == 30
     for field in ("id", "game_id", "game_sha256", "seed"):
         assert len({row[field] for row in rows}) == len(rows)
+    return rows
+
+
+def test_measured_schedule_and_cost_per_attempt():
+    rows = checked_attempts(reports())
+    assert len(rows) == 30
     genres = Counter(row["genre"] for row in rows)
     extras = json.loads((DATA / "custom.json").read_text(encoding="utf-8"))
     assert genres == Counter(romance=8, fantasy=8, christmas=8) + Counter(extras.keys())
@@ -99,7 +104,11 @@ def test_showcase_is_the_measured_adventure(genre):
 
 def test_all_generated_disks_have_browser_and_content_measurements():
     by_id = {r["id"]: r for report in reports() for r in report["results"]}
-    check = json.loads((DATA / "layout.json").read_text(encoding="utf-8"))
+    check_browser_reports(by_id, DATA / "layout.json", DATA / "comparison.json")
+
+
+def check_browser_reports(by_id, layouts, comparison):
+    check = json.loads(layouts.read_text(encoding="utf-8"))
     engines = {"chromium", "firefox", "webkit"}
     assert check["viewports"] == [[1440, 900], [1280, 720], [1024, 768], [1920, 1080]]
     assert len(check["results"]) == len(by_id) * len(engines)
@@ -112,9 +121,7 @@ def test_all_generated_disks_have_browser_and_content_measurements():
             assert q[k] == row[k]
         assert q["layouts"] == (1 + row["routes_tested"]) * len(check["viewports"])
         assert not q["issues"]
-    control, *profiles = json.loads(
-        (DATA / "comparison.json").read_text(encoding="utf-8")
-    )
+    control, *profiles = json.loads(comparison.read_text(encoding="utf-8"))
     assert control["game"] == "neptune"
     assert len(profiles) == len(by_id)
     by_game = {q["game"]: q for q in profiles}
@@ -178,6 +185,21 @@ def test_followup_changes_the_game_without_replacing_the_measurement(seed):
 def test_variety_is_measured_across_the_same_games_and_reproducible_on_samples():
     report = json.loads((DATA / "variety.json").read_text(encoding="utf-8"))
     ids = sorted(row["game_id"] for batch in reports() for row in batch["results"])
+    check_variety(report, ids)
+    local = json.loads(
+        subprocess.check_output([sys.executable, "tools/variety.py"], cwd=ROOT)
+    )
+    assert local["games"] == sorted(
+        json.loads(p.read_text(encoding="utf-8"))["gameId"]
+        for p in (DATA / "showcase").glob("*/game.json")
+    )
+    assert local["scenes_excluding_shell"] == local["distinct_scene_pixels"] == 45
+    assert local["disks_per_layout"] == local["disks_per_action_pair"] == [1, 1, 1]
+    assert local["distinct_soundtracks"] == 3
+    assert all(v == 3 for v in local["distinct_tracks"].values())
+
+
+def check_variety(report, ids):
     assert report["games"] == ids
     assert (
         report["scenes_excluding_shell"]
@@ -191,14 +213,136 @@ def test_variety_is_measured_across_the_same_games_and_reproducible_on_samples()
         == sum(report["encounters"].values())
         == len(ids)
     )
-    local = json.loads(
-        subprocess.check_output([sys.executable, "tools/variety.py"], cwd=ROOT)
+
+
+@pytest.mark.parametrize(
+    ("batch", "start", "rounds"),
+    [
+        ("before", 42100, 3),
+        ("after", 42100, 3),
+        ("repeat", 51700, 1),
+        ("fresh", 61700, 1),
+        ("original-starters", 31700, 1),
+        ("starters", 31700, 1),
+    ],
+)
+def test_premise_schedule_and_measurements(batch, start, rounds):
+    root = DATA / "premises"
+    # Compare against the archived inputs, so future edits to the UI
+    # examples cannot silently change what a test run actually covered.
+    if start == 31700:
+        original = json.loads((DATA / "runs/s1.json").read_text(encoding="utf-8"))
+        prompts = original["prompts"]
+        assert len(prompts) == 3
+    else:
+        prompts = json.loads((root / "prompts.json").read_text(encoding="utf-8"))
+        assert len(prompts) == 4
+    labels = list(prompts)
+    schedule = [
+        {"genre": labels[(i + n) % len(labels)], "seed": start + n * len(labels) + i}
+        for n in range(rounds)
+        for i in range(len(labels))
+    ]
+    folder = root / batch
+    report = json.loads((folder / "results.json").read_text(encoding="utf-8"))
+    assert report["prompts"] == prompts
+    assert report["schedule"] == schedule
+    rows = checked_attempts([report])
+    check_browser_reports(
+        {r["id"]: r for r in rows}, folder / "layouts.json", folder / "compare.json"
     )
-    assert local["games"] == sorted(
-        json.loads(p.read_text(encoding="utf-8"))["gameId"]
-        for p in (DATA / "showcase").glob("*/game.json")
+    check_variety(
+        json.loads((folder / "variety.json").read_text(encoding="utf-8")),
+        sorted(r["game_id"] for r in rows),
     )
-    assert local["scenes_excluding_shell"] == local["distinct_scene_pixels"] == 45
-    assert local["disks_per_layout"] == local["disks_per_action_pair"] == [1, 1, 1]
-    assert local["distinct_soundtracks"] == 3
-    assert all(v == 3 for v in local["distinct_tracks"].values())
+    stories = (folder / "stories.txt").read_text(encoding="utf-8")
+    headings = [line for line in stories.splitlines() if line.startswith("# ")]
+    assert headings == [
+        f"# {row['title']} · seed {row['seed']} (spoilers)" for row in rows
+    ]
+    for key in ("first", "second", "third"):
+        for suffix in ("", "_confided"):
+            assert stories.count(f"## {key}{suffix}\n") == len(rows)
+
+
+def test_premise_comparison_keeps_the_same_bench_and_generator_per_revision():
+    root = DATA / "premises"
+
+    def read(name):
+        return json.loads((root / name).read_text(encoding="utf-8"))
+
+    before, after, fresh, old_examples, examples = (
+        read(f"{name}/results.json")
+        for name in ("before", "after", "fresh", "original-starters", "starters")
+    )
+    candidate = read("candidate.json")
+    intermediate = read("intermediate.json")
+    review = read("review.json")
+    for batch in (candidate, intermediate, review, after):
+        assert before["schedule"] == batch["schedule"]
+        assert before["prompts"] == batch["prompts"]
+    repeat = read("repeat/results.json")
+    previous = [read(f"pre-{name}.json") for name in ("after", "starters", "fresh")]
+    for old, final in zip(previous, (after, examples, repeat), strict=True):
+        assert old["schedule"] == final["schedule"]
+        assert old["prompts"] == final["prompts"]
+    assert before["commit"] != after["commit"]
+    for batch in (
+        after,
+        candidate,
+        intermediate,
+        review,
+        repeat,
+        fresh,
+        old_examples,
+        examples,
+        *previous,
+    ):
+        for key in ("cpu", "ram_bytes", "node", "python", "browser"):
+            assert batch[key] == before[key]
+
+    # Different seeds for the extra round and the examples. Each batch
+    # must come from the same clean build as the corresponding comparison.
+    original = checked_attempts([before, old_examples])
+    revised = checked_attempts([after, repeat, fresh, examples])
+    check_variety(read("variety.json"), sorted(r["game_id"] for r in revised))
+    control = original[0]
+    development = [
+        row
+        for run in (candidate, intermediate, review)
+        for row in checked_attempts([run])
+    ]
+    for row in original + revised + development + checked_attempts(previous):
+        for key in ("gpu", "model", "server", "illustrator", "selector"):
+            assert row[key] == control[key]
+        assert row["cost"]["usd_per_kwh"] == control["cost"]["usd_per_kwh"]
+
+
+def test_driver_recheck_generated_the_same_games_from_scratch():
+    root = DATA / "premises"
+    initial = json.loads((root / "previous-driver.json").read_text(encoding="utf-8"))
+    control = json.loads((root / "before/results.json").read_text(encoding="utf-8"))
+    for field in ("commit", "schedule", "prompts", "cpu", "node", "python", "browser"):
+        assert initial[field] == control[field]
+    for old, new in zip(checked_attempts([initial]), control["results"], strict=True):
+        assert old["id"] != new["id"]
+        assert old["game_sha256"] == new["game_sha256"]
+
+
+def test_story_report_reads_every_published_ending_and_optional_conversation():
+    text = subprocess.check_output(
+        ["node", "--import", "tsx", "tools/compare.mjs", "--stories"],
+        cwd=ROOT,
+        text=True,
+    )
+    for directory in (DATA / "showcase").iterdir():
+        if not (directory / "game.json").is_file():
+            continue
+        game = json.loads((directory / "game.json").read_text(encoding="utf-8"))
+        proof = json.loads((directory / "proof.json").read_text(encoding="utf-8"))
+        assert "# " + game["title"] + " · seed " in text
+        assert "[" + game["rooms"]["arrival"]["name"] + "]" in text
+        for key, ending in game["endings"].items():
+            assert text.count(ending["epilogue"]) == 1
+            assert text.count(ending["variants"][0]["text"]) == 1
+            assert "› " + proof["routes"][key][-1] in text

@@ -2,6 +2,8 @@
 
 **30 of 30 new adventures were playable in under five minutes.** The median wait was 175.2 seconds and the slowest was 181.5 seconds. We started the clock on **Write disk** and stopped it when the first room was painted and the command line had focus. Every published adventure passed six browser playthroughs. Those tests ran after the timer stopped.
 
+See the [four new Studio briefs](premises/) for the later tests of storytelling beyond the three starter themes.
+
 ## Play the measured disks
 
 From a clean checkout, run `npm ci` and `npm run build:showcase`. The builds only need Node. Open any of the three HTML files directly. The games work offline without the generator. See the [Studio guide](../docs/Generation.md) for controls, new prompts, setup and costs.

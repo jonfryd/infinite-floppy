@@ -3,7 +3,9 @@
 import re
 from random import Random
 
-from .naming import plain
+from .continuity import early_exchange
+from .naming import mentions, plain
+from .outline import anonymous
 
 
 def spoken(words):
@@ -38,6 +40,12 @@ def says(person, words):
         r"^" + re.escape(person) + r"(?: says| asks)?[:,] *", "", words, flags=re.I
     )
     words = spoken(text)
+    words = re.sub(
+        r"(?<=[.!?]) " + re.escape(person) + r" (?:says|asks|replies)\. ?",
+        " ",
+        words,
+        flags=re.I,
+    ).strip()
     # A model occasionally gives us an action as well as (or instead of)
     # the spoken line. Don't put "Ina points to the stamp" in Ina's mouth.
     if re.match(r"^" + re.escape(person) + r"\s+(?!says\b|asks\b)\w+", words, re.I):
@@ -76,37 +84,37 @@ def fair_clue(writer, o, dialogue):
     clue, mark, left, right = rng.choice(
         (
             (
-                "I drew sunrise over the one I liked.",
+                "Look for the mark of sunrise.",
                 "a red half sun",
                 "a full moon",
                 "two stars",
             ),
             (
-                "I nearly set fire to mine.",
+                "The one we need has a burnt edge.",
                 "a scorch mark",
                 "a drop of ink",
                 "a dotted line",
             ),
             (
-                "I tried to hide mine with ink.",
+                "There is a smear of ink beside it.",
                 "a blue smear",
                 "two cuts",
                 "a scorch mark",
             ),
             (
-                "I left a thumbprint in my favourite.",
+                "Look for the one with the thumbprint.",
                 "tiny whorls",
                 "a clean edge",
                 "a little star",
             ),
             (
-                "I drew the last sliver of moonlight beside mine.",
+                "The right one has a sliver of moonlight beside it.",
                 "a silver crescent",
                 "a red cross",
                 "a star",
             ),
             (
-                "I gave mine the same mark twice.",
+                "Look for two marks side by side.",
                 "twin dashes",
                 "one dot",
                 "three circles",
@@ -115,174 +123,190 @@ def fair_clue(writer, o, dialogue):
     )
     dialogue["clue"] = f"Look at the {o['souvenir']} at {o['places']['memory']}. {clue}"
     dialogue["annotations"] = dict(true=mark, other=left, last=right)
-
-
-def core(plan):
-    return {
-        k: plan[k]
-        for k in (
-            "brief",
-            "world",
-            "you",
-            "lead",
-            "leadRole",
-            "promise",
-            "custom",
-            "friend",
-            "friendRole",
-            "direction",
-        )
-    }
+    # Any follow-up hint was written for the discarded clue. Answer a
+    # wrong guess with a detail that is actually on the revised page.
+    for key in ("other", "last"):
+        detail = dialogue["annotations"][key]
+        dialogue[key] = f"The {topics[key]} has {detail}. {clue}"
 
 
 def prologue(writer, a, o):
-    """The opening writer knows the situation but cannot see the proof or decision."""
-    lead = a["lead"]
+    """Neither the solution nor a hidden identity is available to this writer."""
+    setting = {k: a[k] for k in ("world", "you", "direction", "venue")}
+    setting["starting_location"] = o["places"]["arrival"]
+    # A surprise identity need not hide the incident that brings the
+    # characters together. Keep the known lines unless they name the visitor.
+    known = a["public"]
+    if anonymous(a) and any(
+        mentions(known, word) for word in (a["lead"], a["roles"]["lead"])
+    ):
+        known = ""
+    setting["occasion"] = known or a["occasion"]
+    if not anonymous(a):
+        setting.update(sender=a["lead"], role=a["roles"]["lead"])
     scene = writer.write(
         "prologue",
-        {k: a[k] for k in ("world", "occasion", "you", "opening")},
-        f"""Write the FIRST three lines a player will read. One tiny scene. You are alone at {o["places"]["arrival"]}. Nothing has happened yet. We have no context beyond the title. Say who 'you' are, what you were expecting and what's happening instead. Name the occasion. Make your immediate goal clear using a concrete detail. Use second person present and spare, natural English. End just as the problem arrives.
-Examples of rhythm:
-'Your own face looks back at you from the wanted poster. You got a better shave than that for your wedding.'
-'You arrive twenty minutes early for a blind date. Both tables have a single red carnation.'
-'The fort is yours to keep until daybreak. Someone outside is whistling your mother's song.'
-'First night alone. You have the whole couch, the whole pizza. On the porch, a pair of very large boots appears.'
-Invent your own. Be specific.""",
+        setting,
+        f"""Write the opening scene for someone who has never seen the pitch. The room heading already says {o["places"]["arrival"]}. Locate the protagonist there and nowhere else. They have not yet met anyone or crossed an obstacle. Adapt only the facts in occasion to second person present. Preserve the event that sets things in motion. Do not invent a deadline or an intention. The protagonist is free to move and starts empty-handed. Keep the time, location, cause and who is in trouble exactly right. Make the specific central problem and goal obvious. Ordinary spoken English in complete sentences with articles and verbs. One memorable detail. No first names, story spoilers or dialogue.
+There is also a short {o["letter"]} about the {o["secret"]} from someone you will meet. Write what that person would actually leave for you to read. A short invitation to talk about the central problem, without any new facts. No names, riddles or instructions.""",
         {
-            "opening": "Begin with YOU. Who are you? The immediate problem, no dialogue or resolutions. Include the occasion. Never give YOU a name. At most 35 words."
+            "opening": f"Begin with You. Name the setting, the role {a['roles']['you']} and the central difficulty. Preserve all facts of the occasion but no instructions about writing. What has just happened? Who needs what? 35-48 words.",
+            "letter": f"A personal note that mentions the {o['secret']}. Use only facts from the opening. Plain everyday words. Under 12 words.",
         },
-        temperature=0.70,
+        temperature=0.56,
     )
-    note = writer.write(
-        "first_message",
-        {
-            "setting": a["world"],
-            "from": lead,
-            "object": o["secret"],
-            "situation": scene["opening"],
-        },
-        f"""A {o["letter"]} has been left for you. It's a personal, funny or poignant confession about the {o["secret"]}, from someone you haven't seen today. A short handwritten line we will remember. Write from the sender to YOU. Don't use their own name as a greeting. No orders, errands, directions, or signature. For example 'I lied about the violin. I still play it.' or 'There's frosting on my shirt already.' Invent your own. Include the word {o["secret"]}.""",
-        {
-            "message": "Begin with I. An observation in the first person, under 14 words."
-        },
-        temperature=0.85,
-    )
-    scene["letter"] = line(note["message"])
+    if not mentions(scene["letter"], o["secret"]):
+        scene["letter"] = f"About the {o['secret']}... Can we talk?"
+    scene["letter"] = line(scene["letter"])
     return scene
 
 
-def encounter(writer, a, o):
-    """Write all the dialogue of the central encounter in chronological order."""
+def encounter(writer, a, o, one):
+    """The first exchange is a single scene performed in response to a command."""
     lead = a["lead"]
-    meeting = {
-        "join": "Invite me to join you in the activity from the brief. I agree.",
-        "investigate": "Ask me if I read your message. I ask you about what you meant.",
-        "witness": "Ask me to listen and tell me something you remember in the next exchange.",
-        "challenge": "Try to justify yourself. I challenge your claim. Give a personal reason in your answer.",
+    place = o["places"]["meeting"]
+    subject = o["secret"]
+    invitation, response = {
+        "join": ("Invite me to join you in the activity.", "Accept the invitation."),
+        "investigate": (
+            f"Ask me to discuss the {subject} in your message. Only a question. No claims.",
+            f"Ask about the {subject}. A real question that follows from the message.",
+        ),
+        "witness": (
+            "Ask me to listen to something specific you remember.",
+            "React to what you heard.",
+        ),
+        "challenge": (
+            "Give a tentative opinion about what we should do next. No claims about past events.",
+            "Ask why they think that is the best approach. No new facts or accusations.",
+        ),
     }[a["meeting"]]
-    activity = "Pay off the physical action from the brief, right now."
-    if a["focus"] == "first date" and "photo" in a["brief"].lower():
-        activity = "You both pose for and take the photo requested in the brief, together. Describe the outrageous pose and the flash."
     result = writer.write(
         "encounter",
         {
-            **core(a),
-            "messageTopic": o["secret"],
-            "meetingPlace": o["places"]["meeting"],
-            "incident": a["activity"],
-            "stillSecret": a["turn"],
+            **{k: a[k] for k in ("venue", "direction", "roles", "lead", "custom")},
+            "earlier": one["opening"],
+            "message": one["letter"],
+            "meetingPlace": place,
+            "left_elsewhere": {o["souvenir"]: o["places"]["memory"]},
+            "activity": a["activity"],
+            "speaker": a["leadRole"],
         },
-        """We are face to face. You are the dialogue editor. Write this bit of the story as a real conversation between two people who are unsure how the other will respond. Write with the flavour of this particular time and culture. Enjoy one small, physical activity together. This early encounter must NOT disclose any news in stillSecret. No mention of a future destination or job yet. No moving, unlocking doors, taking items, sharing a kiss or settling the final question. Stay here, face to face. Let a joke or a barb land. People's answers should be short enough to surprise. If it's modern, use contractions. No explanations or summaries.
-Example of a tiny exchange in a different adventure:
-"invitation": "Give me a hand? The others are stuck in traffic.",
-"action": "He moves sideways. You move the same way. You do it again. The coffin is getting very heavy.",
-"you_say": "How long have you been a professional?",
-"they_reply": "What's the time?"
-Invent your own. Each dialogue field is JUST the words spoken, no quotation marks or descriptions of speaking. No 'she said'. No other characters, instructions or change of location. In narration call the player YOU. In dialogue the player can say I.""",
+        f"""You have left the starting area. The scene heading says {place}. You and {lead} are face to face here, alone. They wrote the message to you. Nobody else is present. Anything left_elsewhere is out of sight. Nobody shows or hands over an object. Write a real conversation in this particular time and culture. Respond directly to each other. Perform the activity right here. If urgent stay on task. If lighthearted let us enjoy a joke. This is only the first encounter. No spoilers or mention of anything they might lend you. Keep your early conversation within what was said in the message and opening. Preserve every uncertainty. Ask open questions. Save any explanations for later.
+Each dialogue field is JUST the spoken words, no quotation marks or descriptions of speaking. No 'she said'. No other characters, instructions or change of location. In narration call the player YOU. In dialogue the player can say I.""",
         {
-            "entrance": f"Narration. You recognize {lead}. Include their name, relationship to you, species if relevant, clothing and a gesture. 20 words.",
-            "invitation": f"Voice of {lead}. {meeting}",
-            "activity": f"Narration. {activity} A human detail. No dialogue, at most 28 words.",
-            "quip": "Your voice. A short witty, barbed or tender comment on it.",
-            "answer": f"{lead} speaking. Punchline or moment of recognition. What do they come back with?",
+            "entrance": f"Narration. You meet {lead}. Name {lead}, their role {a['roles']['lead']}, relationship to you and a posture. No other location or directions. 20 words.",
+            "invitation": f"Voice of {lead}. {invitation} One short sentence.",
+            "activity": "Narration. Do the planned activity right now. One physical detail. No dialogue, at most 18 words.",
+            "quip": f"Your voice. {response} Don't repeat what the message said. 12 words.",
         },
-        temperature=0.9,
+        temperature=0.63,
     )
-    result["invitation"] = says(lead, result["invitation"])
-    result["exchange"] = (
-        f"{result['activity']}\nYou say, {line(spoken(result['quip']))} {says(lead, result['answer'])}"
+    if a["meeting"] == "investigate" and not mentions(result["invitation"], subject):
+        result["invitation"] = f"Did you get my {o['letter']} about the {subject}?"
+    if early_exchange(result["activity"], o["token"]):
+        result["activity"] = f"{lead} leans closer to hear you."
+    exchange = result["activity"]
+    reply = spoken(result["quip"])
+    if reply.casefold() != spoken(one["letter"]).casefold():
+        exchange += f"\nYou say, {line(reply)}"
+    return {
+        "entrance": result["entrance"],
+        "invitation": says(lead, result["invitation"]),
+        "activity": result["activity"],
+        "exchange": exchange,
+    }
+
+
+def discovery(plan, props, news):
+    """The reaction belongs to the witness. The observation stays verbatim."""
+    witness, lead = plan["friend"], plan["lead"]
+    reaction = spoken(news["news"])
+    text = says(witness, reaction)
+    if (
+        mentions(reaction, witness)
+        or re.search(r"(?:^|[.!?,]\s+)" + re.escape(lead) + r"[,.!?]", reaction, re.I)
+        or not text.startswith(f"{witness} says, ")
+        or re.search(r"\b(?:you|yours?|yourself)\b", reaction, re.I)
+    ):
+        text = f"{witness} studies the {props['token']}."
+    text += "\n" + plan["observation"]
+    reserved = {
+        props["secret"].lower(),
+        lead.lower(),
+        witness.lower(),
+        *(w.lower() for w in props["topics"].values()),
+    }
+    candidate = plain(news["topic"]).lower()
+    if not mentions(text, candidate):
+        candidate = ""
+    topic = next(
+        word
+        for word in (
+            candidate,
+            "truth",
+            "news",
+            "story",
+            "past",
+            "future",
+            "decision",
+            "discovery",
+        )
+        if re.fullmatch(r"[a-z][a-z' -]{1,23}", word) and word not in reserved
     )
-    return result
+    return {"show": text, "topic": topic}
 
 
 def revelation(writer, disk):
-    a, o, one, two, three = (disk[k] for k in ("plan", "props", "one", "two", "three"))
+    a, o, two = (disk[k] for k in ("plan", "props", "two"))
     lead, friend = a["lead"], a["friend"]
+    # The answer is already written. Give the witness a voice and
+    # choose a topic without a second telling that could change the facts.
     news = writer.write(
         "recognition",
         {
-            **core(a),
-            "evidence": o["token"],
-            "owner": lead,
-            "sign": a["sign"],
-            "theTruth": a["turn"],
-            "earlierMessage": one["letter"],
+            "speaker": a["roles"]["friend"],
+            "opening": disk["one"]["opening"],
+            "object": two["present"],
+            "origin": a["origin"],
+            "next_sentence": a["observation"],
         },
-        f"""First, {lead} asks you to show their {o["token"]} to {friend}. Later you do. It's a shock. {friend} recognizes the sign. We now learn theTruth, in full. What did that earlier message really mean? Keep this VERY simple. No subplots. No new names. {lead} is absent from the revelation. Give only the words each person says. No quote marks or speaker labels.
-This witness knows both of you well. Give them one intimate detail that lets them read the sign and understand what was hidden from you. Speak plainly.""",
+        f"""You're {friend}. You recognize the {o["token"]} shown to you. Speak one line in your own voice about how you know it, just before next_sentence. Don't repeat that sentence or draw conclusions. Use I for yourself. No names, quotations, narration, instructions or new information.""",
         {
-            "carry": f"{lead}'s own words. Ask you to SHOW the {o['token']} to {friend}, at {o['places']['square']}. A casual, plausible reason. Keep the news private. 16 words.",
-            "news": f"{friend}'s own words. Name {lead} in the third person. Explain the sign on the {o['token']}. What has {lead} done and why? Pay off the exact earlier message about {o['secret']}. 38 words.",
-            "topic": "One short noun naming the important news. Use a word that actually appears in the preceding speech.",
+            "news": "Your actual words. A short personal reaction about the object. 10 words.",
+            "topic": "One concrete noun copied from next_sentence. Neither a name nor a pronoun.",
         },
-        temperature=0.64,
+        temperature=0.56,
     )
-    two["carry"] = says(lead, news["carry"])
-    three["show"] = says(friend, news["news"])
-    # Let players take the news back to the person whose life it affects.
-    # No other character gets the final word about their motives.
-    reserved = {o["secret"], lead.lower(), *(w.lower() for w in o["topics"].values())}
-    options = (
-        plain(news["topic"]).lower(),
-        "truth",
-        "news",
-        "story",
-        "secret",
-        "past",
-        "future",
+    two["carry"] = says(
+        lead, f"Could you show the {o['token']} to {friend} at {o['places']['square']}?"
     )
-    topic = next(
-        word
-        for word in options
-        if word and word[0].isalpha() and len(word) <= 24 and word not in reserved
-    )
-    three["topic"] = topic
-    reply = writer.write(
+    three = discovery(a, o, news)
+    three["ask"] = f"You tell {lead} what {friend} said. {a['confirmation']}"
+    # A separate request can point the player onward but cannot change
+    # either account, teach the last puzzle or undo the exchange of objects.
+    words = writer.write(
         "reckoning",
         {
-            **core(a),
-            "earlier": two["exchange"],
-            "evidence": o["token"],
-            "message": one["letter"],
-            "theTruth": a["turn"],
-            "whatYouJustHeard": three["show"],
-            "nextStep": a["sequence"],
+            "whatYouJustHeard": three["ask"],
+            "location": o["places"]["stage"],
+            "device": a["device"],
             "reason": a["reason"],
+            "effect": a["effect"],
         },
-        f"""We have returned to {lead} at {o["places"]["meeting"]}. {friend} has stayed behind. The topic is {topic}. Let us ask {lead} about the news and hear their side. The news is true. What held them back from saying so? Make them brave, complicated and human. Don't retell the news. Let a detail from the earlier encounter take on new meaning. Keep all future decisions open.
-Then {lead} asks you to do something very specific. You're to go to {o["places"]["stage"]} alone to use the {a["device"]}. Say what I can find out there and why it matters to us. Keep the outcome a surprise. Never suggest checking their identity, you've already met in person. Give dialogue only, without names of speakers, quotation marks or explanations.""",
+        f"""One spoken line from {lead} to you. Suggest a specific place to go next, mentioning the device and what we want to see there. Speak to the person directly. No names, quotations or narration. Don't tell them how to use it. Nothing to collect.""",
         {
-            "question": f"Your question to {lead} about {topic}. Eight words.",
-            "answer": f"{lead} speaking to you in the first person. A personal admission in two short sentences, no instructions.",
-            "order": f"{lead} asks you to use the {a['device']} alone. What remains to see? One concrete, specific sentence under 16 words.",
+            "order": f"Start with 'Try the {a['device']}' and give the purpose. Under 17 words."
         },
-        temperature=0.73,
+        temperature=0.48,
     )
-    three["ask"] = (
-        f"You say, {line(spoken(reply['question']))} {says(lead, reply['answer'])}"
-    )
-    directive = spoken(reply["order"])
+    directive = spoken(words["order"])
     keywords = (a["device"], o["instrument"], o["signal"], o["places"]["stage"])
-    if not any(w.lower() in directive.lower() for w in keywords):
-        directive = f"Try the {a['device']} at {o['places']['stage']}. I'll wait here."
+    if (
+        not any(mentions(directive, w) for w in keywords)
+        or any(mentions(directive, w) for w in (lead, friend, o["token"]))
+        or re.match(r"^(?:he|she|they) ", directive, re.I)
+    ):
+        directive = f"Try the {a['device']}. I'll wait here."
     three["order"] = line(directive)
+    return three

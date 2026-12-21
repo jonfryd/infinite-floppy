@@ -1,0 +1,1685 @@
+# Pressure Gauge · seed 42100 (spoilers)
+## first
+
+[Control Room]
+You are the duty engineer on Vostok-9. The collision cut power under Arctic ice on 2041-01-14, trapping two crew members aft while pressure mounts. Emergency lights stutter against the dark bulkhead.
+Read the map.
+
+[Control Room] › read map
+"I see your shadow on the ice."
+You could TELL ZORA ABOUT SHADOW.
+
+[Engineering Bay] › go north
+The console hums with a low, dying vibration. Tariq, your colleague, wipes grease from his goggles while checking gauges.
+
+[Debris Field] › go north
+Condensation drips steadily from the cold pipe. You spot the hex key wedged between two fractured coolant pipes.
+
+[Debris Field] › take hex key
+You grip the cold metal tool and slide it into your pocket.
+
+[Access Panel] › go west
+The panel clicks softly as it settles. The sealed junction box blocks the manual override lever behind it.
+
+[Access Panel] › examine junction box
+The locking pin is jammed tight. You could use the hex key on the junction box.
+
+[Access Panel] › use hex key on junction box
+You turn the hex key, hear a click, and slide the junction box cover open.  ·  Command Bridge is open.
+
+[Command Bridge] › go north
+The captain's seat is molded tightly to the hull. You meet Zora, your captain, at the Command Bridge. She wears a plum thermal suit, silver-streaked hair damp, gripping the railing.
+
+[Observation Deck] › go west
+The window fogs slightly at the edges. The leather-bound album rests on the cold steel table of the Observation Deck.
+
+[Observation Deck] › examine album
+The cover smells of old oil and carries a faded serial number stamped in brass.  ·  Ask Zora about a picture.  compass  /  anchor  /  net
+
+[Command Bridge] › talk to zora
+Zora says, "I'm not abandoning them, but ice doesn't care about conscience. I need you to stabilize pressure before we drift deeper."  ·  CHALLENGE ZORA
+
+[Command Bridge] › challenge zora
+You hum the engine's idle frequency, fingers brushing the cold bulkhead. The vibration steadies your trembling hands against the steel.
+You say, "Stop humming. You're giving me a headache." Zora says, "It's the only thing keeping the hull from singing back."
+Zora says, "Check the album. One image holds a needle that points true when everything else spins wild."
+
+[Command Bridge] › ask zora about compass
+Zora says, "I used that dial when my sub sank off Kerguelen. It showed thin ice while instruments screamed false depth. I followed it and lived." Zora holds out the pressure gauge.
+
+[Command Bridge] › take pressure gauge
+Zora says, "Could you show the pressure gauge to Tariq at Engineering Bay? I'd like to know what they think."
+
+[Access Panel] › go south
+The manual override wheel spins freely under your gloved hand.
+
+[Engineering Bay] › talk to tariq
+Tariq says, "Zora is cracking under the ice pressure, not the hull stress."
+
+[Engineering Bay] › show pressure gauge to tariq
+Tariq says, "I saw the pod hatch seal. Zora jettisoned it. She cut power to lighten the hull. She sacrificed them."
+ASK ZORA ABOUT POD
+
+[Command Bridge] › go north
+Zora grips the railing, her silver-streaked hair damp in the cold air.
+ASK ZORA ABOUT POD.
+
+[Command Bridge] › ask zora about pod
+You say, "You cut the power?" Zora says, "I needed weight gone. The ice pressed down. I saw the depth gauge spike."
+"Try the intercom at Comm Center. I'll wait here."  ·  Comm Center is open.
+
+[Engineering Bay] › go east
+Tariq, your colleague, wipes grease from his goggles while checking gauges.
+
+[Comm Center] › go east
+The mic hangs loosely from its coiled cord. The intercom panel sits under the flickering red light, next to a grease-stained sketch of the hull and a heavy black button.  ·  password
+
+[Comm Center] › examine sketch
+Keep the channel open as you speak.
+Hold the button. Then speak the password.
+
+[Comm Center] › hold button
+A static hiss fills your ears, vibrating against the metal casing as the connection opens.
+
+[Comm Center] › speak password
+The technician confirms aft crew life signs, revealing the frozen clock proves the backup generator failed, so you must find the manual crank in the Tool Locker.  ·  Tool Locker is open.
+
+[Tool Locker] › go south
+The rack shudders with every distant groan of the hull. The wall clock bears the same mark as your pressure gauge. Both the gauge and clock use the old maritime tradition of marking time by the engine's idle rhythm.
+
+[Tool Locker] › examine wall clock
+A round brass clock face hangs crookedly on the peeling metal wall, its second hand stuck. The hands stopped at 10. A line on the dial reads 'One hour forward for every dot.' SET WALL CLOCK TO the new hour on a twelve-hour face. Compare the pressure gauge that Zora gave you.
+
+[Tool Locker] › examine pressure gauge
+In this light you can make out a mark on the pressure gauge. A row of small dots, evenly spaced.  *  *  *  *  *  *
+
+[Tool Locker] › set wall clock to 4
+The clock mechanism clicks free, retracting the safety bar and leaving the Hatch Door path clear.  ·  Hatch Door is open.
+
+[Hatch Door] › go east
+The wheel resists your grip with heavy tension. You find the note. It has been waiting for you.
+
+[Hatch Door] › read note
+"Backup generator failed. Manual crank in locker. Ice thickens. Choose power route now."
+ROUTE POWER — Thrusters propel sub away from ice. Aft section shears off with crew.
+CUT BALLAST — Ballast release lifts sub through ice. Zora slides into freezing ocean.
+SPLIT CURRENT — Heaters melt ice for ascent. Hull groans under extreme pressure.
+
+[Hatch Door] › route power
+You slam the main breaker to the forward thrusters.
+The sub jerks, tearing away from the ice shelf. You feel the hull shudder as the aft section shears off, taking the trapped men with it. Zora collapses against the console, breathing hard, alive. The emergency lights blink red over her plum suit. You stare at the empty space where the crew was.
+
+## second
+
+[Hatch Door] › cut ballast
+You wrench the ballast release lever down.
+Compressed air hisses violently. The sub lurches upward, breaking free of the ice ceiling. You surface into the freezing dark. Zora screams as the deck tilts, her anchor line snapping. She slides backward into the open sea, swallowed by the black water. The trapped crew coughs, alive, on the deck above you.
+
+## third
+
+[Hatch Door] › split current
+You bridge the auxiliary relays to overload the hull heaters.
+The ice above cracks with a sound like thunder. Steam fills the compartment, blinding you. The hull groans, metal screaming under pressure. You feel the vibration stop as the pressure equalizes. The ice melts enough for the sub to rise. Zora grips your shoulder, her eyes wide, alive. The trapped men drag themselves forward, shivering but breathing.
+
+## first_confided
+
+[Command Bridge] › tell zora about shadow
+You say, "I used to draw shadows on my bedroom wall. I filled a whole notebook with them before anyone noticed."
+Zora says, "Keep drawing, engineer."
+
+[Hatch Door] › route power
+You remember Zora's words at the moment you chose. "Keep drawing, even when the light dies."
+
+## second_confided
+
+[Hatch Door] › cut ballast
+You remember Zora's words at the moment you chose. "Fill the next page with the dark."
+
+## third_confided
+
+[Hatch Door] › split current
+You remember Zora's words at the moment you chose. "Those shadows were always holding you up."
+
+
+# The Ink Test · seed 42101 (spoilers)
+## first
+
+[Hallway Bench]
+You stand in Hallway B at 2:15 PM, clutching the forged contract. Saskia Vane insists her signature is fake, but the ink looks dry. Fluorescent lights hum above the linoleum.
+Read the note.
+
+[Hallway Bench] › read note
+"I used this paperweight to hide the truth."
+You could TELL SASKIA ABOUT PAPERWEIGHT.
+
+[Corridor Exit] › go north
+The exit door handle feels cold and slightly sticky under your palm. Riley, your law school friend, twists his grey sweater cuffs by the exit.
+
+[Reporter Desk] › go north
+The reporter desk surface is cluttered with discarded coffee cups and pens. The portable log sheet sits alone on the Reporter Desk, within reach.
+
+[Reporter Desk] › take log sheet
+You slide the log sheet into your inner jacket pocket.
+
+[Security Door] › go west
+The security door glass has a small crack near the bottom hinge. Mara blocks the Security Door, arms crossed over her chest.
+
+[Security Door] › talk to mara
+Mara says, "Show me the log sheet. Late entries invalidate the testimony chain."
+
+[Security Door] › show log sheet to mara
+Mara checks the log sheet, nods, and swipes her badge to open the door.  ·  Witness Room is open.
+
+[Witness Room] › go north
+The witness room chair upholstery is torn at the left armrest seam. Saskia Vane, your client, stands near the bench. You met her during discovery. She smooths her navy suit.
+
+[Prep Corner] › go west
+The prep corner wall has peeling paint near the electrical outlet. The album rests alone on a high shelf near the water cooler.
+
+[Prep Corner] › examine album
+The cover bears the faded gold seal of the old municipal archives.  ·  Ask Saskia about a picture.  quill  /  sword  /  crown
+
+[Witness Room] › talk to saskia
+Saskia says, "Did you get my note? I wasn't sure you'd see it."  ·  ASK SASKIA ABOUT PAPERWEIGHT
+
+[Witness Room] › ask saskia about paperweight
+You straighten the borrowed teal blazer, hiding shaking hands beneath the crisp, official fabric.
+You say, "Nice jacket. Did you lift it from the reporter?" Saskia says, "It stops the shaking. Mostly."
+Saskia says, "Go check the album at Prep Corner. Look for the image with the feathered nib."
+
+[Witness Room] › ask saskia about quill
+Saskia says, "I carved that nib from goose feather myself. It was the first tool I ever truly owned, sharp and honest." She holds out a rubber stamp with the words Property of Vane Corp.
+
+[Witness Room] › take stamp
+Saskia says, "Show Riley the stamp. She will see the mark and know the truth."
+
+[Security Door] › go south
+The Security Door clicks shut behind you as you step inside.
+
+[Corridor Exit] › talk to riley
+Riley says, "Saskia looks like she swallowed a lemon and forgot to spit."
+
+[Corridor Exit] › show stamp to riley
+Riley says, "That stamp matches the one Saskia used. She forged her own signature to void the deal after finding the defective goods."
+ASK SASKIA ABOUT SIGNATURE
+
+[Witness Room] › go north
+Saskia smooths her navy suit while waiting alone in the Witness Room.
+ASK SASKIA ABOUT SIGNATURE.
+
+[Witness Room] › ask saskia about signature
+You say, "Did you forge the contract?" Saskia says, "I forged it. I saw the cracked seals on the batch samples before they shipped."
+"The intercom holds a recording of the original negotiation."  ·  Audio Booth is open.
+
+[Corridor Exit] › go east
+Riley, your law school friend, twists his grey sweater cuffs by the exit.
+
+[Audio Booth] › go east
+The audio booth window reflects the harsh fluorescent hallway lighting above. Brushed steel panel, recessed keypad, laminated instruction card taped below the speaker grille.  ·  instructions  ·  button  ·  password
+
+[Audio Booth] › examine instructions
+Keep the channel open as you speak.
+Hold the button. Then speak the password.
+
+[Audio Booth] › hold button
+A static hiss fills your ear as the connection opens for voice input.
+
+[Audio Booth] › speak password
+The click confirms entry; the slow gear delay matches the witness's late arrival, proving the time discrepancy was mechanical, not malicious.  ·  Clock Niche is open.
+
+[Clock Niche] › go south
+The clock niche glass is dusty and difficult to read from this distance. The wall clock bears the same mark as your stamp. The stamp's jagged scratches mirror the gear teeth, a design shared by Vane Corp's internal security seals.
+
+[Clock Niche] › examine wall clock
+A round brass clock with a frozen minute hand and a loose gear mechanism. The hands stopped at 11. A line on the dial reads 'One hour forward for every dot.' SET WALL CLOCK TO the new hour on a twelve-hour face. Compare the stamp that Saskia gave you.
+
+[Clock Niche] › examine stamp
+In this light you can make out a mark on the stamp. A row of small dots, evenly spaced.  *  *  *  *
+
+[Clock Niche] › set wall clock to 3
+The gear clicks into place, and the hidden panel slides open to reveal the chamber door.  ·  Judge Chambers is open.
+
+[Judge Chambers] › go east
+The judge chambers door frame is chipped from years of frequent opening. You find the notice. It has been waiting for you.
+
+[Judge Chambers] › read notice
+"Immediate suspension of all Vane Industries stock pending safety audit is required by law."
+TEST RILEY — Fraud charges dissolve completely. Saskia leaves you alone.
+PROTECT SASKIA — Witness avoids perjury charges. Saskia faces prison time.
+REFRAME DEAL — Fraud charge drops entirely. Company pays regulatory fine.
+
+[Judge Chambers] › test riley
+You slide the recall notice into your briefcase, closing it with a sharp click.
+The judge declares a mistrial based on the new evidence. The fraud charges dissolve. Saskia stands by the door, her navy suit pristine, but she does not look at you. She adjusts her cuffs, turns, and walks out into the hallway, leaving you alone with the teal blazer and the silence of a victory that feels hollow.
+
+## second
+
+[Judge Chambers] › protect saskia
+You crumple the recall notice and drop it into the trash bin behind the desk.
+You return to the courtroom and argue the signature is genuine. The jury convicts Saskia of fraud. She looks at you as the bailiff leads her away, her dark curls tied back, her expression calm. You saved the witness from perjury charges by letting her lie stand, but Saskia takes the fall for a crime she committed to save others.
+
+## third
+
+[Judge Chambers] › reframe deal
+You tape the recall notice to the front of your legal pad.
+You interrupt the prosecutor to admit the defect. The fraud charge drops, replaced by a regulatory fine. Saskia exhales, her shoulders dropping an inch. She walks out of the courthouse with you, the overcast sky brightening. She taps the paperweight in her pocket, smiling faintly at the cost of honesty.
+
+## first_confided
+
+[Witness Room] › tell saskia about paperweight
+You say, "I kept a marble in my pocket for years. It was smooth and cold. I never showed it to anyone."
+Saskia says, "I keep spare keys like that."
+
+[Judge Chambers] › test riley
+You remember Saskia's words at the moment you chose. "That marble was never just a stone."
+
+## second_confided
+
+[Judge Chambers] › protect saskia
+You remember Saskia's words at the moment you chose. "Cold things stay cold. Even in your pocket."
+
+## third_confided
+
+[Judge Chambers] › reframe deal
+You remember Saskia's words at the moment you chose. "Smooth is just another word for safe."
+
+
+# The Stone Shrine · seed 42102 (spoilers)
+## first
+
+[Slick Rocks]
+Fog chokes the Fjord of Whispering Ice, year 1000. You stand on slick rocks as winter threatens to freeze your crew solid before you find harbor. Seagulls cry inside the white wall.
+Read the map.
+
+[Slick Rocks] › read map
+"I kept the bone charm warm in my palm."
+You could TELL VIGDIS ABOUT BONE CHARM.
+
+[Crew Camp] › go north
+Embers glow faintly in the cold ash bed where the fire pit sits empty. Ivar, your cousin, scrapes frost from his axe blade with a sharp, rhythmic motion.
+
+[Driftwood Pile] › go north
+Cold wind whistles through the tangled driftwood pile washed up by the strange tide. A strip of grey flint rests between two knotted pieces of driftwood.
+
+[Driftwood Pile] › take flint
+You grasp the cold stone and pull it free from the wood pile.
+
+[Fog Barrier] › go west
+Thick fog presses against your face as you stare into the white barrier ahead. Einar blocks the path to the Stone Shrine, his face hidden in shadow.
+
+[Fog Barrier] › talk to einar
+Einar says, "Give me the flint. I need it to sharpen my axe before night falls."
+
+[Fog Barrier] › give flint to einar
+Einar takes the flint, steps aside, and nods toward the shrine entrance.  ·  Stone Shrine is open.
+
+[Stone Shrine] › go north
+Moss creeps over the rough surface of the central stone shrine standing alone. Vigdis, your captain and cousin, stands at Stone Shrine. You know her from sharing bread and blood in your childhood home.
+
+[Carved Cave] › go west
+Damp air clings to the carved wall inside the shallow cave entrance. The carving rests on a flat ledge deep within the Carved Cave.
+
+[Carved Cave] › examine carving
+The stone surface feels slick and smooth, worn by centuries of wind and water.  ·  Ask Vigdis about a picture.  raven (a scorch mark)  /  wolf (a drop of ink)  /  sun (a dotted line)
+
+[Stone Shrine] › talk to vigdis
+Vigdis says, "Listen to the water. Tell me what it remembers."  ·  LISTEN TO VIGDIS
+
+[Stone Shrine] › listen to vigdis
+You trace the raven tattoo on your wrist. The skin burns cold under your fingertip.
+You say, "Raven's shivering. You got any fire?" Vigdis says, "Only the kind that burns flesh."
+Vigdis says, "Look at the carving at Carved Cave. I nearly set fire to mine."
+
+[Stone Shrine] › ask vigdis about raven
+Vigdis says, "I carved that bird before my brother vanished. He said it watches those who sail into the white death." Vigdis extends her grease-stained knife toward you with a steady hand.
+
+[Stone Shrine] › take grease-stained knife
+Vigdis says, "Could you show the grease-stained knife to Ivar at Crew Camp? I'd like to know what they think."
+
+[Fog Barrier] › go south
+The narrow stone passage opens, revealing a dimly lit interior beyond.
+
+[Crew Camp] › talk to ivar
+Ivar says, "Her hands shake less now, but her eyes still scan the mist for enemies."
+
+[Crew Camp] › show grease-stained knife to ivar
+Ivar says, "That grease is Eirik's. Vigdis burned the salted pork. She fed the fire to keep us warm, not our bellies."
+ASK VIGDIS ABOUT PORK
+
+[Stone Shrine] › go north
+Vigdis stands at Stone Shrine, tracing the carved runes with her bare fingers.
+ASK VIGDIS ABOUT PORK.
+
+[Stone Shrine] › ask vigdis about pork
+You say, "Did you burn the pork?" Vigdis says, "I burned it. You were shivering. I chose warmth over hunger. You will survive the night."
+"Try the boat at Shore Dock. I'll wait here."  ·  Shore Dock is open.
+
+[Crew Camp] › go east
+Ivar, your cousin, scrapes frost from his axe blade with a sharp, rhythmic motion.
+
+[Shore Dock] › go east
+Rotting planks groan underfoot at the makeshift shore dock extending into the water. The keel rests on black shale. A rope binds the prow to a stake. The canvas hangs limp from the yard. A carved rune sits on the tiller.  ·  inscription  ·  sail
+
+[Shore Dock] › examine inscription
+Cast off before you catch the wind.
+Untie the rope. Then raise the sail.
+
+[Shore Dock] › untie rope
+Salt spray hits your face as the wet rope snaps free from the wooden stake.
+
+[Shore Dock] › raise sail
+Wind catches the canvas, driving the boat through the fjord mist toward the jagged cliff face ahead.  ·  Cave Entrance is open.
+
+[Cave Entrance] › go south
+Darkness swallows the light at the narrow mouth of the cave entrance. The stone slab bears the same mark as your grease-stained knife. The grease patterns on the blade match the ritual binding marks used in ancestral burial rites.
+
+[Cave Entrance] › examine stone slab
+A heavy granite slab blocks the entrance, its surface etched with three distinct grooves. Three emblems, raven, wolf, sun. Sun and raven never touch. CHOOSE the last emblem. Compare the grease-stained knife that Vigdis gave you.
+
+[Cave Entrance] › examine grease-stained knife
+In this light you can make out a mark on the grease-stained knife. Two emblems joined by a tiny arrow. Wolf comes before raven.
+
+[Cave Entrance] › choose raven
+The stone slides aside on hidden runners, revealing a dark tunnel leading deeper into the mountain.  ·  Hidden Cache is open.
+
+[Hidden Cache] › go east
+Silence fills the hidden cache behind the false rock wall in the cavern. You find the note. It has been waiting for you.
+
+[Hidden Cache] › read note
+"Winter comes. Without fuel or food, the crew dies in the fjord."
+HAUL ANCHOR — You escape the freezing fjord. You abandon Vigdis and her settlement.
+SEAL CACHE — You preserve the fire and warmth. You let the crew starve.
+SHARE RATIONS — You feed the hungry crew. You extinguish the only fire.
+
+[Hidden Cache] › haul anchor
+You heave the anchor chain free of the stone.
+The ship groans as the wind catches the sail. Vigdis stands on the bow, her blue tunic whipping like a banner. She does not look back at the cache. The crew pulls hard on the oars, their faces tight with cold but dry. The fjord closes behind you, sealing the abandoned shelter in white silence. You watch the fog swallow the red braids of her hair.
+
+## second
+
+[Hidden Cache] › seal cache
+You drop the iron key into the crevice.
+Vigdis nods, her eyes hard as flint. She orders the crew to circle the fire, keeping the cache locked. The pork roasts above the flames, its scent thick and cruel. Men gnaw on frozen lichen, their lips cracking. Vigdis tends the fire alone, her hands warm, her authority absolute. The hunger grows sharp in their bellies, but the fire holds. You watch the smoke rise, clean and black.
+
+## third
+
+[Hidden Cache] › share rations
+You tear the meat from the hook and hand it out.
+Vigdis steps back, her hands empty. The crew eats, chewing loudly in the dark. They look at you, not her, as they swallow. Vigdis wraps her arms around herself, the blue wool tight against her ribs. She says nothing. The fire dies low, but their bellies are full. You stand between them, the raven on your wrist burning cold. The fog presses closer, but no one shivers.
+
+## first_confided
+
+[Stone Shrine] › tell vigdis about bone charm
+You say, "When I was seven, I swallowed a chicken bone. Mother screamed. I spat it out behind the birch tree."
+Vigdis says, "You always were a troublemaker."
+
+[Hidden Cache] › haul anchor
+You remember Vigdis's words at the moment you chose. "You always got stuck on the bone."
+
+## second_confided
+
+[Hidden Cache] › seal cache
+You remember Vigdis's words at the moment you chose. "Behind the birch tree, just like old times."
+
+## third_confided
+
+[Hidden Cache] › share rations
+You remember Vigdis's words at the moment you chose. "Spit it out now, it's too late."
+
+
+# The Ledger Pass · seed 42103 (spoilers)
+## first
+
+[Platform Edge]
+You are on the Silver Express in 1932. A man lies dead in a locked compartment, killed by a burn mark near the ventilation latch. Fog presses against the cold window glass.
+Read the telegram.
+
+[Platform Edge] › read telegram
+"I hid the ledger under the loose floorboard."
+You could TELL FELIX ABOUT LEDGER.
+
+[Corridor Hub] › go north
+The tile pattern repeats in muted blues, worn smooth by heavy boots. Ada Vance, attendant, polishes brass railing.
+
+[Storage Room] › go west
+The shelf holds dust-covered bottles, their labels peeling in the damp air. The train pass rests inside a steel wall slot.
+
+[Storage Room] › take train pass
+You slide the train pass from the steel slot.
+
+[Locked Door] › go east
+The bolt is stiff with ice, resisting any attempt to slide it open. Elias blocks the Dining Car door with his folded arms.
+
+[Locked Door] › talk to elias
+Elias says, "Show me the train pass. Protocol demands it for entry."
+
+[Locked Door] › show train pass to elias
+You show the train pass to Elias. He steps aside.  ·  Dining Car is open.
+
+[Dining Car] › go north
+The table surface bears rings from countless coffee cups, etched into the wood. You meet Felix Thorne, a fellow passenger you met earlier.
+
+[Berth Shelf] › go east
+The ledger lies open, its pages yellowed and brittle with age and use. The photograph rests alone on the high shelf, tucked behind a stack of linen napkins.
+
+[Berth Shelf] › examine photo
+The paper backing shows faint water stains along the bottom edge, suggesting recent exposure to moisture.  ·  Ask Felix about a picture.  lamp (a clean edge)  /  watch (a little star)  /  pipe (tiny whorls)
+
+[Dining Car] › talk to felix
+Felix says, "Did you catch the ledger note I sent? What did you mean by that?"  ·  ASK FELIX ABOUT LEDGER
+
+[Dining Car] › ask felix about ledger
+You adjust your cufflinks, a nervous habit when lying. You never speak while smoking, saving breath for the truth.
+You say, "Fixing your cuffs again? Trying to wrinkle the truth?" Felix says, "Just keeping the ink from freezing. Numbers don't lie."
+Felix says, "Look at the photo at Berth Shelf. I left a thumbprint in my favourite."
+
+[Dining Car] › ask felix about pipe
+Felix says, "I heated the stem myself that morning. The metal glowed red, searing the wood. I kept the photo to remember the pain." Felix slides the leather-bound ledger across the polished table toward your waiting hands.
+
+[Dining Car] › take ledger
+Felix says, "Show the ledger to Ada. It proves the theft."
+
+[Corridor Hub] › talk to ada
+Ada says, "Felix Thorne has not left his compartment since midnight, detective."
+
+[Corridor Hub] › show ledger to ada
+Ada studies the ledger and tells you what happened.
+Felix killed the victim to prevent him from exposing Felix's embezzlement of client funds, then used the heated pipe stem to create a burn mark that would suggest a different cause of death before locking the compartment with a trick involving the ventilation latch.
+ASK FELIX ABOUT LATCH
+
+[Dining Car] › go north
+Felix stares silently at the frosted window pane.
+ASK FELIX ABOUT LATCH.
+
+[Dining Car] › ask felix about latch
+You say, "Why did you burn the latch?" Felix says, "I needed the room locked. The burn mark made it look like an accident, covering up my theft."
+"Try the signal tower at Roof Deck. I'll wait here."  ·  Roof Deck is open.
+
+[Roof Deck] › go west
+The antenna sways slightly in the wind, its metal surface coated in rime. The brass chart stands on the railing, the silk banner hangs on the cleat, the iron horn rests beside the chart.
+
+[Roof Deck] › examine chart
+The watchers must see your colours before the call.
+Raise the banner. Then sound the horn.
+
+[Roof Deck] › raise banner
+Cold wind snaps the silk banner tight against the wooden cleat immediately.
+
+[Roof Deck] › sound horn
+The horn blasts a low note, confirming the signal route and directing you toward the Observation Car ahead.  ·  Observation Car is open.
+
+[Observation Car] › go north
+The window fogs with your breath, obscuring the view of the passing mountains. The seal plate bears the same mark as your ledger. Railway codes use heraldic emblems to mark priority routes for official dispatches.
+
+[Observation Car] › examine seal plate
+Three tarnished brass emblems sit flush against the heavy steel door plate. Three emblems, bear, wolf, eagle. Bear and eagle never touch. CHOOSE the last emblem. Compare the ledger that Felix gave you.
+
+[Observation Car] › examine ledger
+In this light you can make out a mark on the ledger. Two emblems joined by a tiny arrow. Eagle comes before wolf.
+
+[Observation Car] › choose bear
+The central emblem clicks inward, swinging the heavy steel door open for you.  ·  Summit Station is open.
+
+[Summit Station] › go east
+The platform stretches into darkness, lit only by the dim glow of station lamps. You find the note. It has been waiting for you.
+
+[Summit Station] › read note
+"The ledger proves Felix stole client funds, forcing you to choose between justice and silence before dawn."
+EXONERATE FELIX — You burn the ledger. Ada's father loses reputation.
+CONDEMN FELIX — You arrest Felix. Felix loses his freedom.
+HIDE LEDGER — You hide the ledger. You share Felix's guilt.
+
+[Summit Station] › exonerate felix
+You tear the note in half and drop the pieces into the ashtray.
+Felix exhales, shoulders dropping as the tension leaves his frame. You watch him button his charcoal coat, the nervous tremor gone from his hands. The train rattles past the summit tunnel, dark and indifferent. You adjust your cufflinks, the metal cold against your skin. Felix offers a faint, grateful smile before turning away to sleep. The ledger remains ash, and you keep the silence.
+
+## second
+
+[Summit Station] › condemn felix
+You hand the note and the ledger to the conductor standing in the doorway.
+The conductor takes the papers without meeting your eyes. Felix stands frozen, his dark hair messy, hands hanging limp at his sides. Two guards move in, their grips firm on his wrists. Ada watches from the corridor, face pale, tears cutting tracks through the dust on her cheeks. The train slows for the station. You remain seated, the seat beside you empty and cold.
+
+## third
+
+[Summit Station] › hide ledger
+You slide the note into your inner pocket, next to your heart.
+Felix stares at your chest, then nods slowly. You keep the evidence close, a weight against your ribs. He sits back, exhausted but free from immediate arrest. The fog presses against the window, obscuring the world outside. You light a cigarette, the flame steady in your hand. Felix closes his eyes, breathing deeply. You share the secret, bound together by the paper hidden in your coat.
+
+## first_confided
+
+[Dining Car] › tell felix about ledger
+You say, "I once buried a tin of biscuits in the garden. I forgot the spot for three years until spring."
+Felix says, "Sounds like you were quite forgetful."
+
+[Summit Station] › exonerate felix
+You remember Felix's words at the moment you chose. "Spring always finds what we bury."
+
+## second_confided
+
+[Summit Station] › condemn felix
+You remember Felix's words at the moment you chose. "Some things are better left forgotten."
+
+## third_confided
+
+[Summit Station] › hide ledger
+You remember Felix's words at the moment you chose. "We all forget where we hid the good stuff."
+
+
+# The Witness Booth · seed 42104 (spoilers)
+## first
+
+[Court Lobby]
+You stand alone in the waiting room clutching the contract. You need to confirm the forgery before the judge returns on this drizzling Tuesday afternoon. The witness booth door is locked tight.
+Read the note.
+
+[Court Lobby] › read note
+"I used to be a solvent for your anger."
+You could TELL WREN ABOUT SOLVENT.
+
+[Mentor Office] › go north
+The oak surface is scarred with deep gouges from years of nervous tapping. Elias Thorne, your mentor, sharpens a pencil with steady, rhythmic strokes.
+
+[Supply Closet] › go north
+Dust coats the metal shelves, thick and grey, undisturbed since the last inventory check. The visitor pass lies on the bottom shelf of the supply closet.
+
+[Supply Closet] › take visitor pass
+You pick up the visitor pass from the dusty wire rack.
+
+[Security Desk] › go west
+The laminate top is stained with dark rings from countless coffee cups left behind. Marcus stands at the Security Desk, blocking the path to the Witness Booth.
+
+[Security Desk] › talk to marcus
+Marcus says, "Show me the visitor pass. The booth is locked for witness protection protocols."
+
+[Security Desk] › show visitor pass to marcus
+You show the visitor pass to Marcus. He scans it, clicks the lock, and steps aside.  ·  Witness Booth is open.
+
+[Witness Booth] › go north
+The heavy wood door stands shut, its brass handle cold and unyielding to the touch. You enter the booth. Wren Kael, your client, adjusts his copper silk scarf. You know him from the fraud trial.
+
+[Evidence Locker] › go west
+The metal evidence box sits open, its interior lined with faded, brittle blue foam. The photograph rests on the third shelf of the metal evidence cabinet, tucked behind a stack of manila folders.
+
+[Evidence Locker] › examine photo
+The glossy paper bears a faint water stain along the bottom edge, suggesting it was once stored near a leaky sink.  ·  Ask Wren about a picture.  clock (two cuts)  /  lamp (a blue smear)  /  chair (a scorch mark)
+
+[Witness Booth] › talk to wren
+Wren says, "Did you get my note? I wasn't sure you'd see it."  ·  ASK WREN ABOUT SOLVENT
+
+[Witness Booth] › ask wren about solvent
+You tap your copper cuff twice against your knee. Once. Twice. The metallic click is sharp against the quiet room.
+You say, "Two taps. That's your tell when you're lying." Wren says, "Just the ink. It looks wet, doesn't it?"
+Wren says, "Look at the photo at Evidence Locker. I tried to hide mine with ink."
+
+[Witness Booth] › ask wren about lamp
+Wren says, "I remember that night clearly. The bulb blew with a sharp pop, plunging the room into darkness. I sat there in the dark, awake and waiting." Wren holds out the stamp.
+
+[Witness Booth] › take stamp
+Wren says, "Could you show the stamp to Elias at Mentor Office? I'd like to know what they think."
+
+[Security Desk] › go south
+The heavy door to the Witness Booth swings open with a quiet hiss.
+
+[Mentor Office] › talk to elias
+Elias says, "Wren's knuckles are white. She's terrified of that signature, not the trial."
+
+[Mentor Office] › show stamp to elias
+Elias says, "That pitted brass stamp matches the contract indent. Wren took money from the prosecution to forge your signature, ensuring the fraud charge sticks."
+ASK WREN ABOUT STAMP
+
+[Witness Booth] › go north
+Wren Kael adjusts his copper silk scarf while waiting for you.
+ASK WREN ABOUT STAMP.
+
+[Witness Booth] › ask wren about stamp
+You say, "Did you sell your signature?" Wren says, "I took their money. I noticed the ink dried faster on the paper they provided."
+"Go to the intercom alone and find out what they recorded."  ·  Hallway Intercom is open.
+
+[Mentor Office] › go east
+Elias Thorne, your mentor, sharpens a pencil with steady, rhythmic strokes.
+
+[Hallway Intercom] › go east
+The intercom panel buzzes faintly, its green LED light flickering with intermittent rhythm. The intercom panel sits beside the heavy oak door. A faded diagram, a red button, and a password slip are taped to the metal plate.
+
+[Hallway Intercom] › examine diagram
+Keep the channel open as you speak.
+Hold the button. Then speak the password.
+
+[Hallway Intercom] › hold button
+A sharp electronic beep echoes through the hallway as you press the button down.
+
+[Hallway Intercom] › speak password
+You speak the password, and the lock disengages. The door opens because the system verifies the ink analysis timeline match.  ·  Judge Chamber is open.
+
+[Judge Chamber] › go south
+The black judicial robes hang still, their fabric heavy and smooth against the chair. The seal bears the same mark as your stamp. The stamp's chipped edge matches the seal's worn groove, a common flaw in county court supplies.
+
+[Judge Chamber] › examine seal
+A brass seal with three rotating rings and a central gavel emblem sits on the desk. Three emblems, sword, eagle, scale. Sword and scale never touch. CHOOSE the last emblem. Compare the stamp that Wren gave you.
+
+[Judge Chamber] › examine stamp
+In this light you can make out a mark on the stamp. Two emblems joined by a tiny arrow. Scale comes before eagle.
+
+[Judge Chamber] › choose sword
+The final ring clicks into place, unlocking the drawer containing the official plea bargain document.  ·  Court Bench is open.
+
+[Court Bench] › go east
+The wooden gavel rests on its block, polished smooth by decades of decisive strikes. You find the pledge. It has been waiting for you.
+
+[Court Bench] › read pledge
+"The judge returns in minutes. You must sign the pledge to confirm or deny the forgery now."
+DEFEND WREN — Wren walks free into the rain. You lose your law license.
+EXPOSE WREN — You keep your career intact. Wren goes to prison for life.
+RESIGN CASE — You leave the courtroom immediately. Wren faces trial alone.
+
+[Court Bench] › defend wren
+You sign the document, declaring Wren innocent, and hand it to the clerk.
+The judge accepts your testimony. Wren walks out into the rain, free. Later, the bar association revokes your license for professional misconduct. You sit in a small apartment, watching the drizzle blur the window, touching the copper cuff that grounded you no longer matters.
+
+## second
+
+[Court Bench] › expose wren
+You sign the document, confirming Wren forged the signature, and present it to the judge.
+The judge convicts Wren immediately. She is led away in handcuffs, her copper scarf torn from her neck. You remain at the bench, your career intact, watching the empty chair where she sat, the metallic click of your cuff silent now.
+
+## third
+
+[Court Bench] › resign case
+You fold the pledge and place it in your briefcase, refusing to sign.
+The judge holds you in contempt. Wren faces trial alone, confused and abandoned. You walk out of Justice Hall 4, the rain soaking your suit, leaving her fate to chance and the cold machinery of the state.
+
+## first_confided
+
+[Witness Booth] › tell wren about solvent
+You say, "I once boiled sugar until it burned black. I kept eating it anyway, just to prove I could endure the bitter."
+Wren says, "You have a strange relationship with ash."
+
+[Court Bench] › defend wren
+You remember Wren's words at the moment you chose. "Burn it all down. I'll taste the ash with you."
+
+## second_confided
+
+[Court Bench] › expose wren
+You remember Wren's words at the moment you chose. "You ate the pain. Now you serve the law."
+
+## third_confided
+
+[Court Bench] › resign case
+You remember Wren's words at the moment you chose. "I'll swallow the bitterness alone then."
+
+
+# The Charred Parchment · seed 42105 (spoilers)
+## first
+
+[Pebble Beach]
+You stand alone on the deck binding your fate to the rudder as thick fog swallows the fjord around the year 1000. A rusted nail glints in the pebbles.
+Read the map.
+
+[Hull Store] › go west
+Rotting wood of the empty barrel smells sharp with mildew and old rain. The spare rope coils on the Hull Store shelf within reach.
+
+[Hull Store] › take spare rope
+You grasp the hemp fibers feeling their rough texture against skin.
+
+[Pebble Beach] › read map
+"I found the old nail rusted in my pocket."
+You could TELL KÁRI ABOUT OLD NAIL.
+
+[Crew Camp] › go east
+Smoke from the dying fire stings your eyes with acrid pine scent. Caelum your apprentice wrings water from his damp tunic sleeves.
+
+[Ship Rudder] › go north
+Salty wind whips against the worn oak rudder groaning in its housing. Einar stands before the Kari Tent blocking your path.
+
+[Ship Rudder] › talk to einar
+Einar says, "Give me the spare rope. I cannot tie him without it."
+
+[Ship Rudder] › give spare rope to einar
+You hand the spare rope to Einar. He steps aside.  ·  Kari Tent is open.
+
+[Kari Tent] › go east
+Coarse wool rug absorbs the damp chill from the tent floorboards. Kári, your cousin, adjusts his snow-white wool cloak and stares at you, his black braids damp from the fog.
+
+[Rune Stone] › go north
+Lichen covers the flat rune stone, slick with freezing morning dew. The rune stone stands alone on a grey outcrop, far from the tent.  ·  carving
+
+[Rune Stone] › examine carving
+The grooves are shallow, scratched by a sharp flint tip in hard granite.  ·  Ask Kári about a picture.  bone (a little star)  /  nail (tiny whorls)  /  stone (a clean edge)
+
+[Kari Tent] › talk to kári
+Kári says, "Did you get my map? I wasn't sure you'd see it."  ·  ASK KÁRI ABOUT OLD NAIL
+
+[Kari Tent] › ask kári about old nail
+He pulls a dried cod from his pouch. You both chew the tough, salted meat in silence.
+You say, "Tastes like we're eating our own boots." Kári says, "Better than starving. Your hands look steady today."
+Kári says, "Look at the carving at Rune Stone. I left a thumbprint in my favourite."
+
+[Kari Tent] › ask kári about nail
+Kári says, "I found the old nail rusted in my pocket. My father forged it, bending it to save me from the bear." Kári holds out a charred parchment with the warning sign visible on its edge.
+
+[Kari Tent] › take charred parchment
+Kári says, "Show Caelum the charred parchment. He reads the old marks better than you do."
+
+[Crew Camp] › talk to caelum
+Caelum says, "His cloak hides the tremor in his hands."
+
+[Crew Camp] › show charred parchment to caelum
+Caelum says, "The inscription says beware the deep mist. Kári burned the charts. He steered us here on purpose to claim the land."
+ASK KÁRI ABOUT TRUTH
+
+[Kari Tent] › go east
+Kári sits alone tracing patterns in the dirt with a stick.
+ASK KÁRI ABOUT TRUTH.
+
+[Kari Tent] › ask kári about truth
+You say, "Why hide the truth from me?" Kári says, "I feared you would refuse the risk. I needed the land for our survival. You said we were starving."
+"Try the boat at Dock Edge. I'll wait here."  ·  Dock Edge is open.
+
+[Crew Camp] › go west
+Caelum your apprentice wrings water from his damp tunic sleeves.
+
+[Ship Rudder] › go north
+The tent flap hangs open revealing empty space inside the structure.
+
+[Dock Edge] › go north
+Weathered timber post leans precariously into the dark, churning fjord water. The boat sits low in the dark water. The charred chart lies on the thole pin. The rope coils near the mast.  ·  sail
+
+[Dock Edge] › examine chart
+Cast off before you catch the wind.
+Untie the rope. Then raise the sail.
+
+[Dock Edge] › untie rope
+The knot slips loose and the rope falls slack into your damp hands.
+
+[Dock Edge] › raise sail
+The wind catches the canvas, pushing the hull toward the hut where the currents prove his deliberate trap.  ·  Navigation Hut is open.
+
+[Navigation Hut] › go east
+Parchment chart curls at the edges from persistent humidity inside the hut. The seal bears the same mark as your charred parchment. The burnt edges mimic the rune knots sailors tie to mark dangerous tides.
+
+[Navigation Hut] › examine seal
+Three bronze plates form a circle with a central gap for a matching symbol. Three emblems, raven, serpent, whale. Serpent and whale never touch. CHOOSE the last emblem. Compare the charred parchment that Kári gave you.
+
+[Navigation Hut] › examine charred parchment
+In this light you can make out a mark on the charred parchment. Two emblems joined by a tiny arrow. Raven comes before serpent.
+
+[Navigation Hut] › choose serpent
+The metal locks click open and reveal a narrow path leading up to the cliff.  ·  High Cliff is open.
+
+[High Cliff] › go north
+Icy wind howls across the narrow granite ledge above the crashing waves. You find the note. It has been waiting for you.
+
+[High Cliff] › read note
+"Kari burned the charts to steer us here deliberately. The crew waits for your command now."
+SILENCE KARI — You bury the evidence. You silence your own voice.
+EXPOSE KARI — You expose Kari's deception. You lose your family.
+SHARE BLAME — You split the blame. You accept shared ruin.
+
+[High Cliff] › silence kari
+You crush the bark into the freezing mud beneath your boot.
+Kári watches your boot press the evidence into the earth. He nods once, his face hardening like winter ice. The crew follows him toward the sheltered valley, assuming your silence means approval. You stand alone on the cliff as they walk away, knowing you bought their survival by burying your own voice in the dirt.
+
+## second
+
+[High Cliff] › expose kari
+You raise the bark high and shout the words to the gathered men.
+The crew turns on Kári, their faces masks of betrayal. He does not argue, only lowers his white cloak as they drag him toward the longship. You remain on the cliff, the wind whipping your hair, while the boat pushes off into the gray sea, leaving you with the empty fjord and the truth.
+
+## third
+
+[High Cliff] › share blame
+You tear the bark in half and hand one piece to Kári.
+He takes his half, his hands trembling. You both walk down to the ship, admitting the error to the crew together. They curse your incompetence but stay, too hungry to leave. You and Kári sit side by side on the wet deck, sharing the blame and the cold, bound by a ruin you built together.
+
+## first_confided
+
+[Kari Tent] › tell kári about old nail
+You say, "I once nailed a loose floorboard back in my mother's house, just to keep the creak quiet."
+Kári says, "You fixed what was broken."
+
+[High Cliff] › silence kari
+You remember Kári's words at the moment you chose. "You always knew how to make noise disappear."
+
+## second_confided
+
+[High Cliff] › expose kari
+You remember Kári's words at the moment you chose. "You always knew which board was loose enough."
+
+## third_confided
+
+[High Cliff] › share blame
+You remember Kári's words at the moment you chose. "We both knew how to keep the peace quiet."
+
+
+# The Silver Arrow · seed 42106 (spoilers)
+## first
+
+[Dining Car]
+November 1932, Silver Arrow train. You, an off-duty detective, hear a scream. A passenger is dead in a locked Alpine sleeping compartment. Cold coffee ripples in your cup.
+Read the note.
+
+[Dining Car] › read note
+"I found the wire loop tangled in my scarf."
+You could TELL HUGO ABOUT WIRE LOOP.
+
+[Corridor Bench] › go north
+The wood of the corridor bench splinters under your gloved fingers. Tina, your old classmate, sharpens a pencil on the wooden bench.
+
+[Seat Pocket] › go west
+The lining of the seat pocket frays near the metal clasp. The manifest lies crumpled inside the fabric seat pocket ahead of you.
+
+[Seat Pocket] › take manifest
+You slide the folded paper out of the pocket and straighten it.
+
+[Conductor Desk] › go east
+The ledger lies open on the conductor desk, pages fluttering slightly. Klaus stands rigid at the desk, blocking your path to the sleeping cabin.
+
+[Conductor Desk] › talk to klaus
+Klaus says, "Give me the manifest. I cannot authorize cabin access without verified passenger documentation."
+
+[Conductor Desk] › give manifest to klaus
+Klaus stamps the manifest, steps aside, and nods you toward the door.  ·  Sleeping Cabin is open.
+
+[Sleeping Cabin] › go north
+The lock on the sleeping cabin door clicks with a hollow sound. You meet Hugo Vane, your old university classmate, standing rigid by the frozen window pane in his charcoal suit.
+
+[Lavatory Mirror] › go east
+The glass of the lavatory mirror fogs quickly in the damp air. The leather-bound sketchbook rests alone on the porcelain sink ledge, next to a chipped soap dish.
+
+[Lavatory Mirror] › examine sketchbook
+The cover is stamped with a faded gold emblem of a drafting compass and triangle.  ·  Ask Hugo about a picture.  river (a star)  /  mountain (a red cross)  /  bridge (a silver crescent)
+
+[Sleeping Cabin] › talk to hugo
+Hugo says, "Did you get my note? I wasn't sure you'd see it."  ·  ASK HUGO ABOUT WIRE LOOP
+
+[Sleeping Cabin] › ask hugo about wire loop
+Hugo tightens a brass wire loop around his finger, testing its tension against his palm.
+You say, "Tying knots or just keeping secrets tidy?" Hugo says, "Depends if you're holding the ends."
+Hugo says, "Look at the sketchbook at Lavatory Mirror. I drew the last sliver of moonlight beside mine."
+
+[Sleeping Cabin] › ask hugo about bridge
+Hugo says, "I designed that span for a client who cut corners. It collapsed under a single carriage. I never spoke of it." He extends a silver drafting pencil with a brass ferrule toward your waiting hand.
+
+[Sleeping Cabin] › take drafting pencil
+Hugo says, "Could you show the drafting pencil to Tina at Corridor Bench? I'd like to know what they think."
+
+[Corridor Bench] › talk to tina
+Tina says, "Hugo Vane clutches his briefcase like a drowning man holding onto driftwood."
+
+[Corridor Bench] › show drafting pencil to tina
+Tina says, "I saw that pencil, Detective. Hugo Vane poisoned his partner. He used the wire loop to fake a locked-room suicide."
+ASK HUGO ABOUT PENCIL
+
+[Sleeping Cabin] › go north
+Hugo stands rigid by the frozen window pane in his charcoal suit.
+ASK HUGO ABOUT PENCIL.
+
+[Sleeping Cabin] › ask hugo about pencil
+You say, "Explain the wire loop on your finger." Hugo says, "I needed the contract. The wire held the door shut from the outside while I walked away."
+"Check the radio transmission for the train's exact location."  ·  Engine Room is open.
+
+[Engine Room] › go west
+The grate on the engine floor vibrates with the heavy locomotive hum. The schematic diagram hangs above the aerial mast beside the vacuum tube radio set.
+
+[Engine Room] › examine diagram
+Pull up the antenna before tuning in.
+Extend the aerial. Then tune the radio.
+
+[Engine Room] › extend aerial
+The metal shaft clicks upward, vibrating with a low hum as it connects to the station.
+
+[Engine Room] › tune radio
+The signal confirms the train's position, disproving Hugo's alibi and pointing you toward the Office Locker.  ·  Office Locker is open.
+
+[Office Locker] › go north
+The hinge on the office locker door squeaks when opened slowly. The lockers bears the same mark as your drafting pencil. Architects use drafting pencils to mark scale models, just as engineers use manifest codes to lock cargo.
+
+[Office Locker] › examine lockers
+Three steel doors stand side by side, each bearing a faded emblem from the transport union. Three emblems, eagle, bear, snowflake. Snowflake and bear never touch. CHOOSE the last emblem. Compare the drafting pencil that Hugo gave you.
+
+[Office Locker] › examine drafting pencil
+In this light you can make out a mark on the drafting pencil. Two emblems joined by a tiny arrow. Eagle comes before bear.
+
+[Office Locker] › choose bear
+The correct locker swings open, revealing a clear path leading directly to the Observation Deck.  ·  Observation Deck is open.
+
+[Observation Deck] › go east
+The window at the observation deck reflects the dim cabin lights. You find the letter. It has been waiting for you.
+
+[Observation Deck] › read letter
+"The conductor approaches. Confess now or let him escape justice forever."
+ARREST HUGO — You handcuff Hugo. Tina stays silent.
+RELEASE HUGO — You shred the letter. Hugo walks free.
+EXPOSE TINA — You expose Tina. Hugo faces betrayal.
+
+[Observation Deck] › arrest hugo
+You snap the handcuffs onto Hugo's wrists.
+Hugo stops struggling as the conductor drags him down the corridor. Tina watches from the doorway, her scarf pulled tight around her throat. She does not speak. The train lurches forward, carrying Hugo away while Tina remains seated, staring at her untouched tea cup as the lights flicker out.
+
+## second
+
+[Observation Deck] › release hugo
+You tear the letter into small pieces.
+Hugo exhales, his shoulders dropping in relief. He tips his hat to you and walks away. Tina follows him, her hand brushing his sleeve. You sit alone in the observation deck, watching the snow blur the window, knowing the crime remains buried beneath the Alps.
+
+## third
+
+[Observation Deck] › expose tina
+You hand the letter to Hugo and point at Tina.
+Hugo turns slowly to look at Tina. Her face drains of color. She steps back, knocking over a tray of cups. The clatter echoes loudly. Hugo looks at you, then at Tina, his expression hollowing out. The train rattles on, carrying three broken people toward dawn.
+
+## first_confided
+
+[Sleeping Cabin] › tell hugo about wire loop
+You say, "I wove a scarf for my sister once. The pattern failed, but she wore it anyway."
+Hugo says, "Flaws make things interesting."
+
+[Observation Deck] › arrest hugo
+You remember Hugo's words at the moment you chose. "She loved the wrong stitch, didn't she?"
+
+## second_confided
+
+[Observation Deck] › release hugo
+You remember Hugo's words at the moment you chose. "Let the flaw hold you together."
+
+## third_confided
+
+[Observation Deck] › expose tina
+You remember Hugo's words at the moment you chose. "She wore it despite the break."
+
+
+# Wrench in the Dark · seed 42107 (spoilers)
+## first
+
+[Engine Room]
+November 14, 2049. A coolant rupture strands you in Orca-9 under Arctic ice. Two crew are trapped aft while power fails. Red emergency lights pulse through the dark.
+Read the notice.
+
+[Tool Locker] › go west
+Tool Locker rack holds wrenches secured by tight magnetic strips. The portable wrench hangs on a hook inside the Tool Locker.
+
+[Tool Locker] › take wrench
+You grip the cold steel handle of the wrench tightly.
+
+[Engine Room] › read notice
+"I keep the screwdriver for when silence gets too loud."
+You could TELL ISOLDE ABOUT SCREWDRIVER.
+
+[Control Hub] › go east
+Control Hub panel hums with residual static electricity in the cold. Dara, the navigator, traces cracks in her grey coveralls while waiting.
+
+[Access Door] › go north
+Access Door hinge squeaks softly when the heavy metal shifts slightly. The bulkhead latch jams, sealing the Captain Quarters door shut.  ·  lock
+
+[Access Door] › examine lock
+The latch jams. You could use the wrench on the lock to bend it.
+
+[Access Door] › use wrench on lock
+You strike the latch. The metal bends. The seal releases with a hiss.  ·  Captain Quarters is open.
+
+[Captain Quarters] › go east
+Captain Quarters frame holds a faded photograph of a summer coastline. Isolde, your captain, stands alone. You met her during the initial safety briefing weeks ago.
+
+[Observation Deck] › go north
+Observation Deck glass fogs slightly from your warm breath against the cold. The photo rests on the starboard console of the observation deck.
+
+[Observation Deck] › examine photo
+The photograph paper is slightly warped from high humidity exposure.  ·  Ask Isolde about a picture.  propeller (two stars)  /  compass (a red half sun)  /  anchor (a full moon)
+
+[Captain Quarters] › talk to isolde
+Isolde says, "Did you get my notice? I wasn't sure you'd see it."  ·  ASK ISOLDE ABOUT SCREWDRIVER
+
+[Captain Quarters] › ask isolde about screwdriver
+You press your palm against the cold steel wall, holding your breath to listen for the hull's strain.
+You say, "Stop hugging the wall. You're not courting the hull." Isolde says, "I'm listening to it breathe. You wouldn't understand."
+Isolde says, "Look at the photo at Observation Deck. I drew sunrise over the one I liked."
+
+[Captain Quarters] › ask isolde about compass
+Isolde says, "I bought it in the North Atlantic. It never failed, even when the hull groaned like this. It points true north." Isolde holds out the depth gauge.
+
+[Captain Quarters] › take depth gauge
+Isolde says, "Show Dara the depth gauge. She understands the engineering logs better than anyone else on board."
+
+[Control Hub] › talk to dara
+Dara says, "Isolde's hands are shaking. That's never happened before."
+
+[Control Hub] › show depth gauge to dara
+Dara says, "That gauge is yours. Isolde sealed the aft bulkhead. She locked them in to save us forward."
+ASK ISOLDE ABOUT BULKHEAD
+
+[Captain Quarters] › go east
+Isolde stands alone, staring at the blank external monitor screen.
+ASK ISOLDE ABOUT BULKHEAD.
+
+[Captain Quarters] › ask isolde about bulkhead
+You say, "Why did you seal them in?" Isolde says, "I heard the hull groan. I chose us. They're dead now because I acted first."
+"Check the intercom for their final confirmation."  ·  Comm Array is open.
+
+[Control Hub] › go west
+Dara, the navigator, traces cracks in her grey coveralls while waiting.
+
+[Access Door] › go north
+The heavy door swings inward, revealing the dim Captain Quarters.
+
+[Comm Array] › go north
+Comm Array cable snakes across the floor in tangled, chaotic loops. The intercom panel, the red button, the password list.  ·  manual
+
+[Comm Array] › examine manual
+Keep the channel open as you speak.
+Hold the button. Then speak the password.
+
+[Comm Array] › hold button
+A sharp static crackle fills your ears as the connection establishes.
+
+[Comm Array] › speak password
+The bulkhead unlocks because the pressure seal symbols match the gauge reading from your earlier inspection.  ·  Bridge Panel is open.
+
+[Bridge Panel] › go east
+Bridge Panel lever feels stiff and resistant under your gloved hand. The seal bears the same mark as your depth gauge. Engineers and navigators play a game where hull groans spell out emergency codes.
+
+[Bridge Panel] › examine seal
+Three brass plates display pressure limit emblems on the steel surface. Three emblems, vent, weld, climb. Climb and vent never touch. CHOOSE the last emblem. Compare the depth gauge that Isolde gave you.
+
+[Bridge Panel] › examine depth gauge
+In this light you can make out a mark on the depth gauge. Two emblems joined by a tiny arrow. Vent comes before weld.
+
+[Bridge Panel] › choose climb
+The final plate clicks open, revealing a clear path to the chair.  ·  Command Chair is open.
+
+[Command Chair] › go north
+Command Chair seat cushion retains the dent of a recent occupant. You find the decree. It has been waiting for you.
+
+[Command Chair] › read decree
+"The hull groans under pressure. You must act before the ice crushes the forward compartment completely."
+WELD THE SEAL — You weld the breach shut. You leave Isolde to surface alone.
+VENT THE AFT — You vent the aft section. You drown the trapped engineers.
+CLIMB THE ICE — You climb out into the water. You abandon the life support console.
+
+[Command Chair] › weld the seal
+You strike the arc welder against the buckled bulkhead, sparks showering your frozen gloves.
+The metal fuses with a sharp hiss. The aft compartment groans, then goes silent. Isolde pulls the emergency ascent lever, her face pale in the emergency lighting. You clutch your burned hands, watching the depth gauge climb as she leaves you to the cold dark below. The hull stops screaming.
+
+## second
+
+[Command Chair] › vent the aft
+You slam the red venting lever, flooding the aft section with crushing pressure.
+The sub lurches violently as the aft ballast dumps. The hull groans, then stabilizes. Isolde grips the console, her knuckles white, staring at the dead aft sensors. You feel the weight of their absence in the sudden quiet. The Orca-9 begins its ascent, lighter, colder, alive.
+
+## third
+
+[Command Chair] › climb the ice
+You unclip your harness and crawl up the vertical ladder toward the hull breach.
+You squeeze through the jagged tear in the hull into the freezing water. Bubbles rush past your face. Isolde watches the monitor, her hand hovering over the life support controls, waiting for your signal. You kick hard, aiming for the ice ceiling, the darkness closing in around you.
+
+## first_confided
+
+[Captain Quarters] › tell isolde about screwdriver
+You say, "I kept my first screwdriver in a shoebox under the bed for three years. Never used it."
+Isolde says, "I see why you're nervous."
+
+[Command Chair] › weld the seal
+You remember Isolde's words at the moment you chose. "Keep that screwdriver safe for me."
+
+## second_confided
+
+[Command Chair] › vent the aft
+You remember Isolde's words at the moment you chose. "You never did use it, did you?"
+
+## third_confided
+
+[Command Chair] › climb the ice
+You remember Isolde's words at the moment you chose. "Leave the box under your bed."
+
+
+# The Fjord Mouth · seed 42108 (spoilers)
+## first
+
+[Fjord Mouth]
+You stand at Fjord Mouth in year 1000. Carved markers hide in the fog, suggesting prior visitors while your crew starves and debates abandoning the voyage. The fog clings to the driftwood.
+Read the scroll.
+
+[Fjord Mouth] › read scroll
+"I see the knot you tied holds the fog."
+You could TELL CAELUM ABOUT KNOT.
+
+[Crew Camp] › go north
+Cold ash coats the stones of the firepit, smelling of old pine smoke. Edda, your boat companion, scrapes salt crust from a bronze buckle.
+
+[Supply Skiff] › go west
+Salt crusts the wooden keel of the skiff, hard and white underfoot. The iron hook rests under a tarp in the Supply Skiff.
+
+[Supply Skiff] › take hook
+You lift the iron hook from the damp wooden floor.
+
+[Stone Gate] › go east
+Moss clings to the stone lintel, damp and green against the grey rock. Tor blocks the path to the Quartermaster Tent with crossed arms.
+
+[Stone Gate] › talk to tor
+Tor says, "Give me the hook. It proves you command the old ways."
+
+[Stone Gate] › give hook to tor
+You hand the iron hook to Tor. He steps aside silently.  ·  Quartermaster Tent is open.
+
+[Quartermaster Tent] › go north
+The wooden stake holding the tent pole leans slightly toward the wind. You meet Caelum, your quartermaster. You know him from years of shared voyages across the northern seas.
+
+[Carved Hall] › go east
+Black soot stains the stone hearth, thick and glossy from decades of fire. The carving stands alone against the far wall, tucked behind a stack of empty salt barrels.
+
+[Carved Hall] › examine carving
+The wood is dark spruce, deeply stained with old oil and showing faint knife marks from the carver.  ·  Ask Caelum about a picture.  sword (a clean edge)  /  axe (a little star)  /  oar (tiny whorls)
+
+[Quartermaster Tent] › talk to caelum
+Caelum says, "Did you get my scroll? I wasn't sure you'd see it."  ·  ASK CAELUM ABOUT KNOT
+
+[Quartermaster Tent] › ask caelum about knot
+You trace the grain of your steering oar, thumb following the deep grooves worn smooth by salt and time.
+You say, "Tracing wood grain won't blow the fog away, will it?" Caelum says, "It keeps my hands busy while you stare at nothing."
+Caelum says, "Look at the carving at Carved Hall. I left a thumbprint in my favourite."
+
+[Quartermaster Tent] › ask caelum about oar
+Caelum says, "I carved that oar myself. It represents the burden we carry. The knot you see binds us to our survival." Caelum extends his hand, palm up, offering the leather-bound ledger for your inspection.
+
+[Quartermaster Tent] › take ledger
+Caelum says, "Show Edda this ledger. She reads the old script better than anyone else on board."
+
+[Crew Camp] › talk to edda
+Edda says, "Caelum checks his braid constantly. He fears the fog more than the ice."
+
+[Crew Camp] › show ledger to edda
+Edda says, "I saw this ledger on Caelum's bench. He traded half our grain for safe passage. He feared we would starve."
+ASK CAELUM ABOUT GRAIN
+
+[Quartermaster Tent] › go north
+Caelum polishes a wooden oar handle with a rough cloth.
+ASK CAELUM ABOUT GRAIN.
+
+[Quartermaster Tent] › ask caelum about grain
+You say, "You traded our grain?" Caelum says, "I traded it. You would have seen us starve before reaching home."
+"You must find the ledger at Beach Landing."  ·  Beach Landing is open.
+
+[Beach Landing] › go west
+The rope mooring post stands firm, its surface slick with seawater. The boat rests on wet stones. The inscription marks the bow. The rope binds the mast. The sail hangs folded.
+
+[Beach Landing] › examine inscription
+Cast off before you catch the wind.
+Untie the rope. Then raise the sail.
+
+[Beach Landing] › untie rope
+The rope slips free, leaving your fingers sticky with tar and the scent of old salt.
+
+[Beach Landing] › raise sail
+The sail snaps taut, pulling you toward the cliff where the ledger's hidden path reveals itself through the wind's direction.  ·  Ledger Room is open.
+
+[Ledger Room] › go north
+Dust coats the wooden shelf, undisturbed for many long, quiet years. The seal bears the same mark as your ledger. The knot patterns in the ledger mirror the rune bindings used to seal important documents in this region.
+
+[Ledger Room] › examine seal
+Three carved stone rings sit in a row, each bearing a different geometric mark on its face. Three emblems, wolf, oars, raven. Raven and oars never touch. CHOOSE the last emblem. Compare the ledger that Caelum gave you.
+
+[Ledger Room] › examine ledger
+In this light you can make out a mark on the ledger. Two emblems joined by a tiny arrow. Wolf comes before oars.
+
+[Ledger Room] › choose oars
+The central ring clicks back, revealing a narrow passage leading directly into the council hall.  ·  Council Hall is open.
+
+[Council Hall] › go east
+The carved throne sits empty, its armrests worn smooth by many hands. You find the note. It has been waiting for you.
+
+[Council Hall] › read note
+"Half our grain is gone. The knot means debt cleared. Silence or speak."
+SILENCE CAELUM — You hoard the remaining grain. Caelum avoids your gaze.
+EXPOSE CAELUM — The crew drags Caelum away. His silence haunts you.
+SHARE THE TRUTH — The crew accepts the truth. You share the grain.
+
+[Council Hall] › silence caelum
+You fold the note and slide it into your tunic pocket.
+Caelum nods once, his eyes hard. You keep the remaining stores, but his gaze never meets yours again. The crew eats thin porridge while he stands apart, a ghost in your midst.
+
+## second
+
+[Council Hall] › expose caelum
+You read the note aloud to the gathered crew.
+Shouts erupt. Caelum is dragged away, his plum tunic stained with mud. You steer the ship toward known settlements with full bellies, but his silence haunts every course correction.
+
+## third
+
+[Council Hall] › share the truth
+You hand the note to Caelum and speak quietly.
+Caelum takes the paper, his hands shaking. He confesses to the crew, who grumble but accept the truth. You share the remaining grain equally, binding the group with fragile trust.
+
+## first_confided
+
+[Quartermaster Tent] › tell caelum about knot
+You say, "I once knotted my belt so tight I couldn't breathe, just to feel something real."
+Caelum says, "You always were dramatic."
+
+[Council Hall] › silence caelum
+You remember Caelum's words at the moment you chose. "You tightened it till you saw stars."
+
+## second_confided
+
+[Council Hall] › expose caelum
+You remember Caelum's words at the moment you chose. "I still remember that gasp of yours."
+
+## third_confided
+
+[Council Hall] › share the truth
+You remember Caelum's words at the moment you chose. "We both needed to feel it real."
+
+
+# The Observation Car Seal · seed 42109 (spoilers)
+## first
+
+[Snowy Platform]
+You seek rest on the Voralp Express, November 1932. A muffled thud echoes. The corridor lights flicker as the train lurches through the dark. The corridor lights flicker as the train lurches.
+Read the telegram.
+
+[Snowy Platform] › read telegram
+"I watched the wax seal break silently."
+You could TELL CYRIL ABOUT WAX.
+
+[Train Corridor] › go north
+The flickering light casts long, jerking shadows against the narrow corridor walls. Felix, the conductor, tightens a brass valve on the steam pipe.
+
+[Luggage Rack] › go north
+The rack groans under the weight of heavy leather trunks stacked tightly together. A silver badge rests beneath a wool coat in the luggage rack.
+
+[Luggage Rack] › take badge
+You lift the cold metal from the rack.
+
+[Security Desk] › go west
+The desk surface holds a layer of fine dust undisturbed except for one spot. Hans blocks the door, his hands on his hips.
+
+[Security Desk] › talk to hans
+Hans says, "Show me the badge. Protocol demands verified authority."
+
+[Security Desk] › show badge to hans
+Hans steps aside, nodding at your authority.  ·  Observation Car is open.
+
+[Observation Car] › go north
+The window reflects the dim interior while showing only white snow outside. You spot Cyril Vane, fellow investigator. You know him from joint cases years ago.
+
+[Reading Room] › go west
+The seat cushion retains the warm indentation of someone who just left. The leather-bound sketchbook rests alone on the mahogany table near the window.
+
+[Reading Room] › examine sketchbook
+Thick cream paper bears a faint, sharp scent of cedarwood and old ink.  ·  Ask Cyril about a picture.  key  /  wire  /  lock
+
+[Observation Car] › talk to cyril
+Cyril says, "Did you get my telegram? I wasn't sure you'd see it."  ·  ASK CYRIL ABOUT WAX
+
+[Observation Car] › ask cyril about wax
+Cyril slides a wax-sealed envelope across the glass partition. His fingers tremble slightly against the cold pane.
+You say, "Sweaty palms, Cyril. That wax is melting." Cyril says, "Just the altitude. The seal is fine."
+Cyril says, "Look at the sketchbook. Check the Reading Room. You will see a thin strand bending in impossible angles."
+
+[Observation Car] › ask cyril about wire
+Cyril says, "I trapped a fox using only piano wire. Tension speaks louder than force ever could." Cyril extends his palm, presenting the wax-sealed envelope with trembling fingers.
+
+[Observation Car] › take seal
+Cyril says, "Show this seal to Felix. He will understand what it means immediately."
+
+[Security Desk] › go south
+The heavy door swings open into darkness.
+
+[Train Corridor] › talk to felix
+Felix says, "Cyril's hands tremble like leaves in a gale."
+
+[Train Corridor] › show seal to felix
+Felix says, "That seal is State Rail property. Only Cyril handles those documents. He locked the compartment to stop the victim from sending a coded message about embezzlement."
+ASK CYRIL ABOUT SEAL
+
+[Observation Car] › go north
+Cyril polishes his spectacles with a silk handkerchief.
+ASK CYRIL ABOUT SEAL.
+
+[Observation Car] › ask cyril about seal
+You say, "Why did you lock him in?" Cyril says, "I saw his fingers tremble against the glass. He was sweating despite the cold pane."
+"Try the signal tower at Signal Tower. I'll wait here."  ·  Signal Tower is open.
+
+[Train Corridor] › go east
+Felix, the conductor, tightens a brass valve on the steam pipe.
+
+[Signal Tower] › go east
+The tower structure creaks rhythmically as the train sways through the mountain pass. A rusted iron platform holds a heavy brass horn, a folded silk banner, and a brass instruction plate.  ·  instructions
+
+[Signal Tower] › examine instructions
+The watchers must see your colours before the call.
+Raise the banner. Then sound the horn.
+
+[Signal Tower] › raise banner
+Silk snaps taut against the freezing wind as you hoist the red cloth high.
+
+[Signal Tower] › sound horn
+The blast echoes through tunnels. The slow clock's wax tampering becomes clear, pointing you to Station Clock.  ·  Station Clock is open.
+
+[Station Clock] › go south
+The clock ticks loudly in the silent compartment, marking the passing minutes. The platform clock bears the same mark as your seal. Railway seals and clock hands both rely on precise angular alignment for official verification.
+
+[Station Clock] › examine platform clock
+A large iron clock face hangs crookedly above the empty, frost-covered stone platform. The hands stopped at 8. A line on the dial reads 'One hour forward for every dot.' SET PLATFORM CLOCK TO the new hour on a twelve-hour face. Compare the seal that Cyril gave you.
+
+[Station Clock] › examine seal
+In this light you can make out a mark on the seal. A row of small dots, evenly spaced.  *  *  *  *  *
+
+[Station Clock] › set platform clock to 1
+The mechanism clicks into place. The path to the victim's cabin is now open.  ·  Victim Cabin is open.
+
+[Victim Cabin] › go east
+The door handle is cold and smooth, locked firmly from the inside. The schedule lies on the floor, stained with dark coffee rings.
+
+[Victim Cabin] › read schedule
+"The train enters the tunnel in two minutes. Silence erases all sound."
+REPORT CYRIL — Guard pockets the evidence. Cyril escapes justice.
+PROTECT CYRIL — Cyril pays you gold. You hide the murder.
+CONFRONT CYRIL — Cyril whispers the truth. You hold no proof.
+
+[Victim Cabin] › report cyril
+You press the wax envelope into the guard's gloved hand.
+The guard pockets the evidence without looking at you. Cyril watches from the corridor, his face blank as polished stone. He nods once, a stiff, mechanical acknowledgment of the transaction. You turn away, the weight of his freedom settling in your chest like a cold stone. The train rattles on, indifferent to the secret it carries.
+
+## second
+
+[Victim Cabin] › protect cyril
+You slide the envelope deep into your coat pocket.
+Cyril exhales, his shoulders dropping two inches. He steps closer, pressing a heavy gold coin into your palm. His fingers are cold, shaking slightly. You close your hand around the metal, feeling the sharp edge bite your skin. The truth stays in your pocket, heavy and warm, while Cyril walks away light as ash.
+
+## third
+
+[Victim Cabin] › confront cyril
+You grab his lapel and demand he speak the crime.
+Cyril's lips tremble. He whispers the embezzlement details into the glass partition, his voice cracking under the strain. He looks at you, eyes wide with humiliation, then turns and walks down the corridor. You stand alone, holding nothing but the echo of his confession, the air thick with unproven guilt.
+
+## first_confided
+
+[Observation Car] › tell cyril about wax
+You say, "I used to lick the wax off envelopes. It tasted like copper and old paper."
+Cyril says, "You have strange tastes, indeed."
+
+[Victim Cabin] › report cyril
+You remember Cyril's words at the moment you chose. "Copper tastes like regret, doesn't it."
+
+## second_confided
+
+[Victim Cabin] › protect cyril
+You remember Cyril's words at the moment you chose. "Old paper smells like secrets we keep."
+
+## third_confided
+
+[Victim Cabin] › confront cyril
+You remember Cyril's words at the moment you chose. "You always liked the bitter aftertaste."
+
+
+# Wrench in the Dark · seed 42110 (spoilers)
+## first
+
+[Entry Airlock]
+Collision shattered the main battery. Two crew are trapped aft under Arctic ice. You need power to open the hatch before oxygen runs out. A low hum vibrates your teeth.
+Read the note.
+
+[Entry Airlock] › read note
+"I never told you about the fracture."
+You could TELL ARLO ABOUT FRACTURE.
+
+[Crew Lounge] › go north
+The wooden bench creaks under the weight of stored equipment boxes. Nia, your navigator, taps her stylus against the glowing screen.
+
+[Tool Storage] › go west
+Dust settles on the lid of the metal supply crate. The wrench hangs alone on the magnetic rack in Tool Storage.
+
+[Tool Storage] › take wrench
+You slide the wrench off the rack and grip its handle.
+
+[Maintenance Hatch] › go east
+The maintenance hatch handle feels cold and slick with condensation. A frozen pressure valve blocks the rusted Maintenance Hatch door.
+
+[Maintenance Hatch] › examine valve
+The valve is jammed by ice. You could use the wrench on the valve.
+
+[Maintenance Hatch] › use wrench on valve
+You force the wrench onto the valve. It cracks open, releasing steam.  ·  Engine Room is open.
+
+[Engine Room] › go north
+Sparks fly from the exposed wiring inside the control panel. You meet Arlo, your captain since engineering school. He stands by the console, wiping ice from his burgundy parka.
+
+[Observation Deck] › go east
+Condensation fogs the thick glass of the observation window. The laminated print rests on the metal railing beside the viewport.  ·  photo
+
+[Observation Deck] › examine photo
+Faint water stains mar the plastic sleeve from the humidity of the launch.  ·  Ask Arlo about a picture.  sand (a star)  /  rock (a red cross)  /  ice (a silver crescent)
+
+[Engine Room] › talk to arlo
+Arlo says, "Did you get my note? I wasn't sure you'd see it."  ·  ASK ARLO ABOUT FRACTURE
+
+[Engine Room] › ask arlo about fracture
+You share a thermos of bitter coffee, hands cupping the heat against the freezing engine room air.
+You say, "Bitter as the coolant leaking into our coffee." Arlo says, "Better than tasting the ocean. Drink it."
+Arlo says, "Look at the photo at Observation Deck. I drew the last sliver of moonlight beside mine."
+
+[Engine Room] › ask arlo about ice
+Arlo says, "I saw that vein on the Orion. It meant the shelf was breathing. We are sitting on a lung that can exhale us into the dark if we push too hard." Arlo holds out the spare valve key.
+
+[Engine Room] › take spare valve key
+Arlo says, "Show the spare valve key to Nia. She knows the inscriptions better than anyone and might recognize its origin."
+
+[Crew Lounge] › talk to nia
+Nia says, "Arlo is gripping his parka zipper so hard his knuckles are white."
+
+[Crew Lounge] › show spare valve key to nia
+Nia says, "I recognized that jagged rust, Kaelos 2038. Arlo sealed the aft hatch. He chose oxygen over them."
+ASK ARLO ABOUT HATCH
+
+[Engine Room] › go north
+Arlo stands by the console, wiping ice from his burgundy parka.
+ASK ARLO ABOUT HATCH.
+
+[Engine Room] › ask arlo about hatch
+You say, "Why did you seal them in?" Arlo says, "I saw the pressure drop. You need air to pump. I saved the ship."
+"Go to the Bridge Console and speak the password."  ·  Bridge Console is open.
+
+[Bridge Console] › go west
+The bridge console screen flickers with intermittent static lines. Steel panel, red button, scrawled code  ·  diagram  ·  password
+
+[Bridge Console] › examine diagram
+Keep the channel open as you speak.
+Hold the button. Then speak the password.
+
+[Bridge Console] › hold button
+Your jaw vibrates as the hum intensifies and the panel lights turn amber.
+
+[Bridge Console] › speak password
+The speaker clicks open. The breach note confirms the fracture path, directing you to the Navigation Station.  ·  Navigation Station is open.
+
+[Navigation Station] › go north
+Ice crystals form on the edge of the navigation map display. The wall clock bears the same mark as your spare valve key. We used valve keys to lock our dorm doors during engineering exams.
+
+[Navigation Station] › examine wall clock
+Analog face frozen at midnight with a cracked glass cover and rusted hands. The hands stopped at 8. A line on the dial reads 'One hour forward for every dot.' SET WALL CLOCK TO the new hour on a twelve-hour face. Compare the spare valve key that Arlo gave you.
+
+[Navigation Station] › examine spare valve key
+In this light you can make out a mark on the spare valve key. A row of small dots, evenly spaced.  *  *  *  *  *  *  *
+
+[Navigation Station] › set wall clock to 3
+The clock face swings inward, exposing the direct route to the command center.  ·  Command Center is open.
+
+[Command Center] › go east
+The command center lever vibrates slightly with residual engine hum. A grease-stained paper note wedged tight inside the cracked speaker grille.  ·  sealed note
+
+[Command Center] › read sealed note
+"The aft fracture widens every minute. You must override the pump system now."
+DIVERT POWER — You power the aft pumps, blinding the bridge sensors. You leave Arlo navigating blind through ice.
+CRANK VALVE — You force the valve open, burning your hands. You risk losing signal from the trapped crew.
+CUT LIFE SUPPORT — You kill the scrubbers, boosting aft pressure. You suffocate yourself and Arlo in the bridge.
+
+[Command Center] › divert power
+You throw the breaker switch, sending power to the aft pumps.
+The bridge screens die instantly. Arlo stumbles in the dark, hands sweeping the console for dials that no longer glow. The sub groans as pressure equalizes. Aft, the hatch clicks open. Nia's voice cracks over the low-frequency hum, vibrating in your molars. You hold your breath until your lungs burn, waiting for the signal.
+
+## second
+
+[Command Center] › crank valve
+You wrench the manual valve wheel with bare, frozen hands.
+Metal sears your palms, peeling skin from the icy spokes. The pressure releases with a shriek. Arlo waits at the comm panel, his face pale in the emergency red light. No signal comes from aft. The valve holds. You stare at the blood mixing with frost on your gloves.
+
+## third
+
+[Command Center] › cut life support
+You kill the oxygen scrubbers to boost aft pressure.
+The hum of the scrubbers stops. Silence rushes in, heavy and cold. Arlo coughs, clutching his throat. You feel the air thin, sharp and brittle. Down aft, the hatch blows open. Nia screams, the sound distorted by the failing comms. You gasp, sucking in stale, recycled nothingness.
+
+## first_confided
+
+[Engine Room] › tell arlo about fracture
+You say, "I used to fix my sister's broken dolls with dental floss. She never knew I was the one who broke them in the first place."
+Arlo says, "You have a talent for fixing things."
+
+[Command Center] › divert power
+You remember Arlo's words at the moment you chose. "You always patch what breaks."
+
+## second_confided
+
+[Command Center] › crank valve
+You remember Arlo's words at the moment you chose. "Floss ties up loose ends."
+
+## third_confided
+
+[Command Center] › cut life support
+You remember Arlo's words at the moment you chose. "She never knew."
+
+
+# Basement Cell Silence · seed 42111 (spoilers)
+## first
+
+[Waiting Room]
+You stare at the forged signature on the contract in the Oakhaven basement on October 14, 2024, wondering if Felix truly signed it. Rain taps the high window pane.
+Read the note.
+
+[Waiting Room] › read note
+"I never thought the fountain pen would betray me."
+You could TELL FELIX ABOUT FOUNTAIN PEN.
+
+[Holding Area] › go north
+The wooden bench is sticky with residue from spilled coffee and worn varnish. Arlo Vance, prosecution witness, taps his navy blazer sleeve against the bench.
+
+[Evidence Locker] › go west
+The metal shelf holds empty evidence bags, rusted slightly at the bottom corners. The gate pass rests on a wire shelf near the back of Evidence Locker.
+
+[Evidence Locker] › take gate pass
+You lift the gate pass. Its plastic edges feel cool and slightly sticky.
+
+[Security Desk] › go east
+The security desk surface is scratched, showing white lines beneath the dark laminate finish. Miles, the bailiff, stands rigidly before the Basement Cell door, blocking your path completely.
+
+[Security Desk] › talk to miles
+Miles says, "Show me the gate pass. Protocol demands visual verification before any attorney enters the secured holding area."
+
+[Security Desk] › show gate pass to miles
+You show the gate pass to Miles. He scans the barcode, the green light flashes, and he steps aside.  ·  Basement Cell is open.
+
+[Basement Cell] › go north
+The heavy steel door hums faintly with the vibration of the building's ventilation system. Felix Thorne sits alone. You are his defense attorney. He knows you are the only one who can save him.
+
+[Archive Nook] › go east
+The wooden drawer sticks slightly when opened, releasing a faint scent of old paper and dust. The print rests on a high shelf near the dusty archive window, far from here.
+
+[Archive Nook] › examine print
+The paper feels thick and rough, stamped with a faded official seal from last year.  ·  Ask Felix about a picture.  key  /  coin  /  pen
+
+[Basement Cell] › talk to felix
+Felix says, "Did you get my note? I wasn't sure you'd see it."  ·  ASK FELIX ABOUT FOUNTAIN PEN
+
+[Basement Cell] › ask felix about fountain pen
+He offers a silver fountain pen. You take it, feeling the cold metal weight, then carefully place it back on the metal table between you.
+You say, "Carrying a pen that heavy just to fake a name?" Felix says, "It's heavy because it saved him."
+Felix says, "Look at the print. Look for the one with the cracked nib. It is the only one that matches the ink stain."
+
+[Basement Cell] › ask felix about pen
+Felix says, "I bought it at the market. The ink blots if you press too hard. Arlo always laughed at my messy handwriting when we were boys." Felix slides a worn rubber stamp across the metal table toward your hand.
+
+[Basement Cell] › take rubber stamp
+Felix says, "Show Arlo the rubber stamp in the holding area. It proves nothing. Keep this between us. He might recognize it."
+
+[Holding Area] › talk to arlo
+Arlo says, "Look at his hands, shaking like a leaf in a hurricane, he knows he lost the pen."
+
+[Holding Area] › show rubber stamp to arlo
+Arlo says, "That stamp matches the ink on the contract. Felix forged it to shield me from charges. He did it to save me."
+ASK FELIX ABOUT STAMP
+
+[Basement Cell] › go north
+Felix Thorne sits alone, tracing the grain of the wood table with his thumb.
+ASK FELIX ABOUT STAMP.
+
+[Basement Cell] › ask felix about stamp
+You say, "Why did you forge my signature?" Felix says, "I saw your name on the draft. I used my stamp to protect you from prison."
+"Arlo's silence on the intercom confirms his guilt."  ·  Witness Room is open.
+
+[Witness Room] › go west
+The witness chair creaks softly under the weight of someone sitting heavily in it. A brushed steel intercom panel with a recessed button, a laminated instruction sheet, and a handwritten password on sticky tape.  ·  instructions
+
+[Witness Room] › examine instructions
+Keep the channel open as you speak.
+Hold the button. Then speak the password.
+
+[Witness Room] › hold button
+Static hisses through the speaker grille as a low hum vibrates in the thin metal casing.
+
+[Witness Room] › speak password
+The lock clicks and the door unlatches, revealing a narrow corridor because Arlo's silence confirmed he recognizes the code and lets you pass to the judge's private chamber.  ·  Judge Chamber is open.
+
+[Judge Chamber] › go north
+The judge's desk is polished to a high shine, reflecting the overhead fluorescent lights clearly. The wall clock bears the same mark as your rubber stamp. The stamp's chipped edge matches the missing tick mark on the clock face, a silent agreement between lawyers who understand timing is everything.
+
+[Judge Chamber] › examine wall clock
+A brass-framed analog clock with a cracked glass face and hands frozen at ten past three. The hands stopped at 9. A line on the dial reads 'One hour forward for every dot.' SET WALL CLOCK TO the new hour on a twelve-hour face. Compare the rubber stamp that Felix gave you.
+
+[Judge Chamber] › examine rubber stamp
+In this light you can make out a mark on the rubber stamp. A row of small dots, evenly spaced.  *  *  *  *
+
+[Judge Chamber] › set wall clock to 1
+The clock face swings outward like a trapdoor, revealing a clear staircase leading down to the courtroom floor.  ·  Courtroom Floor is open.
+
+[Courtroom Floor] › go east
+The courtroom floor is tiled in black and white, showing scuff marks from frequent movement. The note rests on the metal table, sealed with red wax.  ·  sealed note
+
+[Courtroom Floor] › read sealed note
+"Court resumes in ten minutes. You must decide whether to present this evidence or keep silent."
+DEFEND FELIX — Felix walks free today. Arlo stays in jail.
+EXPOSE ARLO — Arlo goes free today. Felix stays in jail.
+PLEAD GUILTY — Both men face justice. You lose your license.
+
+[Courtroom Floor] › defend felix
+You slide the note back into your pocket and stand to address the judge.
+The judge dismisses the charges against Felix. He walks out, shoulders straight for the first time in weeks. Arlo remains behind bars, his secret buried deep. Felix pauses at the door, looking back at you with a mix of gratitude and sorrow.
+
+## second
+
+[Courtroom Floor] › expose arlo
+You raise the note high, ensuring the judge and prosecutor see its contents clearly.
+The courtroom erupts in murmurs. Arlo is released immediately, his face pale with shock. Felix sits slumped in the dock, the weight of his sacrifice now public and futile. You watch Arlo leave, free but forever marked by Felix's silence.
+
+## third
+
+[Courtroom Floor] › plead guilty
+You confess to the court that you coached the false testimony.
+The judge bangs the gavel sharply. Both Felix and Arlo are detained for perjury. Your license is suspended pending investigation. You sit alone in the empty courtroom, the rain drumming against the windows, the taste of failure bitter on your tongue.
+
+## first_confided
+
+[Basement Cell] › tell felix about fountain pen
+You say, "I traced my father's signature on a check once, just to see if I could match the loop perfectly."
+Felix says, "You have steady hands now."
+
+[Courtroom Floor] › defend felix
+You remember Felix's words at the moment you chose. "You looped it right. I knew you would."
+
+## second_confided
+
+[Courtroom Floor] › expose arlo
+You remember Felix's words at the moment you chose. "Your hands are steady. Mine never were."
+
+## third_confided
+
+[Courtroom Floor] › plead guilty
+You remember Felix's words at the moment you chose. "The loop held. That is enough for me."

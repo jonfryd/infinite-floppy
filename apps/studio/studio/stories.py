@@ -3,41 +3,17 @@
 import random
 import re
 
-
 from .author import Author
 from .continuity import edit
-from .naming import distinct, first_name, plain
+from .naming import distinct, first_name, mentions, plain
 from .outline import FINALS as FINALS
 from .outline import (
-    DEVICES,
+    operation,
     PHYSICAL,
-    FOCUS,
     direction,
-    makes_alarm,
     mechanics,
     treatment,
 )
-
-BRIEFS = {
-    "romance": (
-        "A tender, funny first date between adults at a fading amusement pier on the final night "
-        "of summer. Compete to take the worst holiday photo together. Your date just got a dream job "
-        "abroad and hasn't worked out how to tell you. Let the joke lead to a possible first kiss. "
-        "Will there be a second date? Nobody should have to give up that job."
-    ),
-    "fantasy": (
-        "An original northern high fantasy epic. You are an elven keeper of a mountain pass. "
-        "Your oldest friend is an orc who has broken a sacred oath by bringing refugees here. "
-        "The first snow is falling and the last refuge was promised to the elves. Give both peoples "
-        "honour, grief and a claim to safety. Invent a strange law of magic that governs the shelter."
-    ),
-    "christmas": (
-        "Christmas Eve 2026. A mix-up at the airport leaves you, the youngest adult sibling, home alone. "
-        "The doorbell camera shows someone sneaking up the snowy driveway. Build a ridiculous homemade alarm. "
-        "The visitor turns out to be your estranged sibling carrying a familiar Christmas ornament. "
-        "A neighbour knows why they came back. A realistic family comedy-drama. Whom will you spend tonight with?"
-    ),
-}
 
 ROOMS = (
     "arrival",
@@ -57,7 +33,7 @@ SYMBOL = "A concrete object or animal. One short common noun you could draw."
 PEOPLE = frozenset(
     """
     people person refugee refugees child children kid kids infant infants family families
-    clan clans tribe tribes elder elders orc orcs elves elf stranger strangers companion
+    clan clans tribe tribes elder elders stranger strangers companion
     companions friend friends sister sisters brother brothers sibling siblings father
     mother baby babies cousin cousins guest guests passenger passengers survivor survivors
     men women girls boys man woman girl boy orphan orphans villagers crowd army warriors
@@ -75,9 +51,88 @@ def is_person(name, cast):
     }
 
 
+def account(writer, brief, story):
+    """What does the player need to learn before deciding how to act?"""
+    revelations = story.get("revelations")
+    discovery = (
+        "What facts does the protagonist learn before making a decision? "
+        "Reveal the requested news explicitly now, including the reason it matters. "
+        "Keep all future commitments and decisions open for the player. "
+        "Answer questions about the past only."
+        if revelations
+        else "What simple discovery answers the question?"
+    )
+    return writer.write(
+        "account",
+        {
+            "request": brief,
+            "protagonist": story["roles"]["you"],
+            "talking_to_me_now": {
+                story[k]: story["roles"][k] for k in ("lead", "friend")
+            },
+            "question": story["question"],
+            **({"news_to_reveal": revelations} if revelations else {}),
+            "limits": story["constraints"],
+            **({"local_rule": story["custom"]} if story["custom"] else {}),
+        },
+        f"""{discovery} Work backwards from the actual request. What would one of these people be able to do as part of their normal routine? Use ordinary means as intended. No tricks, coincidences, new machinery, subplot, punishment or extra complication. Both people talking to me are alive and here now. Anyone absent or out of reach is a different person.
+If someone needs help, find an ordinary way of helping them within the limits. Do not mistake someone else's wish for the protagonist's objective. When the question is what happened, explain the whole event in time order. Give a deliberate act one cause and a name. Include the person's motivation and what made the event possible as well as anything that seemed puzzling. Stop before the protagonist decides what to do next.
+Write the actual passage the reader will see. {story["lead"]} tells us the answer. What does this person know at first hand? Third person narration. No quotations or stage directions. Names and everyday English.""",
+        {
+            "opportunity": "One routine thing someone here can do. Who can normally do this and what means are already at their disposal? 16 words.",
+            "confirmation": (
+                f"Begin with {story['lead']}. Give the complete explanation. Include who, why, how. "
+                + (
+                    "Include the news in full. Nothing is agreed or decided yet. "
+                    if revelations
+                    else "This passage must answer the entire question on its own. "
+                )
+                + "Two sentences, 42 words."
+            ),
+        },
+        temperature=0.38,
+        deliberate=True,
+    )
+
+
+def check_attribution(writer, story, observation, token):
+    """Check who handled the prop when both people describe each other."""
+    noun = token.split()[-1]
+    if not (
+        mentions(observation, noun)
+        and mentions(story["confirmation"], noun)
+        and mentions(observation, story["lead"])
+        and mentions(story["confirmation"], story["friend"])
+    ):
+        return
+    actors = ("unstated", story["lead"], story["friend"])
+    reading = writer.write(
+        "attribution",
+        {"earlier": observation, "later": story["confirmation"]},
+        """Find a specific physical action explicitly described in BOTH accounts. Ignore who saw it or told us. Handling an object is different from looking at it. If the two passages describe different actions, answer none and unstated for both. Otherwise, for each passage identify who PERFORMED that one action. Follow pronouns and subordinate clauses carefully. Never infer a name from something only the other passage says.""",
+        {
+            "action": "The SAME transitive verb and object in both passages or none.",
+            "earlier": actors,
+            "later": actors,
+        },
+        temperature=0.12,
+        deliberate=True,
+    )
+    if reading["action"].lower() != "none" and {
+        reading["earlier"],
+        reading["later"],
+    } == {story["lead"], story["friend"]}:
+        raise ValueError(
+            "The accounts disagree on who did something. Only describe a physical detail "
+            f"{story['friend']} noticed. Omit everyone else's name and actions."
+        )
+
+
 def evidence(writer, brief, story):
     def validate(items):
         items["token"] = plain(items["token"]).lower()
+        # This phrase can appear in the middle of a sentence.
+        items["sign"] = re.sub(r"^(?:A|An|The) ", lambda m: m[0].lower(), items["sign"])
         distinct(items["token"])
         if is_person(items["token"], story):
             raise ValueError(
@@ -85,6 +140,7 @@ def evidence(writer, brief, story):
             )
         if len(items["token"].split()) > 3:
             raise ValueError("The token must be one or two short words.")
+        check_attribution(writer, story, items["observation"], items["token"])
 
     lead = story["lead"]
     keepsake = plain(story["keepsake"]).lower()
@@ -97,36 +153,31 @@ def evidence(writer, brief, story):
         and keepsake[0].isalpha()
         and re.search(r"\b" + re.escape(keepsake) + r"\b", brief, re.I)
     )
+    friend = story["friend"]
     return writer.write(
         "evidence",
-        dict(
-            brief=brief,
-            **{
-                k: story[k]
-                for k in (
-                    "you",
-                    "lead",
-                    "leadRole",
-                    "friend",
-                    "friendRole",
-                    "world",
-                    "turn",
-                    "promise",
-                    "custom",
-                )
-            },
-        ),
-        f"""{FOCUS[story["focus"]]} What is the one thing that {lead} cannot bear to tell you? Keep this story about the central problem in the brief, without unrelated careers, childhood traumas or new people. If family members are reconnecting, make this a simple act of kindness after a long silence. Use the specific custom of this world. What small, tangible thing gives it away? Distil the exact central revelation requested by the brief. The token is a small inanimate object that fits in one hand. If the brief names such a keepsake, use it. If someone carries another person, invent a small possession of theirs instead. If free to invent it, pick something mundane and VERY specific to {lead}'s life or occupation, such as a skater's medal, a chipped tooth or a pilot's badge. Avoid keys, maps, compasses and letters. The token must give a clue to the news. Realistic mystery, no extra subplots. For example a sprinter hasn't told you she's quitting. She offers you her running shoes and someone sees the hospital tag still tied to the laces. Invent your own.""",
         {
-            "turn": f"The central news. In one sentence, what has {lead} done, and why? Begin with the name {lead}.",
+            "pitch": brief,
+            "you": story["roles"]["you"],
+            "lead": [lead, story["roles"]["lead"]],
+            "observer": [friend, story["roles"]["friend"]],
+            "question": story["question"],
+            "later_explanation": story["confirmation"],
+            "constraints": story["constraints"],
+            **({"local_rule": story["custom"]} if story["custom"] else {}),
+        },
+        f"""The reader will visit {friend} and {lead} in turn. We have already written the later explanation. Write the clue that comes just before it. Give the reader a fair chance to work something out before hearing the explanation. What did {friend} see or hear that links a particular person to a particular action, or shows a way forward? State the connection clearly. Keep it literal and simple. Do not introduce any other explanation, actors, subplot, times or dates. No conclusions or orders. Third person with actual names. No quotations or stage directions.
+{lead} lends us a small object to show {friend}. Use the exact thing in the pitch where specified. Otherwise use something present in the events above that {friend} would recognize. It can jog the memory. Never proof on its own. It stays in {lead}'s possession until the lending.""",
+        {
+            "observation": f"Begin with {friend}. The specific detail they noticed that now matters. Refer to people by name. One sentence. 20 words.",
             "token": (keepsake,)
             if named
-            else f"The object that {lead} hands you. One or two words. Omit the article.",
-            "sign": "The object bears a telltale inscription, up to 5 words. Copy the exact inscription ONLY. A flight date, an affectionate dedication, an official seal. No description or interpretation.",
-            "occasion": "One short sentence in the second person. Your role and the specific incident that put you here alone before anyone arrives. Include any cause named in the brief, the occasion and year.",
+            else "The small object. One or two words. Omit the article.",
+            "sign": "One distinctive visible detail on that object. A noun phrase including the article. Under 5 words.",
+            "origin": f"Why {lead} carries this and how {friend} would recognize it. One sentence.",
         },
         check=validate,
-        temperature=0.82,
+        temperature=0.42,
     )
 
 
@@ -144,32 +195,23 @@ def deduction(technology, seed):
 def design(writer: Author, brief: str):
     story = treatment(writer, brief)
     chosen = direction(writer, brief, story)
-    chosen["trial"] = deduction(chosen.pop("technology"), writer.seed)
+    chosen["trial"] = deduction(chosen["technology"], writer.seed)
     # Anchor the mechanics in tangible facts. Keep the evidence, its owner
     # and the dramatic news together for every subsequent writer.
+    story["confirmation"] = account(writer, brief, story)["confirmation"]
     story.update(evidence(writer, brief, story))
-    for k, n in (("title", 24), ("label", 12), ("genre", 24)):
+    for k, n in (("label", 12), ("genre", 24)):
         if len(chosen[k]) > n:
             chosen[k] = chosen[k][: n + 1].rsplit(" ", 1)[0][:n]
-    v1, one, v2, two, effect = DEVICES[chosen["device"]]
     plan = dict(brief=brief, **story, **chosen)
     plan.pop("keepsake")
-    plan["direction"] = FOCUS[story["focus"]]
-    if plan["focus"] == "oath" and plan["meeting"] == "investigate":
-        plan["meeting"] = random.Random(writer.seed + 7).choice(
-            ("challenge", "witness")
-        )
     plan["map"] = random.Random(writer.seed).choice(("courtyard", "terraces", "quays"))
-    plan["sequence"] = f"{v1.title()} the {one} then {v2} the {two}. {effect}"
-    year = re.search(r"\b(?:19|20)[0-9]{2}\b", brief)
-    if re.search(r"\bfirst snow\b", brief, re.I):
-        plan["label"] = "FIRST SNOW"
-    if year:
-        plan["label"] = (
-            year.group()
-            if not re.search("christmas", brief, re.I)
-            else "DEC " + year.group()
-        )
+    plan.update(operation(writer, plan))
+    # Don't invent a calendar date. A single explicit year is useful even
+    # when the era is too far in the past for a contemporary calendar.
+    years = set(re.findall(r"\b[1-9]\d{3}\b", brief))
+    if len(years) == 1 and next(iter(years)) in story["occasion"]:
+        plan["label"] = years.pop()
     plan.update(mechanics(writer, plan))
     return plan
 
@@ -215,7 +257,7 @@ def prepare(p, plan):
             for field, text in value.items():
                 value[field] = plain(text)
             distinct(*value.values())
-        elif key != "match":
+        else:
             p[key] = (
                 first_name(value)
                 if key == "keeper" and plan["entry"] not in PHYSICAL
@@ -244,8 +286,21 @@ def prepare(p, plan):
     else:
         keeper = p["keeper"].lower()
         if any(keeper[-3:] == plan[k].lower()[-3:] for k in ("lead", "friend")):
-            p["keeper"] = "Steward" if plan["focus"] == "oath" else "Attendant"
-    while p["secret"] in [v.lower() for v in p["topics"].values()]:
+            p["keeper"] = "Attendant"
+        # This person is neither of the people we interview. Don't call
+        # them by another character's job when their names collide.
+        taken = {plan[k].lower() for k in ("lead", "friend")}
+        taken.update(
+            role.lower().split()[-1] for role in plan.get("roles", {}).values()
+        )
+        if p["keeper"].lower() in taken:
+            raise ValueError(
+                "Give the person at the entrance a different first name. No job title or member of the cast."
+            )
+    while p["secret"] in [
+        plan["lead"].lower(),
+        *(v.lower() for v in p["topics"].values()),
+    ]:
         p["secret"] = "old " + p["secret"]
     if p["letter"] == p["decision"]:
         p["decision"] = "sealed " + p["decision"]
@@ -254,10 +309,14 @@ def prepare(p, plan):
     if "marks" in p:
         separate_symbols(p)
         distinct(p["test"], *p["marks"].values())
-    v1, one, v2, two, _ = DEVICES[plan["device"]]
-    if p["proof"] in (one, two):
-        p["proof"] = "diagram"
-    p.update(firstVerb=v1, instrument=one, secondVerb=v2, signal=two)
+    one, two = plan["instrument"], plan["signal"]
+    if p["proof"] in (one, two, p["souvenir"]):
+        p["proof"] = next(
+            n
+            for n in ("instructions", "directions", "guide", "markings")
+            if n not in (one, two, p["souvenir"])
+        )
+    p.update({k: plan[k] for k in ("firstVerb", "instrument", "secondVerb", "signal")})
     fixed = [plan["lead"], plan["friend"], one, two, *p.get("marks", {}).values()]
     fixed.extend(
         p[k] for k in ("letter", "keeper", "souvenir", "proof", "test", "decision")
@@ -279,7 +338,7 @@ def prepare(p, plan):
                 "trial": "Landing",
                 "finale": "Overlook",
             }[key]
-        p["places"][key] = room.title()
+        p["places"][key] = re.sub(r"'S\b", "'s", room.title())
     distinct(*p["places"].values())
     if any(len(n) > 24 for n in p["places"].values()):
         raise ValueError("Use very short room names, two words each.")
@@ -308,36 +367,45 @@ def props(writer, plan):
     human = plan["entry"] not in PHYSICAL
     item = "Thing you pick up for the initial task. Different noun from token. " + NOUN
     if plan["entry"] == "show":
-        item = "An appropriate admission ticket or practical pass. " + NOUN
-    if makes_alarm(plan):
-        # The part has to make a sound by itself when the door moves.
-        noises = (
-            "bells",
-            "spoons",
-            "measuring cups",
-            "wind chimes",
-            "tin cans",
-            "keys",
+        item = (
+            "The protagonist's own identification or ticket appropriate to this role. "
+            + NOUN
         )
-        item = tuple(x for x in noises if x.split()[-1] != plan["token"].split()[-1])
     return writer.write(
         "props",
-        plan,
-        f"""Set the exact story just described. This is a simple inventory of short, concrete, distinct nouns. No articles, no descriptions, no punctuation. Name nine places in two words each. Use familiar terms for places you would naturally find together here. Make their purpose easy to recognise. Do not echo the JSON field names. Use a different last noun for every prop and name every place differently. The rest of the names are already fixed. All characters stay put, only you move between rooms.
+        {
+            k: plan[k]
+            for k in (
+                "brief",
+                "world",
+                "venue",
+                "roles",
+                "lead",
+                "friend",
+                "entry",
+                "task",
+                "activity",
+                "origin",
+                "token",
+                "device",
+                "sequence",
+                "effect",
+                "technology",
+            )
+        },
+        f"""Place all nine scenes inside this boundary: {plan["venue"]}. Keep everyone in the same place and period as the request. This is a simple inventory of short, concrete, distinct nouns. No articles, no descriptions, no punctuation. Name nine walkable areas within this ONE location, in one or two words each. Stay inside the actual setting in the pitch. Include only areas the protagonist can reach legitimately in the time and space available. Use a room or a distinct area, never a piece of furniture. Make their purpose easy to recognise. Do not echo the JSON field names. Use a different last noun for every prop and name every place differently. The rest of the names are already fixed. All characters stay put, only you move between rooms.
 The opening message is readable. Your first item enables access at GATE. At MEMORY a flat object clearly shows three pictures. The one correct image is directly related to {plan["lead"]}'s experience. Make all three choices pictures of real physical things, easy to name and distinguish. At MEETING you learn about an entirely separate token. You take it to SQUARE to show {plan["friend"]}. At STAGE use the {plan["device"]}. Finally deal with the {plan["trial"]} at TRIAL and read the document at FINALE. Do not mix up the four obstacles.""",
         {
             "places": {
-                "arrival": "Atmospheric starting place.",
-                "square": "A small hub where FRIEND waits.",
+                "arrival": f"Central place inside {plan['venue']} before passing the obstacle. No character names.",
+                "square": "A central area where FRIEND waits.",
                 "supply": "Where you find your first item.",
                 "gate": "First physical obstacle, a person or device.",
-                "meeting": "Where you and LEAD have a personal encounter.",
+                "meeting": f"A private spot to talk with {plan['roles']['lead']}.",
                 "memory": "A space with an illustrated memento, near the encounter.",
-                "stage": f"Location of the {plan['device']}.",
-                "trial": "A separate attraction where visitors play a game together. Public access, no staff areas."
-                if plan["focus"] == "first date"
-                else "A separate place the protagonist would normally use, with the last small obstacle.",
-                "finale": "Where you face your decision.",
+                "stage": f"Work area for the {plan['device']}, such as {plan['site']}.",
+                "trial": "A different area the protagonist could freely use, with the last small obstacle.",
+                "finale": f"Where a {plan['roles']['you']} can face this decision, still within {plan['venue']}.",
             },
             "letter": (
                 "letter",
@@ -352,12 +420,10 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
                 "map",
                 "notice",
             ),
-            "secret": "A familiar object from the promised activity to discuss with LEAD. A common noun a newcomer would understand. Keep the central news secret.",
+            "secret": (plan["subject"],),
             "item": item,
-            "keeper": "Attendant. New first name only."
+            "keeper": "A third person at the entrance. A different first name only, no title."
             if human
-            else ("doorknob", "door handle", "door latch")
-            if makes_alarm(plan)
             else (
                 "Fixed object to build onto. "
                 if plan["entry"] == "build"
@@ -375,11 +441,19 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
                 "album",
                 "banner",
                 "tile",
+                "diagram",
+                "chart",
+                "sketch",
+                "plan",
                 "print",
                 "guidebook",
             ),
-            "topics": {key: SYMBOL for key in ("true", "other", "last")},
-            "match": "What specific trait only the true picture has. Connect this feature to LEAD's personal experience.",
+            "topics": {
+                "true": f"Something that belongs with the {plan['token']} or its owner. A literal connection. "
+                + SYMBOL,
+                "other": "A very different shape. " + SYMBOL,
+                "last": "A third distinct shape. " + SYMBOL,
+            },
             "token": (plan["token"],),
             "proof": (
                 "diagram",
@@ -393,9 +467,7 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
                 "drawing",
             ),
             **stage_props(plan["trial"]),
-            "decision": ("message", "note", "postcard", "card")
-            if plan["focus"] == "first date"
-            else (
+            "decision": (
                 "invitation",
                 "letter",
                 "pledge",
@@ -409,6 +481,10 @@ The opening message is readable. Your first item enables access at GATE. At MEMO
                 "schedule",
                 "telegram",
                 "postcard",
+                "report",
+                "log",
+                "record",
+                "display",
             ),
         },
         check=validate,
@@ -461,8 +537,11 @@ def inventory_review(writer, plan, objects):
     options = ("object", "living", "place", "idea", "oversized")
     kinds = writer.write(
         "inventory_review",
-        {k: objects[k] for k in keys},
-        f"""Classify each English noun phrase FOR THE THING IT ACTUALLY NAMES. Use object for an inanimate thing a person could carry. A blueprint or photograph is an object. In a magical setting a fallen star can also be a handheld object. People, groups and animals are living. Locations are places. Actions, jobs, promises and memories are ideas. Buildings and full-size statues are oversized. This is the setting: {plan.get("genre", "fiction")}.""",
+        {
+            "item": objects["item"],
+            "token": {"name": objects["token"], "visible_detail": plan["sign"]},
+        },
+        f"""Classify each English noun phrase FOR THE THING IT ACTUALLY NAMES. Use object for an inanimate thing a person could carry. A handwritten or printed document is an object even when it records an abstract agreement. Use the visible detail to tell which sense of a word is meant. In a magical setting a fallen star can also be a handheld object. People, groups and animals are living. Locations are places. Actions, jobs, promises and memories are ideas. Buildings and full-size statues are oversized. This is the setting: {plan.get("genre", "fiction")}.""",
         {k: options for k in keys},
         temperature=0.1,
     )
@@ -472,12 +551,6 @@ def inventory_review(writer, plan, objects):
         "repair": ("wedge", "file", "pick"),
         "build": ("bells", "wire", "chain"),
     }
-    keepsakes = {
-        "rescue": ("name tag", "badge", "whistle"),
-        "investigation": ("receipt", "ticket", "photograph"),
-        "first date": ("print", "photo strip", "ticket"),
-        "reunion": ("locket", "ornament", "bracelet"),
-    }
     # The next continuity pass and all dialogue see only the final names.
     for key in keys:
         if kinds[key] == "object" and not is_person(objects[key], plan):
@@ -485,9 +558,7 @@ def inventory_review(writer, plan, objects):
         candidates = (
             choices[plan["entry"]]
             if key == "item"
-            else keepsakes.get(
-                plan.get("focus"), ("brooch", "locket", "medal", "bracelet")
-            )
+            else ("brooch", "locket", "medal", "bracelet")
         )
         used = {value.lower() for value in objects.values() if isinstance(value, str)}
         used.update(name.lower() for name in objects.get("marks", {}).values())
@@ -497,7 +568,11 @@ def inventory_review(writer, plan, objects):
             name = "old " + name
         objects[key] = name
         if key == "token":
-            plan[key] = objects[key]
+            # Never attribute the rejected object's appearance or history
+            # to its replacement. All conversations are still unwritten.
+            plan["origin"] = f"{plan['lead']} has brought a {name}."
+            plan["sign"] = "a nick along the edge"
+    plan["token"] = objects["token"]
 
 
 def plan_disk(writer, brief, seed):
