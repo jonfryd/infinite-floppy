@@ -18,12 +18,18 @@ def report(**event):
     print(json.dumps(event), flush=True)
 
 
+def compose(draft, seed):
+    plan = draft["plan"]
+    identity = (plan["brief"], plan["title"], draft["one"]["opening"])
+    return soundtrack(plan["music"], seed, identity)
+
+
 def publish(folder: Path, draft, seed, artist, notify=report):
     from .art import illustrate
 
     scenes = illustrate(draft, folder / "assets", artist, seed, notify)
     notify(stage="Composing the score", progress=90)
-    assets = soundtrack(draft["plan"]["music"], seed)
+    assets = compose(draft, seed)
     assets["sprites"] = {}
     assets["scenes"] = scenes
     disk = Book(draft, seed).assemble(assets)

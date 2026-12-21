@@ -66,3 +66,47 @@ for (const [title, slug, proof] of [
     });
   }
 }
+
+test("Carousel Deck Sunset replays first-edition saves with the new score", async ({ page }) => {
+  await page.goto("carousel-deck-sunset.html?play");
+  await expect(page.locator("#command")).toBeFocused();
+  // Exported from the first edition after reading the map and collecting the token.
+  const original = {
+    version: 1,
+    gameId: "disk_40ac19607fa0c68b",
+    revision: 1,
+    digest: "d7a55b0b2d85cd4a6f776b885f0418d6e5626979b4f953bf75a2d26b0ef9f38c",
+    seed: 317,
+    log: [
+      { intent: { kind: "act", verb: "read", args: ["letter"] }, original: "read map" },
+      { intent: { kind: "go", direction: "north" }, original: "go north" },
+      { intent: { kind: "go", direction: "north" }, original: "go north" },
+      { intent: { kind: "act", verb: "take", args: ["item"] }, original: "take token" },
+    ],
+  };
+  async function load(data: unknown) {
+    const next = page.waitForEvent("filechooser");
+    await run(page, ["import"]);
+    await (
+      await next
+    ).setFiles({
+      name: "save.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
+  }
+  for (const change of [{ revision: 2 }, { digest: "other" }, { log: original.log.slice(-1) }]) {
+    const errors = page.locator("#log p").filter({ hasText: "Current progress kept" });
+    const count = await errors.count();
+    await load({ ...original, ...change });
+    await expect(errors).toHaveCount(count + 1);
+  }
+  await load(original);
+  await expect(page.locator("#content")).toContainText("Turn 4");
+  await page.keyboard.press("Enter");
+  const download = page.waitForEvent("download");
+  await run(page, ["export"]);
+  const updated = JSON.parse(await readFile(await (await download).path(), "utf8"));
+  expect(updated).toEqual({ ...original, revision: 2, digest: expect.stringMatching(/^[a-f0-9]{64}$/) });
+  expect(updated.digest).not.toBe(original.digest);
+});

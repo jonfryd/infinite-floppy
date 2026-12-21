@@ -18,6 +18,7 @@
 - Give each hint exactly three clues in increasing order of specificity. The first eligible objective wins. Movement, mistakes and undo within that objective preserve the browser's clue level.
 - A package can omit `presentation`. The player then opens directly in its first room, as in The Trial. The default browser build selects Neptune and Vite's `trial` mode selects the other package. Neither game contains scripts.
 - A save is tied to the game ID, content revision and digest of the JSON source and assets. Editing even the source formatting changes the digest. Increase the revision when publishing changed content. Rebuild the player after changing a disk.
+- For a soundtrack-only update, verify that the story, rules, artwork and route proofs are unchanged. The [save upgrade list](../games/save-upgrades.json) maps the exact new package digest to the previous revision and digest. The player still checks the game ID and replays every command. This lets *Carousel Deck Sunset* load first-edition saves. New saves use the current package identity.
 
 ## Checking changes
 

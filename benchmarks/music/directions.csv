@@ -1,0 +1,26 @@
+source,title,seed,game_id,previous,mood,energy,rhythm,instrumentation,harmony,melody,seconds,input_tokens,output_tokens
+reconstructed,The Worst Photo,31705,disk_f333ef99055af5ec,nocturne,tender,gentle,swing,music box,mixolydian,arch,2.243,1075,72
+reconstructed,Carousel Deck Sunset,31705,disk_40ac19607fa0c68b,nocturne,playful,brisk,swing,plucked strings,mixolydian,repeated call,2.205,1083,75
+draft,Worst Holiday Snap,31700,disk_904cdedf1b510e0d,nocturne,tender,still,swing,music box,dorian,dip and rise,2.144,1055,72
+draft,Split Stone Oath,31701,disk_7029c0d15b34407e,procession,wistful,still,rolling 6/8,plucked strings,dorian,rocking,2.074,1053,64
+draft,The Chipped Star,31702,disk_5266877670c200da,nocturne,wistful,gentle,rolling 6/8,music box,mixolydian,fall,2.373,1060,81
+draft,Ice Crush,42100,disk_b22d1a847ce31bd8,nocturne,suspenseful,frantic,syncopated 3+3+2,echoing bells,phrygian,rocking,2.34,1016,80
+draft,The Cracked Cap,42101,disk_7e65fcf924498b0f,nocturne,suspenseful,frantic,uneven 5/4,echoing bells,phrygian,leap and return,2.086,1028,66
+draft,The Carved Stone,42102,disk_f29cc0036c23d0ac,nocturne,wistful,still,rolling 6/8,plucked strings,dorian,rocking,2.262,1038,74
+draft,Alpine Locked Door,42103,disk_ef1103269273d3a5,nocturne,eerie,brisk,syncopated 3+3+2,music box,natural minor,dip and rise,2.25,1040,73
+draft,The Bent Silver Clip,42104,disk_7a8633cbc3544fb3,nocturne,suspenseful,frantic,march,pulsing synth,natural minor,fall,2.376,1024,81
+draft,The Notched Blade,42105,disk_5a54efcd21d11e5d,nocturne,eerie,still,march,plucked strings,dorian,leap and return,2.376,1049,79
+draft,The Brass Tag,42106,disk_63dd423883a7278d,nocturne,eerie,gentle,march,music box,harmonic minor,rocking,2.339,1044,77
+draft,Ice Pressure,42107,disk_1a478df7f4e13cb4,nocturne,suspenseful,frantic,uneven 5/4,plucked strings,dorian,rocking,2.074,1012,66
+draft,Fjord Stake,42108,disk_b7a1b815466cead8,nocturne,suspenseful,brisk,march,plucked strings,dorian,repeated call,2.227,1043,73
+draft,The Brass Key,42109,disk_3d696766691d1b0a,nocturne,suspenseful,brisk,march,echoing bells,natural minor,fall,2.181,1020,70
+draft,Ice Overhead,42110,disk_c98fda2db3a2e2ab,nocturne,suspenseful,frantic,march,pulsing synth,phrygian,dip and rise,2.411,1031,81
+draft,The Cracked Lens,42111,disk_88b8360f8d3ffb0e,nocturne,suspenseful,brisk,backbeat,plucked strings,phrygian,leap and return,2.076,1013,66
+draft,Ice Beneath,51700,disk_7dc332f500dbfabb,nocturne,suspenseful,driving,march,soft organ,natural minor,fall,2.195,1042,72
+draft,The Torn Corner,51701,disk_10df0d45f969e520,procession,suspenseful,brisk,march,echoing bells,phrygian,fall,2.224,1049,71
+draft,The Notched Blade,51702,disk_a8fe069fbaf17352,ballad,eerie,still,heartbeat,plucked strings,phrygian,fall,2.321,1033,78
+draft,The Brass Tag,51703,disk_8d64df7bc34ccb18,nocturne,eerie,brisk,uneven 5/4,music box,natural minor,rocking,2.285,1037,76
+draft,The Red Tag,61700,disk_2c8d6606075cf25e,nocturne,resolute,driving,uneven 5/4,echoing bells,phrygian,leap and return,2.304,1025,77
+draft,The Silver Clip,61701,disk_32cc81f5f878f5b0,nocturne,suspenseful,frantic,syncopated 3+3+2,plucked strings,natural minor,dip and rise,2.322,1024,77
+draft,The Notched Handle,61702,disk_3d851a9e96213457,procession,suspenseful,gentle,heartbeat,echoing bells,dorian,repeated call,2.401,1036,81
+draft,The Brass Tag,61703,disk_06383773c2299c8a,nocturne,suspenseful,driving,syncopated 3+3+2,echoing bells,natural minor,leap and return,2.246,1029,74

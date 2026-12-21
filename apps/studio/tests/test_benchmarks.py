@@ -196,7 +196,33 @@ def test_variety_is_measured_across_the_same_games_and_reproducible_on_samples()
     assert local["scenes_excluding_shell"] == local["distinct_scene_pixels"] == 45
     assert local["disks_per_layout"] == local["disks_per_action_pair"] == [1, 1, 1]
     assert local["distinct_soundtracks"] == 3
+    assert local["distinct_title_hooks"] == local["distinct_hook_pitch_patterns"] == 3
+    assert local["distinct_hook_rhythms"] == 1
     assert all(v == 3 for v in local["distinct_tracks"].values())
+
+
+def test_title_hook_ignores_transposition_tempo_and_voice(monkeypatch):
+    monkeypatch.syspath_prepend(str(ROOT))
+    from tools.variety import opening_hook
+
+    game = json.loads((DATA / "showcase/romance/game.json").read_text())
+    assets = game["assets"]
+    original = opening_hook(assets)
+    title = assets["scores"]["title"]
+    title["tempo"] += 12
+    title["stepsPerBeat"] *= 2
+    for note in title["notes"]:
+        note["start"] *= 2
+        note["pitch"] += 3
+    for note in title["notes"] + assets["sounds"]["insert"]["notes"]:
+        if note["voice"].startswith("pulse"):
+            note["voice"] = "pulse1" if note["voice"] == "pulse2" else "pulse2"
+    assert opening_hook(assets) == original
+    lead = [n for n in title["notes"] if n["voice"] == "pulse2"]
+    lead[1]["start"] += 1
+    assert opening_hook(assets)[1] != original[1]
+    lead[2]["pitch"] += 1
+    assert opening_hook(assets)[0] != original[0]
 
 
 def check_variety(report, ids):
