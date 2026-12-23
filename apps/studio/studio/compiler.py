@@ -98,10 +98,11 @@ class Book:
             portable=portable,
             description=description,
         )
-        if inspect:
-            item["inspectAs"] = inspect
+        # Keep the original field order for disks that carry the clue.
         if visible:
             item["visibleWhen"] = [fact(visible)]
+        if inspect:
+            item["inspectAs"] = inspect
 
     def topic(self, key, text, learned):
         self.topics[key] = dict(name=text, aliases=names(text), when=[fact(learned)])
