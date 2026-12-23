@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 
 from studio.compiler import Book
 from studio.continuity import choices, early_exchange
@@ -195,6 +197,48 @@ def test_first_exchange_uses_the_final_room_and_the_revised_activity():
     disk["one"]["letter"] = '"Has the tide turned?"'
     result = encounter(Reader(), plan, props, disk["one"])
     assert result["exchange"] == "The two maps overlap."
+
+
+def test_observers_can_report_a_call_without_claiming_to_be_the_sender():
+    disk = story()
+    plan, props = disk["plan"], disk["props"]
+    plan.update(
+        meeting="investigate",
+        entry="traverse",
+        encounter="A complete stranger.",
+        portraits={"lead": "A tall stranger."},
+        perspective={"communication": "signals"},
+        lead="Pip",
+        friend="Nora",
+        device="ridge",
+    )
+    props["secret"] = "call"
+
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            if name == "encounter":
+                scene = dict(
+                    entrance="You see Pip.",
+                    invitation="Was that mine?",
+                    activity="You move closer.",
+                    quip="I know that sound.",
+                )
+                options["check"](scene)
+                with pytest.raises(ValueError, match="entrance"):
+                    options["check"](dict(scene, entrance="I have never met Pip."))
+                return scene
+            if name == "recognition":
+                return dict(news="That is our family.", topic="ferry")
+            assert name == "reckoning"
+            return dict(order="Find our family at the ridge.")
+
+    meeting = encounter(Reader(), plan, props, disk["one"])
+    assert "notice about the call" in meeting["invitation"]
+    assert "I know that sound." in meeting["exchange"]
+    result = revelation(Reader(), disk)
+    assert "our family" not in result["show"] + result["order"]
+    assert "ridge" in result["order"]
+    assert result["show"].endswith(plan["observation"])
 
 
 def test_last_puzzle_response_uses_the_actual_answer_and_document():
@@ -495,6 +539,77 @@ def test_prologue_sees_original_incident_without_the_hidden_identity_or_solution
         plan["public"] = "A storm stops the train. " + leak
         prologue(reader, plan, disk["props"])
     assert scene["letter"] == '"Keep your compass."'
+
+
+def test_observation_at_the_end_does_not_inherit_a_premature_solution():
+    disk = story()
+    disk["plan"]["entry"] = "traverse"
+
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            assert name == "final_scene"
+            assert "payoff" not in context
+            assert disk["three"]["ask"] in context["events"].values()
+            return dict(arrival="A ridge.", document="A trail of fine dust.")
+
+    decision_scene(Reader(), disk)
+    assert disk["three"]["document"] == "A trail of fine dust."
+
+
+def test_possible_futures_are_separate_from_the_choices_the_player_sees():
+    disk = story()
+    plan, props = disk["plan"], disk["props"]
+    plan.update(entry="traverse", cross="pass")
+    observation = "Three safe paths remain."
+    need = "The travelers need shelter before nightfall."
+    disk["three"]["document"] = observation
+    futures = {
+        "first": "We return home.",
+        "second": "We settle here.",
+        "third": "We join the visitors.",
+    }
+
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            if name == "endings":
+                assert context["cannot_change"] == plan["fixed"]
+                assert context["must_resolve"] == need
+                assert set(context["commitments"]) == set(futures)
+                assert all(need in f["epilogue"] for f in fields.values())
+                return {
+                    k: dict(
+                        title=k,
+                        action="You move on.",
+                        epilogue=future,
+                    )
+                    for k, future in futures.items()
+                }
+            assert name == "decision"
+            assert context["last_observation"] == observation
+            assert "last_document" not in context
+            assert list(fields) == ["need", "fixed", "futures", *futures]
+            assert fields["futures"].keys() == futures.keys()
+            results = {
+                k: dict(command=v, outcome="Choose a path.", intent="I can help.")
+                for k, v in zip(
+                    futures, ["Head back", "Stay here", "Meet newcomers"], strict=True
+                )
+            }
+            results["need"] = need
+            results["fixed"] = "The cliff stays in place."
+            results["futures"] = futures
+            options["check"](results)
+            return results
+
+    choices(Reader(), plan, props, scenes=disk)
+    assert plan["fixed"] == "The cliff stays in place."
+    assert "futures" not in plan
+    ending = endings(Reader(), disk)
+    assert need not in json.dumps(ending)
+    for key, future in futures.items():
+        assert future in ending[key]["epilogue"]
+        assert plan[key]["outcome"] == "Choose a path. " + future
+        assert plan[key]["price"] == "I can help."
 
 
 def test_promises_survive_through_confirmation_in_any_setting():

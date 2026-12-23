@@ -1,0 +1,268 @@
+{
+  "commit": "a9806c8715a0c8920400e4d09d46b02f58d80640",
+  "dirty": false,
+  "start": "2026-12-23T10:42:01.911Z",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "ram_bytes": 66903937024,
+  "browser": "Chromium 161.0.8219.4",
+  "node": "v24.21.0",
+  "python": "Python 3.13.5",
+  "prompts": {
+    "river": "Play as a lone adult salmon heading back upriver to spawn. Fresh fallen trees have changed the river after a flood. I must find the side stream I was born in, using my sense of smell to distinguish it from the other channels. Keep it grounded in the life of wild animals.",
+    "visitor": "I am a four-armed alien botanist visiting a human seed vault on Mars. I can grasp tools, speak English and read the station records. An ancient bulb has flowered for the first time on the day the last shuttle leaves. Give me a quiet mystery about who planted it, and why."
+  },
+  "schedule": [
+    {
+      "genre": "river",
+      "seed": 74900
+    },
+    {
+      "genre": "visitor",
+      "seed": 74901
+    }
+  ],
+  "results": [
+    {
+      "genre": "river",
+      "seed": 74900,
+      "status": "passed",
+      "id": "cd2e02e4a1204c7bab281ef4a85d8292",
+      "preview_seconds": 142.354,
+      "result_seconds": 174.747,
+      "playable_seconds": 174.976,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "capabilities": {
+        "handling": "unaided",
+        "information": "observations",
+        "communication": "signals",
+        "composition": "silhouette",
+        "scenery": "wild",
+        "movement": "swim"
+      },
+      "created": "2026-12-23T10:42:02+00:00",
+      "title": "Silver Scent Trace",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 174.036,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 12.8997,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0038699
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 410,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 28367,
+      "output_tokens": 5097,
+      "size": 772033,
+      "game_id": "disk_4332ad26e5d227e3",
+      "author_seconds": 121.161,
+      "retries": 1,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.053
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.252
+        },
+        {
+          "name": "Casting the story",
+          "at": 46.749
+        },
+        {
+          "name": "Writing the opening",
+          "at": 56.084
+        },
+        {
+          "name": "Writing conversations",
+          "at": 62.754
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 70.25
+        },
+        {
+          "name": "Following the evidence",
+          "at": 73.64
+        },
+        {
+          "name": "Checking the story",
+          "at": 79.297
+        },
+        {
+          "name": "Writing three endings",
+          "at": 100.363
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 108.83
+        },
+        {
+          "name": "Directing the music",
+          "at": 124.99
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 127.639
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 133.808
+        },
+        {
+          "name": "Composing the score",
+          "at": 172.492
+        },
+        {
+          "name": "Testing every route",
+          "at": 172.496
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 172.702
+        }
+      ],
+      "game_sha256": "b2f02f7aee7678752019e45c88d95b1e1b51f9b498beb21c63b6352f627fb5d7",
+      "routes_tested": 6,
+      "puzzle": "echoes"
+    },
+    {
+      "genre": "visitor",
+      "seed": 74901,
+      "status": "passed",
+      "id": "724b1f5ea65b4216b8980ffee3068a1c",
+      "preview_seconds": 138.835,
+      "result_seconds": 171.237,
+      "playable_seconds": 171.435,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "capabilities": {
+        "handling": "tools",
+        "information": "records",
+        "communication": "speech",
+        "composition": "silhouette",
+        "scenery": "built",
+        "movement": "scuttle"
+      },
+      "created": "2026-12-23T10:44:57+00:00",
+      "title": "The Cracked Lens",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 170.645,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 12.6994,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0038098
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 26965,
+      "output_tokens": 5005,
+      "size": 818195,
+      "game_id": "disk_4174595027a9c936",
+      "author_seconds": 117.578,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.049
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.245
+        },
+        {
+          "name": "Casting the story",
+          "at": 44.772
+        },
+        {
+          "name": "Writing the opening",
+          "at": 55.777
+        },
+        {
+          "name": "Writing conversations",
+          "at": 62.485
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 68.8
+        },
+        {
+          "name": "Following the evidence",
+          "at": 70.905
+        },
+        {
+          "name": "Checking the story",
+          "at": 76.079
+        },
+        {
+          "name": "Writing three endings",
+          "at": 96.635
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 104.679
+        },
+        {
+          "name": "Directing the music",
+          "at": 121.665
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 124.048
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 130.447
+        },
+        {
+          "name": "Composing the score",
+          "at": 169.083
+        },
+        {
+          "name": "Testing every route",
+          "at": 169.087
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 169.302
+        }
+      ],
+      "game_sha256": "9e01fd3ae889929ac706ab527c65c99c2c4f106acb4289715399237de97c45bd",
+      "routes_tested": 6,
+      "puzzle": "combination"
+    }
+  ]
+}

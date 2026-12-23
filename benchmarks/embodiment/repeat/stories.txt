@@ -1,0 +1,570 @@
+# Stagnant Weight · seed 81400 (spoilers)
+## first
+
+[Coral Center]
+You are a silver fish in the Coral Center. The storm halted the food current, leaving your school starving. Your empty belly cramps sharply. A faint vibration pulses through the water, signaling a nearby presence who knows why the flow stopped.
+Examine the vibration.
+
+[Kelp Patch] › go west
+At Kelp Patch, long green strands sway with the tide. You see the current eddy within reach.
+
+[Kelp Patch] › examine current eddy
+You feel a gentle pull tugging at your fins.
+You picture the crossing. You could angle your body sideways to slip through gaps.
+
+[Coral Center] › examine vibration
+You make out the vibration. "The current is gone. Let us speak."
+You could TELL IRIS ABOUT CURRENT.
+
+[Sand Flat] › go east
+At Sand Flat, fine grains shift under gentle water movement. Cleo the goby peeks from her tube, eyes wide.
+
+[Tangled Mat] › go north
+At Tangled Mat, woven fronds create a dense, dark barrier. The tangled kelp mat blocks the path to Stone Alcove.
+
+[Tangled Mat] › examine tangled kelp mat
+Hunger burns. You could thread the tangled kelp mat to find food.
+
+[Tangled Mat] › thread tangled kelp mat
+You remember the current eddy and thread the tangled kelp mat. The way is clear.  ·  Stone Alcove is open.
+
+[Stone Alcove] › go east
+At Stone Alcove, rough surfaces provide shelter from strong currents. You press against the stone. Iris, the parrotfish, looms, turquoise scales flashing like wet gems, her thick lips twitching near your silver flank.
+
+[Rubble Shelf] › go north
+At Rubble Shelf, broken coral fragments scatter across the floor. A Branch twists through the swirling sediment at Rubble Shelf.  ·  sediment swirl
+
+[Rubble Shelf] › examine sediment swirl
+Rough bark texture disrupts the smooth sand flow.  ·  Ask Iris about a pattern.  Leaf (a streak)  /  Branch (two spots)  /  Shell (one spot)
+
+[Stone Alcove] › signal iris
+Iris signals, "What did you see happen to the current?"  ·  ASK IRIS ABOUT CURRENT
+
+[Stone Alcove] › ask iris about current
+You flash your sides rapidly. Iris mirrors the pulse, her tail fin stilling to show she hears your urgent signal.
+You signal, "Why did the food flow stop?" Iris signals, "Remember the way the water sits still."
+Iris signals, "Look at the sediment swirl at Rubble Shelf. Look for a pair of spots."
+
+[Stone Alcove] › ask iris about branch
+Iris signals, "I felt heavy stillness near the Branch. The pressure pressed hard against my sides at that landmark." Iris draws your attention to the pressure.
+
+[Stone Alcove] › examine pressure
+The stagnant weight presses down on the surrounding water. You catch part of a pattern. The first pair of signals is sharp and soft.
+Iris signals, "Tell Cleo about the pressure at Sand Flat."
+
+[Sand Flat] › signal cleo
+Cleo signals, "The water tastes flat. No food drifts down anymore."
+
+[Sand Flat] › tell cleo about pressure
+Cleo signals, "I feel this heavy stillness against my own sides."
+Cleo notes the water pressure feels heavy and still against her sides near the channel entrance.
+ASK IRIS ABOUT TRUTH
+
+[Stone Alcove] › go east
+Iris flicks her tail fin once against the current.
+ASK IRIS ABOUT TRUTH.
+
+[Stone Alcove] › ask iris about truth
+You tell Iris what Cleo noticed. Iris saw the heavy branch lodge in the narrow channel after the storm. The current cannot pass through the gap and your school remains inside the cove. They lack the drifting food that the water used to carry to them.
+Iris signals, "Check the current path at Channel Mouth for the lodged branch."  ·  Channel Mouth is open.
+
+[Sand Flat] › go west
+Cleo the goby peeks from her tube, eyes wide.
+
+[Tangled Mat] › go north
+The mat remains dense, but you know the hidden path.
+
+[Channel Mouth] › go north
+At Channel Mouth, open water connects the cove to deeper seas. The current path narrows sharply against the jagged coral wall while the pressure change grows dense.
+
+[Channel Mouth] › examine current path
+The coral wall blocks your view of the lodged branch.
+Dart past the coral wall. Then track the pressure change.
+
+[Channel Mouth] › dart past coral wall
+You slip through the water, feeling the heavy stillness press against your silver scales.
+
+[Channel Mouth] › track pressure change
+You detect a heavy, motionless mass wedged tight against the narrow stone gap.  ·  Rock Ledge is open.
+
+[Rock Ledge] › go east
+At Rock Ledge, a narrow shelf juts out into turbulent waters. The wave burst reminds you of the pressure. Follow the signal you recognize at both sites to find the lodged branch.
+
+[Rock Ledge] › examine wave burst
+The wave burst creates the same static pressure signal against your sides near the ledge. The second pair of signals is deep and sharp. CHOOSE the signal common to both pairs. Recall the pressure that Iris showed you.
+
+[Rock Ledge] › recall pressure
+You remember the earlier pair. The first pair of signals is sharp and soft.
+
+[Rock Ledge] › choose sharp
+Sharp is the only signal you recognize at both sites. It leads you to the lodged branch.  ·  Narrow Gap is open.
+
+[Narrow Gap] › go north
+At Narrow Gap, tight spaces force careful navigation through rocks. A thick, dark branch wedges tightly between the narrow stone walls.  ·  lodged branch
+
+[Narrow Gap] › examine lodged branch
+The branch blocks the gap completely. The water behind it remains perfectly still and calm.
+GUIDE SCHOOL TO FLATS — I want my family to eat safely today.
+FOLLOW IRIS TO CHANNELS — I want my family to find reliable food elsewhere.
+TEACH SCHOOL PRESSURE READS — I want my family to survive without the old current.
+
+[Narrow Gap] › guide school to flats
+You flash your scales to guide the school toward the flats.
+Cleo leads your hungry kin over the sand toward the bright algae beds. Your school feeds eagerly on the green growth while the blocked channel remains silent. You feel your belly fill with warm, sustaining energy.
+
+## second
+
+[Narrow Gap] › follow iris to channels
+You follow Iris through the outer channels to find new food.
+Iris navigates the tight stone gaps, leading your school to rich tidal pools. Your kin drift into the steady flow, catching plentiful plankton in their mouths. You swim freely in the fresh, nutrient-rich water.
+
+## third
+
+[Narrow Gap] › teach school pressure reads
+You pulse your fins to teach the school reading pressure.
+Cleo demonstrates subtle vibrations that reveal hidden currents carrying food through the reef. Your school learns to hunt independently, thriving without the old flow. You detect a faint, promising pulse nearby.
+
+## first_confided
+
+[Stone Alcove] › tell iris about current
+You signal, "I once chased a shadow and swam into a kelp tangle, lost for hours."
+Iris signals, "Sounds like a bad dream."
+
+[Narrow Gap] › guide school to flats
+You remember Iris's words at the moment you chose. "That kelp tangle got us tangled too."
+
+## second_confided
+
+[Narrow Gap] › follow iris to channels
+You remember Iris's words at the moment you chose. "The kelp never really let go."
+
+## third_confided
+
+[Narrow Gap] › teach school pressure reads
+You remember Iris's words at the moment you chose. "We found our way through the kelp."
+
+
+# The Rising Glow · seed 81401 (spoilers)
+## first
+
+[Drift Center]
+You are a translucent balloon creature drifting in the violet storm layer. A faint pulse vibrates through your membrane. Your lost colony vanished beneath the clouds. You must find the source of this distress signal to locate them.
+Examine the glow.
+
+[Eddy Eye] › go west
+Heavy gas presses in from all directions evenly. The spiral pressure eddy spins here, stable in the chaotic storm layer.
+
+[Eddy Eye] › examine spiral pressure eddy
+You perceive a smooth, low-pressure core within the spinning violet gas.
+You picture the crossing. You could adjust your buoyancy to match the core's gentle rotation.
+
+[Drift Center] › examine glow
+You make out the glow. "About the signal... Can we talk?"
+
+[Wisp Haven] › go east
+A gentle breeze pushes softly against your form. Yel, a gas wisp companion, drifts nearby with a faint pulsing light.
+
+[Shear Wall] › go north
+Rough winds tear sharply at your delicate edges. The turbulent shear vortex blocks access to Quiet Pocket with violent winds.
+
+[Shear Wall] › examine turbulent shear vortex
+You could thread the turbulent shear vortex by matching its rotation speed.
+
+[Shear Wall] › thread turbulent shear vortex
+You remember the spiral pressure eddy and thread the turbulent shear vortex. The way is clear.  ·  Quiet Pocket is open.
+
+[Quiet Pocket] › go east
+Silence hangs heavy in the calm, quiet space. Jor's dark grey shell and jointed limbs loom solid against your translucent, limbless violet form, the solid diver standing firm in the storm layer.
+
+[Pattern Ridge] › go north
+Sharp pressure spikes rise up from the dark depths. The gas strata spirals upward in a tight double helix of violet vapor.
+
+[Pattern Ridge] › examine gas strata
+Two distinct streams of heavier gas weave around each other without merging.  ·  Ask Jor about a pattern.  coil (a streak)  /  helix (two spots)  /  spiral (one spot)
+
+[Quiet Pocket] › signal jor
+Jor signals, "What did you notice about the signal?"  ·  ASK JOR ABOUT SIGNAL
+You could TELL JOR ABOUT SIGNAL.
+
+[Quiet Pocket] › ask jor about signal
+You flash a soft violet pulse. Jor taps their heavy shell twice, confirming understanding.
+You signal, "Did you send that distress signal?" Jor signals, "Memorize that rhythm before the wind scatters it."
+Jor signals, "Look at the gas strata at Pattern Ridge. Look for a pair of spots."
+
+[Quiet Pocket] › ask jor about helix
+Jor signals, "I saw the helix landmark. The pulse near it was faint violet, rising slowly from the deep chasm." Jor shifts buoyancy to reveal the nearby pulse flickering beneath the clouds.
+
+[Quiet Pocket] › examine pulse
+The rising glow pulses steadily from the dense layer below. You catch part of a pattern. Blue comes before violet.
+Jor signals, "Tell Yel about the pulse at Wisp Haven."
+
+[Wisp Haven] › signal yel
+Yel signals, "The pulse feels urgent, doesn't it? I sensed it before you arrived."
+
+[Wisp Haven] › tell yel about pulse
+Yel signals, "I know that rhythm from my own drifting memories."
+Yel recalls the faint violet pulse that Jor noted drifting upward from the deep chasm.
+ASK JOR ABOUT TRUTH
+
+[Quiet Pocket] › go east
+Jor rests their heavy shell against the current, waiting for your signal.
+ASK JOR ABOUT TRUTH.
+
+[Quiet Pocket] › ask jor about truth
+You tell Jor what Yel noticed. Jor watched your colony fall into a deep sinkhole. They sent the signal because they cannot climb out. They remain trapped below and lack the lift to escape.
+Jor signals, "Drift into the gas clouds at Cloud Deck. Watch for the shifting violet light patterns."  ·  Cloud Deck is open.
+
+[Wisp Haven] › go west
+Yel, a gas wisp companion, drifts nearby with a faint pulsing light.
+
+[Shear Wall] › go north
+The vortex remains fierce, but you glide through its center effortlessly.
+
+[Cloud Deck] › go north
+Bright light filters down through the thick upper layers. The violet mist swells into dense banks, masking the faint light patterns that ripple through the turbulent air.  ·  gas clouds
+
+[Cloud Deck] › examine gas clouds
+Dense violet mist hides the faint pulse from your light senses.
+Drift beneath the violet mist. Then watch the light patterns.
+
+[Cloud Deck] › drift beneath violet mist
+The light patterns emerge from the gloom, shifting slowly as you draw near them.
+
+[Cloud Deck] › watch light patterns
+You watch the mist thin, revealing a steady violet pulse rising slowly upward.  ·  Pressure Shelf is open.
+
+[Pressure Shelf] › go east
+Heavy weight presses down firmly on your broad top. The storm vent reminds you of the pulse. Follow the last signal in each burst to find the deep vent.
+
+[Pressure Shelf] › examine storm vent
+The vent pushes pressurized gas upward, carrying the rhythmic light patterns toward you. Three signals, in no particular order, white, violet, blue. White and blue never follow each other directly. CHOOSE the last signal. Recall the pulse that Jor showed you.
+
+[Pressure Shelf] › recall pulse
+You remember the order. Blue comes before violet.
+
+[Pressure Shelf] › choose white
+White comes last. Following it brings you within reach of the deep vent.  ·  Deep Vent is open.
+
+[Deep Vent] › go north
+Darkness swallows completely the faint light from above. Dark chasm walls glow faintly violet where gas swirls upward.  ·  deep vent
+
+[Deep Vent] › examine deep vent
+You see trapped colony members clinging to rock. A stable updraft current offers a safe path for ascent.
+SIGNAL ASCENT PATH — The updraft is stable enough to carry them safely home now.
+PULSE ADAPTATION RHYTHM — They cannot leave yet but can survive comfortably in this deep place.
+BROADCAST NAVIGATION CODE — They will never get lost in the storm layer again after this.
+
+[Deep Vent] › signal ascent path
+You flash the ascent rhythm toward Jor in the dark chasm.
+Jor taps their shell twice, then drifts into the stable current. The trapped colony members follow the solid diver upward through the swirling gas. You perceive the faint violet glow of their bodies rising safely toward the storm layer.
+
+## second
+
+[Deep Vent] › pulse adaptation rhythm
+You pulse the adaptation pattern to Yel near the rock walls.
+Yel glows steadily, showing the colony how to use vent gas. They anchor to the rock and harvest energy from the swirling vents. You detect their steady, calm pulses indicating comfortable survival in this deep place.
+
+## third
+
+[Deep Vent] › broadcast navigation code
+You broadcast the navigation sequence to Jor for the trapped group.
+Jor repeats the light pattern, teaching them to read shifting currents. They follow your signals to navigate the upper layers forever. You sense their confident, rhythmic flashes as they master the storm winds.
+
+## first_confided
+
+[Quiet Pocket] › tell jor about signal
+You signal, "I once drifted too low and nearly popped against a jagged crystal ridge."
+Jor signals, "You still have plenty of air left."
+
+[Deep Vent] › signal ascent path
+You remember Jor's words at the moment you chose. "You bounced back then, you can bounce now."
+
+## second_confided
+
+[Deep Vent] › pulse adaptation rhythm
+You remember Jor's words at the moment you chose. "That scare made you wise enough to stay safe."
+
+## third_confided
+
+[Deep Vent] › broadcast navigation code
+You remember Jor's words at the moment you chose. "Knowing the danger makes your light brighter."
+
+
+# The Rising Heat · seed 81402 (spoilers)
+## first
+
+[Violet Drift]
+You are a balloon creature drifting in the Violet Drift. A distress signal pulses from the deep storm where your colony vanished. You feel a sharp pressure drop in your core. You must find the source of this fading call.
+Examine the glow.
+
+[Violet Drift] › examine glow
+You make out the glow. "About the signal... Can we talk?"
+
+[Lira's Watch] › go north
+Lira's internal light pulses with steady warmth nearby. Lira, the storm watcher, drifts nearby, pulsing soft violet light.
+
+[Eddy Core] › go west
+Thick hydrogen coils tightly around your buoyant body. The thermal eddy at Eddy Core forms here due to rising heat.
+
+[Eddy Core] › examine thermal eddy
+You perceive the eddy as a stable, cool low-pressure pocket.
+You picture the crossing. You could match your buoyancy to the eddy's exact density.
+
+[Shear Wall] › go east
+Violent currents tear at your delicate membrane edges. The pressure ridge blocks the path to the Calm Pocket ahead.
+
+[Shear Wall] › examine pressure ridge
+The shear is too strong. You could thread the pressure ridge slowly.
+
+[Shear Wall] › thread pressure ridge
+You adjust your internal heat to match the ridge's flow.  ·  Calm Pocket is open.
+
+[Calm Pocket] › go north
+Calm air allows your internal lights to glow clearly. You float near Caelum, the deep diver. His obsidian facets gleam, sharp and solid against your soft, translucent violet form in the calm pocket.
+
+[Current Spiral] › go east
+Spinning winds create a rhythmic humming sensation inside. A corkscrew of violet gas twists sharply within the dense atmospheric band.  ·  swirl
+
+[Current Spiral] › examine swirl
+The outer edges of the spiral glow faintly with trapped thermal energy.  ·  Ask Caelum about a pattern.  helix (a ragged edge)  /  spiral (a bright tip)  /  corkscrew (a smaller copy inside)
+
+[Calm Pocket] › signal caelum
+Caelum signals, "What did you notice about the signal?"  ·  ASK CAELUM ABOUT SIGNAL
+You could TELL CAELUM ABOUT SIGNAL.
+
+[Calm Pocket] › ask caelum about signal
+You pulse violet light. Caelum vibrates his facets, sending warm thermal waves back to confirm he understands your greeting.
+You signal, "Can we talk about the distress call?" Caelum signals, "Remember the buoyancy pattern Lira identified from the distress beacon."
+Caelum signals, "Look at the swirl at Current Spiral. Which one has a second shape inside it?"
+
+[Calm Pocket] › ask caelum about corkscrew
+Caelum signals, "I saw the corkscrew shape and felt the thermal pulse vibrating against my translucent skin." Caelum shifts position to reveal a distinct thermal pulse rising nearby.
+
+[Calm Pocket] › examine thermal pulse
+The rising heat creates a visible column of shimmering violet gas. You catch part of a pattern. Steady comes before fading.
+Caelum signals, "Tell Lira about the thermal pulse at Lira's Watch."
+
+[Lira's Watch] › signal lira
+Lira signals, "Your glow flickers strangely. Is the core pressure dropping again?"
+
+[Lira's Watch] › tell lira about thermal pulse
+Lira signals, "I know that pulse because I felt it myself."
+Lira recalls the rhythmic thermal pulse Caelum detected drifting upward from the deep storm bands.
+ASK CAELUM ABOUT PULSE
+
+[Calm Pocket] › go north
+Caelum drifts slowly, maintaining a steady distance beside your form.
+ASK CAELUM ABOUT PULSE.
+
+[Calm Pocket] › ask caelum about pulse
+You tell Caelum what Lira noticed. Caelum observed the solid form rising from the deep currents. Your kin deliberately sent the signal to mark their trapped location. They remain stuck below and lack a way to rise back up.
+Caelum signals, "Drift to the pressure ridge at Ridge Face. Watch for light pulses rising from the deep currents."  ·  Ridge Face is open.
+
+[Ridge Face] › go west
+Dark clouds press against your translucent violet surface. The pressure ridge at Ridge Face rises as a jagged wall of dense violet gas, with the thermal veil shimmering above and the heat gradient curling beneath it.
+
+[Ridge Face] › examine pressure ridge
+The pressure ridge blocks thermal detection of the pulse source.
+Drift beneath the thermal veil. Then track the heat gradient.
+
+[Ridge Face] › drift beneath thermal veil
+The sharp warmth of the rising gradient brushes against your translucent sides.
+
+[Ridge Face] › track heat gradient
+You track the rising warmth through the veil, confirming the colony's trapped position below.  ·  Warm Layer is open.
+
+[Warm Layer] › go north
+Warm air rises steadily beneath your floating form now. The jet stream reminds you of the thermal pulse. Follow the last signal in each burst to find the heat sink.
+
+[Warm Layer] › examine jet stream
+The jet stream compresses hydrogen into rhythmic pulses that mimic the distress signal. Three signals, in no particular order, sharp, fading, steady. Fading and sharp never follow each other directly. CHOOSE the last signal. Recall the thermal pulse that Caelum showed you.
+
+[Warm Layer] › recall thermal pulse
+You remember the order. Steady comes before fading.
+
+[Warm Layer] › choose fading
+Fading comes last. Following it brings you within reach of the heat sink.  ·  Signal Well is open.
+
+[Signal Well] › go east
+Faint pulses echo from the deep atmospheric layers below. A dense violet column of superheated gas rises from the abyss.  ·  heat sink
+
+[Signal Well] › examine heat sink
+The thermal updraft pulses rhythmically, confirming their trapped location. A stable pressure ridge nearby offers safe buoyancy for drifting observers.
+PULSE BUOYANCY PATTERN — I want to lift them out of the crushing depths immediately.
+FLASH RIDGE COORDINATES — I want them to find a stable place to rest and recover.
+ENCODE THERMAL RHYTHM — I want to give them the knowledge to navigate these depths themselves.
+
+[Signal Well] › pulse buoyancy pattern
+You pulse buoyancy pattern to Caelum, who vibrates facets to lift colony.
+Caelum shivers his obsidian shell, sending warm waves into the gas. The trapped kin rise swiftly, breaking through the storm layer into calm air. A single violet balloon drifts past, its light steady and bright.
+
+## second
+
+[Signal Well] › flash ridge coordinates
+You flash ridge coordinates to Lira, guiding colony toward stable mid-currents.
+Lira drifts near the heat sink, pulsing steady violet light. The colony follows her glow, settling into the gentle mid-currents. Their internal heat cycles slow, matching the calm surroundings.
+
+## third
+
+[Signal Well] › encode thermal rhythm
+You encode thermal rhythm into light, teaching colony to ride currents.
+Caelum relays your light sequence to the trapped kin. They modulate their heat, rising slowly on thermal pulses. One kin flashes back, confirming they understand the new rhythm.
+
+## first_confided
+
+[Calm Pocket] › tell caelum about signal
+You signal, "I once chased a thermal updraft too fast and popped my buoyancy sac entirely."
+Caelum signals, "That explains your wobble."
+
+[Signal Well] › pulse buoyancy pattern
+You remember Caelum's words at the moment you chose. "That wobble is just your unique drift."
+
+## second_confided
+
+[Signal Well] › flash ridge coordinates
+You remember Caelum's words at the moment you chose. "Your wobble helps us find the calm."
+
+## third_confided
+
+[Signal Well] › encode thermal rhythm
+You remember Caelum's words at the moment you chose. "That wobble keeps your rhythm true."
+
+
+# The Heavy Weight · seed 81403 (spoilers)
+## first
+
+[Coral Clearing]
+You are a silver fish in the Coral Clearing. The storm stopped the food current. Your school starves. You feel the empty water pressure. A faint pulse signals a nearby fish who knows why the flow ceased.
+Examine the pulse.
+
+[Coral Clearing] › examine pulse
+You make out the pulse. "The current stopped. I know why. Let us talk."
+You could TELL DORIAN ABOUT CURRENT.
+
+[Sand Flat] › go north
+At Sand Flat. Coarse stones press firmly against the seabed floor. Greta, the coral crab, clicks her crimson claws against the sand.
+
+[Eddy Pool] › go west
+At Eddy Pool. Bubbles rise rapidly through the churning water column. The current eddy swirl spins in the rock hollow where water breaks.
+
+[Eddy Pool] › examine current eddy swirl
+Just the thing for getting into Ridge Nook.
+You picture the crossing. You could dart into the gap when the fronds swing away from you.
+
+[Kelp Thicket] › go east
+At Kelp Thicket. Deep darkness filters through the dense canopy above. Tangled kelp fronds block the narrow entrance to Ridge Nook completely.
+
+[Kelp Thicket] › examine tangled kelp fronds
+The food flow stopped. You could thread the tangled kelp fronds to find it.
+
+[Kelp Thicket] › thread tangled kelp fronds
+You dart through the gap as the kelp fronds swing wide open.  ·  Ridge Nook is open.
+
+[Ridge Nook] › go north
+At Ridge Nook. Rough stone catches the current against its side. You hover in Ridge Nook. Dorian waits, his thick lips and heavy tail marking him as a powerful reef fish.
+
+[Stone Wall] › go east
+At Stone Wall. Cold water seeps through the narrow fissure deep. The stone bears a deep notch carved by ancient waves.  ·  coral scar
+
+[Stone Wall] › examine coral scar
+Bleached coral fragments cling tightly to the rough surface.  ·  Ask Dorian about a pattern.  mound  /  ledge  /  spire
+
+[Ridge Nook] › signal dorian
+Dorian signals, "Flash your scales to acknowledge my presence."  ·  JOIN DORIAN
+
+[Ridge Nook] › join dorian
+You flash your scales rapidly. Dorian turns slowly, waving a fin gently to show he understands.
+You signal, "I am ready. Tell me why the current stopped." Dorian signals, "Remember the rhythm of the water before it stopped."
+Dorian signals, "Look at the coral scar. Look at the scar where the tall needle once stood."
+
+[Ridge Nook] › ask dorian about spire
+Dorian signals, "I felt a deep pressure drop near the spire when the stone settled." Dorian draws your attention to the pressure.
+
+[Ridge Nook] › examine pressure
+The heavy weight sits firmly against the reef entrance. You catch part of a pattern. Low comes before mid.
+Dorian signals, "Tell Greta about the pressure at Sand Flat."
+
+[Sand Flat] › signal greta
+Greta signals, "The water tastes thin today. The current forgot this cove."
+
+[Sand Flat] › tell greta about pressure
+Greta signals, "I felt that deep pressure shift near the entrance."
+Greta recalls feeling a deep, steady pressure shift near the cove entrance during the storm.
+ASK DORIAN ABOUT TRUTH
+
+[Ridge Nook] › go north
+Dorian flicks his tail once, staying by the ledge.
+ASK DORIAN ABOUT TRUTH.
+
+[Ridge Nook] › ask dorian about truth
+You tell Dorian what Greta noticed. Dorian observed the heavy stone settle during the storm. It blocks the narrow inlet and stops the food current. Your school remains trapped inside the cove without nourishment.
+Dorian signals, "Check the basalt boulder's underside for trapped food currents."  ·  Inlet Mouth is open.
+
+[Inlet Mouth] › go west
+At Inlet Mouth. Strong waves push against the shallow reef entrance. The jagged basalt boulder blocks Inlet Mouth, its dark surface casting a shadow that swallows the kelp frond and the sudden vacuum.  ·  pressure drop
+
+[Inlet Mouth] › examine basalt boulder
+The kelp frond shields the basalt boulder from your pressure sense.
+Circle around the kelp frond. Then detect the pressure drop.
+
+[Inlet Mouth] › circle around kelp frond
+You swim around the thick kelp until the sudden vacuum pulls at your scales.
+
+[Inlet Mouth] › detect pressure drop
+You detect a sudden vacuum behind the kelp, confirming the boulder seals the inlet.  ·  Shallow Shelf is open.
+
+[Shallow Shelf] › go north
+At Shallow Shelf. Bright sunlight warms the pale sandy bottom layer. The anemone bell reminds you of the pressure. Follow the last signal in each burst to find the seal crack.
+
+[Shallow Shelf] › examine anemone bell
+The anemone bell pulses rhythmically, creating pressure waves that mimic the blockage signal. Three signals, in no particular order, low, high, mid. High and mid never follow each other directly. CHOOSE the last signal. Recall the pressure that Dorian showed you.
+
+[Shallow Shelf] › recall pressure
+You remember the order. Low comes before mid.
+
+[Shallow Shelf] › choose mid
+Mid comes last. Following it brings you within reach of the seal crack.  ·  Reef Crest is open.
+
+[Reef Crest] › go east
+At Reef Crest. Colorful branches sway gently in the strong current. A jagged fissure splits the basalt, leaking faint nutrient traces.  ·  seal crack
+
+[Reef Crest] › examine seal crack
+Sediment wedges in the crack confirm the blockage. A deep pool nearby offers calm water for rest.
+NUDGE SEDIMENT WEDGE — I want to free the trapped nutrients so my school can eat.
+GUIDE SCHOOL OUTWARD — I want to show them a new place to find food safely.
+TEACH NAVIGATION ROUTE — I want to pass on knowledge so they survive future storms.
+
+[Reef Crest] › nudge sediment wedge
+You press your body against the loose sand wedge near the crack.
+Greta clicks her claws, shifting the sand aside. Nutrient-rich water rushes through the fissure, feeding the waiting school. You taste the sudden sweetness of plankton in the clear current.
+
+## second
+
+[Reef Crest] › guide school outward
+You flash your scales rapidly, leading the hungry school toward the outer ridge.
+Dorian follows your signals, guiding the group past the blocked inlet. They find drifting plankton along the steep reef walls. You watch them feed safely in the open water.
+
+## third
+
+[Reef Crest] › teach navigation route
+You dart in a steady pattern, showing Dorian the path around the boulder.
+Dorian relays your signals to the school, teaching them the new route. They swim around the stone, finding food in the deeper channels. You feel their synchronized movement in the water.
+
+## first_confided
+
+[Ridge Nook] › tell dorian about current
+You signal, "I once chased bubbles, forgetting to eat. My belly hurt for days."
+Dorian signals, "We all do silly things."
+
+[Reef Crest] › nudge sediment wedge
+You remember Dorian's words at the moment you chose. "Starving hurts worse than silly mistakes."
+
+## second_confided
+
+[Reef Crest] › guide school outward
+You remember Dorian's words at the moment you chose. "At least you learned to eat."
+
+## third_confided
+
+[Reef Crest] › teach navigation route
+You remember Dorian's words at the moment you chose. "Now you know when to stop."

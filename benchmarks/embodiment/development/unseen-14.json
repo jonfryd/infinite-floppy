@@ -1,0 +1,280 @@
+{
+  "commit": "1c9549e612104238659aa4a73014735ba64011c8",
+  "dirty": false,
+  "start": "2026-12-23T13:11:35.551Z",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "ram_bytes": 66903937024,
+  "browser": "Chromium 161.0.8219.4",
+  "node": "v24.21.0",
+  "python": "Python 3.13.5",
+  "prompts": {
+    "tower": "I'm a fish living in a sunken village. Who rang the bell in the old tower after a hundred years underwater?",
+    "fog": "I'm an alien made of living fog. The last lighthouse on my planet just went dark. Find out why."
+  },
+  "schedule": [
+    {
+      "genre": "tower",
+      "seed": 92140
+    },
+    {
+      "genre": "fog",
+      "seed": 92141
+    }
+  ],
+  "results": [
+    {
+      "genre": "tower",
+      "seed": 92140,
+      "status": "passed",
+      "id": "db3b799a661240b5b230ad4c47daae4b",
+      "preview_seconds": 149.877,
+      "result_seconds": 182.278,
+      "playable_seconds": 182.52,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "capabilities": {
+        "handling": "unaided",
+        "information": "observations",
+        "communication": "signals",
+        "composition": "silhouette",
+        "scenery": "mixed",
+        "movement": "swim"
+      },
+      "created": "2026-12-23T13:11:35+00:00",
+      "title": "The Bronze Pulse",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 181.418,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 13.4918,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0040475
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 410,
+      "variants": 6,
+      "turns": {
+        "first": 36,
+        "second": 36,
+        "third": 36,
+        "first_confided": 37,
+        "second_confided": 37,
+        "third_confided": 37
+      },
+      "input_tokens": 29241,
+      "output_tokens": 5470,
+      "size": 803435,
+      "game_id": "disk_1b1c27b82a750966",
+      "author_seconds": 128.421,
+      "retries": 2,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.055
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.252
+        },
+        {
+          "name": "Casting the story",
+          "at": 48.184
+        },
+        {
+          "name": "Writing the opening",
+          "at": 61.994
+        },
+        {
+          "name": "Writing conversations",
+          "at": 68.606
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 76.361
+        },
+        {
+          "name": "Following the evidence",
+          "at": 79.752
+        },
+        {
+          "name": "Checking the story",
+          "at": 85.128
+        },
+        {
+          "name": "Writing three endings",
+          "at": 106.784
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 114.435
+        },
+        {
+          "name": "Directing the music",
+          "at": 132.419
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 134.896
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 141.202
+        },
+        {
+          "name": "Composing the score",
+          "at": 179.839
+        },
+        {
+          "name": "Testing every route",
+          "at": 179.843
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 180.075
+        }
+      ],
+      "game_sha256": "4289b895f681aee1c31677bd6f4b5a0e7bf4746ba68c7796c486d7a0fd6cb9cd",
+      "routes_tested": 6,
+      "puzzle": "patterns"
+    },
+    {
+      "genre": "fog",
+      "seed": 92141,
+      "status": "passed",
+      "id": "9019fb4371e24d869aaa510ac9560c7a",
+      "preview_seconds": 141.352,
+      "result_seconds": 173.738,
+      "playable_seconds": 173.991,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "capabilities": {
+        "handling": "unaided",
+        "information": "observations",
+        "communication": "signals",
+        "composition": "silhouette",
+        "scenery": "built",
+        "movement": "drift"
+      },
+      "created": "2026-12-23T13:14:42+00:00",
+      "title": "Shattered Lens",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 172.994,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 12.8742,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0038623
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 33,
+        "second": 33,
+        "third": 33,
+        "first_confided": 34,
+        "second_confided": 34,
+        "third_confided": 34
+      },
+      "input_tokens": 26703,
+      "output_tokens": 5139,
+      "size": 684281,
+      "game_id": "disk_93ea877a06b76266",
+      "author_seconds": 120.304,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.052
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.25
+        },
+        {
+          "name": "Casting the story",
+          "at": 46.637
+        },
+        {
+          "name": "Writing the opening",
+          "at": 54.851
+        },
+        {
+          "name": "Writing conversations",
+          "at": 61.963
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 68.618
+        },
+        {
+          "name": "Following the evidence",
+          "at": 71.671
+        },
+        {
+          "name": "Checking the story",
+          "at": 76.922
+        },
+        {
+          "name": "Writing three endings",
+          "at": 98.705
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 105.736
+        },
+        {
+          "name": "Directing the music",
+          "at": 124.339
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 126.779
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 132.893
+        },
+        {
+          "name": "Composing the score",
+          "at": 171.476
+        },
+        {
+          "name": "Testing every route",
+          "at": 171.48
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 171.691
+        }
+      ],
+      "game_sha256": "949c04bddcdf7ddca6ebe59bd9a65a28d9879ce7fa3c8c7c1a38d96614b71f66",
+      "routes_tested": 6,
+      "puzzle": "echoes"
+    }
+  ],
+  "slices": [
+    {
+      "start": "2026-12-23T13:11:35.551Z",
+      "offset": 0,
+      "count": 1
+    },
+    {
+      "start": "2026-12-23T13:14:42.226Z",
+      "offset": 1,
+      "count": 1
+    }
+  ]
+}

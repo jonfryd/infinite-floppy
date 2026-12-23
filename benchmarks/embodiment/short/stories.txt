@@ -1,0 +1,283 @@
+# The Stolen Moon · seed 63800 (spoilers)
+## first
+
+[Pond Center]
+You are a silver fish in the stone garden pond. The water holds still, but a ripple disturbs the calm. A water beetle needs help finding the missing moon reflection. You feel the vibration through your scales.
+Examine the ripple.
+
+[Pond Center] › examine ripple
+You make out the ripple. "The ripples ask if you can discuss the missing reflection."
+You could TELL GARRICK ABOUT RIPPLES.
+
+[Algae Mat] › go north
+At Algae Mat. Green filaments drift lazily in the still, warm water currents. Zora, a dragonfly nymph, clings to the algae with pale, grasping legs.
+
+[Sun Beam] › go north
+At Sun Beam. Warmth radiates through the clear water, heating your streamlined body gently. You see the light shaft within reach.
+
+[Sun Beam] › examine light shaft
+The beam feels warm against your scales, illuminating the drifting algae.
+You picture the crossing. You could angle your body to slip through the gaps between the fibers.
+
+[Reed Tangle] › go west
+At Reed Tangle. Sharp, slender stems press against your sides as you swim deeper. Tight reed stalks block the passage to the Stone Nook below.
+
+[Reed Tangle] › examine reed stalks
+You could thread the reed stalks by aligning your body with the light beam.
+
+[Reed Tangle] › thread reed stalks
+You remember the light shaft and thread the reed stalks. The way is clear.  ·  Stone Nook is open.
+
+[Stone Nook] › go north
+At Stone Nook. Cool shadows gather in the deep crevice behind the large rock. You glide into the Stone Nook. Garrick, the water beetle, rests on the surface skin, his dark, glossy exoskeleton contrasting sharply with your shimmering silver scales.
+
+[Moss Bed] › go west
+At Moss Bed. Soft, fuzzy growth cushions the bottom of the shallow pond area. A single sand grain rests alone on the damp moss.
+
+[Moss Bed] › examine sand grain
+It holds a faint spiral groove carved by slow erosion.  ·  Ask Garrick about a pattern.  Leaf (one spot)  /  Shell (two spots)  /  Stone (a streak)
+
+[Stone Nook] › signal garrick
+Garrick signals, "What patterns did you read in those ripples?"  ·  ASK GARRICK ABOUT RIPPLES
+
+[Stone Nook] › ask garrick about ripples
+You flick your tail in a slow arc. Garrick twitches his antennae, mirroring the gentle curve of your movement.
+You signal, "Do the ripples point to where the reflection hid?" Garrick signals, "Remember the weight of what sinks below."
+Garrick signals, "Look at the sand grain at Moss Bed. Look for a pair of spots."
+
+[Stone Nook] › ask garrick about shell
+Garrick signals, "I saw the water shift near the Shell. The displacement was heavy and rhythmic." Garrick draws your attention to the displacement.
+
+[Stone Nook] › examine displacement
+The sinking pressure has left a deep hollow in the mud. You catch part of a pattern. The first pair of signals is slow and round.
+Garrick signals, "Tell Zora about the displacement at Algae Mat."
+
+[Reed Tangle] › go south
+The reeds stand firm, but you know exactly where to slip through.
+
+[Algae Mat] › signal zora
+Zora signals, "The water trembles again. That beetle always makes such a fuss about light."
+
+[Algae Mat] › tell zora about displacement
+Zora signals, "I feel that heavy pull in my own bones every time."
+Zora recalls the heavy, rhythmic displacement of water near the lily pads.
+ASK GARRICK ABOUT TRUTH
+
+[Stone Nook] › go north
+Garrick twitches his antennae while waiting on the surface.
+ASK GARRICK ABOUT TRUTH.
+
+[Stone Nook] › ask garrick about truth
+You tell Garrick what Zora noticed. Garrick watched the pond turtle drag the silver disc beneath the lily pads. The creature moved the object to create a stable surface for basking. You and Zora remain near the reeds while the turtle rests away from the open water.
+Garrick signals, "Check the silver disc under the lily pads for scratch marks."  ·  Lily Pad is open.
+
+[Algae Mat] › go east
+Zora, a dragonfly nymph, clings to the algae with pale, grasping legs.
+
+[Lily Pad] › go east
+At Lily Pad. The broad, waxy leaf floats motionless on the calm water surface. The silver disc lies motionless beneath the lily pads while a reed stalk stands guard and water ripples distort its surface.
+
+[Lily Pad] › examine silver disc
+The reed stalk blocks your view of the silver disc beneath the water.
+Swim past the reed stalk. Then detect the water ripple.
+
+[Lily Pad] › swim past reed stalk
+You slip past the reed stalk and the water ripple comes within reach.
+
+[Lily Pad] › detect water ripple
+You detect a heavy, rhythmic vibration in the water, confirming the turtle rests nearby.  ·  Kelp Frond is open.
+
+[Kelp Frond] › go south
+At Kelp Frond. Long, ribbon-like leaves sway gently in the subtle underwater current. The beetle wing reminds you of the displacement. Follow the signal you recognize at both sites to find the mud print.
+
+[Kelp Frond] › examine beetle wing
+The wing ripple shares the same rhythmic cadence as the heavy displacement pressure. The second pair of signals is slow and deep. CHOOSE the signal common to both pairs. Recall the displacement that Garrick showed you.
+
+[Kelp Frond] › recall displacement
+You remember the earlier pair. The first pair of signals is slow and round.
+
+[Kelp Frond] › choose slow
+Slow is the only signal you recognize at both sites. It leads you to the mud print.  ·  Shallow Edge is open.
+
+[Shallow Edge] › go east
+At Shallow Edge. Smooth stones line the border where the water meets the bank. A deep, oval depression in the soft mud near the reeds.  ·  mud print
+
+[Shallow Edge] › examine mud print
+The hollow shows heavy drag marks. The undisturbed water nearby offers calm refuge. Garrick stays at the Stone Nook. Zora remains on the Algae Mat.
+TRACE MUD MARKS — I want to see where the reflection went.
+DECIDE TO STUDY WATER SHADOWS — I want to understand how light moves here.
+SIGNAL BOTH FRIENDS — I want us to share what I found.
+
+[Shallow Edge] › trace mud marks
+You swim toward the lily pads and trace the drag marks in the mud.
+You push aside heavy leaves to find the dull silver disc resting on the pond floor. A faint shaft of light catches its surface, sending quiet ripples back to the open water. Garrick and Zora feel the gentle vibration, confirming the reflection has been found.
+
+## second
+
+[Shallow Edge] › decide to study water shadows
+You stay near the reeds and study how light bends through the algae.
+The missing reflection teaches you to read deeper shadows and temperature shifts in the water. Garrick patrols the surface while Zora monitors stems, adapting to a pond without a single bright spot. You learn to navigate by shadow patterns instead of chasing surface reflections.
+
+## third
+
+[Shallow Edge] › signal both friends
+You send a steady ripple toward the Stone Nook and Algae Mat.
+Garrick follows the vibration to the lily pads while Zora maps the current shifts. They learn to signal each other about hidden light sources, turning your discovery into a shared way of navigating. You guide them to share the hidden light without disturbing the resting turtle.
+
+## first_confided
+
+[Stone Nook] › tell garrick about ripples
+You signal, "I once chased a leaf shadow and bumped my snout on a smooth stone."
+Garrick signals, "Leaves are tricky. Stay clear."
+
+[Shallow Edge] › trace mud marks
+You remember Garrick's words at the moment you chose. "That stone was tougher than it looked."
+
+## second_confided
+
+[Shallow Edge] › decide to study water shadows
+You remember Garrick's words at the moment you chose. "You learned to watch where you swim."
+
+## third_confided
+
+[Shallow Edge] › signal both friends
+You remember Garrick's words at the moment you chose. "Better safe than bumping your snout again."
+
+
+# The Yellow Slip · seed 63801 (spoilers)
+## first
+
+[Main Hall]
+You stand in the Aarhus Main Hall, an alien visitor stranded without your spaceship key. You left it on the departed train. Cold rain slicks the empty platform under harsh sodium lights. You need to retrieve the key to leave Earth.
+Read the notice.
+
+[Main Hall] › read notice
+"The key remains on the train. Please speak with the station manager regarding its recovery."
+You could TELL ELIAS ABOUT KEY.
+
+[Waiting Room] › go north
+The vinyl seat is damp from the rain and smells faintly of old coffee. Gunnar, the night porter, polishes a brass fixture with a lint-free rag.
+
+[Vending Nook] › go west
+The vending machine hums quietly against the sound of the heavy evening rain. The pass rests on the vending machine shelf, displaced by a spilled coffee cup.
+
+[Vending Nook] › take pass
+Your fingers close around the cool, smooth edge of the access pass.
+
+[Security Gate] › go east
+The metal turnstile clicks sharply when someone pushes it with unnecessary force. Torben stands before the heavy steel door, his arms crossed over his chest.
+
+[Security Gate] › talk to torben
+Torben says, "Show me the pass. Without it, no one enters the staff corridor, not even you."
+
+[Security Gate] › show pass to torben
+You hold the pass up. Torben scans it, nods, and slides the bolt back.  ·  Manager Office is open.
+
+[Manager Office] › go north
+Wood polish masks the smell of stale tobacco lingering around the heavy oak desk. You stand before Elias, the station manager, who leans forward in his chair with a posture of weary authority.
+
+[Bulletin Board] › go east
+Rusty push pins hold faded paper flyers against the dark corkboard surface today. The poster hangs on the cork board near the exit door.
+
+[Bulletin Board] › examine poster
+The paper is stiff and smells faintly of industrial ink.  ·  Ask Elias about a picture.  bird  /  house  /  train
+
+[Manager Office] › talk to elias
+Elias says, "Can we discuss the key mentioned in your message?"  ·  ASK ELIAS ABOUT KEY
+
+[Manager Office] › ask elias about key
+Elias nods at the poster showing Seat Four, confirming the key was logged there.
+You say, "How do I get access to that specific seat?" Elias says, "You must recall the image that matches the seat."
+Elias says, "Look at the poster. Look at the bulletin board. Find the picture with wheels."
+
+[Manager Office] › ask elias about train
+Elias says, "I see the train number matches the receipt. The yellow slip proves the key is stored at the depot." Elias holds out the receipt.
+
+[Manager Office] › take receipt
+The yellow paper has a jagged tear along the bottom edge.
+Elias says, "Could you show the receipt to Gunnar at Waiting Room?"
+
+[Waiting Room] › talk to gunnar
+Gunnar says, "The rain never stops here, does it? Just keeps falling on the same tired tracks."
+
+[Waiting Room] › show receipt to gunnar
+Gunnar says, "I saw Elias write that claim number himself."
+Gunnar recalls seeing Elias write a claim number on a yellow slip after the train departed.
+ASK ELIAS ABOUT CLAIM NUMBER
+
+[Manager Office] › go north
+Elias shifts his weight and taps his fingers on the desk.
+ASK ELIAS ABOUT CLAIM NUMBER.
+
+[Manager Office] › ask elias about claim number
+You tell Elias what Gunnar said. Elias explained that the cleaning crew found the metal object in seat four and logged it at the depot. He filed a standard retrieval request so the porter could bring it back tomorrow.
+"Try the mail slot to see the yellow paper slip."  ·  Station Office is open.
+
+[Station Office] › go west
+The wall clock ticks loudly in the quiet room behind the reception counter. The brass mail slot sits in the oak door, with the loop protruding and the flap folded beneath.  ·  instructions
+
+[Station Office] › examine instructions
+The loop sticks out of a slot that holds the flap folded.
+Pull the loop. Then unfold the flap.
+
+[Station Office] › pull loop
+The loop slides back with a cold metallic click.
+
+[Station Office] › unfold flap
+The inner flap swings open, revealing the yellow paper slip resting inside the dark compartment.  ·  Lost Property is open.
+
+[Lost Property] › go north
+Dust covers the abandoned coats hanging silently on the wire rack shelf. The locker bears a mark like the one on the back of your receipt. With the right code you can get to the report.
+
+[Lost Property] › examine locker
+Steel locker doors stand closed with small keyholes. Three digits. Start with the number of dots. Add 2 for the second digit. Subtract 1 from that for the last. SET LOCKER TO the three digits in order. Compare the receipt that Elias gave you.
+
+[Lost Property] › examine receipt
+In this light you see a second mark on the back of the receipt. A cluster of little dots.  *  *  *
+
+[Lost Property] › set locker to 354
+On 354 the lock clicks open. You can reach the report now.  ·  Platform Edge is open.
+
+[Platform Edge] › go east
+Wet steel rail gleams under the harsh sodium lights near the platform edge. A laminated shift log sits on the metal bench, written by the night cleaner.  ·  report
+
+[Platform Edge] › read report
+"22:15. Seat 4. Silver key found under cushion. Logged for depot return tomorrow morning."
+AWAIT DEPOT RETURN — The log confirms the key arrives tomorrow.
+REQUEST PORTER RETRIEVAL — Gunnar holds depot access keys tonight.
+APPEAL STATION MANAGER — Elias controls exceptions to depot rules.
+
+[Platform Edge] › await depot return
+You fold the log and sit on the bench to wait.
+You watch the rain fall until dawn arrives. The crew returns the key to the depot for you. Elias closes his office door and leaves the station for the night. Gunnar nods once and walks away into the dark.
+
+## second
+
+[Platform Edge] › request porter retrieval
+You hand Gunnar the slip and ask him to help you.
+He unlocks the depot gate with his key. You retrieve the silver key from the shelf inside. Gunnar locks the gate behind you as you walk toward your ship. Elias watches from his window as you leave the station.
+
+## third
+
+[Platform Edge] › appeal station manager
+You show Elias the torn slip and demand immediate access to the depot.
+He signs the exception form and hands you the pass. You enter the depot and take the key. Elias stamps the log book and returns to his desk behind glass. Gunnar polishes the brass fixture while watching you depart.
+
+## first_confided
+
+[Manager Office] › tell elias about key
+You say, "I once lost my navigation stone in a market stall. I bought a replacement and pretended nothing happened."
+Elias says, "We all replace lost things."
+
+[Platform Edge] › await depot return
+You remember Elias's words at the moment you chose. "That replacement probably never quite fit right."
+
+## second_confided
+
+[Platform Edge] › request porter retrieval
+You remember Elias's words at the moment you chose. "The new one always feels a bit lighter."
+
+## third_confided
+
+[Platform Edge] › appeal station manager
+You remember Elias's words at the moment you chose. "You kept the old shape, at least."

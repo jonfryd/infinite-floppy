@@ -133,15 +133,27 @@ export const commonVerbs = {
   ask: "ASK … ABOUT …",
   tell: "TELL … ABOUT …",
 };
+// HELP and the graphical Field Guide share the disk's own vocabulary.
+// INVENTORY still works on disks where there is nothing to carry.
+export function guideCommands(v: PlayerView) {
+  const { go, take, read, talk } = v.grammar;
+  return {
+    movement: go?.args.length === 0 ? go.phrases[0]?.toUpperCase() : undefined,
+    inventory: !!take || v.inventory.length > 0,
+    read: read?.phrases[0]?.toUpperCase() ?? commonVerbs.read,
+    talk: talk?.phrases[0]?.toUpperCase() ?? commonVerbs.talk,
+  };
+}
 export function help(v: PlayerView) {
-  const verbs = Object.entries(commonVerbs)
+  const { movement, inventory, read, talk } = guideCommands(v);
+  const verbs = Object.entries({ ...commonVerbs, read, talk })
     .filter(([id]) => Object.hasOwn(v.grammar, id))
     .map(([, label]) => label);
   return [
     "ACTIONS suggests verbs you can try here.",
     "VERBS lists special commands discovered so far.",
-    "LOOK (L)  ·  EXITS  ·  INVENTORY (I)",
-    "Move with N, E, S, W, GO NORTH or GO TO an exit.",
+    "LOOK (L)  ·  EXITS" + (inventory ? "  ·  INVENTORY (I)" : ""),
+    "Move with N, E, S, W, " + (movement ?? "GO") + " NORTH or GO TO an exit.",
     verbs.length ? "Try " + verbs.join(", ") + "." : "",
     "HINT builds from a nudge to an exact command.",
     "HISTORY shows your steps. UNDO reverses a turn.",

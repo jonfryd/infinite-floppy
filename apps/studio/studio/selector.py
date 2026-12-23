@@ -70,11 +70,19 @@ class Selector:
             local, local_files_only=True
         )
 
-    def scores(self, description, images, *, solo=False):
+    def scores(self, description, images, *, solo=False, wild=False):
         # A center crop alone can miss the main subject on a wide disk.
         whole = [im.resize((224, 224), Image.Resampling.BICUBIC) for im in images]
         with self.torch.inference_mode():
             unwanted = list(AVOID)
+            if wild:
+                unwanted.extend(
+                    (
+                        "a person standing in the landscape, a human silhouette, a human face",
+                        "a building, a room with furniture, man-made machines",
+                        "product photography, arranged objects, ornaments or containers on a table",
+                    )
+                )
             if solo:
                 unwanted.append(
                     "the same person drawn twice, two heads, twins, duplicate faces"
@@ -105,5 +113,7 @@ class Selector:
             matching[:, 0] - 0.6 * matching[:, 1:].max(axis=1) + 0.085 * visual - seams
         )
 
-    def choose(self, description, images, *, solo=False):
-        return images[int(self.scores(description, images, solo=solo).argmax())]
+    def choose(self, description, images, *, solo=False, wild=False):
+        return images[
+            int(self.scores(description, images, solo=solo, wild=wild).argmax())
+        ]

@@ -4,6 +4,7 @@ from random import Random
 import re
 from typing import NamedTuple
 
+from .perspective import field_task, needs_trail, passage, trail
 from .naming import cast, distinct, mentions, plain, spellings
 
 FINALS = ("first", "second", "third")
@@ -106,7 +107,7 @@ ENCOUNTERS = {
 }
 
 
-PHYSICAL = ("repair", "build")
+PHYSICAL = ("repair", "build", "traverse")
 
 
 def anonymous(plan):
@@ -120,20 +121,38 @@ def read_pitch(writer, brief):
     # substitute invented events for the player's actual premise.
     lines = re.split(r"(?<=[.!?])\s+|[\r\n]+", brief.strip(), maxsplit=15)
     excerpts = {str(i): text for i, text in enumerate(lines) if text}
+    adapted = bool(getattr(writer, "viewpoint", {}))
+    travel = "reach" if adapted else "explore on foot"
+    casting = (
+        "Cast three distinct sentient individuals who can exchange information in this medium. YOU are the unnamed protagonist, LEAD is the main character you meet, FRIEND an independent observer. Start with the defining dramatic event of the requested story type. Who must we meet to experience it? Cast that individual as LEAD even if not previously mentioned. Distinguish an encounter with an unknown group from a reunion. Include requested characters, keeping anyone missing or out of reach offstage. Use what each individual physically IS, not a fictional title or occupation. No talking forces, objects, locations or magical guardians unless explicitly requested."
+        if adapted
+        else "Cast three different reachable adults. YOU are the unnamed protagonist, LEAD is the main person you must meet, FRIEND is an independent observer who can help interpret something. Use the actual people named or described in the pitch wherever possible. Pick the people with first-hand knowledge of the central question. Invent a role only for an unfilled place. Keep other people offstage, especially anyone absent or out of reach."
+    )
     reading = writer.write(
         "premise",
         {"pitch_in_order": excerpts},
-        """You are the script supervisor, not yet writing the story. Record only what the pitch says. Separate what the protagonist KNOWS at the start from what the author wants the player to discover later. An uncertainty or a claim stays uncertain. Do not invent a solution, conflict, obstacle, deadline or choice.
-Cast three different reachable adults. YOU are the unnamed protagonist, LEAD is the main person you must meet, FRIEND is an independent observer who can help interpret something. Use the actual people named or described in the pitch wherever possible. Pick the people with first-hand knowledge of the central question. Invent a role only for an unfilled place. Keep other people offstage, especially anyone absent or out of reach. Account for requested groups or species with distinct roles. Never include a group the pitch excludes. Withhold the lead's identity only if recognizing them when you meet is itself a reveal.
+        f"""You are the script supervisor, not yet writing the story. Record only what the pitch says. Separate what the protagonist KNOWS at the start from what the author wants the player to discover later. An uncertainty or a claim stays uncertain. Do not invent a solution, conflict, obstacle, deadline or choice.
+{casting} Account for requested groups or species with distinct roles. Never include a group the pitch excludes. Withhold the lead's identity only if recognizing them when you meet is itself a reveal.
 For limits, select keep for every sentence that imposes a condition on what could happen. Include practical constraints on how, when or where someone can act. Keep requests about the outcome. A character's wish is their wish, not necessarily the protagonist's goal.
 For invent_rule pick the sentence number ONLY if the writer is explicitly asked to invent a rule governing this world. Pick none for an existing constraint, a request to respect a period or to make the story realistic, or if no such invention was requested.""",
         {
             "visibility": {k: ("known", "later", "instruction") for k in excerpts},
             "invent_rule": ("none", *excerpts),
-            "venue": "Name the whole building, vessel, site or district the player can explore on foot. The enclosing location, NOT a single room. Time and place. Under 14 words.",
+            "venue": f"Name the whole building, vessel, site or district the player can {travel}. The enclosing location, NOT a single room. Time and place. Under 14 words.",
             "occasion": "The EXACT situation at the start. State time, location, cause and who is where. No names, deductions, spoilers or added facts. 35 words.",
+            **(
+                {
+                    "trope": "If a type of story or trope is requested, give that exact phrase. Otherwise none.",
+                    "convention": "What is the definition of the trope in general? What groups must the protagonists come from? Ignore this specific plot. If none, none. 18 words.",
+                    "encounter": "Without using anyone from the pitch, describe the kind of being the LEAD must be and how they must differ from YOU to satisfy the definition. Mention any differences in origin or identity explicitly. Preserve an explicitly requested relationship. 18 words.",
+                }
+                if adapted
+                else {}
+            ),
             "roles": {
-                k: f"Short lower-case noun for {k.upper()}, including required species or profession. Natural everyday word or relationship people would use. No names, articles, ages, word adult or spoilers. One to three words."
+                k: "A distinct individual fulfilling encounter. Omit names and abstract roles. Give a literal, concrete species or form. One to three lower-case words."
+                if adapted and k != "you"
+                else f"Short lower-case noun for {k.upper()}, including required species or profession. Natural everyday word or relationship people would use. No names, articles, ages, word adult or spoilers. One to three words."
                 for k in ("you", "lead", "friend")
             },
             "identity": ("known", "withheld"),
@@ -173,6 +192,18 @@ For invent_rule pick the sentence number ONLY if the writer is explicitly asked 
 
 def treatment(writer, brief):
     reading = read_pitch(writer, brief)
+    adapted = bool(getattr(writer, "viewpoint", {}))
+    travel = "reach" if adapted else "walk to"
+    portrait = (
+        "Begin with the specific kind of living thing in simple English or a literal body shape. Then color, markings, anatomy and texture. Give each a different look. No props, jobs, names or actions. 12 words."
+        if adapted
+        else "One person. Species if relevant, distinctive facial features, hair, adult age, period dress and colour. No names. 12 words."
+    )
+    anatomy = (
+        " Inhabit this medium literally. The encounter must happen on the page. Adapt ALL characters to the setting and show how communication is possible. Give each a concrete, physically credible form and preserve what they can and cannot do. Never add hands, faces, clothes or tools to a body that lacks them."
+        if adapted
+        else ""
+    )
     rule_request = reading.pop("rule_request")
     rng = Random(writer.seed)
     lead, ally = rng.sample("ABCDEFGHIJKLMNPRSTVWYZ", k=2)
@@ -196,18 +227,19 @@ def treatment(writer, brief):
     return writer.write(
         "treatment",
         {"pitch": brief, **reading},
-        """Set up a short story in one continuous stretch of time. Stay literal and true to the pitch. Keep the three cast members separate from any other people. You can walk to LEAD and FRIEND. They stay at two different accessible places. Everyone else stays where the pitch put them. Preserve the difference between a fact, a claim and a wish. Do not invent the solution yet. The public cast descriptions must be safe to show a reader right after their introduction. Give each a distinct point of view. There may be others in the story, including people who are out of reach.""",
+        f"""Set up a short story in one continuous stretch of time. Stay literal and true to the pitch. Keep the three cast members separate from any other people. You can {travel} LEAD and FRIEND. They stay at two different accessible places. Everyone else stays where the pitch put them. Preserve the difference between a fact, a claim and a wish. Do not invent the solution yet. The public cast descriptions must be safe to show a reader right after their introduction. Give each a distinct point of view. There may be others in the story, including people who are out of reach.{anatomy}""",
         {
             "world": "A view from INSIDE the venue where the player is now. Exact place, period, weather and light. 16 words.",
             "you": "Your role and reason for being here. No age, name or backstory. 12 words.",
             "lead": f"One given name for LEAD, starting with {lead} if possible. Respect any name requested.",
-            "leadRole": "Role, adult age and relationship to you. No secrets. 14 words.",
+            "leadRole": "Physical form and relationship to you. Match the requested encounter. No secrets. 14 words."
+            if adapted
+            else "Role, adult age and relationship to you. No secrets. 14 words.",
             "friend": f"One given name for FRIEND, starting with {ally} unless specified.",
-            "friendRole": "Role, adult age and relationship to you. No secrets. 14 words.",
-            "portraits": {
-                k: "One person. Species if relevant, distinctive facial features, hair, adult age, period dress and colour. No names. 12 words."
-                for k in ("you", "lead", "friend")
-            },
+            "friendRole": "Physical form and relationship to you. No secrets. 14 words."
+            if adapted
+            else "Role, adult age and relationship to you. No secrets. 14 words.",
+            "portraits": {k: portrait for k in ("you", "lead", "friend")},
             "goal": "Your immediate attainable objective as you arrive. No spoilers. 12 words.",
             **(
                 {
@@ -225,19 +257,32 @@ def treatment(writer, brief):
 
 
 def direction(writer, brief, story):
+    observe = needs_trail(story.get("perspective"))
+    approach = (
+        "Learn to cross a local obstacle by observing the environment."
+        if observe
+        else "Use show for a pass, give for a needed object, build to attach one part to a fixture (especially if construction is requested), repair to clear a blockage or fix something with one tool."
+    )
+    trial = (
+        "The last obstacle relies on recognizing natural signals."
+        if observe
+        else "The last obstacle depends on local technology. Choose ancient when mechanical clocks would be out of place, clockwork if they exist but keypads don't, modern if both are credible."
+    )
     chosen = writer.write(
         "direction",
-        {"pitch": brief, **story},
+        {"pitch": brief, **{k: v for k, v in story.items() if k != "perspective"}},
         f"""Choose the mechanics that need the least explanation in this exact situation. Match the technology and resources available here. Think about what a person in your role would naturally have to do.
-First earn access to meet {story["lead"]}. Use show for a pass, give for a needed object, build to attach one part to a fixture (especially if construction is requested), repair to clear a blockage or fix something with one tool. Choose how you would meet from {ENCOUNTERS}. Pick the best fit. If another approach would also feel natural to the characters, offer it as an alternative. If the pitch requests a specific activity, preserve it and select none as the alternative.
-The last obstacle depends on local technology. Choose ancient when mechanical clocks would be out of place, clockwork if they exist but keypads don't, modern if both are credible.""",
+First earn access to meet {story["lead"]}. {approach} Choose how you would meet from {ENCOUNTERS}. Pick the best fit. If another approach would also feel natural to the characters, offer it as an alternative. If the pitch requests a specific activity, preserve it and select none as the alternative.
+{trial}""",
         {
             "label": "In-world time, date or period. Use the stated date if given. No invented deadline or countdown. Max 8 characters.",
             "genre": "Two words of genre, at most 22 characters.",
-            "entry": ("show", "give", "repair", "build"),
+            "entry": ("traverse",) if observe else ("show", "give", "repair", "build"),
             "meeting": tuple(ENCOUNTERS),
             "alternative": ("none", *ENCOUNTERS),
-            "technology": ("modern", "clockwork", "ancient"),
+            "technology": ("natural",)
+            if observe
+            else ("modern", "clockwork", "ancient"),
         },
         temperature=0.58,
     )
@@ -254,6 +299,8 @@ The last obstacle depends on local technology. Choose ancient when mechanical cl
 def operation(writer, plan):
     """Design a practical two-step task from the discovery in this story."""
 
+    if trail(plan):
+        return field_task(writer, plan)
     patterns = mechanisms(plan, writer.seed)
 
     def validate(task):
@@ -311,6 +358,10 @@ Give the player a useful observation or access to a place, not another complicat
 
 
 def mechanics(writer, plan):
+    if trail(plan):
+        # Their first exchange is already planned before any investigation.
+        # Don't let the later experiment become their shared activity.
+        return {"activity": plan["scene"], **passage(writer, plan)}
     entry = {
         "show": "Show your own identification or ticket to an attendant, appropriate to your exact role. You keep it.",
         "give": "Find a needed supply and give it to the attendant.",

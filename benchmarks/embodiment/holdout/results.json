@@ -1,0 +1,280 @@
+{
+  "commit": "5717215d27e6e07a433eb1d6d6a4fe3f58135410",
+  "dirty": false,
+  "start": "2026-12-23T14:35:54.221Z",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "ram_bytes": 66903937024,
+  "browser": "Chromium 161.0.8219.4",
+  "node": "v24.21.0",
+  "python": "Python 3.13.5",
+  "prompts": {
+    "carp": "A fable about a golden carp who can speak. I'm the carp. Every animal in the lake talks, but otherwise we are ordinary animals. The night before the first frost, the oldest pike asks me to find out why all the minnows have left the warm spring. Keep the whole adventure underwater.",
+    "engineer": "I'm a six-legged alien engineer with two precise pincers. I use tools and read maintenance records, but I have no voice. My crewmates and I talk only by shifting the colours of our shells. Minutes before our orbital greenhouse goes into eclipse, the automatic shades close. Who overrode the schedule and why?"
+  },
+  "schedule": [
+    {
+      "genre": "carp",
+      "seed": 93420
+    },
+    {
+      "genre": "engineer",
+      "seed": 93421
+    }
+  ],
+  "results": [
+    {
+      "genre": "carp",
+      "seed": 93420,
+      "status": "passed",
+      "id": "bcf5a53354ea4736abc53b5d6d13aed2",
+      "preview_seconds": 142.857,
+      "result_seconds": 174.755,
+      "playable_seconds": 174.989,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "capabilities": {
+        "handling": "unaided",
+        "information": "observations",
+        "communication": "speech",
+        "composition": "silhouette",
+        "scenery": "wild",
+        "movement": "swim"
+      },
+      "created": "2026-12-23T14:35:54+00:00",
+      "title": "The Silent Eddy",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 174.188,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 12.6758,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0038027
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 28074,
+      "output_tokens": 5099,
+      "size": 785621,
+      "game_id": "disk_9f657cb2b26f3a93",
+      "author_seconds": 121.301,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.053
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.252
+        },
+        {
+          "name": "Casting the story",
+          "at": 46.456
+        },
+        {
+          "name": "Writing the opening",
+          "at": 55.893
+        },
+        {
+          "name": "Writing conversations",
+          "at": 63.21
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 70.106
+        },
+        {
+          "name": "Following the evidence",
+          "at": 73.51
+        },
+        {
+          "name": "Checking the story",
+          "at": 79.498
+        },
+        {
+          "name": "Writing three endings",
+          "at": 100.832
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 108.735
+        },
+        {
+          "name": "Directing the music",
+          "at": 125.291
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 127.781
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 134.092
+        },
+        {
+          "name": "Composing the score",
+          "at": 172.672
+        },
+        {
+          "name": "Testing every route",
+          "at": 172.677
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 172.896
+        }
+      ],
+      "game_sha256": "468898e8b1ae378faa26d9c77daa2863596c113940385012c8685de6d1a9a4a5",
+      "routes_tested": 6,
+      "puzzle": "echoes"
+    },
+    {
+      "genre": "engineer",
+      "seed": 93421,
+      "status": "passed",
+      "id": "286e16e864e44ef58a8ca323a37a4113",
+      "preview_seconds": 145.354,
+      "result_seconds": 177.255,
+      "playable_seconds": 177.5,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "capabilities": {
+        "handling": "tools",
+        "information": "records",
+        "communication": "signals",
+        "composition": "silhouette",
+        "scenery": "built",
+        "movement": "scuttle"
+      },
+      "created": "2026-12-23T14:38:50+00:00",
+      "title": "Shade Override",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 176.752,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 13.2133,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.003964
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 28121,
+      "output_tokens": 5310,
+      "size": 854295,
+      "game_id": "disk_1c89c22727270cbd",
+      "author_seconds": 123.709,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.05
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.247
+        },
+        {
+          "name": "Casting the story",
+          "at": 45.507
+        },
+        {
+          "name": "Writing the opening",
+          "at": 56.118
+        },
+        {
+          "name": "Writing conversations",
+          "at": 63.594
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 70.855
+        },
+        {
+          "name": "Following the evidence",
+          "at": 72.998
+        },
+        {
+          "name": "Checking the story",
+          "at": 78.514
+        },
+        {
+          "name": "Writing three endings",
+          "at": 99.942
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 108.281
+        },
+        {
+          "name": "Directing the music",
+          "at": 127.632
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 130.181
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 136.575
+        },
+        {
+          "name": "Composing the score",
+          "at": 175.233
+        },
+        {
+          "name": "Testing every route",
+          "at": 175.237
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 175.454
+        }
+      ],
+      "game_sha256": "364709e702179df27087ae68f28139e783c4ca4b9103dec5e939129c980d6fc9",
+      "routes_tested": 6,
+      "puzzle": "clock"
+    }
+  ],
+  "slices": [
+    {
+      "start": "2026-12-23T14:35:54.221Z",
+      "offset": 0,
+      "count": 1
+    },
+    {
+      "start": "2026-12-23T14:38:50.470Z",
+      "offset": 1,
+      "count": 1
+    }
+  ]
+}

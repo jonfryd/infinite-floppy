@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { start, step, view } from "@floppy/core";
+import { help, start, step, view } from "@floppy/core";
 import { normalize, parse, uiCommand } from "@floppy/parser";
 import { fixture } from "../packages/verify/src/fixture.ts";
 import { play } from "../packages/verify/src/proof.ts";
@@ -11,6 +11,46 @@ const initial = start(g, 317);
 const deck = view(g, initial);
 const route = proof.routes.rescue;
 const before = (command: string) => play(g, route.slice(0, route.indexOf(command))).state;
+
+test("Movement aliases are local, respect exit scope and yield to longer commands", () => {
+  const afloat = {
+    ...deck,
+    grammar: {
+      ...deck.grammar,
+      go: { phrases: ["drift", "glide"], args: [] },
+      escape: { phrases: ["drift away"], args: [] },
+    },
+  };
+  assert.deepEqual(parse("Drift north!", afloat), parse("N", deck));
+  assert.deepEqual(parse("GLIDE into the central hub", afloat), parse("go north", deck));
+  assert.deepEqual(parse("drift away", afloat), { kind: "act", verb: "escape", args: [] });
+  for (const command of ["drift", "drift to the workshop"]) {
+    const reply = parse(command, afloat);
+    assert.ok(reply.kind === "error" && reply.message.includes("EXITS"));
+  }
+  assert.equal(parse("drift north", deck).kind, "error");
+});
+
+test("HELP describes the local way to move and communicate without suggesting gear", () => {
+  const observer = {
+    ...deck,
+    grammar: {
+      go: { phrases: ["glide"], args: [] },
+      examine: deck.grammar.examine!,
+      talk: { ...deck.grammar.talk!, phrases: ["signal"] },
+      read: { ...deck.grammar.read!, phrases: ["study"] },
+    },
+  };
+  const words = help(observer);
+  const mismatch = parse("examine missing object", observer);
+  assert.ok(mismatch.kind === "error" && mismatch.message.includes("LOOK or HELP"));
+  const regular = parse("examine missing object", deck);
+  assert.ok(regular.kind === "error" && regular.message.includes("INVENTORY"));
+  assert.match(words, /GLIDE NORTH/);
+  assert.match(words, /STUDY, SIGNAL/);
+  assert.doesNotMatch(words, /INVENTORY|TAKE|TALK TO|READ/);
+  assert.match(help(deck), /INVENTORY/);
+});
 
 test("P01 | scope, aliases, articles, whitespace, NFC, case and trailing punctuation", () => {
   for (const text of [" N ", "NORTH", " go   North! ", "\tWalk to NORTH..."])

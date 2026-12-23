@@ -1,0 +1,135 @@
+{
+  "commit": "c1f0670a6d8b6d4e12349a4815fc5df1d0eea2b5",
+  "dirty": false,
+  "start": "2026-12-21T07:11:09.545Z",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "ram_bytes": 66903937024,
+  "browser": "Chromium 161.0.8219.4",
+  "node": "v24.21.0",
+  "python": "Python 3.13.5",
+  "prompts": {
+    "fish": "I'm a little silver fish living on a coral reef. After a storm, the current that used to bring food to our cove has stopped. Find out why and help my school survive. Tell it from a fish's point of view, entirely underwater. No humans or human technology.",
+    "alien": "I'm an alien native to a gas giant, a translucent violet balloon creature with no limbs. I drift on the winds and communicate by flashing light. A distress signal is coming from beneath the storm layer where my lost colony vanished. Give me a strange, moving first contact story."
+  },
+  "schedule": [
+    {
+      "genre": "fish",
+      "seed": 73100
+    },
+    {
+      "genre": "alien",
+      "seed": 73101
+    }
+  ],
+  "results": [
+    {
+      "genre": "fish",
+      "seed": 73100,
+      "status": "failed",
+      "id": "42453488a51d4341a5cda2f43b779c4a",
+      "result_seconds": 50.521,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-21T07:11:09+00:00",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 49.992,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 3.4572,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0010372
+      },
+      "input_tokens": 9160,
+      "output_tokens": 1845,
+      "author_seconds": 43.015,
+      "retries": 3,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.074
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.272
+        }
+      ],
+      "error": "Could not finish connections. \nRepair this error from the previous draft: Replace 'slipstream the stinging urchin patch' with a distinctive single action verb taking a direct object."
+    },
+    {
+      "genre": "alien",
+      "seed": 73101,
+      "status": "failed",
+      "id": "993667a3f9e64b8fbf14e27dfe4056e7",
+      "result_seconds": 131.297,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-21T07:12:00+00:00",
+      "title": "Violet Wind Signal",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 130.815,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 9.936,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0029808
+      },
+      "input_tokens": 27533,
+      "output_tokens": 5270,
+      "author_seconds": 123.84,
+      "retries": 1,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.047
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.244
+        },
+        {
+          "name": "Casting the story",
+          "at": 47.399
+        },
+        {
+          "name": "Writing the opening",
+          "at": 57.817
+        },
+        {
+          "name": "Writing conversations",
+          "at": 65.038
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 73.076
+        },
+        {
+          "name": "Following the evidence",
+          "at": 75.376
+        },
+        {
+          "name": "Checking the story",
+          "at": 80.731
+        },
+        {
+          "name": "Writing three endings",
+          "at": 102.081
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 110.644
+        }
+      ],
+      "error": "Generation failed during scouting nine locations."
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import type { PlayerView } from "@floppy/core";
+import { guideCommands, type PlayerView } from "@floppy/core";
 
 type Row = [string, string];
 
@@ -29,24 +29,26 @@ export function fieldGuide(view: PlayerView) {
     ["HISTORY", "Review your steps"],
     ["UNDO", "Undo a turn or an ending"],
   ]);
+  const { movement, inventory, talk, read } = guideCommands(view);
   group("Exploring", [
     ["LOOK (L)", "Describe the room"],
     ["EXITS", "Show ways out"],
     ["N E S W", "Move in a direction"],
     ["GO TO", "Follow a named exit"],
-    ["INVENTORY (I)", "Check your gear"],
+    ...(movement ? [[movement + " N", "Move north"] as Row] : []),
+    ...(inventory ? [["INVENTORY (I)", "What you carry"] as Row] : []),
   ]);
   const patterns: Record<string, Row> = {
     examine: ["EXAMINE (X)", "an object"],
-    read: ["READ", "a message"],
+    read: [read, read === "STUDY" ? "a detail" : "a message"],
     take: ["TAKE", "an item"],
     use: ["USE", "item ON target"],
-    talk: ["TALK TO", "a person"],
-    ask: ["ASK", "person ABOUT topic"],
-    tell: ["TELL", "person ABOUT topic"],
+    talk: [talk, "someone nearby"],
+    ask: ["ASK", "someone ABOUT topic"],
+    tell: ["TELL", "someone ABOUT topic"],
   };
   group(
-    "Objects & people",
+    "Interacting",
     Object.entries(patterns)
       .filter(([id]) => Object.hasOwn(view.grammar, id))
       .map(([, row]) => row),

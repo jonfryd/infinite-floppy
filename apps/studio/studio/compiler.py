@@ -5,6 +5,7 @@ import random
 import re
 
 from .author import compact
+from .editing import attribution
 from .layout import (
     connect,
     choice_phrases,
@@ -23,6 +24,7 @@ from .layout import (
 )
 from .outline import FINALS, PHYSICAL, anonymous
 from .naming import plain
+from .perspective import RESERVED, trail, signals
 
 
 class Book:
@@ -34,6 +36,28 @@ class Book:
         self.seed = seed
         self.rooms = rooms_for(draft)
         self.verbs = vocabulary()
+        self.trail = trail(self.plan)
+        self.inspect = "examine" if self.trail else "read"
+        if self.trail:
+            self.verbs["read"]["phrases"] = ["study", "read"]
+            for action in ("take", "use", "give", "show"):
+                del self.verbs[action]
+            self.verbs["recall"] = verb(["recall", "remember"], noun(kind="topic"))
+            self.verbs["traverse"] = verb([self.plan["cross"]], noun())
+        self.greet = "Signal" if signals(self.plan) else "Talk to"
+        self.speak = "Signal" if signals(self.plan) else "Speak to"
+        if signals(self.plan):
+            self.verbs["talk"]["phrases"][:0] = [
+                "signal",
+                "signal to",
+                "communicate with",
+            ]
+        # A movement alias is purely syntactic. Keep GO available and let
+        # explicitly authored actions win if they use the same word.
+        travel = self.plan.get("perspective", {}).get("movement", "")
+        actions = {self.plan.get(key) for key in ("firstVerb", "secondVerb", "cross")}
+        if re.fullmatch("[a-z]{2,16}", travel) and travel not in RESERVED | actions:
+            self.verbs["go"] = verb([travel])
         self.entities = {}
         self.topics = {}
         self.facts = {}
@@ -74,10 +98,11 @@ class Book:
             portable=portable,
             description=description,
         )
-        if inspect:
-            item["inspectAs"] = inspect
+        # Keep the original field order for disks that carry the clue.
         if visible:
             item["visibleWhen"] = [fact(visible)]
+        if inspect:
+            item["inspectAs"] = inspect
 
     def topic(self, key, text, learned):
         self.topics[key] = dict(name=text, aliases=names(text), when=[fact(learned)])
@@ -167,18 +192,22 @@ class Book:
         friend, lead = a["friend"], a["lead"]
         surprise = anonymous(a)
         self.object(
-            "letter", "arrival", one["letter"], inspect="read", aliases=("message",)
+            "letter",
+            "arrival",
+            one["letter"],
+            inspect=self.inspect,
+            aliases=("message",),
         )
         self.topic("secret", o["secret"], "read_note")
         self.rule(
             "read_note",
             "arrival",
-            "read",
+            self.inspect,
             ["letter"],
             one["letter"] + ("" if surprise else self.confidence()),
             hint=(
                 "What was waiting for you when you arrived?",
-                f"Read the {o['letter']}.",
+                f"{self.inspect.capitalize()} the {o['letter']}.",
             ),
         )
         self.object("friend", "square", one["ally"], name=friend)
@@ -188,7 +217,10 @@ class Book:
             "talk",
             ["friend"],
             one["talk"],
-            hint=("Find someone who sees things differently.", f"Speak to {friend}."),
+            hint=(
+                "Find someone who sees things differently.",
+                f"{self.speak} {friend}.",
+            ),
         )
         self.rule("theory", "square", "ask", ["friend", "secret"], one["ask"])
         if lead.lower() not in {
@@ -204,19 +236,34 @@ class Book:
                 one["friendMemory"],
             )
 
-        self.object("item", "supply", one["item"], portable=True)
+        self.object(
+            "item",
+            "supply",
+            one["item"],
+            portable=not self.trail,
+            inspect="examine" if self.trail else None,
+        )
+        # A sensory clue stays here. Describe the observation before the
+        # imagined crossing so the reader knows where the action occurs.
+        discovery = one["take"]
+        if self.trail:
+            discovery = f"{one['item']}\nYou picture the crossing. {discovery}"
         self.rule(
             "collected",
             "supply",
-            "take",
+            "examine" if self.trail else "take",
             ["item"],
-            one["take"],
-            effects=[move("item", "inventory")],
+            discovery,
+            effects=[] if self.trail else [move("item", "inventory")],
             cue_name="pickup",
-            repeat=f"You've already picked up the {o['item']}.",
+            repeat=discovery
+            if self.trail
+            else f"You've already picked up the {o['item']}.",
             hint=(
                 f"Look for something that could get you into {p['meeting']}.",
-                f"You can take the {o['item']}.",
+                f"Examine the {o['item']}."
+                if self.trail
+                else f"You can take the {o['item']}.",
             ),
         )
         physical = a["entry"] in PHYSICAL
@@ -234,9 +281,28 @@ class Book:
                 "What blocks your way to the meeting?"
                 if surprise
                 else f"What's stopping you from meeting {lead}?",
-                f"Inspect the {keeper}." if physical else f"Talk to {keeper}.",
+                f"Inspect the {keeper}." if physical else f"{self.greet} {keeper}.",
             ),
         )
+        if self.trail:
+            self.rule(
+                "opened",
+                "gate",
+                "traverse",
+                ["keeper"],
+                one["opened"] + f"  ·  {p['meeting']} is open.",
+                needs=[
+                    fact("requested", blocked=f"Examine the {keeper} first."),
+                    fact(
+                        "collected",
+                        blocked=f"Examine the {o['item']} at {p['supply']} first.",
+                    ),
+                ],
+                repeat=one["after"],
+                cue_name="solve",
+                hint=(f"Remember what you learned at {p['supply']}.", one["request"]),
+            )
+            return
         if a["entry"] == "build":
             self.verbs["use"]["phrases"].extend(
                 [
@@ -274,7 +340,7 @@ class Book:
                     "requested",
                     blocked=f"Examine the {keeper} first."
                     if physical
-                    else f"Talk to {keeper} first.",
+                    else f"{self.greet} {keeper} first.",
                 ),
                 dict(op="has", item="item", blocked=f"Look in {p['supply']}."),
             ],
@@ -329,13 +395,13 @@ class Book:
             needs=[
                 fact(
                     "read_note",
-                    blocked=f"You still need to read the {o['letter']} at {self.places['arrival']}.",
+                    blocked=f"You still need to {self.inspect} the {o['letter']} at {self.places['arrival']}.",
                 )
             ]
             if surprise or a["meeting"] == "investigate"
             else [],
             repeat=f"Try asking {lead} about something you've learned. HINT can help.",
-            hint=("Now for the reason you came here.", f"Talk to {lead}."),
+            hint=("Now for the reason you came here.", f"{self.greet} {lead}."),
         )
         self.rule(
             "shared",
@@ -343,7 +409,7 @@ class Book:
             action,
             args,
             two["exchange"] + "\n" + two["clue"],
-            needs=[fact("met", blocked=f"Speak to {lead} first.")],
+            needs=[fact("met", blocked=f"{self.speak} {lead} first.")],
             repeat=two["clue"],
             cue_name="pickup",
             hint=(two["invitation"], f"Answer {lead}'s invitation."),
@@ -355,7 +421,9 @@ class Book:
             "tell",
             ["lead", "secret"],
             two["confide"],
-            needs=[fact("met", blocked=f"Talk to {lead} before sharing a confidence.")],
+            needs=[
+                fact("met", blocked=f"{self.greet} {lead} before sharing a confidence.")
+            ],
             effects=[dict(op="setFact", id="confided", value=True), cue("pickup")],
             repeat=f"You've trusted {lead} with that story.",
         )
@@ -367,9 +435,10 @@ class Book:
         random.Random(self.seed).shuffle(topics)
         for key, word in o["topics"].items():
             self.topic(key, word, "remembered")
+        subject = "pattern" if self.trail else "picture"
         inscription = (
             two["details"]
-            + f"  ·  Ask {lead} about a picture.  "
+            + f"  ·  Ask {lead} about a {subject}.  "
             + "  /  ".join(topics)
         )
         self.object("souvenir", "memory", inscription, inspect="examine")
@@ -379,7 +448,12 @@ class Book:
             "examine",
             ["souvenir"],
             inscription,
-            hint=("Look for a record of the past.", f"Study the {o['souvenir']}."),
+            hint=(
+                "Look for a clue to the past."
+                if self.trail
+                else "Look for a record of the past.",
+                f"Study the {o['souvenir']}.",
+            ),
         )
         for key in ("other", "last"):
             self.rule(
@@ -399,7 +473,11 @@ class Book:
         if o["token"].lower() not in offer.lower() or re.search(
             r"\b(?:enter|unlock|access|open|reach)\b", offer, re.I
         ):
-            offer = f"{lead} holds out the {o['token']}."
+            offer = (
+                f"{lead} draws your attention to the {o['token']}."
+                if self.trail
+                else f"{lead} holds out the {o['token']}."
+            )
         self.rule(
             "invited",
             "meeting",
@@ -407,7 +485,12 @@ class Book:
             ["lead", "true"],
             two["reply"] + " " + offer,
             needs=[
-                fact("met", blocked=f"Listen to {lead}'s question first."),
+                fact(
+                    "met",
+                    blocked=f"Signal {lead} first."
+                    if signals(self.plan)
+                    else f"Listen to {lead}'s question first.",
+                ),
                 fact("shared", blocked=invitation),
                 fact("remembered"),
             ],
@@ -415,23 +498,43 @@ class Book:
             cue_name="solve",
             hint=(
                 two["clue"],
-                f"ASK {lead.upper()} ABOUT one of the pictures on the {o['souvenir']}.",
+                f"ASK {lead.upper()} ABOUT one of the {subject}s on the {o['souvenir']}.",
             ),
         )
+        observation = two["present"]
+        if self.trail:
+            # Give the reader the sensory clue at the original encounter.
+            # RECALL at the trial repeats the clue, without adding information.
+            observation += (
+                " You catch part of a pattern. " + self.draft["trial"]["stamp"]
+            )
         self.object(
-            "token", "meeting", two["present"], portable=True, visible="invited"
+            "token",
+            "meeting",
+            observation,
+            portable=not self.trail,
+            visible="invited",
+            inspect="examine",
         )
         self.rule(
             "trusted",
             "meeting",
-            "take",
+            "examine" if self.trail else "take",
             ["token"],
-            two["present"] + "\n" + two["carry"],
-            effects=[move("token", "inventory")],
+            observation + "\n" + two["carry"],
+            effects=[] if self.trail else [move("token", "inventory")],
             cue_name="pickup",
-            repeat=two["present"],
-            hint=("Take something back to your ally.", f"Pick up the {o['token']}."),
+            repeat=observation,
+            hint=(
+                "What detail can you remember for later?",
+                f"Examine the {o['token']}.",
+            )
+            if self.trail
+            else ("Take something back to your ally.", f"Pick up the {o['token']}."),
         )
+
+        if self.trail:
+            self.topic("trace", o["token"], "trusted")
 
     def encounter(self, mode):
         if mode == "investigate":
@@ -441,6 +544,8 @@ class Book:
             "witness": ["listen to", "listen", "hear"],
             "challenge": ["challenge", "confront", "doubt"],
         }
+        if mode == "witness" and signals(self.plan):
+            phrases[mode].insert(0, "focus on")
         self.verbs[mode] = verb(phrases[mode], noun())
         return mode, ["lead"]
 
@@ -465,32 +570,41 @@ class Book:
         self.rule(
             "revealed",
             "square",
-            "show",
-            ["token", "friend"],
+            "tell" if self.trail else "show",
+            ["friend", "trace"] if self.trail else ["token", "friend"],
             response,
             needs=[
-                fact("introduced", blocked=f"Talk to {a['friend']} first."),
+                fact("introduced", blocked=f"{self.greet} {a['friend']} first."),
                 fact(
                     "read_note",
-                    blocked=f"Read the {o['letter']} at {p['arrival']} first.",
+                    blocked=f"{self.inspect.capitalize()} the {o['letter']} at {p['arrival']} first.",
                 ),
-                dict(op="has", item="token"),
+                fact("trusted") if self.trail else dict(op="has", item="token"),
             ],
             cue_name="solve",
             hint=(
                 "Compare what you've learned with a second opinion.",
-                f"Show the {o['token']} to {a['friend']}.",
+                f"Tell {a['friend']} about the {o['token']}."
+                if self.trail
+                else f"Show the {o['token']} to {a['friend']}.",
             ),
         )
         # A player may offer the evidence instead of explicitly showing it.
         # The two phrasings must lead to the same history and inventory.
-        self.alternative("offered", "give", ["token", "friend"])
+        if self.trail:
+            self.alternative("compared", "ask", ["friend", "trace"])
+        else:
+            self.alternative("offered", "give", ["token", "friend"])
         self.rule(
             "answered",
             "meeting",
             "ask",
             ["lead", "news"],
-            three["ask"] + "\n" + three["order"] + f"  ·  {p['stage']} is open.",
+            three["ask"]
+            + "\n"
+            + (attribution(a["lead"], a) if signals(a) else "")
+            + three["order"]
+            + f"  ·  {p['stage']} is open.",
             needs=[fact("revealed")],
             cue_name="solve",
             hint=(
@@ -507,7 +621,9 @@ class Book:
             ["proof"],
             diagram,
             hint=(
-                "Check the evidence with your own eyes.",
+                "Check the evidence for yourself."
+                if self.trail
+                else "Check the evidence with your own eyes.",
                 f"Examine the {o['proof']}.",
             ),
         )
@@ -529,7 +645,9 @@ class Book:
             repeat=three["instrument"],
             cue_name="pickup",
             hint=(
-                f"Remember the order on the {o['proof']}.",
+                f"Remember what the {o['proof']} revealed."
+                if self.trail
+                else f"Remember the order on the {o['proof']}.",
                 first.capitalize() + " first.",
             ),
         )
@@ -552,11 +670,20 @@ class Book:
     def trial(self):
         o, p = self.props, self.places
         three, puzzle = self.draft["three"], self.draft["trial"]
-        evidence = (
-            f"In this light you see a second mark on the back of the {o['token']}. "
-            + puzzle["stamp"]
-        )
-        examine = f"Compare the {o['token']} that {self.plan['lead']} gave you."
+        if self.trail:
+            memory = (
+                "You remember the earlier pair."
+                if self.plan["trial"] == "echoes"
+                else "You remember the order."
+            )
+            evidence = memory + " " + puzzle["stamp"]
+            examine = f"Recall the {o['token']} that {self.plan['lead']} showed you."
+        else:
+            evidence = (
+                f"In this light you see a second mark on the back of the {o['token']}. "
+                + puzzle["stamp"]
+            )
+            examine = f"Compare the {o['token']} that {self.plan['lead']} gave you."
         text = " ".join(
             [three["instruction"], puzzle["clue"], puzzle["instruction"], examine]
         )
@@ -567,16 +694,20 @@ class Book:
             "examine",
             ["test"],
             text,
-            hint=("Study the obstacle before committing.", f"Read the {o['test']}."),
+            hint=(
+                "Study the obstacle before committing.",
+                f"{self.inspect.capitalize()} the {o['test']}.",
+            ),
         )
-        self.entities["token"]["inspectAs"] = "examine"
         self.rule(
             "matched",
             "trial",
-            "examine",
-            ["token"],
+            "recall" if self.trail else "examine",
+            ["trace"] if self.trail else ["token"],
             evidence,
-            hint=(
+            hint=("Compare this with a detail you remember.", examine)
+            if self.trail
+            else (
                 "You brought something from your encounter.",
                 f"Examine the {o['token']} in the light here.",
             ),
@@ -628,7 +759,7 @@ class Book:
     def finale(self):
         o = self.props
         endings = self.draft["endings"]
-        self.object("decision", "finale", endings["dilemma"], inspect="read")
+        self.object("decision", "finale", endings["dilemma"], inspect=self.inspect)
         answers = []
         options = [endings["dilemma"]]
         # A longer verb must never consume the start of an existing
@@ -660,7 +791,12 @@ class Book:
                 key,
                 [],
                 words["action"],
-                needs=[fact("decided", blocked=f"Read the {o['decision']} first.")],
+                needs=[
+                    fact(
+                        "decided",
+                        blocked=f"{self.inspect.capitalize()} the {o['decision']} first.",
+                    )
+                ],
                 effects=[dict(op="end", id=key)],
                 ending=True,
             )
@@ -668,12 +804,12 @@ class Book:
         self.rule(
             "decided",
             "finale",
-            "read",
+            self.inspect,
             ["decision"],
             summary,
             hint=(
                 "Find out what's at stake before choosing.",
-                f"Read the {o['decision']}.",
+                f"{self.inspect.capitalize()} the {o['decision']}.",
             ),
         )
         self.hints.append(

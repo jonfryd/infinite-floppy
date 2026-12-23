@@ -166,6 +166,7 @@ async function measure(entry, prompt) {
       server: receipt.server,
       illustrator: receipt.illustrator,
       selector: receipt.selector,
+      capabilities: receipt.capabilities,
       created,
       title,
       gpu,

@@ -2,6 +2,8 @@
 
 import re
 from .naming import spellings
+from .perspective import trail
+from .editing import attribution
 from .stories import ROOMS
 
 # Each map keeps the supply and the first obstacle accessible in either order.
@@ -281,6 +283,18 @@ def connect(rooms, plan, obstacles):
             }
 
 
+def with_scenery(detail, event):
+    """Keep the playable description intact if a scenery pass repeats it."""
+
+    def words(text):
+        return set(re.findall(r"[a-z]+", text.lower())) - {"the", "a", "an"}
+
+    background = words(detail)
+    if background and len(background & words(event)) >= 0.8 * len(background):
+        return event
+    return f"{detail} {event}"
+
+
 def rooms_for(disk):
     props, rooms = disk["props"], disk["rooms"]
     one, two, three, endings = (disk[k] for k in ("one", "two", "three", "endings"))
@@ -291,8 +305,9 @@ def rooms_for(disk):
         return line + ("  ·  " + "  ·  ".join(missing) if missing else "")
 
     cast = disk["plan"]
+    examine = "Examine" if trail(cast) else "Read"
     text = {
-        "arrival": one["opening"] + f"\nRead the {props['letter']}.",
+        "arrival": one["opening"] + f"\n{examine} the {props['letter']}.",
         "square": anchored(one["ally"], cast["friend"]),
         "supply": anchored(one["find"], props["item"]),
         "gate": anchored(one["gate"], props["keeper"]),
@@ -301,7 +316,11 @@ def rooms_for(disk):
         "stage": anchored(
             three["stage"], props["proof"], props["instrument"], props["signal"]
         ),
-        "trial": f"The {props['test']} bears a mark like the one on the back of your {props['token']}. "
+        "trial": (
+            f"The {props['test']} reminds you of the {props['token']}. "
+            if trail(cast)
+            else f"The {props['test']} bears a mark like the one on the back of your {props['token']}. "
+        )
         + three.get("link", ""),
         "finale": anchored(endings["arrival"], props["decision"]),
     }
@@ -313,7 +332,9 @@ def rooms_for(disk):
             "name": name,
             "aliases": names(name),
             "exits": {},
-            "description": text[key] if key == "arrival" else f"{texture} {text[key]}",
+            "description": text[key]
+            if key == "arrival"
+            else with_scenery(texture, text[key]),
             "scene": key,
             "score": "tension" if key in ("stage", "trial", "finale") else "walk",
         }
@@ -327,10 +348,11 @@ def rooms_for(disk):
     changed(
         "arrival", "read_note", anchored(rooms["arrival"]["texture"], props["letter"])
     )
-    changed("supply", "collected", rooms["supply"]["texture"])
+    if not trail(cast):
+        changed("supply", "collected", rooms["supply"]["texture"])
     changed("square", "revealed", one["ally"])
     changed("gate", "opened", one["after"], "open_gate")
-    changed("meeting", "answered", f"{cast['lead']} says, {three['order']}")
+    changed("meeting", "answered", attribution(cast["lead"], cast) + three["order"])
     changed(
         "meeting",
         "revealed",

@@ -1,8 +1,11 @@
 /** Independent of the five-minute timer. Run against the same bytes as the player. */
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium, firefox, webkit } from "@playwright/test";
 import { exercise, start } from "./studio-replay.mjs";
+import { followHints } from "./check-hints.mjs";
 import { measuredDisks } from "./measured-disks.mjs";
 
 const viewports = [
@@ -11,8 +14,94 @@ const viewports = [
   [1024, 768],
   [1920, 1080],
 ];
-const disks = measuredDisks(process.argv.slice(2));
+const args = process.argv.slice(2);
+const measureLatency = args.includes("--latency");
+const hints = args.includes("--hints");
+const disks = measuredDisks(args.filter((arg) => arg !== "--latency" && arg !== "--hints"));
 const results = [];
+
+// Exercise the disk's own directions through the guide and the command line.
+// Proof routes still run unchanged from a fresh page afterwards.
+async function testTravel(page, { verbs, startRoom, rooms }) {
+  if (verbs.go?.args.length !== 0) return {};
+  const movement = verbs.go.phrases[0];
+  const greeting = verbs.talk.phrases[0];
+  await page.keyboard.press("F1");
+  await page.waitForSelector("#content dt");
+  const terms = await page.locator("#content dt").allTextContents();
+  assert.ok(terms.includes(movement.toUpperCase() + " N"));
+  assert.ok(terms.includes(greeting.toUpperCase()));
+  if (!verbs.take) {
+    assert.ok(terms.includes("STUDY"));
+    for (const command of ["TAKE", "USE", "INVENTORY (I)"]) assert.ok(!terms.includes(command));
+  }
+  await page.keyboard.press("Enter");
+  await page.waitForSelector("#command:focus");
+  const [direction, exit] = Object.entries(rooms[startRoom].exits).find(([, e]) => !e.when.length);
+  await page.keyboard.insertText(movement + " " + direction);
+  await page.keyboard.press("Enter");
+  await page.waitForSelector('canvas[data-scene="' + rooms[exit.target].scene + '"]');
+  await page.reload();
+  await start(page);
+  return { movement, greeting };
+}
+
+// A certified solution isn't enough if a player can't discover an unusual
+// action. Ask before typing it, while the evidence is visible in the game.
+function checkDiscovery(page, verbs) {
+  const actions = ["traverse", "perform_one", "perform_two", "recall", "select"];
+  const remaining = new Set(actions.map((id) => verbs[id].phrases[0]));
+  const discovered = [];
+  return {
+    async check(typed) {
+      const phrase = [...remaining].find((word) => typed.startsWith(word + " "));
+      if (!phrase) return;
+      for (const command of ["actions", "verbs"]) {
+        await page.keyboard.insertText(command);
+        await page.keyboard.press("Enter");
+        const answer = await page.locator("#log > :last-child").innerText();
+        assert.ok(
+          answer.split("·").some((word) => word.trim() === phrase.toUpperCase()),
+          answer,
+        );
+      }
+      remaining.delete(phrase);
+      discovered.push(phrase);
+    },
+    complete() {
+      assert.equal(discovered.length, actions.length);
+      return discovered;
+    },
+  };
+}
+
+// Include the disk's own movement and inspection verbs as well as common
+// commands. Warm up a full lap, then use the same paint bound as U03.
+async function timing(page, browser, engine, { startRoom, rooms, entities, verbs }) {
+  const { sampleCommands } = await import("../tests/browser/latency.ts");
+  const { run } = await import("../tests/browser/support.ts");
+  await page.reload();
+  await start(page);
+  const [out, exit] = Object.entries(rooms[startRoom].exits).find(([, e]) => !e.when.length);
+  const [back] = Object.entries(rooms[exit.target].exits).find(([, e]) => e.target === startRoom);
+  const move = verbs.go?.phrases[0] ?? "go";
+  const inspect = verbs[entities.letter.inspectAs].phrases[0] + " " + entities.letter.name;
+  const lap = [
+    move + " " + out,
+    "l",
+    "actions",
+    "exits",
+    move + " " + back,
+    inspect,
+    "verbs",
+    "look",
+    "actions",
+    "exits",
+  ];
+  await run(page, [inspect, ...lap]);
+  assert.equal(await page.locator("canvas").getAttribute("data-scene"), rooms[startRoom].scene);
+  return sampleCommands(page, browser, engine, lap);
+}
 
 async function inspect(browser, engine, { id, seed, folder, file }) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -61,9 +150,37 @@ async function inspect(browser, engine, { id, seed, folder, file }) {
       await page.setViewportSize({ width: 1440, height: 900 });
     }
     await checkLayout("arrival");
-    const played = await exercise(page, folder, checkLayout);
+    let guided;
+    if (hints) {
+      guided = await followHints(page);
+      await page.reload();
+      await start(page);
+    }
+    const game = JSON.parse(await readFile(join(folder, "game.json"), "utf8"));
+    const travel = await testTravel(page, game);
+    const discovery = game.verbs.traverse ? checkDiscovery(page, game.verbs) : undefined;
+    const played = await exercise(page, folder, {
+      onEnding: checkLayout,
+      onFirstRoute: discovery?.check,
+    });
+    if (discovery) travel.discovered = discovery.complete();
+    if (measureLatency) {
+      travel.timing = await timing(page, browser, engine, game);
+      const { samples, summary } = travel.timing;
+      if (Math.min(...samples) <= 0 || summary.p95 >= 100) issues.push({ scene: "commands", summary });
+    }
     assert.deepEqual(errors, []);
-    return { engine, version: browser.version(), id, seed, layouts, issues, ...played };
+    return {
+      engine,
+      version: browser.version(),
+      id,
+      seed,
+      layouts,
+      issues,
+      guided,
+      ...travel,
+      ...played,
+    };
   } finally {
     await page.close();
   }

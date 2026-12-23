@@ -35,7 +35,7 @@
         <div id="error" role="alert" hidden></div>
         <form id="compose">
           <h2><label for="prompt">Your adventure</label></h2>
-          <p>Describe a world, a character, or a moment that changes everything.</p>
+          <p id="prompt-help">Describe your world, what you can do and what just changed.</p>
           <div class="input">
             <textarea
               id="prompt"
@@ -43,8 +43,8 @@
               required
               minlength="3"
               maxlength="1000"
-              placeholder="The last train arrives with a letter from my future self…"
-              aria-describedby="counter"
+              placeholder="I drift on the wind and speak in flashes of light. Today the storm answered…"
+              aria-describedby="prompt-help counter"
             ></textarea>
             <span id="counter">0 / 1000</span>
           </div>

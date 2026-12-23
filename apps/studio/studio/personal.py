@@ -2,8 +2,9 @@
 
 import re
 
-from .editing import spoken, line, says
+from .editing import spoken, line, says, respond
 from .outline import FINALS
+from .perspective import trail
 
 
 def personal(writer, disk):
@@ -32,7 +33,9 @@ Another example:
 "Give me his address."
 Invent your own. No poetry, symbolism, grand statements or advice. Never define what something means. Write only the spoken words, no speaker names or narration. Let them sound like ordinary people. Use contractions in contemporary English.""",
         {
-            "confession": f"You, speaker A, a short memory prompted by {subject}. First person, past tense. 22 words.",
+            "confession": f"A small mistake you made learning to move or find your way in this environment. A fond memory prompted by {subject}. First person, past tense. 17 words."
+            if trail(a)
+            else f"You, speaker A, a short memory prompted by {subject}. First person, past tense. 22 words.",
             "reply": f"{lead} to you. Five or six words. Make it land.",
             "aside": f"If asked about {subject} INSTEAD of hearing this confidence, what does {lead} say about their original message? No reference to the confession. Under 15 words.",
             "guess": f"If we separately ask {ally} about {subject}, what is their guess about the message? They know nothing else. Under 16 words.",
@@ -40,9 +43,9 @@ Invent your own. No poetry, symbolism, grand statements or advice. Never define 
         temperature=0.82,
     )
     y["trust"] = spoken(private["confession"])
-    y["confide"] = f"You say, {line(y['trust'])}\n{says(lead, private['reply'])}"
-    y["wonder"] = says(lead, private["aside"])
-    x["ask"] = says(ally, private["guess"])
+    y["confide"] = f"{respond(a, y['trust'])}\n{says(lead, private['reply'], a)}"
+    y["wonder"] = says(lead, private["aside"], a)
+    x["ask"] = says(ally, private["guess"], a)
 
 
 def echoes(writer, disk):
@@ -59,7 +62,9 @@ def echoes(writer, disk):
         },
         f"""A short flashback after the ending: the narrator remembers {lead}'s last words to them, just as their choice was made. Reward the player for having shared their confidence. {lead} remembers one detail of that exact little story and brings it up in a new light. Reach back to what they actually said to each other. One kind, personal reply grounded in this exchange. Do not insult the speaker or contradict the ending. The same personal reference lands differently in three alternate futures. No props changing hands, actions, advice or moral. Even after a tragic outcome the memory of that conversation is with us. Real, simple words anyone could say without sounding like a poet. No speaker labels, quotes or descriptions. Use contractions in contemporary English.""",
         {
-            k: f"{lead}'s own words at the moment you choose to {a[k]['command'].lower()}. A fresh response to your confidence. Under twelve words."
+            k: f"A personal, kind remark by {lead} about your old mistake, as you {a[k]['command'].lower()}. Don't suggest the memory caused this ending. Under twelve words."
+            if trail(a)
+            else f"{lead}'s own words at the moment you choose to {a[k]['command'].lower()}. A fresh response to your confidence. Under twelve words."
             for k in FINALS
         },
         temperature=0.73,
@@ -116,4 +121,4 @@ def align_dialogue(writer, disk):
         temperature=0.25,
     )
     for key, words in corrected.items():
-        opening[key] = says(ally, words)
+        opening[key] = says(ally, words, plan)

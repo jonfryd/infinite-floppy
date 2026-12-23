@@ -13,6 +13,7 @@
 ## Authoring conventions
 
 - Use lowercase IDs for references. The first verb phrase, preposition and noun alias form the verifier's printable command. It must round-trip unambiguously through the real parser.
+- A disk can add travel words by declaring a zero-argument `go` verb, for example `"go": {"phrases": ["glide"], "args": []}`. The player can enter `GLIDE NORTH` or `GLIDE TO THE COVE`. The usual exit scope, locks, compass shortcuts and `GO` still apply. A longer authored phrase such as `GLIDE UNDER` takes precedence. The first phrase appears in the Field Guide. Other disks keep their own vocabulary.
 - Put more specific text and room variants first. The first eligible one wins. Use simple facts for entity visibility. Every rule has a distinct trigger within its room.
 - Use `once: false` for repeatable actions. One-shot completion is recorded on the same turn as a world change. A repeated one-shot can only return text.
 - Give each hint exactly three clues in increasing order of specificity. The first eligible objective wins. Movement, mistakes and undo within that objective preserve the browser's clue level.

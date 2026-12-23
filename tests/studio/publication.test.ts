@@ -85,6 +85,30 @@ function edited(edit: (game: Game) => void) {
   return result.game;
 }
 
+test("Perceived signals require both clues, in either inspection order", () => {
+  const pattern =
+    "One burst of three signals, red, blue, gold. Blue and red never follow each other directly. CHOOSE the last signal.";
+  const memory = "You remember the order. Gold comes before blue.";
+  for (const log of [pattern + "\n" + memory, memory + "\n" + pattern]) {
+    assert.deepEqual(deduce(log), { puzzle: "patterns", command: "choose blue" });
+  }
+  assert.throws(() => deduce(pattern), /Missing signal clues/);
+  assert.throws(() => deduce(pattern + " An arrow. Gold comes before blue."), /Missing signal clues/);
+  assert.throws(() => deduce(pattern + " " + memory.replace("blue", "gold")), /one order/);
+});
+
+test("A shared signal needs two distinct pairs and one match", () => {
+  const first = "You remember the earlier pair. The first pair of signals is grey and gold.";
+  const second = "The second pair of signals is red and grey. CHOOSE the signal common to both pairs.";
+  for (const log of [first + " " + second, second + " " + first]) {
+    assert.deepEqual(deduce(log), { puzzle: "echoes", command: "choose grey" });
+  }
+  assert.throws(() => deduce(second), /Missing a pair/);
+  assert.throws(() => deduce(first + second.replace("red", "grey")), /distinct signals/);
+  assert.throws(() => deduce(first + second.replace("red", "gold")), /one signal in common/);
+  assert.throws(() => deduce(first + second.replace("grey", "blue")), /one signal in common/);
+});
+
 test("Published clues need a mark and a unique solution", () => {
   const clue = "Three emblems, star, blue moon, sun. Star and sun never touch. CHOOSE the last emblem.";
   const mark = "Two emblems joined by a tiny arrow. Blue moon comes before star.";

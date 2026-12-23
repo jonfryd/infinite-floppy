@@ -37,6 +37,7 @@ from studio.stories import (
     separate_symbols,
     deduction,
     inventory_review,
+    check_pickup,
     evidence,
     is_person,
     account,
@@ -155,6 +156,31 @@ def test_planning_sees_the_premise_without_game_objects_and_bills_all_tokens(
     assert [row["output_tokens"] for row in events] == [330, 131]
 
 
+def test_observation_account_keeps_the_witnesses_separate_from_a_distant_call():
+    brief = "A call for help comes from the far bank."
+    story = dict(
+        lead="Rue",
+        friend="Al",
+        roles=dict(you="traveller", lead="guide", friend="observer"),
+        question="Who is calling?",
+        custom="",
+        constraints=brief,
+        perspective=dict(handling="unaided", information="observations"),
+    )
+
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            assert name == "account"
+            assert options["deliberate"]
+            assert context["limits"] == brief
+            assert context["talking_to_me_now"] == {"Rue": "guide", "Al": "observer"}
+            assert context["question"] == story["question"]
+            assert list(fields) == ["positions", "answer", "need", "confirmation"]
+            return {"confirmation": "Rue saw a stranger calling from the far bank."}
+
+    assert "stranger" in account(Reader(), brief, story)["confirmation"]
+
+
 def test_hidden_news_is_revealed_before_the_actual_decision():
     news = "Your brother is the lighthouse keeper."
     question = "Will you sign on for the winter?"
@@ -180,6 +206,54 @@ def test_hidden_news_is_revealed_before_the_actual_decision():
             question=question,
         ),
     )
+
+
+def test_unresolved_object_is_not_already_in_the_players_inventory():
+    story = dict(
+        goal="Get my lost kite back.",
+        subject="wind",
+        question="Where is the kite?",
+        lead="Kit",
+        friend="Jo",
+        roles=dict(lead="carpenter", friend="baker", you="tailor"),
+        keepsake="none",
+        confirmation="Kit saw it caught in a tree.",
+        constraints="The kite is missing.",
+        custom="",
+    )
+
+    class Reader:
+        def write(self, name, context, task, fields, *, check=None, **kwargs):
+            if name == "possession":
+                assert context["proposed_pickup"] == "green kite"
+                assert context["later_account"] == story["confirmation"]
+                return {
+                    "status": "unavailable"
+                    if "lost" in context["objective"]
+                    else "available"
+                }
+            assert name == "evidence"
+            clue = dict(observation="Jo saw the torn sail.", sign="a knot")
+            if isinstance(fields["token"], str):
+                with pytest.raises(ValueError, match="unresolved goal"):
+                    check(dict(clue, token="green kite"))
+                check(dict(clue, token="broken string"))
+            else:
+                check(dict(clue, token=fields["token"][0]))
+            return fields["token"]
+
+    assert isinstance(evidence(Reader(), "I lost my kite.", story), str)
+    story.update(keepsake="kite", goal="Fly the kite.", question="Can we fly the kite?")
+    assert evidence(Reader(), "Kit brings a kite.", story) == ("kite",)
+    story.update(
+        subject="kite", question="Who threw it?", confirmation="Kit saw us fly it."
+    )
+    check_pickup(Reader(), story, "green kite")
+    story["goal"] = "Find my lost kite."
+    with pytest.raises(ValueError, match="unresolved goal"):
+        check_pickup(Reader(), story, "green kite")
+    check_pickup(Reader(), story, "kite string")
+    check_pickup(Reader(), story, "kit")
 
 
 def test_actor_check_retries_a_reversed_handover_and_counts_the_review(monkeypatch):
@@ -322,6 +396,18 @@ def test_premise_roles_in_the_cast_and_introductions(role):
     assert (
         introduce(writer, story, "friend", original) == f"Yara, the {role}, waits here."
     )
+
+
+def test_editing_a_role_into_the_opener_cannot_erase_the_goal():
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            return {"line": "You are a scout on the ridge."}
+
+    text = (
+        "You reach the ridge alone. A flash of light below marks the broken path. "
+        "Two others are missing, and you must find them before dusk."
+    )
+    assert introduce(Reader(), {"roles": {"you": "scout"}}, "you", text) == text
 
 
 def test_puzzles_vary_within_the_setting():
@@ -577,6 +663,64 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
                 optional=d["two"]["confide"],
             )
         )
+        # A non-speaking tool user should be able to meet a gatekeeper,
+        # show evidence and perform each type of physical entrance puzzle.
+        if i < 4:
+            plan["perspective"] = {"communication": "signals", "movement": "scuttle"}
+            game = Book(d, i).assemble(assets)
+            assert game["verbs"]["talk"]["phrases"][0] == "signal"
+            assert game["verbs"]["go"]["phrases"] == ["scuttle"]
+            assert game["entities"]["item"]["portable"]
+            cases.append(
+                dict(disk=game, common=on_stage(d), optional=d["two"]["confide"])
+            )
+    # A trail uses the same engine, with conversation topics standing in
+    # for physical evidence. Exercise every encounter and layout.
+    for i, meeting in enumerate(ENCOUNTERS):
+        d = deepcopy(source)
+        plan, p = d["plan"], d["props"]
+        plan.update(
+            perspective={
+                "communication": "signals" if i % 2 else "speech",
+                "movement": "glide",
+            },
+            firstVerb="scatter",
+            instrument="dust",
+            secondVerb="trace",
+            signal="arc",
+            cross="ride",
+            entry="traverse",
+            meeting=meeting,
+            trial="patterns" if i < 2 else "echoes",
+            map=list(MAPS)[i % len(MAPS)],
+        )
+        p.pop("match", None)
+        p.update(
+            letter="call",
+            keeper="updraft",
+            item="plume",
+            token="faint echo",
+            souvenir="fringe",
+            proof="ripples",
+            decision="nest",
+            test="wave",
+            marks=dict(a="red", b="blue", c="gold"),
+        )
+        prepare(p, plan)
+        d["trial"] = roll_trial(plan, p, i)
+        game = Book(d, i).assemble(assets)
+        assert not any(e["portable"] for e in game["entities"].values())
+        assert not any("take" in v["phrases"] for v in game["verbs"].values())
+        rules = {r["id"]: r for r in game["rules"]}
+        for key in ("trusted", "matched"):
+            assert d["trial"]["stamp"] in rules[key]["success"]
+        clue = rules["collected"]["success"]
+        assert d["one"]["item"] in clue and d["one"]["take"] in clue
+        assert game["verbs"]["go"]["phrases"] == ["glide"]
+        assert game["topics"]["trace"]["when"] == [
+            {"op": "fact", "id": "trusted", "value": True}
+        ]
+        cases.append(dict(disk=game, common=on_stage(d), optional=d["two"]["confide"]))
     script = """
       import { compile } from "@floppy/format";
       import { certify } from "./packages/verify/src/generated.ts";
@@ -597,6 +741,26 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
           for (const [beat, passage] of Object.entries(common))
             assert.ok(seen.includes(passage), name + " is missing " + beat);
           assert.equal(seen.includes(optional), name.includes("confided"), name);
+        }
+        if (game.verbs.talk.phrases[0] === "signal") {
+          const route = routes.first;
+          assert.ok(route.some(c => c.startsWith("signal ")));
+          const alternative = route.map(c => c.replace(/^signal /, "talk to ")
+            .replace(/^go /, game.verbs.go.phrases[0] + " "));
+          assert.deepEqual(play(game, alternative).state, play(game, route).state);
+        }
+        if (game.verbs.traverse) {
+          const route = routes.first;
+          assert.ok(route.includes("examine plume") && route.includes("ride updraft"));
+          assert.ok(route.includes("examine faint echo") && route.includes("recall faint echo"));
+          assert.ok(route.includes("scatter dust") && route.includes("trace arc"));
+          assert.ok(route.includes("examine nest") && route.includes("examine call"));
+          const gliding = route.map(c => c.replace(/^go /, "glide "));
+          assert.deepEqual(play(game, gliding).state, play(game, route).state);
+          const other = route.map(c => c.replace(/^(ask|tell) (.+) about faint echo$/u,
+            (_, verb, who) => (verb === "ask" ? "tell " : "ask ") + who + " about faint echo"));
+          assert.notDeepEqual(route, other);
+          assert.deepEqual(play(game, other).state, play(game, route).state);
         }
         if (game.entities.item.name === "film") {
           assert.equal(routes.first.at(-1), "ask for another date");

@@ -1,0 +1,289 @@
+# Silver Scented Path · seed 74900 (spoilers)
+## first
+
+[Upstream Bend]
+You are a silver salmon at the Upstream Bend. Cold water rushes past your scales. Fresh timber blocks the river. You must find your birth stream using scent. You feel the current pulling against your flank as you search for the familiar chemical trace.
+Examine the current pull.
+
+[Rock Ledge] › go west
+Smooth rock surfaces press against your side tightly. The eddying swirl forms behind the rock ledge where the current splits.
+
+[Rock Ledge] › examine eddying swirl
+You sense the slow, cold rotation of water trapped against the stone.
+You picture the crossing. You could angle your body into the eddy to conserve strength.
+
+[Upstream Bend] › examine current pull
+You make out the current pull. "The water shifts, asking if you know the way."
+You could TELL KAEL ABOUT WATER.
+
+[Clear Pool] › go east
+Fine grains shift beneath your translucent fins now. Elara, a silver salmon, waits motionless in the shallow side channel.
+
+[Narrow Gap] › go north
+Narrow space squeezes water through tight rocky walls. The stone weir blocks the path, creating a turbulent wall of white water.
+
+[Narrow Gap] › examine stone weir
+You need to reach the Deep Eddy. You could thread the stone weir by timing the flow.
+
+[Narrow Gap] › thread stone weir
+You slip through the narrow gap in the weir as the current surges.  ·  Deep Eddy is open.
+
+[Deep Eddy] › go east
+Deep water holds still within dark shadowed banks. You face Kael, a salmon, in the deep eddy. His silver scales gleam, but his lateral spots are larger and darker than yours.
+
+[Sheltered Pool] › go north
+Cool darkness wraps around your pale slender form. The gravel bed lies exposed, holding a twisted root.
+
+[Sheltered Pool] › examine gravel bed
+Dark mineral stains mark the rough surface of the wood.  ·  Ask Kael about a pattern.  reed (a ragged edge)  /  root (a smaller copy inside)  /  boulder (a bright tip)
+
+[Deep Eddy] › signal kael
+Kael signals, "What did you notice about the water?"  ·  ASK KAEL ABOUT WATER
+
+[Deep Eddy] › ask kael about water
+You flare your gills. Kael mirrors the motion, pressing his flank against yours to confirm the signal.
+You signal, "Does the scent trail lead past the timber?" Kael signals, "Hold that scent pattern in your mind."
+Kael signals, "Look at the gravel bed at Sheltered Pool. Which one has a second shape inside it?"
+
+[Deep Eddy] › ask kael about root
+Kael signals, "I noticed the sharp mineral scent near the twisted root tangle." Kael draws your attention to the scent.
+
+[Deep Eddy] › examine scent
+The native odor rises sharply from the cold current. You catch part of a pattern. The first pair of signals is sharp and sweet.
+Kael signals, "Tell Elara about the scent at Clear Pool."
+
+[Clear Pool] › signal elara
+Elara signals, "The current here is weak, but the scent of home grows stronger upstream."
+
+[Clear Pool] › tell elara about scent
+Elara signals, "I know this smell from my own body."
+Elara detects the faint chemical signature of your home stream drifting through the cold current.
+ASK KAEL ABOUT SIGNATURE
+
+[Deep Eddy] › go east
+Kael flares his gills and holds his position.
+ASK KAEL ABOUT SIGNATURE.
+
+[Deep Eddy] › ask kael about signature
+You tell Kael what Elara noticed. Kael observed the left branch carrying your native scent. He angled his flank to show the current direction. You still lack the exact entry point among the rocks.
+Kael signals, "Try the log jam. I'll wait here."  ·  River Fork is open.
+
+[Clear Pool] › go west
+Elara, a silver salmon, waits motionless in the shallow side channel.
+
+[Narrow Gap] › go north
+The stone weir remains solid, but you remember the precise angle to pass.
+
+[River Fork] › go north
+Two currents pull your body in separate directions. The log jam chokes the River Fork, shielding the root tangle and masking the chemical trace behind a wall of wet wood.
+
+[River Fork] › examine log jam
+The log jam blocks direct scent flow from the root tangle.
+Swim past the root tangle. Then taste the chemical trace.
+
+[River Fork] › swim past root tangle
+Cold water rushes over your gills, carrying the sharp mineral notes within reach.
+
+[River Fork] › taste chemical trace
+Cold water brings sharp mineral notes that match your childhood home exactly.  ·  Side Channel is open.
+
+[Side Channel] › go east
+Shallow water exposes smooth stones beneath your fins. The moss patch reminds you of the scent. Follow the signal you recognize at both sites to find the pebble cluster.
+
+[Side Channel] › examine moss patch
+The moss grows thicker where the steady flow pattern intensifies the chemical trace concentration. The second pair of signals is sharp and faint. CHOOSE the signal common to both pairs. Recall the scent that Kael showed you.
+
+[Side Channel] › recall scent
+You remember the earlier pair. The first pair of signals is sharp and sweet.
+
+[Side Channel] › choose sharp
+Sharp is the only signal you recognize at both sites. It leads you to the pebble cluster.  ·  Spawning Bed is open.
+
+[Spawning Bed] › go north
+Clean gravel rests firmly beneath your tired body. Smooth gray stones rest in a tight cluster beneath the cold, clear current.  ·  pebble cluster
+
+[Spawning Bed] › examine pebble cluster
+The pebbles bear the exact mineral scent of your birthplace. A shallow depression between them offers shelter from the rushing water.
+SETTLE RELEASE EGGS — You complete your life cycle before winter arrives.
+ANGLE SHIELD GRAVEL — You protect the young from strong water flow.
+HOVER MARK TRAIL — You ensure your descendants find this exact place.
+
+[Spawning Bed] › settle release eggs
+You settle into the depression and let your body tremble as eggs fall.
+The cold current sweeps the pale spheres into the stone cradle. Kael and Elara drift away upstream, unaware of this quiet success. You feel the final warmth leave your silver scales.
+
+## second
+
+[Spawning Bed] › angle shield gravel
+You angle your flank against the rush to protect the settling gravel.
+Your body holds the line while the eggs nestle deep in the shade. The others move on, leaving you to guard this hidden place. A single bubble rises past your gills.
+
+## third
+
+[Spawning Bed] › hover mark trail
+You hover near the pebbles and release pheromones to mark the trail.
+Your chemical signature blends with the mineral scent, guiding future generations home. Kael and Elara follow separate currents upstream, leaving you behind. The water tastes of iron and memory.
+
+## first_confided
+
+[Deep Eddy] › tell kael about water
+You signal, "I swam into a rock once, dizzy from spinning eddies."
+Kael signals, "Sounds like you needed rest."
+
+[Spawning Bed] › settle release eggs
+You remember Kael's words at the moment you chose. "Those eddies taught you how to flow."
+
+## second_confided
+
+[Spawning Bed] › angle shield gravel
+You remember Kael's words at the moment you chose. "You learned to find your footing fast."
+
+## third_confided
+
+[Spawning Bed] › hover mark trail
+You remember Kael's words at the moment you chose. "That spin gave you a sense of direction."
+
+
+# The Cracked Lens · seed 74901 (spoilers)
+## first
+
+[Vault Entrance]
+You stand in the Mars seed vault entrance. As an alien botanist, you witness an ancient bulb flowering for the first time. This blooms on the final shuttle departure day. A human colleague needs your botanical expertise to understand this rare event.
+Read the notice.
+
+[Tool Locker] › go west
+The metal shelf groans under heavy storage load. Your access badge rests on the metal shelf, secured by a magnetic clip.
+
+[Tool Locker] › take badge
+Your chitinous fingers slide the badge free from the magnetic holder.
+
+[Vault Entrance] › read notice
+"The bulb has bloomed. Please come discuss this anomaly."
+You could TELL INARA ABOUT BULB.
+
+[Central Atrium] › go east
+The central pillar hums with low frequency vibration. Hugo, the human engineer, wipes grease from his hands with a rag.
+
+[Security Arch] › go north
+The security sensor blinks with steady red light. Kael stands before the laser grid, blocking entry to the Observation Niche.
+
+[Security Arch] › talk to kael
+Kael says, "Show me the badge. The system requires visual verification before deactivation."
+
+[Security Arch] › show badge to kael
+You hold the badge steady. Kael scans it, and the laser grid retracts.  ·  Observation Niche is open.
+
+[Observation Niche] › go east
+The thick window reveals the stark Martian landscape. You stand before Inara, the human botanist. She leans against the observation bench, her posture relaxed yet alert.
+
+[Wall Gallery] › go north
+The display panel flickers with dormant data streams. The chart rests on a steel stand near the far wall.
+
+[Wall Gallery] › examine chart
+The paper edges are yellowed and brittle from decades of dry storage.  ·  Ask Inara about a picture.  leaf (a dotted line)  /  gauge (a scorch mark)  /  seed (a drop of ink)
+
+[Observation Niche] › talk to inara
+Inara says, "Listen to the silence of the vault."  ·  LISTEN TO INARA
+
+[Observation Niche] › listen to inara
+Inara traces the middle panel of the wall triptych with a soft finger.
+You say, "The silence feels heavier than the soil." Inara says, "Remember how the air felt before we sealed the doors."
+Inara says, "Look at the chart at Wall Gallery. The one we need has a burnt edge."
+
+[Observation Niche] › ask inara about gauge
+Inara says, "I see the gauge's cracked lens matching the vault's broken seal in that painting perfectly." She holds out the humidity gauge with its cracked lens.
+
+[Observation Niche] › take humidity gauge
+On the humidity gauge you notice the cracked lens.
+Inara says, "Could you show the humidity gauge to Hugo at Central Atrium?"
+
+[Central Atrium] › talk to hugo
+Hugo says, "The air scrubbers are humming louder than usual today, aren't they?"
+
+[Central Atrium] › show humidity gauge to hugo
+Hugo says, "I remember that cracked lens from when Inara replaced it."
+Hugo recalls seeing Inara adjust the humidity dial in the seed vault sector weeks ago.
+ASK INARA ABOUT HUMIDITY DIAL
+
+[Observation Niche] › go east
+Inara stands alone at the niche, staring at the empty table.
+ASK INARA ABOUT HUMIDITY DIAL.
+
+[Observation Niche] › ask inara about humidity dial
+You tell Inara what Hugo said. Inara explains that Hugo planted the dormant bulb years ago to test long term viability under sterile conditions. The flower opened now because routine humidity adjustments finally matched its ancient germination requirements.
+"Try the data cabinet to see the humidity logs."  ·  Archive Room is open.
+
+[Central Atrium] › go west
+Hugo, the human engineer, wipes grease from his hands with a rag.
+
+[Security Arch] › go north
+The laser grid remains dormant, leaving the path to the niche clear.
+
+[Archive Room] › go north
+The data cabinet vibrates with cooling fan noise. The matte gray data cabinet stands against the far wall. The diagram is mounted on the door. The tab protrudes from the slot. The sheet rests folded inside.
+
+[Archive Room] › examine diagram
+The tab sticks out of a slot that holds the sheet folded.
+Pull the tab. Then unfold the sheet.
+
+[Archive Room] › pull tab
+The metal tab slides out smoothly with a soft metallic click.
+
+[Archive Room] › unfold sheet
+Unfolding the sheet reveals a log page recording recent humidity adjustments made by Inara weeks ago.  ·  Server Corridor is open.
+
+[Server Corridor] › go east
+The floor tiles reflect the cold blue overhead light. The lockbox bears a mark like the one on the back of your humidity gauge. With the right code you can get to the log.
+
+[Server Corridor] › examine lockbox
+A small steel box sits on the server rack floor. Three digits. Start with the number of dots. Add 2 for the second digit. Subtract 1 from that for the last. SET LOCKBOX TO the three digits in order. Compare the humidity gauge that Inara gave you.
+
+[Server Corridor] › examine humidity gauge
+In this light you see a second mark on the back of the humidity gauge. A cluster of little dots.  *  *  *  *
+
+[Server Corridor] › set lockbox to 465
+On 465 the lock clicks open. You can reach the log now.  ·  Viewing Platform is open.
+
+[Viewing Platform] › go north
+The viewing railing feels smooth and cold to touch. Hugo's maintenance ledger sits open on the Viewing Platform console.  ·  log
+
+[Viewing Platform] › read log
+"Cycle 465. Hugo accessed sector 7 to calibrate humidity sensors. Calibration complete. No biological anomalies noted."
+CROSS REFERENCE LOGS — Verify the humidity data matches the bloom timing.
+SEAL MAINTENANCE LEDGER — Preserve the original records without altering their context.
+DECIDE TO ADJUST HUMIDITY DIAL — Stabilize the environment so the rare flower survives longer.
+
+[Viewing Platform] › cross reference logs
+You align the ledger page with the cabinet screen to match the dates.
+The humidity spike matches Hugo's calibration entry exactly. You show Inara the proof before the shuttle launches. Inara smiles softly, accepting that routine maintenance caused this rare event. She touches the petal, then waves goodbye.
+
+## second
+
+[Viewing Platform] › seal maintenance ledger
+You press the hot wax stamp firmly onto the open ledger page.
+The seal hardens, preserving the ambiguous entry for future scholars. You leave the vault without changing a single setting. Hugo watches the shuttle depart, unaware that his record remains sealed. He wipes his hands on his rag.
+
+## third
+
+[Viewing Platform] › decide to adjust humidity dial
+You turn the humidity dial to match the ancient bulb's needs.
+The flower stabilizes under the new conditions. You leave a note for Inara explaining the precise settings. Inara finds the note and adjusts the controls before leaving. She nods once, then walks away.
+
+## first_confided
+
+[Observation Niche] › tell inara about bulb
+You say, "I once spent three weeks polishing a single grain of sand. It was pointless, but I liked the shine."
+Inara says, "You have strange hobbies, little one."
+
+[Viewing Platform] › cross reference logs
+You remember Inara's words at the moment you chose. "Shine is just patience made visible."
+
+## second_confided
+
+[Viewing Platform] › seal maintenance ledger
+You remember Inara's words at the moment you chose. "Some things stay shiny even in dust."
+
+## third_confided
+
+[Viewing Platform] › decide to adjust humidity dial
+You remember Inara's words at the moment you chose. "You polished it into something real."

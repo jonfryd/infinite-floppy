@@ -1,0 +1,38 @@
+{
+  "games": [
+    "disk_5e151d383d29268e",
+    "disk_8aa1f6538eaa5aa4",
+    "disk_f390a452eb8bf532",
+    "disk_f615881dcf838f6b"
+  ],
+  "scenes_excluding_shell": 60,
+  "distinct_scene_pixels": 60,
+  "colours_used": [
+    10,
+    32
+  ],
+  "distinct_soundtracks": 4,
+  "distinct_title_hooks": 4,
+  "distinct_hook_rhythms": 3,
+  "distinct_hook_pitch_patterns": 4,
+  "distinct_tracks": {
+    "title": 4,
+    "walk": 4,
+    "tension": 4,
+    "resolution": 4
+  },
+  "disks_per_layout": [
+    2,
+    2
+  ],
+  "disks_per_action_pair": [
+    1,
+    1,
+    1,
+    1
+  ],
+  "encounters": {
+    "ask": 3,
+    "join": 1
+  }
+}

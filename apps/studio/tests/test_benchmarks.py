@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from collections import Counter
@@ -263,13 +264,16 @@ def test_premise_schedule_and_measurements(batch, start, rounds):
     else:
         prompts = json.loads((root / "prompts.json").read_text(encoding="utf-8"))
         assert len(prompts) == 4
+    check_measurements(root / batch, prompts, start, rounds)
+
+
+def check_measurements(folder, prompts, start, rounds):
     labels = list(prompts)
     schedule = [
         {"genre": labels[(i + n) % len(labels)], "seed": start + n * len(labels) + i}
         for n in range(rounds)
         for i in range(len(labels))
     ]
-    folder = root / batch
     report = json.loads((folder / "results.json").read_text(encoding="utf-8"))
     assert report["prompts"] == prompts
     assert report["schedule"] == schedule
@@ -289,6 +293,7 @@ def test_premise_schedule_and_measurements(batch, start, rounds):
     for key in ("first", "second", "third"):
         for suffix in ("", "_confided"):
             assert stories.count(f"## {key}{suffix}\n") == len(rows)
+    return rows
 
 
 def test_premise_comparison_keeps_the_same_bench_and_generator_per_revision():
@@ -372,3 +377,152 @@ def test_story_report_reads_every_published_ending_and_optional_conversation():
             assert text.count(ending["epilogue"]) == 1
             assert text.count(ending["variants"][0]["text"]) == 1
             assert "› " + proof["routes"][key][-1] in text
+
+
+@pytest.mark.parametrize(
+    ("batch", "start", "rounds"),
+    [
+        ("before", 73100, 3),
+        ("after", 73100, 3),
+        ("repeat", 81400, 2),
+        ("additional", 74900, 1),
+        ("short", 63800, 1),
+        ("unseen", 92140, 1),
+        ("holdout", 93420, 1),
+        ("original-starters", 31700, 1),
+        ("starters", 31700, 1),
+    ],
+)
+def test_protagonist_schedule_and_measurements(batch, start, rounds):
+    root = DATA / "embodiment"
+    if start == 31700:
+        source = DATA / "runs/s1.json"
+        prompts = json.loads(source.read_text(encoding="utf-8"))["prompts"]
+    else:
+        source = root / (
+            batch + ".json"
+            if batch in ("additional", "short", "unseen", "holdout")
+            else "prompts.json"
+        )
+        prompts = json.loads(source.read_text(encoding="utf-8"))
+    folder = root / batch
+    rows = check_measurements(folder, prompts, start, rounds)
+    displays = json.loads((folder / "layouts.json").read_text(encoding="utf-8"))[
+        "results"
+    ]
+    for display in displays:
+        timing = display["timing"]
+        samples = sorted(timing["samples"])
+        summary = timing["summary"]
+        assert summary["engine"] == display["engine"]
+        assert summary["version"] == display["version"]
+        assert summary["samples"] == len(samples) == 100
+        assert samples[0] > 0
+        assert summary["p95"] == samples[94] < 100
+    if batch in ("before", "original-starters"):
+        return
+    transcript = (folder / "stories.txt").read_text(encoding="utf-8")
+    stories = re.split(r"^# ", transcript, flags=re.MULTILINE)[1:]
+    for row, section in zip(rows, stories, strict=True):
+        mode = row["capabilities"]
+        assert row["size"] < 1_457_664
+        genre = row["genre"]
+        checks = [check for check in displays if check["id"] == row["id"]]
+        for check in checks:
+            guided = check["guided"]
+            assert guided["rooms"] == row["rooms"]
+            assert guided["movement"] == check.get("movement", "go").upper()
+            assert 0 < guided["objectives"] <= 32
+            assert guided["moves"] >= row["rooms"] - 1
+        if genre in {"fish", "alien", "river", "pond", "tower", "fog", "carp"}:
+            assert mode == {
+                "handling": "unaided",
+                "information": "observations",
+                "communication": "speech" if genre == "carp" else "signals",
+                "composition": "silhouette",
+                "scenery": {"pond": "mixed", "tower": "mixed", "fog": "built"}.get(
+                    genre, "wild"
+                ),
+                "movement": "drift" if genre in {"alien", "fog"} else "swim",
+            }
+            assert row["puzzle"] in {"patterns", "echoes"}
+            greeting = "talk to" if genre == "carp" else "signal"
+            assert "› recall " in section and f"› {greeting} " in section
+            assert "› choose " in section
+            assert all(
+                f"› {word} " not in section for word in ("take", "give", "show", "read")
+            )
+            for check in checks:
+                assert check["movement"] == mode["movement"]
+                assert check["greeting"] == greeting
+                assert len(set(check["discovered"])) == 5
+                assert check["discovered"][-2:] == ["recall", "choose"]
+        else:
+            assert mode["handling"] == "tools" and mode["information"] == "records"
+            if genre == "engineer":
+                assert mode["communication"] == "signals"
+                assert all(
+                    word in section for word in ("› signal ", "› read ", "› take ")
+                )
+                assert all(check["greeting"] == "signal" for check in checks)
+            else:
+                assert mode["communication"] == "speech"
+            assert row["puzzle"] in {"symbols", "clock", "combination"}
+            if genre == "visitor":
+                assert mode["composition"] == "silhouette"
+            if genre == "tourist":
+                assert "› take receipt" in section
+                assert "› take silver key" not in section
+
+
+def test_protagonist_runs_use_the_same_model_stack_and_isolated_seeds():
+    root = DATA / "embodiment"
+
+    def results(batch):
+        return json.loads((root / batch / "results.json").read_text(encoding="utf-8"))
+
+    before = results("before")
+    original = results("original-starters")
+    starters = results("starters")
+    after = results("after")
+    old = [before, original]
+    new = [
+        after,
+        results("repeat"),
+        results("additional"),
+        results("short"),
+        results("unseen"),
+        results("holdout"),
+        starters,
+    ]
+    assert before["commit"] != after["commit"]
+    for left, right in ((before, after), (original, starters)):
+        for key in ("schedule", "prompts"):
+            assert left[key] == right[key]
+    assert (root / "original-starters/stories.txt").read_bytes() == (
+        root / "starters/stories.txt"
+    ).read_bytes()
+    for left, right in zip(original["results"], starters["results"], strict=True):
+        assert left["game_sha256"] == right["game_sha256"]
+        assert left["turns"] == right["turns"]
+    for run in old + new:
+        for key in ("cpu", "ram_bytes", "node", "python", "browser"):
+            assert run[key] == before[key]
+    assert {q["puzzle"] for b in new[:2] for q in b["results"]} == {
+        "patterns",
+        "echoes",
+    }
+    for run in new:
+        slices = run["slices"]
+        assert [s["offset"] for s in slices] == list(range(len(run["results"])))
+        assert all(s["count"] == 1 for s in slices)
+    reference = before["results"][0]
+    revised = checked_attempts(new)
+    for row in checked_attempts(old) + revised:
+        for key in ("gpu", "model", "server", "illustrator", "selector"):
+            assert row[key] == reference[key]
+        assert row["cost"]["usd_per_kwh"] == reference["cost"]["usd_per_kwh"]
+    check_variety(
+        json.loads((root / "variety.json").read_text(encoding="utf-8")),
+        sorted(r["game_id"] for r in revised),
+    )
