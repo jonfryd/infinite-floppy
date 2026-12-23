@@ -126,7 +126,7 @@ def read_pitch(writer, brief):
     casting = (
         "Cast three distinct sentient individuals who can exchange information in this medium. YOU are the unnamed protagonist, LEAD is the main character you meet, FRIEND an independent observer. Start with the defining dramatic event of the requested story type. Who must we meet to experience it? Cast that individual as LEAD even if not previously mentioned. Distinguish an encounter with an unknown group from a reunion. Include requested characters, keeping anyone missing or out of reach offstage. Use what each individual physically IS, not a fictional title or occupation. No talking forces, objects, locations or magical guardians unless explicitly requested."
         if adapted
-        else "Cast three different reachable adults. YOU are the unnamed protagonist, LEAD is the main person you must meet, FRIEND is an independent observer who can help interpret something. Use the actual people named or described in the pitch wherever possible. Pick the people with first-hand knowledge of the central question. Invent a role only for an unfilled place. Keep other people offstage, especially anyone absent or out of reach."
+        else "Cast three different reachable adults. YOU are the unnamed protagonist, LEAD is the main person you must meet. Preserve the exact relationship. FRIEND is a minor speaking role. Use the actual people named or described in the pitch wherever possible. Invent a role only for an unfilled place. Pick someone already there for an ordinary reason of their own who could plausibly help in passing. No hired helper, chaperone or close confidant unless requested. Keep absent people offstage."
     )
     reading = writer.write(
         "premise",
@@ -134,10 +134,12 @@ def read_pitch(writer, brief):
         f"""You are the script supervisor, not yet writing the story. Record only what the pitch says. Separate what the protagonist KNOWS at the start from what the author wants the player to discover later. An uncertainty or a claim stays uncertain. Do not invent a solution, conflict, obstacle, deadline or choice.
 {casting} Account for requested groups or species with distinct roles. Never include a group the pitch excludes. Withhold the lead's identity only if recognizing them when you meet is itself a reveal.
 For limits, select keep for every sentence that imposes a condition on what could happen. Include practical constraints on how, when or where someone can act. Keep requests about the outcome. A character's wish is their wish, not necessarily the protagonist's goal.
-For invent_rule pick the sentence number ONLY if the writer is explicitly asked to invent a rule governing this world. Pick none for an existing constraint, a request to respect a period or to make the story realistic, or if no such invention was requested.""",
+For invent_rule pick the sentence number ONLY if the writer is explicitly asked to invent a rule governing this world. Pick none for an existing constraint, a request to respect a period or to make the story realistic, or if no such invention was requested.
+For literal pick the sentence number ONLY if the user explicitly requires realism, historical accuracy, no magic or strict real-world physics. An ordinary setting or date alone does not count.""",
         {
             "visibility": {k: ("known", "later", "instruction") for k in excerpts},
             "invent_rule": ("none", *excerpts),
+            "literal": ("none", *excerpts),
             "venue": f"Name the whole building, vessel, site or district the player can {travel}. The enclosing location, NOT a single room. Time and place. Under 14 words.",
             "occasion": "The EXACT situation at the start. State time, location, cause and who is where. No names, deductions, spoilers or added facts. 35 words.",
             **(
@@ -173,6 +175,7 @@ For invent_rule pick the sentence number ONLY if the writer is explicitly asked 
     # New rules need a direct request. Asking the author to fill this
     # field unconditionally can introduce a second cause for the incident.
     reading["rule_request"] = excerpts.get(reading.pop("invent_rule"), "")
+    reading["realism"] = excerpts.get(reading.pop("literal", "none"), "")
     reading["public"] = " ".join(
         text for k, text in excerpts.items() if visible[k] == "known"
     )
@@ -236,9 +239,9 @@ def treatment(writer, brief):
             if adapted
             else "Role, adult age and relationship to you. No secrets. 14 words.",
             "friend": f"One given name for FRIEND, starting with {ally} unless specified.",
-            "friendRole": "Physical form and relationship to you. No secrets. 14 words."
+            "friendRole": "Physical form and reason for being here. No secrets. 14 words."
             if adapted
-            else "Role, adult age and relationship to you. No secrets. 14 words.",
+            else "Their everyday reason for being here independent of you or LEAD. A minor encounter. No secrets. 14 words.",
             "portraits": {k: portrait for k in ("you", "lead", "friend")},
             "goal": "Your immediate attainable objective as you arrive. No spoilers. 12 words.",
             **(

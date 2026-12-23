@@ -6,6 +6,7 @@ import re
 
 from .author import compact
 from .editing import attribution
+from . import encounters
 from .layout import (
     connect,
     choice_phrases,
@@ -34,15 +35,18 @@ class Book:
         self.props = draft["props"]
         self.places = self.props["places"]
         self.seed = seed
-        self.rooms = rooms_for(draft)
+        self.episodes = "script" in draft
+        self.rooms = encounters.locations(draft) if self.episodes else rooms_for(draft)
         self.verbs = vocabulary()
         self.trail = trail(self.plan)
         self.inspect = "examine" if self.trail else "read"
-        if self.trail:
+        if self.trail or self.plan["entry"] == "act":
             self.verbs["read"]["phrases"] = ["study", "read"]
             for action in ("take", "use", "give", "show"):
                 del self.verbs[action]
+        if self.trail or self.episodes:
             self.verbs["recall"] = verb(["recall", "remember"], noun(kind="topic"))
+        if self.trail:
             self.verbs["traverse"] = verb([self.plan["cross"]], noun())
         self.greet = "Signal" if signals(self.plan) else "Talk to"
         self.speak = "Signal" if signals(self.plan) else "Speak to"
@@ -78,17 +82,21 @@ class Book:
         aliases=(),
     ):
         name = name or self.props[key]
-        on_stage = {
-            "item": self.draft["one"]["find"],
-            "token": self.draft["two"]["offer"],
-            "keeper": self.draft["one"]["request"]
-            if self.plan["entry"] in PHYSICAL
-            else "",
-            "souvenir": self.draft["two"]["souvenir"],
-            "instrument": self.draft["three"]["stage"],
-            "signal": self.draft["three"]["stage"],
-            "test": self.draft["three"]["instruction"],
-        }
+        on_stage = (
+            {}
+            if self.episodes
+            else {
+                "item": self.draft["one"]["find"],
+                "token": self.draft["two"]["offer"],
+                "keeper": self.draft["one"]["request"]
+                if self.plan["entry"] in PHYSICAL
+                else "",
+                "souvenir": self.draft["two"]["souvenir"],
+                "instrument": self.draft["three"]["stage"],
+                "signal": self.draft["three"]["stage"],
+                "test": self.draft["three"]["instruction"],
+            }
+        )
         if on_stage.get(key):
             aliases = [*aliases, *prop_names(name, description + " " + on_stage[key])]
         item = self.entities[key] = dict(
@@ -759,7 +767,14 @@ class Book:
     def finale(self):
         o = self.props
         endings = self.draft["endings"]
-        self.object("decision", "finale", endings["dilemma"], inspect=self.inspect)
+        if self.episodes:
+            action, subject = "talk", encounters.character(self, "finale")
+            focus = f"{self.greet} {self.plan['lead']}."
+            self.object("decision", "finale", endings["arrival"])
+        else:
+            action, subject = self.inspect, "decision"
+            focus = f"{self.inspect.capitalize()} the {o['decision']}."
+            self.object("decision", "finale", endings["dilemma"], inspect=self.inspect)
         answers = []
         options = [endings["dilemma"]]
         # A longer verb must never consume the start of an existing
@@ -794,7 +809,9 @@ class Book:
                 needs=[
                     fact(
                         "decided",
-                        blocked=f"{self.inspect.capitalize()} the {o['decision']} first.",
+                        blocked=focus
+                        if self.episodes
+                        else f"{self.inspect.capitalize()} the {o['decision']} first.",
                     )
                 ],
                 effects=[dict(op="end", id=key)],
@@ -804,12 +821,12 @@ class Book:
         self.rule(
             "decided",
             "finale",
-            self.inspect,
-            ["decision"],
+            action,
+            [subject],
             summary,
             hint=(
                 "Find out what's at stake before choosing.",
-                f"{self.inspect.capitalize()} the {o['decision']}.",
+                focus,
             ),
         )
         self.hints.append(
@@ -828,10 +845,13 @@ class Book:
         ]
 
     def assemble(self, assets):
-        self.opening()
-        self.relationship()
-        self.sequence()
-        self.trial()
+        if self.episodes:
+            encounters.compile_scenes(self)
+        else:
+            self.opening()
+            self.relationship()
+            self.sequence()
+            self.trial()
         self.finale()
         for room, details in self.draft["rooms"].items():
             feature = details["feature"]
@@ -854,6 +874,11 @@ class Book:
                 )
         reserve_names(self.entities)
         reserve_names(self.topics)
+        if not self.episodes:
+            self.connect()
+        return self.manifest(assets)
+
+    def connect(self):
         reference = "the person you met" if anonymous(self.plan) else self.plan["lead"]
         connect(
             self.rooms,
@@ -865,6 +890,8 @@ class Book:
                 "solved": f"The {self.props['test']} is still waiting for an answer.",
             },
         )
+
+    def manifest(self, assets):
         label = self.plan["title"]
         code = hashlib.sha256(compact([self.draft, self.seed]).encode()).hexdigest()[
             :16

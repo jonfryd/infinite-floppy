@@ -39,13 +39,15 @@ def test_import_during_writing_but_load_only_after_author_exits(monkeypatch, tmp
         imported.set()
         return lambda: steps.append("illustrator loaded")
 
-    def write_disk(writer, brief, seed):
-        assert (brief, seed) == ("A first date", 1)
+    def write_disk(writer, brief, seed, freedom):
+        assert (brief, seed, freedom) == ("A first date", 1, 84)
         assert imported.wait(timeout=5)
         steps.append("story written")
         return {}
 
-    monkeypatch.setattr(sys, "stdin", StringIO('{"seed": 1, "prompt": "A first date"}'))
+    monkeypatch.setattr(
+        sys, "stdin", StringIO('{"seed": 1, "prompt": "A first date", "freedom": 84}')
+    )
     monkeypatch.setattr(sys, "argv", ["worker", str(tmp_path / "candidate")])
     monkeypatch.setattr(worker, "SERVER", Path(sys.executable))
     monkeypatch.setattr(worker, "HASHES", {})

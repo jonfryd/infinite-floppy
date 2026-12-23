@@ -1,11 +1,39 @@
 import assert from "node:assert/strict";
 
+/** Rebuild the comparison using only what was printed for the player.
+ * Each clue alone must leave two candidates. Only together can they win. */
+function comparison(log: string) {
+  const text = log.toLowerCase();
+  const table = text.match(/(?:^[a-z][a-z0-9' -]* +— +[a-z0-9' -]+ +· +[a-z0-9' -]+(?:\n|$)){3}/m);
+  assert.ok(table, "Missing three comparable options.");
+  const rows = table[0]
+    .trim()
+    .split("\n")
+    .map((line) => line.split(/ +[—·] +/));
+  assert.equal(new Set(rows.map((row) => row[0])).size, 3, "Names must be distinct.");
+  const clues = text.match(
+    /choose one that fits both clues\.\n(keep|avoid) +· +([a-z0-9' -]+)\n(keep|avoid) +· +([a-z0-9' -]+)/,
+  );
+  assert.ok(clues, "Two comparison clues are required.");
+  const matches = [1, 3].map((i) => {
+    const candidates = rows.filter(
+      ([, ...traits]) => traits.includes(clues[i + 1]!) === (clues[i] === "keep"),
+    );
+    assert.equal(candidates.length, 2, "Each clue must eliminate exactly one option.");
+    return candidates;
+  });
+  const solution = matches[0]!.filter((row) => matches[1]!.includes(row));
+  assert.equal(solution.length, 1, "There must be exactly one match.");
+  return { puzzle: "comparison", command: "choose " + solution[0]![0] };
+}
+
 /**
  * Independently reconstruct the fourth puzzle from the two on-screen clues.
  * The decoder has no access to the manifest, seed, proof, hint or answer.
  * A missing or ambiguous clue should fail the publication check.
  */
 export function deduce(log: string) {
+  if (log.includes("CHOOSE one that fits both clues.")) return comparison(log);
   const dots = log
     .match(/(?:row of small dots, evenly spaced|cluster of little dots)\.([\s*]+)/)?.[1]
     ?.match(/\*/g)?.length;

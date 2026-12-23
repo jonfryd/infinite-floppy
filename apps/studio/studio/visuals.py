@@ -52,6 +52,8 @@ def paint_list(writer, disk):
         )
     }
     context["first_impression"] = disk["one"]["opening"]
+    if "design" in a:
+        context["motif"] = a["design"]["motif"]
     organic = silhouette(a) or trail(a)
     medium = (
         "Give each location a vivid physical detail belonging to the setting. Keep the environment physically consistent, seen at the protagonist's scale from inside the medium. No props, characters, actions, clues, messages, directions or metaphors. One enduring feature per location. Let the player notice a fresh detail on closer inspection. Use concrete sensory language, vary the type of feature and sense used from scene to scene."
@@ -69,12 +71,13 @@ def paint_list(writer, disk):
                     "item",
                     "keeper",
                     "souvenir",
-                    "proof",
                     "instrument",
                     "signal",
+                    "proof",
                     "test",
                     "decision",
                 )
+                if k in o
             )
         )
     disk["rooms"] = writer.write(
@@ -116,20 +119,27 @@ def paint_list(writer, disk):
             "features": {k: r["feature"] for k, r in disk["rooms"].items()},
             "ending_scenes": {k: disk["endings"][k]["epilogue"] for k in FINALS},
         },
-        direction,
+        direction
+        + (
+            " Echo the motif subtly through framing and light. Choose daring perspectives and surprising contrasts within this world."
+            if a.get("freedom", 0) >= 65
+            else ""
+        ),
         {
             "palette": "Materials and light visible from inside this setting. Convey the period. Six concrete words.",
             "cover": "Striking key art illustrating the opening situation. Central character prominently framed against the landmark. "
             + shot,
             "arrival": f"Establishing shot of {p['arrival']} with a strong focal point.",
             "supply": f"Close view of the {o['item']} at {p['supply']} in its surroundings."
-            if organic
+            if organic or "script" in disk
             else f"Close-up on a {o['item']} at {p['supply']}. Use the table or shelf to frame a view.",
             "gate": f"Low angle at {p['gate']}. Show the setting surrounding {o['keeper']}.",
             "memory": f"View across {p['memory']}, focus on the {o['souvenir']}.",
             "stage": f"Side view of the {a['device']} at {p['stage']} in its surroundings.",
             "trial": f"Dramatic view of {p['trial']}, the {o['test']} in bright light.",
-            "finale": f"View from the protagonist’s eyes at {p['finale']} before choosing. Show the {o['decision']} where it rests in last_room. No people or legible text.",
+            "finale": f"View from inside {p['finale']} before choosing. Show the {o['decision']} and the lead as described in last_room."
+            if "script" in disk
+            else f"View from the protagonist’s eyes at {p['finale']} before choosing. Show the {o['decision']} where it rests in last_room. No people or legible text.",
             "shared": "A close-up of the protagonist and the lead interacting, two distinct silhouettes. "
             + shot
             if organic
@@ -140,7 +150,7 @@ def paint_list(writer, disk):
                 for k in FINALS
             },
         },
-        temperature=0.73,
+        temperature=0.68 + a.get("freedom", 20) * 0.0025,
     )
     a.update(cover=art["cover"], shared=art["shared"], palette=art["palette"])
     if silhouette(a):

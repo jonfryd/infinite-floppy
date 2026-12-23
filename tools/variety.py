@@ -77,7 +77,10 @@ def measure(disks):
             )
         ] += 1
         (shared,) = (rule for rule in game["rules"] if rule["id"] == "shared")
-        interactions[shared["trigger"]["verb"]] += 1
+        verb = shared["trigger"]["verb"]
+        interactions[
+            game["verbs"][verb]["phrases"][0] if verb == "participate" else verb
+        ] += 1
         # Compare actual score data, including tempo and loop points.
         album = []
         for key in TRACKS:

@@ -177,6 +177,7 @@ async function measure(entry, prompt) {
       selector: receipt.selector,
       capabilities: receipt.capabilities,
       design: receipt.design,
+      task_timing: receipt.task_timing,
       music: receipt.music,
       review: receipt.review,
       created,

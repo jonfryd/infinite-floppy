@@ -1,3 +1,180 @@
-"""Creative latitude is independent of the random seed."""
+"""Direct the fiction separately from the mechanics, seed and proof budget."""
+
+from random import Random
+
+from .perspective import needs_trail
 
 DEFAULT_FREEDOM = 20
+
+# These describe the distance from the brief, not the strangeness of the
+# brief itself. A faithful dream can be more surreal than a wild true story.
+BANDS = (
+    (
+        0,
+        "faithful",
+        "Dramatize exactly what was requested. Add only details needed to bring it to life. No extra twist or sub-genre.",
+    ),
+    (
+        34,
+        "close",
+        "Stay in the expected genre and scale. Add one small, specific surprise that grows out of someone's behaviour. Keep the requested goal central.",
+    ),
+    (
+        64,
+        "twist",
+        "Plant one unexpected, credible turn in what someone wants or understands. Pay it off by changing how we pursue the goal.",
+    ),
+    (
+        84,
+        "bend",
+        "Blend in a surprising second genre and let it change the form of play. Set this up early. Keep the original stakes recognizable.",
+    ),
+    (
+        100,
+        "wild",
+        "Be audacious. Transform the setting or its governing logic, the shape of the story AND what success means. A coherent fever dream is welcome. Let the player discover an unexpected new goal through play.",
+    ),
+)
+
+# A writing constraint, never a plot, a prop or a word to insert in a scene.
+ANGLES = (
+    "Change what an everyday ritual means the second time it happens.",
+    "Make the apparent obstacle the one thing worth saving.",
+    "Let the consequences of an action appear before we understand its cause.",
+    "Take a figure of speech unexpectedly seriously.",
+    "Let two people think they're doing the same thing for opposite reasons.",
+    "Make the most insignificant act change how the ending works.",
+    "Have one character try to lose something everyone else wants to win.",
+    "Let the same event tell a different story when seen from another position.",
+)
+
+# The compiler implements a different dependency graph for each structure.
+STRUCTURES = {
+    "together": "Meet LEAD immediately. Work together, notice something amiss, ask LEAD for the truth, then act on it.",
+    "pursuit": "Start with FRIEND. Follow separate leads and overcome a practical obstacle BEFORE reaching LEAD. Learn the truth upon meeting and act on it.",
+    "reversal": "Begin with a puzzling consequence. Visit both characters in either order. Reconstruct how it happened, hear the truth, then change its course.",
+    "return": "Try something alone. Meet the characters in either order. Repeat the initial situation with a difference, then confront LEAD just before deciding.",
+    "classic": "Only for an explicit request for a traditional chain of inventory puzzles, locks, codes, ordered symbols or a sequence of sensory riddles.",
+}
+
+
+def latitude(amount, seed):
+    if type(amount) is not int or not 0 <= amount <= 100:
+        raise ValueError("Creative freedom must be an integer from 0 to 100.")
+    _, band, instruction = next(level for level in BANDS if amount <= level[0])
+    if amount >= 35:
+        instruction += " Writing constraint: " + Random(f"angle:{seed}").choice(ANGLES)
+    return band, instruction
+
+
+def invention(writer, brief, story, band, instruction):
+    """Make one deliberate departure before deciding what the player does."""
+    if band in ("faithful", "close"):
+        return {}
+    realism = bool(story["realism"])
+    if band == "twist":
+        change = {
+            "twist": "One genuinely new but believable reversal within the original genre. Something NOT in the request, independent of any requested reveal. What do we have to do differently now? 30 words.",
+        }
+    elif band == "bend":
+        change = {
+            "second_genre": "A contrasting genre absent from the request. Name it.",
+            "crossover": "Invent an event from this second genre that completely changes how we approach the original problem. 30 words.",
+        }
+    elif realism:
+        change = {
+            "reversal": "A surprising but REALISTIC change in the intentions of someone already in the request. Something an ordinary person would actually do. No invented rules, laws or organizations. Never change WHO does a requested action. 26 words.",
+            "demonstration": "Open with a startling but everyday consequence of the reversal. 16 words.",
+            "new_goal": "A surprising new purpose for the original activity arising directly from the reversal. Keep this personal, possible and small in scale. 20 words.",
+        }
+    else:
+        change = {
+            "law": "Invent one NEW impossible law of reality unique to this story. Turn something ordinary here into a literal, spectacular impossibility with a simple and consistent consequence. 26 words.",
+            "demonstration": "Show its strangest visible consequence happening immediately in the opening. 16 words.",
+            "new_goal": "A completely unexpected new purpose for the original activity made necessary by this law. Give the player something specific to DO that nobody would predict. 20 words.",
+        }
+    if band in ("wild", "bend"):
+        writer.style = (
+            "The author requests a radical reinterpretation. Honour the original genre blended with an unexpected one. Preserve explicit constraints and period. "
+            + (
+                "Everything must be possible in real life."
+                if realism
+                else "Treat invented laws as physical facts. The extraordinary is normal here."
+            )
+        )
+    if realism:
+        instruction = (
+            "Respect ordinary human behaviour, technology, resources and institutions of the period. No extraordinary rules or organizations. "
+            + instruction.split("Writing constraint:")[-1]
+        )
+    return writer.write(
+        "invention",
+        {
+            "source": brief,
+            "realism_required_by": story["realism"],
+            "existing_law": story["custom"],
+        },
+        instruction
+        + " Keep the author's explicit requirements. Work within the cast, setting and physical abilities. Add a single new idea that shapes events all the way to the ending. A restatement of the source is a failure.",
+        change,
+        temperature=0.94,
+    )
+
+
+def direct(writer, brief, story, amount):
+    band, instruction = latitude(amount, writer.seed)
+    variation = invention(writer, brief, story, band, instruction)
+    # First decide what changes and why. There are no required objects,
+    # activities, or mechanisms in this pass.
+    tools = not needs_trail(story.get("perspective"))
+    if story["identity"] == "withheld":
+        structures = ("pursuit", "classic")
+    elif band == "wild":
+        structures = ("reversal", "return", "classic")
+    else:
+        structures = tuple(STRUCTURES)
+    if story["realism"] and band == "wild":
+        instruction = "Reframe the story through the surprising but believable change of motives. No supernatural events or invented laws."
+    design = writer.write(
+        "story_arc",
+        {
+            "request": brief,
+            **{k: v for k, v in story.items() if k != "perspective"},
+            "mandatory_invention": variation,
+            "available_structures": {k: STRUCTURES[k] for k in structures},
+        },
+        f"""Outline one short story as a fiction writer. First respect the author's explicit requirements, identities, period, physical limitations, promised events, exclusions and possible outcomes. Follow the internal logic of the requested world, including any impossible premise. Default to the usual conventions of its genre. If realism is explicit, even the boldest turn must be possible in real life. No unexplained coincidences.
+Creative freedom {amount}/100. {instruction} Integrate the mandatory invention directly in the main action. Make it indispensable.
+Keep cause and effect easy to follow. Decide what changes BETWEEN the people and what the protagonist can actually do about it. One conflict, no side quest. Give FRIEND a reason to know one useful thing without stealing LEAD's reveal. Choose the story structure that best dramatizes this. Keep any requested invention or construction playable. Honour which character does each requested action, including the protagonist. Any ending, promise, commitment or intimacy left open in the request is a choice for the protagonist. Do not prescribe their decision.
+For task, choose 'preparation' if the main activity REQUIRES building something, picking the right raw material or finding a route BEFORE the event. Otherwise choose 'outcome' to judge the result of the main activity, identify evidence or recognize success AFTER the event. No extra tasks.\nChoose 'combine' only for a necessary step where you carry a small object and use it on a fixture. Otherwise choose 'act' for observation, behaviour and action in place.""",
+        {
+            "contract": "What kind of story did the author ask to experience? Name the unbreakable rules, even if strange. 24 words.",
+            "motives": "What does each person want? What makes this difficult? Use their names. 32 words.",
+            "development": "What action sets off the main activity and why does it change our objective? Make it specific to the people and place. 36 words.",
+            "setup": "One concrete early sign that will make the change feel earned. 14 words.",
+            "witness": "What exactly must FRIEND contribute according to the request? What can they tell us from experience without spoiling a later reveal? 22 words.",
+            "payoff": "What does the author expect to actually SEE happen? Give a physical or social consequence of the protagonist's effort before the final choice. 20 words.",
+            "truth": "The later discovery, in literal terms. What will LEAD reveal to us and why now? 26 words.",
+            "stakes": "One concrete decision the protagonist can make at the end. Why the answer matters. Respect others' agency. 24 words.",
+            "motif": "A sight, sound or gesture for the illustrations and soundtrack. Eight words.",
+            "structure": structures,
+            "task": ("preparation", "outcome"),
+            "handling": ("act", "combine") if tools else ("act",),
+        },
+        temperature=0.56 + 0.0035 * amount,
+    )
+    design.update(variation)
+    story["freedom"] = amount
+    story["design"] = design
+    writer.report(
+        design={
+            "band": band,
+            "structure": design["structure"],
+            "handling": design["handling"]
+            if design["structure"] != "classic"
+            else "trail"
+            if not tools
+            else "inventory",
+        }
+    )
+    return design

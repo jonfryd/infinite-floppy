@@ -278,21 +278,22 @@ def on_stage(scenes):
     }
 
 
+def check_commands(final):
+    labels = []
+    for k in FINALS:
+        entry = final[k]
+        entry["command"] = plain(entry["command"])
+        label = entry["command"].lower()
+        labels.append(label)
+        if not 2 <= len(label.split()) <= 5 or len(label) > 34:
+            raise ValueError(
+                "Use a short verb and object for each action. No more than 34 characters."
+            )
+    distinct(*labels)
+
+
 def choices(writer, plan, props, *, scenes):
     """Plan all three outcomes from what the player was guaranteed to see."""
-
-    def check(final):
-        labels = []
-        for k in FINALS:
-            entry = final[k]
-            entry["command"] = plain(entry["command"])
-            label = entry["command"].lower()
-            labels.append(label)
-            if not 2 <= len(label.split()) <= 5 or len(label) > 34:
-                raise ValueError(
-                    "Use a short verb and object for each action. No more than 34 characters."
-                )
-        distinct(*labels)
 
     context = {
         k: plan[k]
@@ -369,7 +370,7 @@ Whose fate or relationship is still undecided? Include people out of sight. Foll
                 for k in FINALS
             },
         },
-        check=check,
+        check=check_commands,
         temperature=0.55,
         deliberate=True,
     )

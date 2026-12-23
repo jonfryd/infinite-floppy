@@ -10,6 +10,7 @@ function paths(row, root, source) {
   return {
     id: row.id,
     seed: row.seed,
+    ...(row.freedom !== undefined ? { freedom: row.freedom } : {}),
     folder: source ?? target,
     file: join(target, "play.html"),
   };

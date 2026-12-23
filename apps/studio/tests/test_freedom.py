@@ -1,0 +1,412 @@
+"""Artist-independent checks on the story director and published game semantics."""
+
+import json
+from itertools import product
+from pathlib import Path
+import subprocess
+
+import pytest
+
+from studio.author import clean
+from studio.comparison import make_trial
+from studio.compiler import Book
+from studio.episodes import names_for, ground_topics, revise
+from studio.freedom import DEFAULT_FREEDOM, direct, latitude, invention
+from studio.gestures import CONTROL, approve, available
+from studio.journey import ARCS, FINISHED, prerequisite
+from studio.models import ROOT
+from studio.stories import ROOMS
+
+
+def test_freedom_controls_departure_from_the_brief():
+    assert DEFAULT_FREEDOM == 20
+    assert [latitude(n, 27)[0] for n in range(101)] == (
+        ["faithful"] + ["close"] * 34 + ["twist"] * 30 + ["bend"] * 20 + ["wild"] * 16
+    )
+    for n in (False, 1.5, None, "20", -1, 101):
+        with pytest.raises(ValueError):
+            latitude(n, 25)
+
+    class Writer:
+        def write(self, name, context, task, fields, **options):
+            assert name == "invention"
+            return fields
+
+    for level in (0, 20, 50, 75, 100):
+        writer = Writer()
+        request = "An evening at the theatre."
+        for limit in ("", "Keep it strictly realistic."):
+            story = {"realism": limit, "custom": ""}
+            design = invention(writer, request, story, *latitude(level, 25))
+            if level < 35:
+                assert design == {}
+            elif level < 65:
+                assert "twist" in design
+            elif level < 85:
+                assert "second_genre" in design
+            else:
+                assert "new_goal" in design
+                assert ("reversal" in design) == bool(limit)
+                assert ("law" in design) == (not limit)
+
+
+def test_only_the_unclear_location_is_renamed():
+    class Writer:
+        def write(self, name, context, *args, **kwargs):
+            assert name == "location"
+            assert context["scene"]["beat"] == "Return for the evening show."
+            return dict(here="theatre", nearby="Director's Box", another="Lobby")
+
+    scenes = dict(
+        start=dict(place="The Theatre"),
+        a=dict(beat="Speak."),
+        end=dict(place="THEATRE", beat="Return for the evening show."),
+    )
+    names_for(Writer(), {"world": "The performing arts."}, scenes)
+    assert scenes["start"]["place"] == "Theatre"
+    assert scenes["end"] == dict(
+        place="Director's Box", beat="Return for the evening show."
+    )
+
+
+@pytest.mark.parametrize("level", [0, 20, 50, 75, 100])
+def test_director_keeps_hidden_identities_and_physical_limits(level):
+    class Writer:
+        seed = 124
+        style = ""
+        calls = []
+
+        def write(self, name, context, task, fields, **options):
+            self.calls.append(name)
+            if name == "invention":
+                return {"change": "Reverse the journey."}
+            assert context["request"] == "A stranger in a dream."
+            assert ("change" in context["mandatory_invention"]) == (level >= 35)
+            assert fields["structure"] == ("pursuit", "classic")
+            assert fields["handling"] == ("act",)
+            return dict(structure="pursuit", handling="act")
+
+        def report(self, design):
+            assert design == {
+                "band": latitude(level, self.seed)[0],
+                "structure": "pursuit",
+                "handling": "act",
+            }
+
+    writer = Writer()
+    story = dict(
+        identity="withheld",
+        realism="",
+        custom="",
+        perspective={"handling": "unaided", "information": "observations"},
+    )
+    design = direct(writer, "A stranger in a dream.", story, level)
+    assert story["design"] == design and story["freedom"] == level
+    assert writer.calls == (
+        ["invention", "story_arc"] if level >= 35 else ["story_arc"]
+    )
+    assert "stranger" not in writer.style
+
+
+def test_a_cramped_setting_can_revisit_the_same_landmark():
+    class Writer:
+        def write(self, *args, **kwargs):
+            return dict(here="Stage", nearby="Stage", another="Stage")
+
+    scenes = {key: dict(place="Stage") for key in ROOMS}
+    names_for(Writer(), {"world": "The theatre."}, scenes)
+    names = {s["place"] for s in scenes.values()}
+    assert len(names) == len(ROOMS)
+    assert all(n.endswith("Stage") for n in names)
+
+
+@pytest.mark.parametrize(
+    "display,reserved,first",
+    [
+        ("side by side", "Ali", "left"),
+        ("one after another", "Ali", "first"),
+        ("one after another", "First", "left"),
+        ("side by side", "Left", "first"),
+    ],
+)
+def test_selection_names_never_collide_or_expose_a_property(display, reserved, first):
+    seen = set()
+    for seed in range(10):
+        trial = make_trial(
+            dict(
+                subject="cards",
+                display=display,
+                a="red",
+                b="rough",
+                c="blue",
+                d="smooth",
+                question="Which card?",
+                memory="tip",
+                reason="Red and rough.",
+                result="It fits.",
+            ),
+            seed,
+            (reserved,),
+        )
+        assert trial["rows"][0][0] == first
+        picked = next(r for r in trial["rows"] if r[0] == trial["answer"])
+        assert picked[1:] == ["red", "rough"]
+        seen.add(trial["answer"])
+    assert len(seen) == 3
+
+
+def test_ask_topics_must_come_from_the_encounter_not_the_secret():
+    class Writer:
+        def write(self, name, context, task, fields, **options):
+            assert name == "topic"
+            assert "move" not in context["encounter"]
+            assert context["encounter"].endswith("You laugh.")
+            return dict(topic="move", alternative="red letter", detail="smiles")
+
+    meet = dict(
+        scene="Ali smiles.",
+        observe="A red letter sticks out.",
+        result="You laugh.",
+        confidence="You share your dream of an orchestra.",
+    )
+    ally = dict(scene="Lou scowls.", observe="The curtain is stuck.")
+    props = dict(news="move", ask="curtain", secret="dream")
+    ground_topics(
+        Writer(), dict(meeting=meet, square=ally), dict(memory="score"), props
+    )
+    assert props == dict(news="red letter", ask="curtain", secret="dream")
+
+
+def test_edit_cannot_rewrite_command_clue_or_bring_in_an_absent_character():
+    class Editor:
+        def write(self, name, context, task, fields, **options):
+            assert "trial.question" not in fields["edit0"]["line"]
+            assert "stage.command" not in fields["edit0"]["line"]
+            return {
+                k: dict(issue="continuity", line=k, replacement=v)
+                for k, v in (
+                    ("stage.result", "You sit through the whole performance."),
+                    ("stage.scene", "Chris takes the bow."),
+                    ("trial.question", "Do something else."),
+                    ("meeting.scene", "Ali waves from the back row."),
+                )
+            }
+
+        def report(self, review):
+            assert review == {"edits": 1, "reasons": ["continuity"]}
+
+    plan = dict(
+        brief="At a concert.",
+        design={"structure": "pursuit"},
+        lead="Ali",
+        friend="Chris",
+        freedom=50,
+    )
+    board = {key: {} for key in (*ROOMS, "answer")}
+    board["stage"] = dict(subject="bow", command="play", then="bow")
+    lines = {key: {} for key in board}
+    lines["stage"] = dict(scene="You see the bow.", result="You bow and smile.")
+    lines["meeting"] = dict(scene="Ali waves.")
+    trial = dict(
+        reason="Be heard.", question="Which one?", answer="red", result="Music."
+    )
+    revise(
+        Editor(),
+        plan,
+        board,
+        lines,
+        trial,
+        dict(first={}, second={}, third={}, dilemma="Now?"),
+    )
+    assert lines["stage"] == dict(scene="You see the bow.", result="You bow and smile.")
+    assert lines["meeting"]["scene"] == "Ali waves from the back row."
+    assert trial["question"] == "Which one?"
+
+
+def test_gestures_keep_the_whole_action_and_reserve_controls_and_travel():
+    class Writer:
+        def write(self, name, context, task, fields, check, **opts):
+            assert name == "actions"
+            for bad in ("save", "GO WEST", "menu", "act 1"):
+                with pytest.raises(ValueError):
+                    check({"participate": bad})
+            commands = dict(
+                participate="High-five Adi",
+                perform_one="Lean closer",
+                perform_two="Take a bow",
+                act_memory="Lean back",
+            )
+            check(commands)
+            return commands
+
+    plan = dict(entry="act", perspective={"movement": "drift"})
+    board = {k: dict(beat="An action.", command="act") for k in ROOMS}
+    lines = {
+        k: dict(first="Start.", observe="Watch.", result="You act.") for k in board
+    }
+    approve(Writer(), plan, board, lines)
+    assert board["meeting"]["command"] == "high-five adi"
+    assert board["stage"]["command"] == "lean closer"
+    assert board["stage"]["then"] == "take a bow"
+
+
+def test_unusual_movements_leave_navigation_and_examine_usable():
+    def ok(phrase):
+        return available(phrase, CONTROL | {"drift"}, "drift", {"north", "bridge", "n"})
+
+    for action in ("look away", "look back", "drift sideways", "lean closer"):
+        assert ok(action)
+    for action in (
+        "drift north",
+        "drift n",
+        "drift bridge",
+        "drift to bridge",
+        "look at",
+        "look around",
+        "look",
+        "menu",
+        "save",
+        "ask adi",
+    ):
+        assert not ok(action)
+
+
+@pytest.mark.parametrize(
+    "line", ["Preserve Sara's news.", "Show the exact command.", "Mention the subject."]
+)
+def test_director_instructions_are_not_narration(line):
+    with pytest.raises(ValueError, match="copied the instruction"):
+        clean(line, "Describe the reaction.")
+
+
+def sample(arc, combine, together, timing, seed):
+    # Reuse actual art / presentation fields. The compiler must adapt scene
+    # order, inventory and conversation locations without changing the loader.
+    draft = json.loads(Path(__file__).with_name("draft.json").read_text())
+    plan, props = draft["plan"], draft["props"]
+    plan.update(
+        roles={"lead": "partner", "friend": "witness"},
+        design={"structure": arc},
+        task_timing=timing,
+        entry="combine" if combine else "act",
+        moves=dict(
+            participate="sing with " + plan["lead"].lower(),
+            act_memory="turn cover",
+            perform_one="tune dial",
+            perform_two="play along",
+        ),
+    )
+    plan.pop("cross", None)
+    if not combine:
+        plan["moves"].update(act_supply="polish key", act_gate="swing on rail")
+    last = prerequisite(plan, "answer")[0]
+    plan["reveal"] = last if together else "meeting"
+    props.update(
+        ask="music",
+        news="concert",
+        secret="dream",
+        test="tunes",
+        item="key",
+        keeper="rail",
+        souvenir="cover",
+        instrument="dial",
+        signal="record",
+    )
+    draft["script"] = {
+        key: dict(
+            scene=f"Scene at {key}.",
+            observe="Closer.",
+            result=f"Result of {key}.",
+            after="Done.",
+            first="Halfway.",
+            confidence="My dream.",
+        )
+        for key in (*ROOMS, "answer")
+    }
+    if together:
+        for k in ("stage", "gate", "memory", "trial"):
+            draft["script"][k]["aside"] = "Look at that."
+    draft["trial"] = make_trial(
+        dict(
+            subject="tunes",
+            a="fast",
+            c="slow",
+            b="loud",
+            d="quiet",
+            display="side by side",
+            question="Which tune?",
+            reason="We need volume and speed.",
+            memory="request",
+            result="It worked.",
+        ),
+        seed,
+    )
+    assets = json.loads((ROOT / "benchmarks/showcase/romance/game.json").read_text())[
+        "assets"
+    ]
+    disk = Book(draft, seed).assemble(assets)
+    assert ("take" in disk["verbs"]) == combine
+    assert sum(e["portable"] for e in disk["entities"].values()) == int(combine)
+    assert disk["topics"]["news"]["when"][0]["id"] == FINISHED[last]
+    assert (
+        next(r for r in disk["rules"] if r["id"] == "answered")["room"]
+        == plan["reveal"]
+    )
+    phases = [h["id"] for h in disk["hints"]]
+    if timing == "preparation":
+        assert phases.index("solved") < phases.index("answered")
+    else:
+        assert phases.index("solved") > phases.index("answered")
+    assert disk["entities"]["companion_finale"]["placement"] == "finale"
+    assert disk["entities"]["lead"]["visibleWhen"] == [
+        dict(op="fact", id=phases[-3], value=False)
+    ]
+    return disk
+
+
+def test_every_arc_with_both_handling_modes_and_reveal_locations():
+    cases = [
+        sample(*settings, seed)
+        for seed, settings in enumerate(
+            product(ARCS, (False, True), (False, True), ("preparation", "outcome"))
+        )
+    ]
+    subprocess.run(
+        [
+            "node",
+            "--import",
+            "tsx",
+            "--input-type=module",
+            "-e",
+            """
+        import {compile} from "@floppy/format";
+        import {certify} from "./packages/verify/src/generated.ts";
+        import {play} from "./packages/verify/src/proof.ts";
+        import {parse} from "@floppy/parser";
+        import {step, view} from "@floppy/core";
+        import assert from "node:assert/strict";
+        import fs from "node:fs";
+        for(const candidate of JSON.parse(fs.readFileSync(0,'utf8'))) {
+          const loaded = compile(JSON.stringify(candidate));
+          if(!loaded.ok) throw Error(JSON.stringify(loaded.errors));
+          const g = loaded.game;
+          const {routes} = certify(g);
+          const path = routes.first;
+          assert.equal(Object.keys(routes).length, 6);
+          const i = path.findIndex(command=>command.startsWith("choose "));
+          assert.ok(i > 1);
+          const session = play(g,path.slice(0,i));
+          for(const bad of ["choose left","choose middle","choose right"].filter(c=>c!==path[i])) {
+            const intent = parse(bad, view(g,session.state));
+            assert.equal(intent.kind,"act");
+            assert.deepEqual(step(g,session.state,intent).state,session.state);
+          }
+          assert.equal(play(g,path.slice(i),session).state.ending,"first");
+        }
+        """,
+        ],
+        cwd=ROOT,
+        input=json.dumps(cases),
+        check=True,
+        text=True,
+    )

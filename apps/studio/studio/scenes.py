@@ -7,7 +7,9 @@ from .editing import attribution, prologue, encounter, revelation, fair_clue, sa
 from .music import music_direction
 from .naming import mentions
 from .outline import PHYSICAL, anonymous
-from .stories import plan_disk
+from .freedom import DEFAULT_FREEDOM, direct
+from .stories import plan_disk, premise
+from .episodes import dramatize
 from .visuals import paint_list
 from .personal import personal, echoes, align_dialogue
 from .staging import protect_identity, introduce, empty_hands
@@ -266,9 +268,23 @@ Next is the {o["test"]} at {p["trial"]}. Follow testReason. The engine supplies 
     three.update(texts)
 
 
-def write_disk(writer, brief, seed):
-    disk = plan_disk(writer, brief, seed)
-    return write_scenes(writer, disk)
+def write_disk(writer, brief, seed, freedom=DEFAULT_FREEDOM):
+    story = premise(writer, brief)
+    writer.report(stage="Planning the story", progress=11)
+    design = direct(writer, brief, story, freedom)
+    if design["structure"] == "classic":
+        story["direction"] += " " + design["development"]
+        disk = plan_disk(writer, brief, seed, story)
+        write_scenes(writer, disk)
+    else:
+        disk = dramatize(writer, brief, story)
+    writer.report(stage="Scouting nine locations", progress=57)
+    paint_list(writer, disk)
+    # No music decisions or retries feed back into the scenes or solutions.
+    writer.report(stage="Directing the music", progress=60)
+    disk["plan"]["music"] = music_direction(writer, disk)
+    writer.report(music=disk["plan"]["music"])
+    return disk
 
 
 def write_scenes(writer, disk):
@@ -302,11 +318,3 @@ def write_scenes(writer, disk):
     report(stage="Writing three endings", progress=51)
     disk["endings"] = endings(writer, disk)
     echoes(writer, disk)
-    report(stage="Scouting nine locations", progress=57)
-    paint_list(writer, disk)
-    # Choose the score last. No music decisions or retries feed back into
-    # what the player reads, sees or has to solve.
-    report(stage="Directing the music", progress=60)
-    a["music"] = music_direction(writer, disk)
-    report(music=a["music"])
-    return disk
