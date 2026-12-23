@@ -84,8 +84,8 @@ Narrator, plain everyday English. Address the protagonist as 'you', their group 
             {
                 "positions": "Where is the trouble relative to you? Keep the exact directions from the request. 12 words.",
                 "answer": "Direct answer in one sentence. If there is a message, who deliberately sent it and why? 14 words.",
-                "need": "Which group or individual is affected? What do they lack right now? A full sentence about THEM, not what you should do. 12 words.",
-                "confirmation": f"The actual passage the reader sees. Begin with {story['lead']}. Retell the answer IN FULL including the cause or sender, what the witness noticed, and where the affected group is now. Conclude with their need. Complete sentences about them. Three sentences, 40 words.",
+                "need": "Give the current situation of whoever needs help in the brief, or just your own if this is a personal journey. What is missing? No solution. 14 words.",
+                "confirmation": f"Begin with {story['lead']} and what they observed. Retell the answer IN FULL including the cause or sender, where those affected are now and what they lack. The reader already knows how you communicate. No gestures, new powers or new groups. Three complete sentences in plain language, 40 words.",
             },
             temperature=0.36,
             deliberate=True,
