@@ -132,11 +132,13 @@ def read_pitch(writer, brief):
         "premise",
         {"pitch_in_order": excerpts},
         f"""You are the script supervisor, not yet writing the story. Record only what the pitch says. Separate what the protagonist KNOWS at the start from what the author wants the player to discover later. An uncertainty or a claim stays uncertain. Do not invent a solution, conflict, obstacle, deadline or choice.
+First decide how many voices the story needs from the pitch alone. Choose pair when this is about an encounter or relationship BETWEEN TWO PEOPLE OR BEINGS with no other necessary speaking role. Prefer pair if adding a bystander would be contrived. Choose ensemble when a third party participates in the request or the protagonist needs a witness, guide or other independent source. For casting, always include a reserve third person. In a pair story this reserve is not used.
 {casting} Account for requested groups or species with distinct roles. Never include a group the pitch excludes. Choose known even for an unnamed character or someone we haven't met before. Withhold the lead's identity ONLY when the pitch makes their identity a mystery for the protagonist.
 For limits, select keep for every sentence that imposes a condition on what could happen. Include practical constraints on how, when or where someone can act. Keep requests about the outcome. A character's wish is their wish, not necessarily the protagonist's goal.
 For invent_rule pick the sentence number ONLY if the writer is explicitly asked to invent a rule governing this world. Pick none for an existing constraint, a request to respect a period or to make the story realistic, or if no such invention was requested.
 For literal pick the sentence number ONLY if the user explicitly requires realism, historical accuracy, no magic or strict real-world physics. An ordinary setting or date alone does not count.""",
         {
+            "voices": ("pair", "ensemble"),
             "visibility": {k: ("known", "later", "instruction") for k in excerpts},
             "invent_rule": ("none", *excerpts),
             "literal": ("none", *excerpts),

@@ -49,7 +49,10 @@ ANGLES = (
 )
 
 # The compiler implements a different dependency graph for each structure.
+PAIR_ARCS = ("duet", "reprise")
 STRUCTURES = {
+    "duet": "Meet LEAD at once. Do the activity together. Get to know one another through an exchange of stories. Discover the truth and respond together. Nobody else speaks.",
+    "reprise": "Start with a puzzling consequence on your own. Meet LEAD while pursuing it. Recreate it together with a difference, discover the truth and change its meaning. Nobody else speaks.",
     "together": "Meet LEAD immediately. Work together, notice something amiss, ask LEAD for the truth, then act on it.",
     "pursuit": "Start with FRIEND. Follow separate leads and overcome a practical obstacle BEFORE reaching LEAD. Learn the truth upon meeting and act on it.",
     "reversal": "Begin with a puzzling consequence. Visit both characters in either order. Reconstruct how it happened, hear the truth, then change its course.",
@@ -57,6 +60,21 @@ STRUCTURES = {
     "discovery": "Investigate alone. Prepare in two independent steps. Put your work to use and see its effect. Only then identify and meet LEAD. Ask FRIEND for context afterwards. Return to LEAD for an explanation before deciding.",
     "classic": "Only for an explicit request for a traditional chain of inventory puzzles, locks, codes, ordered symbols or a sequence of sensory riddles.",
 }
+
+
+def two_voices(plan):
+    return plan.get("design", {}).get("structure") in PAIR_ARCS
+
+
+def without_reserve(context):
+    """Remove the optional witness before writing or illustrating a two-person story."""
+    selected = {k: v for k, v in context.items() if k not in ("friend", "friendRole")}
+    for k in ("roles", "portraits"):
+        if k in selected:
+            selected[k] = {
+                person: v for person, v in selected[k].items() if person != "friend"
+            }
+    return selected
 
 
 def latitude(amount, seed):
@@ -75,7 +93,7 @@ def invention(writer, brief, story, band, instruction):
     realism = bool(story["realism"])
     if band == "twist":
         change = {
-            "twist": "One genuinely new but believable reversal within the original genre. Something NOT in the request, independent of any requested reveal. What do we have to do differently now? 30 words.",
+            "twist": "One genuinely new but believable reversal within the original genre. Change what an existing action means to someone. Preserve the stakes and the reason we're here. What will we have to do differently? 30 words.",
         }
     elif band == "bend":
         change = {
@@ -90,7 +108,9 @@ def invention(writer, brief, story, band, instruction):
         }
     else:
         change = {
-            "law": "Invent one NEW impossible law of reality unique to this story. Turn something ordinary here into a literal, spectacular impossibility with a simple and consistent consequence. 26 words.",
+            "law": "Reinvent the proposed law as a spectacular impossibility with a radically different consequence for all concerned. One simple rule. 26 words."
+            if story["custom"]
+            else "Invent one NEW impossible law of reality unique to this story. Turn something ordinary here into a literal, spectacular impossibility with a simple and consistent consequence. 26 words.",
             "demonstration": "Show its strangest visible consequence happening immediately in the opening. 16 words.",
             "new_goal": "A completely unexpected new purpose for the original activity made necessary by this law. Give the player something specific to DO that nobody would predict. 20 words.",
         }
@@ -104,8 +124,17 @@ def invention(writer, brief, story, band, instruction):
             )
         )
     if realism:
-        instruction = (
-            "Respect ordinary human behaviour, technology, resources and institutions of the period. No extraordinary rules or organizations. "
+        # A reversal of perspective needn't escalate the conflict. Keep
+        # the same consequences at stake even when borrowing another genre.
+        instruction = {
+            "twist": "Surprise us with one small, unexpected change in how we understand a person or action.",
+            "bend": "Borrow the way another genre tells a story. Let this change HOW we approach the same task.",
+            "wild": "Completely change our understanding of the people and what we should be trying to do.",
+        }[band] + (
+            " Keep this realistic. Draw the surprise from the needs of the people the author described. "
+            "Stay within the scale, tone and actual stakes of that situation. Use only the people, institutions, "
+            "resources and relationships already present. No new threats, crises, conspiracies, hidden evidence "
+            "or invented rules. Don't turn a misunderstanding into a crime. "
             + instruction.split("Writing constraint:")[-1]
         )
     return writer.write(
@@ -125,31 +154,56 @@ def invention(writer, brief, story, band, instruction):
 def direct(writer, brief, story, amount):
     band, instruction = latitude(amount, writer.seed)
     variation = invention(writer, brief, story, band, instruction)
+    # "custom" is only a provisional invention in response to a request
+    # for a new rule. Once reimagined, give every writer the same rule.
+    if story.get("custom") and "law" in variation:
+        story["custom"] = variation["law"]
     # First decide what changes and why. There are no required objects,
     # activities, or mechanisms in this pass.
     profile = story.get("perspective")
     # A contextual action can use an object even when there is no written
     # evidence. Only a classic inventory chain needs both capabilities.
     tools = not profile or profile["handling"] == "tools"
-    if story["identity"] == "withheld":
+    pair = story.get("voices") == "pair" and story["identity"] != "withheld"
+    if pair:
+        structures = (
+            ("reprise", "classic") if band == "wild" else (*PAIR_ARCS, "classic")
+        )
+    elif story["identity"] == "withheld":
         structures = ("discovery", "classic")
     elif band == "wild":
         structures = ("reversal", "return", "classic")
     else:
-        structures = tuple(STRUCTURES)
-    if story["realism"] and band == "wild":
-        instruction = "Reframe the story through the surprising but believable change of motives. No supernatural events or invented laws."
+        structures = tuple(key for key in STRUCTURES if key not in PAIR_ARCS)
+    if story["realism"] and band in ("wild", "bend"):
+        instruction = (
+            (
+                "Reframe the story through the surprising but believable change of motives."
+                if band == "wild"
+                else "Borrow a contrasting genre's way of telling the story."
+            )
+            + " Keep the scale and stakes of the actual request. No supernatural events or invented laws."
+        )
+    if pair:
+        casting = "Only the protagonist and LEAD speak. Let LEAD tell us something personal, revealing or amusing about their past in a separate exchange BEFORE they confide the main news."
+        aside = "An anecdote about LEAD that grows naturally from what we are doing. Make it specific and worth hearing. Save the central revelation. 22 words."
+    else:
+        casting = "Give FRIEND a reason to know one useful thing without stealing LEAD's reveal."
+        aside = "What exactly must FRIEND contribute according to the request? What can they tell us from experience without spoiling a later reveal? 22 words."
+    background = {k: v for k, v in story.items() if k != "perspective"}
+    if pair:
+        background = without_reserve(background)
     design = writer.write(
         "story_arc",
         {
             "request": brief,
-            **{k: v for k, v in story.items() if k != "perspective"},
+            **background,
             "mandatory_invention": variation,
             "available_structures": {k: STRUCTURES[k] for k in structures},
         },
         f"""Outline one short story as a fiction writer. First respect the author's explicit requirements, identities, period, physical limitations, promised events, exclusions and possible outcomes. Follow the internal logic of the requested world, including any impossible premise. Default to the usual conventions of its genre. If realism is explicit, even the boldest turn must be possible in real life. No unexplained coincidences.
 Creative freedom {amount}/100. {instruction} Integrate the mandatory invention directly in the main action. Make it indispensable.
-Keep cause and effect easy to follow. Decide what changes BETWEEN the people and what the protagonist can actually do about it. One conflict, no side quest. Give FRIEND a reason to know one useful thing without stealing LEAD's reveal. Use ordinary resources suited to the place, purpose and time available. An everyday activity rarely requires technical advice. Avoid choosing tools with limitations the story will have to ignore. Choose the story structure that best dramatizes this. Keep any requested invention or construction playable. Honour which character does each requested action, including the protagonist. Any ending, promise, commitment or intimacy left open in the request is a choice for the protagonist. Do not prescribe their decision.
+Keep cause and effect easy to follow. Decide what changes BETWEEN the people and what the protagonist can actually do about it. One conflict, no side quest. {casting} Use ordinary resources suited to the place, purpose and time available. An everyday activity rarely requires technical advice. Avoid choosing tools with limitations the story will have to ignore. Choose the story structure that best dramatizes this. Keep any requested invention or construction playable. Honour which character does each requested action, including the protagonist. Any ending, promise, commitment or intimacy left open in the request is a choice for the protagonist. Do not prescribe their decision.
 Before selecting the task, picture exactly three things actually available to compare. For task, choose 'preparation' if the main activity REQUIRES building something, picking the right raw material or finding a route BEFORE the event. Otherwise choose 'outcome' to judge the result of the main activity, identify evidence or recognize success AFTER the event. No extra tasks.\nChoose 'combine' when the request involves carrying a small object and using it on a fixture, or that is necessary to the task. Otherwise choose 'act' for observation, behaviour and action in place.""",
         {
             "contract": "What kind of story did the author ask to experience? Name the unbreakable rules, even if strange. 24 words.",
@@ -157,7 +211,7 @@ Before selecting the task, picture exactly three things actually available to co
             "means": "How to actually accomplish this here and now with the protagonist's abilities. Pick the simplest plausible means available. State what they can and cannot do and when the result becomes available. 30 words.",
             "development": "What action sets off the main activity and why does it change our objective? Make it specific to the people and place. 36 words.",
             "setup": "One concrete early sign that will make the change feel earned. 14 words.",
-            "witness": "What exactly must FRIEND contribute according to the request? What can they tell us from experience without spoiling a later reveal? 22 words.",
+            "anecdote" if pair else "witness": aside,
             "line": "An original line we will hear from LEAD in the first encounter. Speak like someone with their own agenda. Match the requested tone. If the story should be funny, make a joke with a punchline. No spoilers. 18 words.",
             "payoff": "What does the author expect to actually SEE happen? Give a physical or social consequence of the protagonist's effort before the final choice. 20 words.",
             "truth": "The later discovery, in literal terms. What will LEAD reveal to us and why now? 26 words.",

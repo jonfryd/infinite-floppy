@@ -1,6 +1,7 @@
 """Compile staged scenes. All semantics remain normal M1 facts and actions."""
 
 from .gestures import bind
+from .freedom import two_voices
 from .journey import FINISHED, SUBJECT, lead_in, order, prerequisite, room, route, steps
 from .layout import (
     cue,
@@ -25,7 +26,7 @@ def locations(draft):
         target = (
             props[SUBJECT[key]]
             if key in SUBJECT
-            else plan["lead" if key == "meeting" else "friend"]
+            else plan["lead" if key == "meeting" or two_voices(plan) else "friend"]
         )
         if "aside" in script[key] and not mentions(text, plan["lead"]):
             text += f"  ·  {plan['lead']}"
@@ -61,7 +62,11 @@ def locations(draft):
         "stage": "performed",
     }
     for key in ROOMS:
-        if key == "meeting" or "aside" in script[key]:
+        if (
+            key == "meeting"
+            or "aside" in script[key]
+            or (key == "square" and two_voices(plan))
+        ):
             changed(
                 key,
                 FINISHED[order(plan)[-2]],
@@ -153,7 +158,7 @@ def character(book, key):
 def conversation(book, key):
     a, o = book.plan, book.props
     scene = book.draft["script"][key]
-    lead, friend = a["lead"], a["friend"]
+    lead = a["lead"]
     if key == "answer":
         before = prerequisite(a, key)[0]
         book.topic("news", o["news"], FINISHED[before])
@@ -167,10 +172,16 @@ def conversation(book, key):
         )
         return
     is_lead = key == "meeting"
-    who, trigger = ("lead", "met") if is_lead else ("friend", "introduced")
-    name = a[who]
-    intro = scene["scene"]
-    book.object(who, key, intro, name=name, aliases=[a["roles"][who], *kinship(intro)])
+    trigger = "met" if is_lead else "introduced"
+    if not is_lead and two_voices(a):
+        name, who = lead, character(book, key)
+    else:
+        who = "lead" if is_lead else "friend"
+        name = a[who]
+        intro = scene["scene"]
+        book.object(
+            who, key, intro, name=name, aliases=[a["roles"][who], *kinship(intro)]
+        )
     book.rule(
         trigger,
         key,
@@ -212,9 +223,9 @@ def conversation(book, key):
             book,
             key,
             "ask",
-            ["friend", "ask"],
+            [who, "ask"],
             requires=talk,
-            hint=(f"Find out what {friend} knows.", f"Ask about {o['ask']}."),
+            hint=(f"Find out more from {name}.", f"Ask about {o['ask']}."),
         )
 
 
@@ -341,7 +352,9 @@ def compare(book):
         "trial",
         "recall",
         ["criteria"],
-        trial["reason"] + "\n" + trial["instruction"],
+        # The reason was given when we learned the rule. Repeat all options
+        # beside both clues so the player doesn't have to scroll to compare.
+        trial["options"] + "\n" + trial["instruction"],
         needs=[fact("considered")],
         hint=("Think back to what mattered earlier.", clue),
     )

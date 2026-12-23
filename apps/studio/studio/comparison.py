@@ -19,7 +19,7 @@ def combinations_for(data):
         axis = data[key]
         yes, no = (axis[k].strip(" .\"'").lower() for k in ("want", "other"))
         if yes != no and all(
-            re.fullmatch(r"[a-z0-9][a-z0-9' -]{0,30}", v) for v in (yes, no)
+            re.fullmatch(r"[a-z0-9][a-z0-9' -]{0,23}", v) for v in (yes, no)
         ):
             axes[key] = (yes, no)
     choices = {}
@@ -41,13 +41,15 @@ def comparison(writer, context):
             data[key] = plain(data[key]).lower()
             distinct(data[key])
         distinct(data["subject"], context["lead"])
+        combinations_for(data)
+
+    def check_question(data):
         if re.search(
             r"\b(?:pick|choose|select|find|which) (?:two|both|(?:a )?pair)\b",
             data["question"],
             re.I,
         ):
             raise ValueError("Ask which ONE of three works. Give no numbers or pairs.")
-        combinations_for(data)
 
     timing = context["design"]["task"]
     purpose = (
@@ -80,20 +82,31 @@ Suggest FOUR unrelated ways of telling them apart. Each is a property of a DIFFE
     )
     choices = combinations_for(outline)
     subject = {k: outline[k] for k in ("subject", "memory", "question", "display")}
-    response = writer.write(
+    selection = writer.write(
         "comparison",
         {**context, **subject, "possible_sets": choices},
         purpose
-        + """\nRead these possible sets. In each, we want the FIRST example, and the next two each miss by one detail. Pick the best set. Imagine all three examples side by side. Could each one exist? Discard sets with contradictory or redundant details. Prefer two specific, independent observations a protagonist in this story could genuinely make. Both must matter to this story and make sense together.
-Do not mention any labels, order or how the comparison works. The engine shuffles the examples and prints the details and instructions.""",
-        {
-            "selection": tuple(choices),
-            "reason": "State why we want BOTH details of the first example. Use an actual request, preference or agreed standard from this particular activity. No need to prove a feeling, a moral, a relationship or worthiness. For preparation use only facts known at the start. For outcome this line follows the revelation. Concrete language. No names, positions, instructions or backstory. 20 words.",
-            "result": "You pick ONE example. For preparation simply identify the suitable example. No interaction with anyone else. For outcome show the particular detail that won. No claims about emotion or meaning. No new task or personal decision. Second person present. 16 words.",
-        },
+        + """\nRead these possible sets. The first example in each set is the intended solution and the other two miss by one detail each. Which set works best? Imagine all three side by side. Discard sets with contradictory or redundant details. Both observations must be possible in this story. Choose two practical details that directly serve the goal.""",
+        {"selection": tuple(choices)},
         temperature=0.28,
     )
-    (a, b), (_, d), (c, _) = choices[response.pop("selection")]
+    (a, b), (_, d), (c, _) = choices[selection["selection"]]
+    # The voice explaining the criterion sees only the chosen pair. Handing
+    # all four axes to one writer led to contradictory player-facing clues.
+    response = writer.write(
+        "criterion",
+        {**context, "subject": subject["subject"], "needed_together": [a, b]},
+        purpose
+        + """\nThe protagonist remembers a specific reason to look for these two details together. They are equally important. Write in the immediate voice of the story. What would help a person in this situation or make them laugh? Speak plainly. No symbolic meanings, justifications about emotions, proof of a relationship, or official sounding regulations. Keep the stakes in proportion. Do not rank the two details or mention other qualities, positions or labels. The engine prints the options and both clues.""",
+        {
+            "reason": "A natural sentence about why these two details would work here. A concrete preference or a physical need. 16 words.",
+            "question": "Which one fits our purpose? Ask the specific practical question with no answers. Singular noun. Ten words.",
+            "result": "Second person. Show the physical outcome of selecting this one. For preparation simply identify the useful example. Otherwise pay off the task. No new information. 16 words.",
+        },
+        check=check_question,
+        temperature=0.42,
+    )
+    subject.pop("question")
     return make_trial(
         dict(subject, **response, a=a, b=b, c=c, d=d, timing=timing),
         writer.seed,
@@ -126,6 +139,7 @@ def make_trial(data, seed, unavailable=()):
         for yes, no in (("a", "c"), ("b", "d"))
     ]
     rng.shuffle(clues)
+    separator = "   /   " if sum(map(len, clues)) <= 58 else "\n"
     return {
         "timing": data.get("timing", "outcome"),
         "subject": data["subject"],
@@ -134,7 +148,7 @@ def make_trial(data, seed, unavailable=()):
         "reason": data["reason"],
         "rows": rows,
         "options": rows_text,
-        "instruction": "CHOOSE one that fits both clues.\n" + "\n".join(clues),
+        "instruction": "CHOOSE one that fits both clues.\n" + separator.join(clues),
         "answer": labels[pairs.index("ab")],
         "result": data["result"],
     }

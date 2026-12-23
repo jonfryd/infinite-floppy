@@ -10,12 +10,26 @@ import pytest
 from studio.author import clean
 from studio.comparison import comparison, combinations_for, make_trial
 from studio.compiler import Book
-from studio.episodes import company, names_for, ground_topics, label_choices, revise
-from studio.freedom import DEFAULT_FREEDOM, direct, latitude, invention
-from studio.gestures import CONTROL, approve, available
+from studio.episodes import (
+    ground_topics,
+    label_choices,
+    revise,
+    repair_actions,
+    points_to_choice,
+)
+from studio.freedom import (
+    DEFAULT_FREEDOM,
+    direct,
+    latitude,
+    invention,
+    two_voices,
+    without_reserve,
+)
+from studio.gestures import CONTROL, approve, available, spoken_forms
 from studio.journey import ARCS, FINISHED, prerequisite
 from studio.models import ROOT
 from studio.stories import ROOMS, deduction
+from studio.storyboard import company, names_for, task_context
 
 
 def test_specific_traditional_puzzle_precedes_random_draw_when_supported():
@@ -59,6 +73,33 @@ def test_freedom_controls_departure_from_the_brief():
                 assert "new_goal" in design
                 assert ("reversal" in design) == bool(limit)
                 assert ("law" in design) == (not limit)
+
+
+def test_only_one_rule_survives_when_reinventing_a_world():
+    class Writer:
+        seed = 549
+
+        def write(self, name, context, task, fields, **options):
+            if name == "invention":
+                assert context["existing_law"] == "It rains at night."
+                return dict(law="Rain falls upwards at night.")
+            assert context["custom"] == "Rain falls upwards at night."
+            assert fields["structure"] == ("reprise", "classic")
+            assert "friend" not in context
+            return dict(structure="reprise", handling="act")
+
+        def report(self, design):
+            assert design["band"] == "wild"
+
+    story = dict(
+        voices="pair",
+        identity="known",
+        friend="Ali",
+        realism="",
+        custom="It rains at night.",
+    )
+    direct(Writer(), "Invent a rule for a world of rain.", story, 100)
+    assert story["custom"] == story["design"]["law"]
 
 
 def test_only_the_unclear_location_is_renamed():
@@ -174,6 +215,14 @@ def test_reader_sees_all_three_combinations_before_selecting_the_pair():
                 )
                 options["check"](data)
                 return data
+            if name == "criterion":
+                assert context["needed_together"] == ["curved", "dry"]
+                assert "flat" not in str(context)
+                return dict(
+                    question="Which stone fits?",
+                    reason="Curved and dry.",
+                    result="Fits.",
+                )
             assert name == "comparison"
             assert fields["selection"] == ("one_four", "two_four")
             assert context["possible_sets"]["one_four"] == [
@@ -181,7 +230,7 @@ def test_reader_sees_all_three_combinations_before_selecting_the_pair():
                 ["curved", "wet"],
                 ["flat", "dry"],
             ]
-            return dict(selection="one_four", reason="Curved and dry.", result="Fits.")
+            return dict(selection="one_four")
 
     trial = comparison(Writer(), {"design": {"task": "outcome"}, "lead": "Ali"})
     assert trial["subject"] == "stones"
@@ -329,6 +378,84 @@ def test_edit_cannot_rewrite_command_clue_or_bring_in_an_absent_character():
     assert lines["stage"] == dict(scene="You see the bow.", result="You bow and smile.")
     assert lines["meeting"]["scene"] == "Ali waves from the back row."
     assert trial["question"] == "Which one?"
+
+
+def test_spoken_lines_preserve_articles_and_close_unfinished_speech():
+    assert set(spoken_forms("close eyes", {"scene": "You close your eyes."})) == {
+        "close your eyes",
+        "close my eyes",
+    }
+    assert list(
+        spoken_forms("rest against wall", {"result": "You rest against the wall."})
+    ) == ["rest against the wall"]
+    assert not list(spoken_forms("back away", {"result": "You take a step."}))
+    assert clean('She says, "Leave!', "Short speech.") == 'She says, "Leave!"'
+    assert clean('A 6" ruler.', "Subject.") == 'A 6" ruler.'
+
+
+def test_preparation_does_not_give_away_the_chosen_option():
+    trial = dict(
+        timing="outcome",
+        question="Which one?",
+        subject="stones",
+        result="A heavy one.",
+        answer="right",
+    )
+    assert task_context(trial) == {
+        "timing": "outcome",
+        "purpose": "Which one?",
+        "compare": "stones",
+    }
+    assert points_to_choice("Point to the middle stone.")
+    assert not points_to_choice("You pick the right moment to speak.")
+    assert not points_to_choice("You point to the sky.")
+
+
+def test_fix_a_premature_selection_and_another_actor_doing_the_work(monkeypatch):
+    class Writer:
+        def write(self, name, data, prompt, fields, **kw):
+            assert name == "repair_actions"
+            assert set(fields) == {"stage.first", "stage.result"}
+            with pytest.raises(ValueError):
+                kw["check"]({"stage.first": "You choose the middle one."})
+            with pytest.raises(ValueError):
+                kw["check"]({"stage.result": "Ben opened the box."})
+            return {
+                "stage.first": "You unpack the samples.",
+                "stage.result": "You lift the lid.",
+            }
+
+    monkeypatch.setattr("studio.episodes.context", lambda plan: {})
+    lines = {
+        "stage": {
+            "scene": "A box.",
+            "first": "You point to the middle stone.",
+            "result": "Ben lifts the lid.",
+        },
+        "trial": {"scene": "The stones."},
+        "finale": {"scene": "You point to the middle one."},
+    }
+    repair_actions(
+        Writer(),
+        {},
+        {"stage": {"command": "unpack", "then": "lift lid"}, "trial": {}, "finale": {}},
+        lines,
+    )
+    assert lines["stage"]["first"] == "You unpack the samples."
+    assert lines["stage"]["result"] == "You lift the lid."
+    assert lines["finale"]["scene"] == "You point to the middle one."
+
+
+def test_second_exchange_can_stay_with_the_lead():
+    plan = {
+        "lead": "Sam",
+        "friend": "Cass",
+        "portraits": {"lead": "Sam", "friend": "Cass"},
+        "design": {"structure": "duet"},
+    }
+    assert company(plan, "square", {}) == "Sam"
+    assert "Cass" not in str(without_reserve(plan))
+    assert plan["portraits"]["friend"] == "Cass"
 
 
 def test_gestures_keep_the_whole_action_and_reserve_controls_and_travel():
@@ -495,6 +622,11 @@ def sample(arc, combine, together, timing, seed):
         assert phases.index("solved") < phases.index("answered")
     else:
         assert phases.index("solved") > phases.index("answered")
+    if two_voices(plan):
+        assert "friend" not in disk["entities"]
+        partner = disk["entities"]["companion_square"]
+        assert partner["name"] == plan["lead"]
+        assert partner["visibleWhen"] == disk["entities"]["lead"]["visibleWhen"]
     assert disk["entities"]["companion_finale"]["placement"] == "finale"
     assert disk["entities"]["lead"]["visibleWhen"] == [
         dict(op="fact", id=phases[-3], value=False)

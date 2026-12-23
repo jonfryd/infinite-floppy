@@ -12,7 +12,7 @@ function comparison(log: string) {
     .map((line) => line.split(/ +[—·] +/));
   assert.equal(new Set(rows.map((row) => row[0])).size, 3, "Names must be distinct.");
   const clues = text.match(
-    /choose one that fits both clues\.\n(keep|avoid) +· +([a-z0-9' -]+)\n(keep|avoid) +· +([a-z0-9' -]+)/,
+    /choose one that fits both clues\.\n(keep|avoid) +· +([a-z0-9' -]+?)(?:\n| +\/ +)(keep|avoid) +· +([a-z0-9' -]+)/,
   );
   assert.ok(clues, "Two comparison clues are required.");
   const matches = [1, 3].map((i) => {

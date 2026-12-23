@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium, firefox, webkit } from "@playwright/test";
+import { deduce } from "../packages/verify/src/deduction.ts";
 import { exercise, start } from "./studio-replay.mjs";
 import { followHints } from "./check-hints.mjs";
 import { measuredDisks } from "./measured-disks.mjs";
@@ -134,7 +135,7 @@ async function inspect(browser, engine, { id, seed, freedom, folder, file }) {
     async function checkLayout(scene) {
       for (const [width, height] of viewports) {
         await page.setViewportSize({ width, height });
-        const layout = await page.evaluate(async (opening) => {
+        const layout = await page.evaluate(async (stage) => {
           await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
           const log = document.getElementById("log");
           const bounds = log.getBoundingClientRect();
@@ -148,16 +149,18 @@ async function inspect(browser, engine, { id, seed, freedom, folder, file }) {
           return {
             header: header.scrollWidth <= header.clientWidth + 1,
             first: fits(
-              opening
+              stage === "arrival"
                 ? log.firstElementChild
                 : Array.from(log.querySelectorAll(".command")).at(-1).nextElementSibling,
             ),
-            ...(opening ? {} : { credits: fits(log.querySelector(".credits")) }),
+            ...(stage === "arrival" || stage === "comparison"
+              ? {}
+              : { credits: fits(log.querySelector(".credits")) }),
             tail: fits(log.lastElementChild),
             focused: document.activeElement === prompt,
             prompt: input.height > 0 && input.top >= 0 && input.bottom <= innerHeight + 1,
           };
-        }, scene === "arrival");
+        }, scene);
         if (!Object.values(layout).every(Boolean)) issues.push({ scene, width, height, layout });
         layouts++;
       }
@@ -176,7 +179,17 @@ async function inspect(browser, engine, { id, seed, freedom, folder, file }) {
       game.verbs.traverse || game.verbs.participate ? checkDiscovery(page, game.verbs) : undefined;
     const played = await exercise(page, folder, {
       onEnding: checkLayout,
-      onFirstRoute: discovery?.check,
+      async onFirstRoute(command) {
+        if (game.verbs.participate && command.startsWith("choose ")) {
+          // All three candidates and both clues have to fit in the
+          // same reply, including on the smallest desktop.
+          const last = await page.locator("#log > :last-child").innerText();
+          assert.equal(deduce(last).command, command);
+          await checkLayout("comparison");
+          travel.comparisonLayouts = viewports.length;
+        }
+        await discovery?.check(command);
+      },
     });
     if (discovery) travel.discovered = discovery.complete();
     if (measureLatency) {

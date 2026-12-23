@@ -1,312 +1,59 @@
-"""Turn a dramatic question into playable encounters before writing any dialogue."""
+"""Write the player-facing exchanges, play them back and edit for continuity."""
 
 import re
 
 from .comparison import comparison
+from .freedom import two_voices
 from .continuity import check_commands
-from .journey import ARCS, SUBJECT, order, steps, prerequisite
-from .naming import distinct, plain, mentions
+from .journey import ARCS, order, prerequisite
+from .naming import mentions, plain
 from .outline import FINALS, anonymous
 from .perspective import signals
 from .gestures import approve, SLOTS
-from .stories import is_person
+from .storyboard import company, context, outline, rehearse, task_context
 
-NOUN = "One or two everyday words. No article, no names or punctuation."
 ACT = "A complete command the protagonist would type here. Verb, preposition if needed and target, or a gesture on its own. Two or three words."
 LINE = "One sentence, 10-16 words."
-
-
-def context(plan):
-    return {
-        k: plan[k]
-        for k in (
-            "brief",
-            "world",
-            "you",
-            "goal",
-            "lead",
-            "leadRole",
-            "friend",
-            "friendRole",
-            "identity",
-            "custom",
-            "direction",
-            "design",
-        )
-    }
-
-
-def names_for(writer, plan, scenes):
-    """Repair a repeated place name without throwing away the story."""
-    taken = {}
-
-    def name(text):
-        return re.sub(r"'S\b", "'s", plain(text).title())
-
-    def compact(value):
-        return re.sub(r"[^a-z0-9]", "", value.lower())
-
-    def usable(value):
-        return (
-            0 < len(value) <= 24 and value[0].isalpha() and compact(value) not in taken
-        )
-
-    for scene in scenes.values():
-        if "place" not in scene:
-            continue
-        place = name(scene["place"])
-        if not usable(place):
-            options = writer.write(
-                "location",
-                {
-                    "setting": plan["world"],
-                    "scene": scene,
-                    "unavailable": sorted(taken.values()),
-                },
-                "Give three alternative short names for the spot where this action takes place. Different from all names in unavailable. Use a smaller nearby part of the place if sensible.",
-                {
-                    k: "Unique location. Two short words."
-                    for k in ("here", "nearby", "another")
-                },
-                temperature=0.66,
-            )
-            # Several moments can happen at the same spot in a confined
-            # setting. Distinguish nearby positions if even the suggested
-            # landmarks are already spoken for.
-            base = place if place and place[0].isalpha() else "View"
-            candidates = [name(v) for v in options.values()]
-            candidates.extend(
-                f"{side} {base[: 23 - len(side)].strip()}"
-                for side in (
-                    "Near",
-                    "Far",
-                    "Left",
-                    "Right",
-                    "Upper",
-                    "Lower",
-                    "Inner",
-                    "Outer",
-                    "Central",
-                )
-            )
-            place = next(v for v in candidates if usable(v))
-        scene["place"] = place
-        taken[compact(place)] = place
-
-
-def company(plan, key, scene):
-    """Make the people available in the parser explicit to the scene writer."""
-    if key == "square":
-        return plan["friend"]
-    if key in ("meeting", "answer", "finale") or scene.get("company") == "together":
-        return plan["lead"]
-    return None
-
-
-def sketch(writer, plan, trial):
-    """The story exists before we extract locations, props or commands."""
-    design = plan["design"]
-    combine = design["handling"] == "combine"
-    lead, friend = plan["lead"], plan["friend"]
-    groups = steps(plan)
-    both = next(g for g in groups if len(g) == 2)
-    action = {
-        "arrival": "Begin with the specific event the author requested. Show what you want and why. No secrets yet. Give the reader an immediate stake in it.",
-        "meeting": f"Meet {lead}. They say the line in the plan. Let us do one thing together. Add a visible tell that will mean more later.",
-        "square": f"A brief encounter with {friend}. Give us one useful specific fact from personal experience, in their own voice. Respect the timing of this encounter relative to the main event. Respect their precise role in the request.",
-        "supply": "Pick up the one small thing we will use later."
-        if combine
-        else "A first attempt at something you WANT to do. A specific small success or setback to build on.",
-        "gate": "Put the carried thing to use here."
-        if combine
-        else "You act on what just happened. Make something change that matters to someone. No literal barrier.",
-        "memory": "An intentional deed that makes you notice a detail which influences your next action. Describe the deed, and what you notice.",
-        "answer": f"Ask {lead} about the visible tell from your encounter. Now give us the truth in their own unguarded words. Why have they waited?",
-        "stage": "You take action. Give two CONSECUTIVE, intentional physical or social actions by the protagonist. One makes the other possible. Use the specific event requested. Keep both actions in the protagonist's hands or natural abilities.",
-        "trial": "Get ready to act by choosing the single example given in the task. This happens now, before the main activity. Do nothing more with it yet."
-        if trial["timing"] == "preparation"
-        else "Pay off the task by identifying the right one of the three results of your previous efforts. Leave the big personal question open.",
-        "finale": f"An intimate final moment with {lead}. Their actual question. No answer yet.",
-    }
-    # Keep compiler names such as gate or stage out of the storytelling
-    # context. Even a field name can prompt an unrelated locked door.
-    labels = {key: f"scene_{i + 1}" for i, key in enumerate(order(plan))}
-    pivot = next(group for group in groups if "meeting" in group)
-    nearby = [
-        k
-        for k in ("supply", "gate", "stage", "memory", "trial")
-        if next(i for i, g in enumerate(groups) if k in g) > groups.index(pivot)
-    ]
-    fields = {
-        labels[key]: {
-            **(
-                {}
-                if key == "answer"
-                else {
-                    "place": "A new spot within this setting where someone could meet you. Use the actual place, not a feature, piece of furniture or body part. Two words."
-                }
-            ),
-            **({"company": ("together", "alone")} if key in nearby else {}),
-            "beat": (
-                (
-                    "Act on your own before the encounter. "
-                    if key not in nearby
-                    and key in ("memory", "supply", "gate", "stage", "trial")
-                    else ""
-                )
-                + action[key]
-                + " 25-35 words."
-            ),
-        }
-        for key in labels
-    }
-
-    scenes = writer.write(
-        "short_story",
-        {
-            **context(plan),
-            "task": {
-                k: trial[k]
-                for k in ("timing", "subject", "question", "reason", "result")
-            },
-        },
-        f"""Write a captivating short story for a reader who knows nothing in advance. Open with the exact situation and goal from the request. The practical task is in service of this goal. Write in second person with direct speech. Give the reader an actual scene to remember, a specific image and a line they might quote to a friend. Respect the brief. If asked to be funny, make an actual joke. If there is a new law, make it happen before our eyes straight away.
-Build a causal chain around the requested activity. Establish the task early. Resolve it in {labels["trial"]} ONLY. Before that nobody can act on its result. After that nobody repeats it. Stick to the available means. Work out who has what, what they can do with it, and how the results can be seen in time. Establish those facts early. Decide on ONE consistent set of objects, people and physical rules. Give each character a voice and a reason to do what they do. Include at least one memorable, specific exchange of direct dialogue. If this is a comedy make us laugh with a joke we can actually hear. Respect the protagonist’s agency. No commitments or decisions on their behalf. Leave any intimate physical contact for a possible ending. No decisions for the protagonist. Prioritise the activity the reader requested. Keep the requested relationship and its current stage in mind. No references to games or puzzles. No scavenger hunt, random errands, mysterious messages, generic metaphors or filler. Show the planned payoff on the page before the decision. Every major action needs a consequence, including things we build or prepare. Let us see that consequence at the right moment. Just once. Save the central event for when there has been time to set it up. Never act like a person you have just met hasn't arrived yet. Each action needs a reason someone in this situation would actually care about. Let ordinary stakes stay ordinary. Avoid re-stating feelings.
-Two independent short scenes, {labels[both[0]]} and {labels[both[1]]}, may be read in EITHER order. Neither depends on the other. {friend} appears ONLY in {labels["square"]}. Before {labels["meeting"]}, do NOT interact with {lead} at all. Show only your own actions. Any scene before the meeting should make sense in their absence. Keep the truth hidden until {labels["answer"]}. Where company is offered, choose together for {lead} to accompany you and contribute. You may do things by yourself too. Keep facts consistent across the arc, from how a device works to who is holding it. Keep characters true to themselves. {"One small object travels between scenes." if combine else "Act in place. Choose distinct, purposeful actions. No collecting things or inventing a tool for each step."}""",
-        fields,
-        temperature=0.82 + plan["freedom"] * 0.0015,
-        deliberate=True,
-    )
-    names_for(writer, plan, scenes)
-    return {k: scenes[label] for k, label in labels.items()}
-
-
-def outline(writer, plan, trial):
-    board = sketch(writer, plan, trial)
-    combine = plan["design"]["handling"] == "combine"
-    roles = {
-        "arrival": {"subject": "Something to examine that sets up the story. " + NOUN},
-        "square": {"topic": "What we ask the witness. " + NOUN},
-        "meeting": {
-            "private": "A personal anecdote we might share. Just a topic. " + NOUN,
-        },
-        "supply": {"subject": "The small object we take. " + NOUN}
-        if combine
-        else {"subject": "Visible focus of the activity. " + NOUN},
-        "gate": {"subject": "The fixture on which we use the object. " + NOUN}
-        if combine
-        else {"subject": "Visible focus of the activity. " + NOUN},
-        "memory": {"subject": "What catches our eye here. " + NOUN},
-        "answer": {
-            "topic": "A visible gesture or detail that we noticed at our first encounter. No secrets. "
-            + NOUN
-        },
-        "stage": {
-            "subject": "What draws our attention first. " + NOUN,
-        },
-        "finale": {"subject": "A landmark or feature of this setting. " + NOUN},
-    }
-    parts = {k: f"part_{i + 1}" for i, k in enumerate(board)}
-
-    def check(data):
-        for k in roles:
-            for field, text in data[parts[k]].items():
-                if field not in ("command", "then"):
-                    value = plain(text).lower()
-                    if field == "subject":
-                        distinct(value, plan["lead"], plan["friend"])
-                    else:
-                        distinct(value)
-                    data[parts[k]][field] = value
-
-        def get(k, field):
-            return data[parts[k]][field]
-
-        distinct(
-            get("square", "topic"),
-            get("meeting", "private"),
-            get("answer", "topic"),
-            trial["memory"],
-        )
-        if combine:
-            item = get("supply", "subject")
-            if is_person(item, plan):
-                raise ValueError(
-                    "The item to pick up must be a small inanimate object."
-                )
-            for k in SUBJECT:
-                if k not in ("supply", "trial"):
-                    distinct(item, get(k, "subject"))
-            distinct(item, trial["subject"], *(row[0] for row in trial["rows"]))
-
-    data = writer.write(
-        "staging",
-        {
-            "story": {parts[k]: v for k, v in board.items()},
-            "lead": plan["lead"],
-            "friend": plan["friend"],
-            "reserved_topic": trial["memory"],
-        },
-        """Pick specific nouns a reader can picture. A subject locates the action. It need not be the target of the action. No abstract subjects, people or proper names for objects. Use three distinct topics, different from reserved_topic. A topic can only be something we have ALREADY noticed. Never name the news before it breaks.""",
-        {
-            **{parts[k]: roles[k] for k in board if k in roles},
-            "title": "Intriguing book title drawn from a distinctive detail of these events. No spoilers. Two or three words, under 24 characters.",
-            "label": "Time or period of the story. No invented calendar year. Eight characters.",
-            "genre": "Story genre in two words.",
-        },
-        check=check,
-        temperature=0.49,
-    )
-    for k, n in (("title", 24), ("label", 12), ("genre", 24)):
-        plan[k] = (
-            data[k] if len(data[k]) <= n else data[k][: n + 1].rsplit(" ", 1)[0][:n]
-        )
-    for k in roles:
-        board[k].update(data[parts[k]])
-    board["trial"]["subject"] = trial["subject"]
-    plan["entry"] = plan["design"]["handling"]
-    writer.report(title=plan["title"])
-    props = {
-        "places": {k: v["place"] for k, v in board.items() if "place" in v},
-        **{v: board[k]["subject"] for k, v in SUBJECT.items()},
-        "secret": board["meeting"]["private"],
-        "ask": board["square"]["topic"],
-        "news": board["answer"]["topic"],
-    }
-    if combine:
-        board["supply"]["command"] = "take " + props["item"]
-        board["gate"]["command"] = f"use {props['item']} on {props['keeper']}"
-    plan["device"] = props["instrument"]
-    return props, board
 
 
 def script(writer, plan, board, trial):
     lead, friend = plan["lead"], plan["friend"]
     first, fork, *_ = ARCS[plan["design"]["structure"]]
     preparation = trial["timing"] == "preparation"
+    voices = (
+        f"Only you and {lead} take part in the story. Let them tell the anecdote at {board['square']['place']}."
+        if two_voices(plan)
+        else f"Only {friend} is present at {board['square']['place']}. Respect the information they are meant to contribute."
+    )
     fields = {
         "arrival": {
-            "scene": "Write the opening three sentences of a novel. We have no context. Tell us where and who you are and exactly what happened. Give us YOUR immediate goal and why it matters. Use the subject. No secrets. 32 words.",
+            "scene": "Write the opening three sentences of a novel. We have no context. Tell us where and who you are and exactly what happened. Give us YOUR immediate goal and why it matters. Show the central activity and why someone in your position actually cares. Avoid describing feelings or stating the genre. Use the subject. 32 words.",
             "result": f"What you discover about this exact subject. An observation, NOT an instruction, that motivates going to {board[first]['place']}. 18 words.",
         },
         "meeting": {
             "scene": f"Introduce {lead} by name and relationship naturally, without a bio or age. One telling gesture. 18 words.",
-            "observe": f"Show the setup of this encounter. Quote {lead}'s line from the design directly. Invite ONE action by you described in the beat. Keep the news private. 22 words.",
+            "observe": f"Show the setup of this encounter. Quote {lead}'s line from the design directly. Invite ONE distinct action that begins the requested activity. No unrelated gestures. Keep the news private. 22 words.",
             "command": ACT,
-            "result": f"You perform that ONE action in this beat. Show {lead} responding. Do not advance to a later event. 26 words.",
+            "result": f"Start with You. Begin the requested activity with {lead} by doing something purposeful together. Show {lead} responding. Do not advance to a later event. 26 words.",
             "confidence": "OPTIONAL. You confide something personal about the private topic and get a warm specific response. No plot or new facts. 25 words.",
         },
         "square": {
+            "scene": f"Describe a new change in {lead}'s manner, perhaps a sudden laugh or silence, that invites conversation. 16 words.",
+            "observe": f"Direct quote from {lead} mentioning the exact words '{board['square']['topic']}' naturally, tempting us to ask more. 14 words.",
+            "result": f"Direct quote from {lead}. Answer our question about {board['square']['topic']} with the anecdote in their own voice. Something intimate or funny. No major revelations. 32 words.",
+        }
+        if two_voices(plan)
+        else {
             "scene": f"Introduce {friend} by name and actual role. Only what we can tell here. 16 words.",
-            "observe": f"{friend} speaks. Include the exact words '{board['square']['topic']}' and give us a reason to ask about them. 18 words.",
+            "observe": f"A remark in {friend}'s own words including the exact phrase '{board['square']['topic']}'. Direct speech only. 18 words.",
             "result": f"Direct quotation from {friend}, answering your question about {board['square']['topic']}. Give one USEFUL FACT they saw or know. No advice, platitudes, or repeating the question. 26 words.",
         },
         "answer": {
-            "result": f"You have already asked {lead} about {board['answer']['topic']}. Do not repeat the question. Give their FULL REPLY in quotation marks. In their own words they tell you the news for the first time and why they waited. 38 words.",
+            "result": f"You have already asked {lead} about {board['answer']['topic']}. Do not repeat the question. Direct speech. Begin with a natural reaction to that detail, then the actual news and why they waited. Be specific. 40 words.",
         },
         "stage": {
-            "scene": "What new situation do you face here? Name the subject. Focus on the central activity. 18 words.",
-            "observe": "A concrete detail of this subject that makes the first action both tempting and obvious. 16 words.",
+            "scene": "Set up the requested task, naming the subject. The protagonist has not taken either action yet. 18 words.",
+            "observe": "Why would a person here want to take the first action? A concrete detail that suggests it without performing it. 16 words.",
             "command": ACT,
             "first": "Show us actually completing the FIRST action. What changes so we can do the second? No delay, hesitation or anticipation. 15 words.",
             "then": "A second, different action. " + ACT,
@@ -327,7 +74,7 @@ def script(writer, plan, board, trial):
             "observe": "Closer inspection. A clue to the specific action without doing it. "
             + LINE,
             **({} if "command" in board[key] else {"command": ACT}),
-            "result": "Start with You. Perform the exact command yourself. Show a concrete consequence that tells us why it mattered. 22 words.",
+            "result": "Start the sentence with You. Perform the exact command yourself. Show a concrete consequence that tells us why it mattered. 22 words.",
         }
     fields["gate"]["after"] = "One detail of this place after the change. " + LINE
     for key, step in board.items():
@@ -346,8 +93,8 @@ def script(writer, plan, board, trial):
     # Split the performance just after the two interchangeable scenes.
     # The second writer gets the actual earlier choices and responses.
     task = f"""Bring this exact short story to life in second person, present tense. Make this read like a scene in a novel, with natural sentences, pronouns and articles even if that means a few more words. Write the actual joke, gesture, awkward pause or uncomfortable question. No summaries of conversations, moralizing, filler, lists or compass directions. Give the characters their own voices. Use dialogue in double quotes, with the speaker identified in the line. {"Translate signals through the body that produces them. No human speech." if signals(plan) else "Use contractions where natural. No role labels. Avoid saying how someone feels."}
-At the start {"keep the stranger's identity secret until the encounter" if anonymous(plan) else "honour the relationships in the brief"}. Only {friend} is present at {parts["square"]}. {lead} first appears in {parts["meeting"]}. Include the exact words '{board["answer"]["topic"]}' as a visible detail at that first encounter. Use witness for the information {friend} contributes. Honour the specific request even if it is unusual. Save any physical intimacy or commitments for the player's possible final decision. Keep the news itself secret until {parts["answer"]}. The present field tells you who can act or speak with you in each scene. When alone, nobody else acts, speaks or reacts, even if the rough outline mentions them. Optional confidence and asides can be skipped. {parts[fork[0]]} and {parts[fork[1]]} may occur in either order. {"Take just the one required item and use it later, nothing else." if plan["entry"] == "combine" else "Act where you are. Avoid passing props between people or places."}
-Write this as a series of exchanges. The protagonist types the command or then. Every other line is your reply. An observation should invite the action that follows it. A command expresses an intentional action by YOU in ordinary English. The next reply MUST show that action happening and its immediate effect. The reader needs to understand why the next step matters. Use each subject noun in the room where it belongs. The setting is described separately. Spend your words on intentions and behaviour. Avoid scenic filler or unlikely metaphors. Never give scenery a human emotion or let a thing urge us to act. Quote actual dialogue rather than saying what people talk about. If someone tells a joke or a lie, put their exact words on the page. Reread each previous result. Never do the same thing twice, change how a prop works, introduce someone before they arrive or preempt the final decision. Avoid references to plots or symbolism. Leave the final decision open. The criteria appear after {parts[first] if preparation else parts["answer"]} and the selection is resolved in {parts["trial"]}. Do NOT repeat those lines or any instructions. No new revelations in optional lines."""
+At the start {"keep the stranger's identity secret until the encounter" if anonymous(plan) else "honour the relationships in the brief"}. {voices} {lead} first appears in {parts["meeting"]}. Include the exact words '{board["answer"]["topic"]}' as a visible detail at that first encounter. Honour the specific request even if it is unusual. Save any physical intimacy or commitments for the player's possible final decision. Keep the news itself secret until {parts["answer"]}. The present field tells you who can act or speak with you in each scene. When alone, nobody else acts, speaks or reacts, even if the rough outline mentions them. Optional confidence and asides can be skipped. {parts[fork[0]]} and {parts[fork[1]]} may occur in either order. {"Take just the one required item and use it later, nothing else." if plan["entry"] == "combine" else "Act where you are. Avoid passing props between people or places."}
+Write this as a series of exchanges. The protagonist types the command or then. Every other line is your reply. An observation should invite the action that follows it. A command expresses an intentional action by YOU in ordinary English. The next reply MUST show that action happening and its immediate effect. The reader needs to understand why the next step matters. Use each subject noun in the room where it belongs. The setting is described separately. Spend your words on intentions and behaviour. Avoid scenic filler or unlikely metaphors. Never give scenery a human emotion or let a thing urge us to act. Quote actual dialogue rather than saying what people talk about. If someone tells a joke or a lie, put their exact words on the page. Reread each previous result. Never do the same thing twice, change how a prop works, introduce someone before they arrive or preempt the final decision. Avoid references to plots or symbolism. Leave the final decision open. The criteria appear after {parts[first] if preparation else parts["answer"]} and the selection is resolved in {parts["trial"]}. Do NOT repeat those lines or any instructions. No new revelations in optional lines. Never point to, rank or choose an individual candidate. The engine displays the alternatives. Do not anticipate the protagonist’s actions in scene descriptions."""
     intro = tuple(board)[: order(plan).index(fork[-1]) + 1]
     lines = {}
     for chapter, keys, direction in (
@@ -378,9 +125,7 @@ Write this as a series of exchanges. The protagonist types the command or then. 
                     for k, v in board.items()
                     if k in keys
                 },
-                "criteria": trial["reason"],
-                "selecting": trial["question"],
-                "after_trial": trial["result"],
+                "selection_for_the_player": task_context(trial),
             },
             task + "\n" + direction,
             {parts[k]: fields[k] for k in keys},
@@ -391,6 +136,66 @@ Write this as a series of exchanges. The protagonist types the command or then. 
         if field in lines[key]:
             board[key][field] = lines[key].pop(field)
     return lines
+
+
+def points_to_choice(text):
+    """Do not let earlier prose choose an option on the player's behalf."""
+    return bool(
+        re.search(
+            r"\b(?:pick|choos(?:e|ing)|select|point|indicate|prefer)(?:s|ed|ing)?(?: (?:out|at|to|toward|the|that)){0,3} "
+            r"(?:leftmost|middle|rightmost|cent(?:er|re)|(?:left|right|first|second|third) (?:one|option|example))\b",
+            text,
+            re.I,
+        )
+    )
+
+
+def repair_actions(writer, plan, board, lines):
+    """Rewrite only an early selection or a command performed by the wrong actor."""
+    fixes = {}
+    seen = False
+    for scene, record in lines.items():
+        seen |= scene == "trial"
+        for field in ("scene", "observe", "first", "result"):
+            if field not in record:
+                continue
+            text = record[field]
+            move = board[scene].get(
+                "then" if field == "result" and "then" in board[scene] else "command"
+            )
+            actor = move and field in ("result", "first")
+            if (actor and not mentions(text, "you")) or (
+                not seen and points_to_choice(text)
+            ):
+                fixes[f"{scene}.{field}"] = (record, field, move if actor else "")
+    if not fixes:
+        return
+
+    def check(data):
+        for k, edited in data.items():
+            if points_to_choice(edited) or (
+                fixes[k][2] and not mentions(edited, "you")
+            ):
+                raise ValueError(
+                    f"{k} needs the protagonist's own action and cannot select a position."
+                )
+
+    edits = writer.write(
+        "repair_actions",
+        {
+            **context(plan),
+            "exchanges": {
+                k: {"scene": scene, "suggested_action": action, "replace": field}
+                for k, (scene, field, action) in fixes.items()
+            },
+        },
+        """Rewrite just the affected lines. Where there is a suggested action, start with You. Make the protagonist perform a simple action, followed by its visible consequence. Where there is no action describe only the situation or the clue. If a draft singles out a particular choice or position, remove the selection. Help us SEE the entire set of possibilities instead. The protagonist has not yet picked anything. Keep the surrounding facts intact and write in the same voice, with all characters in place. No instructions.""",
+        {k: "One corrected line. 18 words." for k in fixes},
+        check=check,
+        temperature=0.36,
+    )
+    for k, (record, field, _) in fixes.items():
+        record[field] = edits[k]
 
 
 def transcript(plan, board, lines, trial):
@@ -405,7 +210,11 @@ def transcript(plan, board, lines, trial):
         }
         if key == "trial":
             report[key].update(
-                {k: trial[k] for k in ("question", "reason", "answer", "result")}
+                {
+                    k: trial[k]
+                    for k in ("question", "reason", "options", "answer", "result")
+                    if k in trial
+                }
             )
     return report
 
@@ -418,18 +227,21 @@ def resolution(writer, plan, journey):
             "request": plan["brief"],
             "question": plan["question"],
             "stakes": plan["design"]["stakes"],
+            "parties_to_keep": plan["design"]["parties"],
+            "law_of_this_world": plan["custom"],
+            "opportunity_to_include_in_one_ending": plan["design"]["opportunity"],
             "story": journey,
         },
-        f"""Read the actual story. At the last location you and {lead} talk. Read question again. The AUTHOR'S requested decision is still yours. Base it on what the final location actually shows, including who is where and what has ALREADY happened. What would a real person in your circumstances want to do now? Give us those choices. Three genuinely different futures. Match the size and timescale of the decision to the situation. Answer the precise question, including anything the request leaves to the player. Keep our actions within our control. No sudden commitments, giving up a livelihood or other life changes unless requested. The alternatives must be clear about what will be decided. If the story has a strange physical rule, carry it into the consequences. If a question admits a yes and a no, one alternative MUST give a clear yes, another a clear no. Offer one intermediate or creative response. Stay focused on that question. Never require committing to years of consequences for a small decision. Respect other people's agency, established facts, constraints and physical limits. Keep established events, other people's plans and dates consistent across the three alternatives. Only our actions and their direct consequences should differ. No contrived sacrifice, new obstacle, sudden resources, miracle or reward. Do not equate kindness with surrender. If somebody needs help, address their fate.
-Make each alternative defensible and easy to tell apart. The reader chooses what to DO, not how everything turns out. Show the protagonist doing that exact thing in action, preferably with quoted words. Then follow the choice to its consequence in epilogue. Answer every central question explicitly. If a desired event was left for the end, give us an ending where it actually happens. Do not fast forward years without a request for it. Keep the final note memorable and in genre. Second person. Omit the optional confidence and any asides. End on a specific, striking image or a line of direct dialogue. Avoid abstractions, platitudes and moralizing. The action and epilogue follow each other on a small display.""",
+        f"""Read the actual story. At the last location you and {lead} talk. Read question again. The requested decision is still yours. Address the opportunity in ONE ending, explicitly giving the reader the corresponding action. Base it on what the final location actually shows, including who is where and what has ALREADY happened. What would a real person in your circumstances want to do now? Give us those choices. Three genuinely different futures. Match the size and timescale of the decision to the situation. Answer the precise question, including anything the request leaves to the player. Keep our actions within our control. No sudden commitments, giving up a livelihood or other life changes unless requested. The alternatives must be clear about what will be decided. If the story has a strange physical rule, carry it into the consequences. If a question admits a yes and a no, one alternative MUST give a clear yes, another a clear no. Offer one intermediate or creative response. Stay focused on that question. Never require committing to years of consequences for a small decision. Respect other people's agency, established facts, constraints and physical limits. Keep established events, other people's plans and dates consistent across the three alternatives. Only our actions and their direct consequences should differ. No contrived sacrifice, new obstacle, sudden resources, miracle or reward. Do not equate kindness with surrender. If somebody needs help, address their fate.
+Make each alternative defensible and easy to tell apart. The reader chooses what to DO, not how everything turns out. Show the protagonist doing that exact thing in action, preferably with quoted words. Let the answer be clear from the first few words we speak. Keep the people and groups in parties_to_keep exactly as given. No new individuals or groups. Then follow the choice to its consequence in epilogue. Answer every central question explicitly. If a desired event was left for the end, give us an ending where it actually happens. Do not fast forward years without a request for it. Keep the final note memorable and in genre. Second person. Omit the optional confidence and any asides. End on a specific, striking image or a line of direct dialogue. Avoid abstractions, platitudes and moralizing. The action and epilogue follow each other on a small display.""",
         {
-            "dilemma": f"The last exchange with {lead}. Direct speech that ends in a question mark. Ask precisely the requested question. No hint of an answer. 16 words.",
+            "dilemma": f"{lead} asks YOU. Quote their actual question in their own voice. Ask precisely the requested question. Never address the speaker by their own name. 16 words. End in a question mark.",
             **{
                 k: {
                     "intention": "What decision does the protagonist make right now? One specific answer to the question. 8 words.",
                     "action": "You put that intention into practice. Write what you say or do. 16 words.",
                     "title": "Short evocative title, up to three words.",
-                    "epilogue": "The concrete, distinct result for the people in the request. Show what happened next. 20 words.",
+                    "epilogue": "Carry our actual choice through to the next moment for these precise people. Do not fast forward. 22 words.",
                 }
                 for k in FINALS
             },
@@ -455,7 +267,7 @@ def label_choices(writer, plan, lines, endings):
             "question_at_stake": plan["question"],
             "alternatives": alternatives,
         },
-        """You have just read three alternative endings. Write the menu we must have seen BEFORE choosing one. What can we actually choose now? Name only the decision shown in each action. Never invent or assume an action, object, promise or commitment. If someone else takes an action, leave it to them. Match what the protagonist says or does. Label the relevant intention rather than an incidental movement that could apply to several outcomes. Read the epilogue to understand the difference, but do not reveal what happens later. Keep the scope of each choice small and distinct. Use everyday language in the voice of this story.""",
+        """You have just read three alternative endings. Write the menu we must have seen BEFORE choosing one. What can we actually choose now? Name only the decision shown in each action. Never invent or assume an action, object, promise or commitment. If someone else takes an action, leave it to them. Match what the protagonist says or does. Label the relevant intention rather than an incidental movement that could apply to several outcomes. Read the epilogue to understand the difference, but do not reveal what happens later. Keep the scope of each choice small and distinct. Use everyday language in the voice of this story. Be specific about WHAT you accept, suggest or decline. Use a short natural verb phrase a reader would say themselves.""",
         {
             "question": "One short, open question that these three actions answer. Address the protagonist as you. No summary, answers or new facts. 12 words. End in a question mark.",
             **{
@@ -469,7 +281,11 @@ def label_choices(writer, plan, lines, endings):
         temperature=0.32,
         check=check_commands,
     )
-    if "?" not in endings["dilemma"]:
+    if "?" not in endings["dilemma"] or re.match(
+        rf"^[\s'\"‘“]*{re.escape(plan.get('lead', ''))}\s*,",
+        endings["dilemma"],
+        flags=re.I,
+    ):
         endings["dilemma"] = options["question"]
     for k in FINALS:
         plan[k] = options[k]
@@ -512,12 +328,13 @@ def revise(writer, plan, board, lines, trial, ending):
             "premise": plan["design"].get("contract", ""),
             "promised_event": plan["design"].get("payoff", ""),
             "available_means": plan["design"].get("means", ""),
+            "people_affected": plan["design"].get("parties", ""),
             "playthrough": transcript(plan, board, lines, trial),
             "alternatives": ending,
             "editable_lines": list(targets),
         },
         """You are a new fiction editor playing this adventure cold. Read the events in order. Only the player-facing lines count. The purpose, plans and headings do not appear in the story. Check why a person would do this now, and what they would expect to happen next. Fix missing causes, changes in what an object can do or who holds it, premature actions, canned or unnatural lines, goals or consequences that contradict the prompt. If a conversation, joke or promise is summarized, put the actual words on the page. Prioritize a clear motivation for each action and any missing promised experience or central revelation. Check that the THREE choices deliver what they say and answer the real question. Keep an intentionally strange story strange. Even a dream needs internal logic.
-You can replace up to five whole lines of prose. Each must fix a DIFFERENT problem on a DIFFERENT line. Never strip quotation marks from a line of direct dialogue. Do not just tweak punctuation. Each edit must fit the exact same moment, people, action, props, setting and facts. Keep the subject nouns and speaker names. Nobody can speak outside their scene. A confidence and its callbacks are optional. No extra decisions, added tasks or new information in the opening. Use the existing tense and voice. Do not edit for its own sake. For an unused slot give keep and a dash. No formatting.""",
+You can replace up to five whole lines of prose. Each must fix a DIFFERENT problem on a DIFFERENT line. Never strip quotation marks from a line of direct dialogue. Do not just tweak punctuation. Each edit must fit the exact same moment, people, action, props, setting and facts. Keep the subject nouns and speaker names. Nobody may pick out, rank or point to a particular option before the reader selects one. Distinguish the protagonist from the other characters. Only the protagonist performs their commands. Preserve the identities of the people affected, including whole groups. Nobody can speak outside their scene. A confidence and its callbacks are optional. No extra decisions, added tasks or new information in the opening. Use the existing tense and voice. Do not edit for its own sake. For an unused slot give keep and a dash. No formatting.""",
         {
             f"edit{n}": {
                 "issue": ("keep", "cause", "continuity", "prompt", "voice", "ending"),
@@ -532,7 +349,12 @@ You can replace up to five whole lines of prose. Each must fix a DIFFERENT probl
     changed = {}
     for patch in review.values():
         line, text, issue = patch["line"], patch["replacement"], patch["issue"]
-        if issue == "keep" or line not in targets or line in changed:
+        if (
+            issue == "keep"
+            or line not in targets
+            or line in changed
+            or points_to_choice(text)
+        ):
             continue
         record, key = targets[line]
         if record[key].count('"') >= 2 and text.count('"') < 2:
@@ -555,7 +377,7 @@ You can replace up to five whole lines of prose. Each must fix a DIFFERENT probl
             step.get("private", ""),
         ]
         if key in ("first", "result") and command:
-            required.append(command.split()[0])
+            required.extend(("you", command.split()[0]))
         if any(
             word and mentions(record[key], word) and not mentions(text, word)
             for word in required
@@ -621,15 +443,19 @@ def ground_topics(writer, lines, trial, props, cast=()):
 def dramatize(writer, brief, story):
     plan = {"brief": brief, **story}
     writer.report(stage="Designing the clues", progress=15)
+    rehearse(writer, plan)
     trial = comparison(writer, context(plan))
     plan["task_timing"] = trial["timing"]
     writer.report(task_timing=trial["timing"])
     writer.report(stage="Staging the encounters", progress=19)
     props, board = outline(writer, plan, trial)
     before = prerequisite(plan, "answer")[0]
-    plan["reveal"] = before if board[before].get("company") == "together" else "meeting"
+    plan["reveal"] = (
+        before if company(plan, before, board[before]) == plan["lead"] else "meeting"
+    )
     writer.report(stage="Writing conversations", progress=30)
     lines = script(writer, plan, board, trial)
+    repair_actions(writer, plan, board, lines)
     writer.report(stage="Writing three endings", progress=43)
     played = transcript(plan, board, lines, trial)
     ending = resolution(writer, plan, played)

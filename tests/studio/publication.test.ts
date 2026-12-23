@@ -97,7 +97,11 @@ test("A story comparison needs three different choices and two independently use
       for (const rows of [options, [...options].reverse()]) {
         const log =
           "Pick a print.\n" + rows.join("\n") + "\nRecall the bet.\n" + question + first + "\n" + second;
-        assert.deepEqual(deduce(log), { puzzle: "comparison", command: "choose tea cups" });
+        const solved = { puzzle: "comparison", command: "choose tea cups" };
+        assert.deepEqual(deduce(log), solved);
+        const recall = rows.join("\n") + "\n" + question + first + "   /   " + second;
+        assert.deepEqual(deduce(recall), solved);
+        assert.deepEqual(deduce(rows.join("\n") + "\nRecall the bet.\n" + recall), solved);
       }
     }
   }

@@ -92,6 +92,14 @@ def clean(data, fields, path="$"):
         text = without_count
         if not text.endswith((".", "!", "?", "…")):
             text += "."
+    # Spoken lines sometimes stop at the punctuation just inside the
+    # closing quote. Leave measurements and balanced dialogue untouched.
+    if (
+        text.count('"') % 2
+        and text.endswith((".", "!", "?", "…"))
+        and re.search(r'(?:^|\s)"[A-Za-z]', text)
+    ):
+        text += '"'
     return re.sub(r"(?<!\.)\.\.(?!\.)", ".", text)
 
 

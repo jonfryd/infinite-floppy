@@ -142,10 +142,10 @@ def approve(writer, plan, board, lines):
     commands = writer.write(
         "actions",
         {"moves": requests, "unavailable": sorted(blocked)},
-        """Restore the missing command BETWEEN the two lines of each exchange. Describe the intentional action 'you' actually perform in the RESULT, using the words in the scene. The last two exchanges are consecutive. The first must make the second possible. Do not anticipate the next move or describe someone else's actions. Use the shortest everyday imperative a reader could guess from the BEFORE line. Prefer a simple common verb and noun. Omit adverbs, pronouns, adjectives and articles unless essential. If another person witnesses or shares an action, do not make that person its target. No abstract goals or multiple actions. Each command must be different and start with a verb outside unavailable. If a verb is unavailable, choose a concrete gesture that achieves the same thing. Aim for two words. Also suggest a second natural way to say exactly the same thing, using a familiar alternative verb with the same target. Give the most likely wording first.""",
+        """Restore the missing command BETWEEN the two lines of each exchange. Describe the intentional action 'you' actually perform in the RESULT, using the words in the scene. The last two exchanges are consecutive. The first must make the second possible. Do not anticipate the next move or describe someone else's actions. Use a natural imperative a reader could guess from the BEFORE line. Use the BASE form of a common verb. No past tense. Retain the preposition when needed to make grammatical sense. A single verb without an object is fine for an intransitive action. Leave out unnecessary adjectives, adverbs and articles. If another person witnesses or shares an action, do not make that person its target. No abstract goals or multiple actions. Each command must be different and start with a verb outside unavailable. If a verb is unavailable, choose a concrete gesture that achieves the same thing. Use as few words as natural English permits. Also suggest a second natural way to say exactly the same thing, using a familiar alternative verb with the same target. Give the most likely wording first.""",
         {
             k: {
-                "command": "A natural imperative. Two or three words.",
+                "command": "A short imperative, like a direct order. One to four words.",
                 "also": "Same action and target with a different short verb.",
             }
             for k in requests
@@ -168,6 +168,44 @@ def approve(writer, plan, board, lines):
             plan["alternatives"][label] = alternate
 
 
+def spoken_forms(phrase, scene):
+    """Retain the articles players see even for a gesture with no noun slot."""
+    # A phrase like "cross eyes" is atomic in M1. If the scene actually
+    # says "your eyes", we can also recognize "cross my eyes".
+    parts = phrase.split()
+    if len(parts) < 2:
+        return
+    if parts[-2] in ("your", "my"):
+        yield " ".join(parts[:-2] + [parts[-1]])
+        yield " ".join(
+            parts[:-2] + ["my" if parts[-2] == "your" else "your", parts[-1]]
+        )
+        return
+    if len(parts) > 2 and parts[-2] not in (
+        "at",
+        "on",
+        "in",
+        "against",
+        "to",
+        "with",
+        "over",
+        "off",
+        "under",
+        "through",
+        "from",
+        "into",
+    ):
+        return
+    words = " ".join(scene.values()).lower()
+    for match in re.finditer(
+        r"\b(the|an?|your|my|his|her|their) " + re.escape(parts[-1]) + r"\b", words
+    ):
+        determiner = match.group(1)
+        yield " ".join(parts[:-1] + [determiner, parts[-1]])
+        if determiner == "your":
+            yield " ".join(parts[:-1] + ["my", parts[-1]])
+
+
 def bind(book, label, key):
     """Preserve noun parsing for actions on visible people and objects.
 
@@ -181,7 +219,7 @@ def bind(book, label, key):
     unique = sum(text.split()[0] == head for text in moves.values()) == 1
     used = {phrase for v in book.verbs.values() for phrase in v["phrases"]}
 
-    def variants(text, alternate):
+    def variants(text, alternate, scene=None):
         for phrase in dict.fromkeys(
             (
                 text,
@@ -189,6 +227,8 @@ def bind(book, label, key):
                 text.replace("-", " "),
                 alternate,
                 re.sub(r" (?:the|a|an) ", " ", alternate),
+                *(spoken_forms(text, scene) if scene else ()),
+                *(spoken_forms(alternate, scene) if scene else ()),
             )
         ):
             if (
@@ -219,5 +259,5 @@ def bind(book, label, key):
                         list(variants(verb_part, alternate)), noun()
                     )
                     return [target]
-    book.verbs[label] = verb(list(variants(command, other)))
+    book.verbs[label] = verb(list(variants(command, other, book.draft["script"][key])))
     return []

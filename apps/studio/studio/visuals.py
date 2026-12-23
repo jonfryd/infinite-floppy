@@ -5,6 +5,7 @@ import re
 
 from .stories import ROOMS, FINALS
 from .outline import VISUAL
+from .freedom import two_voices, without_reserve
 from .perspective import silhouette, trail
 
 # These locations show one specific cast member. Reuse the character
@@ -51,6 +52,8 @@ def paint_list(writer, disk):
             "device",
         )
     }
+    if two_voices(a):
+        context = without_reserve(context)
     context["first_impression"] = disk["one"]["opening"]
     if "design" in a:
         context["motif"] = a["design"]["motif"]
@@ -169,8 +172,8 @@ def paint_list(writer, disk):
 
 
 def portrait(name, draft):
-    person = PORTRAITS[name]
     plan = draft["plan"]
+    person = "lead" if two_voices(plan) else PORTRAITS[name]
     room = draft["props"]["places"][name]
     if silhouette(plan):
         return f"{plan['portraits'][person].rstrip('.')} at {room}, {plan['palette']}."

@@ -7,6 +7,10 @@ from .layout import BACK, fact
 # Each fork is two independent scenes. Each may be played first. Returning
 # to the lead is a conversation in an existing room, never a tenth room.
 ARCS = {
+    # Two people. The conversation after the shared activity leads straight
+    # to the next question. A separate witness is unnecessary.
+    "duet": ("meeting", ("memory", "supply"), "gate", "square", "answer", "stage"),
+    "reprise": ("memory", ("supply", "meeting"), "stage", "square", "answer", "gate"),
     "together": ("meeting", ("square", "supply"), "gate", "memory", "answer", "stage"),
     "pursuit": ("square", ("supply", "memory"), "gate", "meeting", "answer", "stage"),
     "reversal": ("memory", ("meeting", "square"), "supply", "stage", "answer", "gate"),
