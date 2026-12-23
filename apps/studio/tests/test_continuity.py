@@ -561,6 +561,7 @@ def test_possible_futures_are_separate_from_the_choices_the_player_sees():
     plan, props = disk["plan"], disk["props"]
     plan.update(entry="traverse", cross="pass")
     observation = "Three safe paths remain."
+    need = "The travelers need shelter before nightfall."
     disk["three"]["document"] = observation
     futures = {
         "first": "We return home.",
@@ -570,10 +571,23 @@ def test_possible_futures_are_separate_from_the_choices_the_player_sees():
 
     class Reader:
         def write(self, name, context, task, fields, **options):
+            if name == "endings":
+                assert context["cannot_change"] == plan["fixed"]
+                assert context["must_resolve"] == need
+                assert set(context["commitments"]) == set(futures)
+                assert all(need in f["epilogue"] for f in fields.values())
+                return {
+                    k: dict(
+                        title=k,
+                        action="You move on.",
+                        epilogue=future,
+                    )
+                    for k, future in futures.items()
+                }
             assert name == "decision"
             assert context["last_observation"] == observation
             assert "last_document" not in context
-            assert list(fields) == ["fixed", "futures", *futures]
+            assert list(fields) == ["need", "fixed", "futures", *futures]
             assert fields["futures"].keys() == futures.keys()
             results = {
                 k: dict(command=v, outcome="Choose a path.", intent="I can help.")
@@ -581,6 +595,7 @@ def test_possible_futures_are_separate_from_the_choices_the_player_sees():
                     futures, ["Head back", "Stay here", "Meet newcomers"], strict=True
                 )
             }
+            results["need"] = need
             results["fixed"] = "The cliff stays in place."
             results["futures"] = futures
             options["check"](results)
@@ -589,7 +604,10 @@ def test_possible_futures_are_separate_from_the_choices_the_player_sees():
     choices(Reader(), plan, props, scenes=disk)
     assert plan["fixed"] == "The cliff stays in place."
     assert "futures" not in plan
+    ending = endings(Reader(), disk)
+    assert need not in json.dumps(ending)
     for key, future in futures.items():
+        assert future in ending[key]["epilogue"]
         assert plan[key]["outcome"] == "Choose a path. " + future
         assert plan[key]["price"] == "I can help."
 

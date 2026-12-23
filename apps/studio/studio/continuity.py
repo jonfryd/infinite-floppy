@@ -241,33 +241,34 @@ def choices(writer, plan, props, *, scenes):
     problem = "original" if trail(plan) else "human"
     if trail(plan):
         context["decision_limits"] = (
-            "No character can displace a heavy obstacle without the demonstrated strength. "
-            "Help those affected directly, even when the cause cannot be undone. "
-            "A signal lets someone know HOW or WHERE to move. Only that person's actions can help. "
-            "No control over the weather, terrain, temperature, currents or pressure. Use the surroundings as they are. "
-            "Preserve the current location and condition of everyone who needs help. "
-            "Choose different objectives. Different messages to the same party count as ONE option. "
-            "Use concrete commands naming the target or destination. No treaties or abstract plans. Use ordinary language."
+            "You are here alone. Your only possible helpers are the two witnesses you met. "
+            "They can pass on news or show a route, never change the physical conditions. "
+            "No new allies, new resources or control over natural forces, even through cooperation. "
+            "A signal only conveys information. Explain who acts on it and how, within their limits. "
+            "Name a concrete target or destination in each command. Use ordinary words."
         )
-        # Pick the destinations before inventing how we get there. Three
-        # ways of sending a message can otherwise yield the same ending.
+        # Treat the cause as a given. Plan three different futures for
+        # the same beneficiary before writing the actions on the menu.
+        planning["need"] = (
+            "Name the individual or group in need from the brief. What do they still need? "
+            "For a personal quest, you alone. One sentence, 14 words."
+        )
         planning["fixed"] = (
-            "Name the obstacle or natural force beyond the physical abilities of EVERY character. "
-            "It stays exactly as it is in all three futures. Under 14 words."
+            "Which physical condition is beyond EVERYONE's control? This stays exactly as it is. 12 words."
         )
         planning["futures"] = {
-            "first": "Meet the immediate need with something still available nearby. Concrete result, 10 words.",
-            "second": "What changes if you adapt to life elsewhere or under new conditions? A different result, 10 words.",
-            "third": f"How can you and {plan['lead']} help those affected together? A lasting result for them, beyond messages and plans. 12 words.",
+            "first": "Give them immediate relief using what is already here. Show the result in 10 words.",
+            "second": "Help them adapt to different conditions. What is their new life like? 10 words.",
+            "third": "What changes for them if you take a lasting role in their lives or pass on a skill? 12 words.",
         }
         priorities = {
-            k: f"Bring about the {k} future without altering what is fixed. Resolve the immediate need AND show the longer-term result."
+            k: f"Bring about the {k} future for the SAME beneficiary. Meet their need now, with the cause left untouched."
             for k in FINALS
         }
     final = writer.write(
         "decision",
         context,
-        f"""Read the story as the protagonist, standing at {props["places"]["finale"]}. What have you learned? Answer the actual question in the brief with three different decisions a person in this role could make right now. Give each a distinct, plausible result for a person in the story. Three techniques to reach the same result are ONE option. Think of one moment we could play out for each. If a necessary step is obvious, make it common to all three options and vary what matters after that. Make each a defensible decision. Never force betrayal, abandonment or cruelty just to create a cost.
+        f"""Read the story as the protagonist, {"now" if trail(plan) else "standing"} at {props["places"]["finale"]}. What have you learned? Answer the actual question in the brief with three different decisions a person in this role could make right now. Give each a distinct, plausible result for a person in the story. Three techniques to reach the same result are ONE option. Think of one moment we could play out for each. If a necessary step is obvious, make it common to all three options and vary what matters after that. Make each a defensible decision. Never force betrayal, abandonment or cruelty just to create a cost.
 Start from the same facts, people and history each time. Respect the original reasons, obligations, scarce resources, and physical limits. Choose actions you can take with what we have actually seen. Don't add a way around an obstacle. A character's wish may still be impossible. No new problem, assumption, person, motive, relationship, supply or tool.
 Whose fate or relationship is still undecided? Include people out of sight. Follow each choice far enough to change their situation. Answer the main question before you stop. If someone needs help, the decision is how to help them. Don't end with an intermediate task complete and the {problem} problem forgotten. Someone else agreeing, an accusation being true or a lucky break is never automatic. If a long-term outcome is uncertain, show what the people concerned actually gain now. Keep the stakes in proportion to this story.""",
         {
@@ -289,6 +290,7 @@ Whose fate or relationship is still undecided? Include people out of sight. Foll
     # The legacy format uses "price" for the line shown at confirmation.
     if "fixed" in final:
         plan["fixed"] = final.pop("fixed")
+        plan["need"] = final.pop("need")
     futures = final.pop("futures", {})
     for key, entry in final.items():
         entry["price"] = entry.pop("intent")

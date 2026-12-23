@@ -73,37 +73,53 @@ def endings(writer, disk):
     }
     if trail(plan):
         context["cannot_change"] = plan["fixed"]
+        context["must_resolve"] = plan["need"]
         context["intent"] = (
             "Respect the physical limits even in the final action. Never grant extra strength or tools to make a plan work. "
             "Signs convey information. Only living things can respond. The environment is indifferent. No control over physical forces. "
             "Show where everyone ends up. Keep the locations consistent. No explanations of the physics or technical jargon. "
-            "Let each ending deliver a different future. "
+            "The two witnesses can communicate, never change the environment. No one new arrives. "
+            "Meet the need in every version. Let each ending deliver a different future. "
             "Close with a vivid sensory detail specific to this way of living. No slogan or moral."
         )
+
+    def scene(k):
+        title = "Short title from a concrete image in this ending. Up to four words."
+        if trail(plan):
+            # One continuous scene. A separate resolution and closing can
+            # tell us the same thing three times in slightly different words.
+            return {
+                "title": title,
+                "action": f"You choose to {plan[k]['command']}. Show how you do it. Start with You. One sentence, 12 words.",
+                "epilogue": (
+                    f"Now show the {k} future unfolding in three flowing sentences, 40 words. "
+                    f"Here is the need to resolve. {plan['need']} "
+                    "Follow the response through to a real change for them. Finish with one small detail you perceive that proves it worked. "
+                    "Use fresh words. No explanations, fragments or repetition."
+                ),
+            }
+        return {
+            "title": title,
+            "action": f"You choose to {plan[k]['command']}. Show the precise moment you act. A gesture or spoken words. Don't repeat the menu. Start with You. 12 words.",
+            "epilogue": f"Intent: {plan[k]['price']} Plan: {plan[k]['outcome']} Show the practical steps and their consequence. Two sentences, 26 words.",
+            "resolution": "Finish the scene by showing how things change for the person or group at the heart of must_resolve, even if they are elsewhere. One visible detail in a full sentence. Never list people's fates. 16 words.",
+            "closing": "One specific gesture or spoken line from the person most affected by this decision. No summary, lesson or explanation. 10 words.",
+        }
+
     outcomes = writer.write(
         "endings",
         context,
         """Write the last playable moment for each of the THREE alternative decisions. They start at the same instant in last_scene. Carry out exactly the action on the menu. Keep the intent. Check the planned consequence against history and the brief. These take precedence over a proposed outcome. Show how the choice changes something for the people involved, including the response of anyone whose cooperation you need. Let the player see the practical steps. If the wider outcome is uncertain, make the immediate result clear and let it stand. A clue gives someone something to check. It cannot alone settle a dispute. A good choice may work without solving every problem.
 All three versions share the same past. Preserve what happened, who did it and why. Everyone you spoke to is still present, alive and free to act at the start of each version. Keep track of people elsewhere. Stay within the same physical constraints, available resources and relationships. Nobody can wish an obstacle away. Never turn suspicion into a confession or change someone's past conduct to justify the decision. No twists, miraculous escapes, extra penalties, new resources or new names.
 Write like a storyteller. Second person present tense. Natural, complete sentences with articles. Give each future its own closing image. No recap, moral, summary, speeches, jargon or vague promises.""",
-        {
-            k: {
-                "title": "Short title from a concrete image in this ending. Up to four words.",
-                "action": f"You choose to {plan[k]['command']}. Show the precise moment you act. A gesture or spoken words. Don't repeat the menu. Start with You. 12 words.",
-                "epilogue": f"Intent: {plan[k]['price']} Plan: {plan[k]['outcome']} Show the practical steps and their consequence. Two sentences, 26 words.",
-                "resolution": "Finish the scene by showing how things change for the person or group at the heart of must_resolve, even if they are elsewhere. One visible detail in a full sentence. Never list people's fates. 16 words.",
-                "closing": "One last detail perceived with this body's senses. No human mannerisms, commentary or new people. 10 words."
-                if trail(plan)
-                else "One specific gesture or spoken line from the person most affected by this decision. No summary, lesson or explanation. 10 words.",
-            }
-            for k in FINALS
-        },
+        {k: scene(k) for k in FINALS},
         temperature=0.56,
     )
-    for event in outcomes.values():
-        event["epilogue"] = " ".join(
-            [event["epilogue"], event.pop("resolution"), event.pop("closing")]
-        )
+    if not trail(plan):
+        for event in outcomes.values():
+            event["epilogue"] = " ".join(
+                [event["epilogue"], event.pop("resolution"), event.pop("closing")]
+            )
     return {
         "arrival": three["arrival"],
         "dilemma": three["document"] if trail(plan) else line(three["document"]),
