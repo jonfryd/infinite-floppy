@@ -1,6 +1,7 @@
 """A continuity pass with the actual cast, props and movement rules in hand."""
 
 import re
+from copy import copy
 
 from .perspective import trail
 from .naming import distinct, mentions, plain
@@ -93,6 +94,76 @@ def guard_gate(plan, p, opening):
         mentions(opening["opened"], name.split()[-1]) for name in names
     ):
         opening["opened"] = backup["opened"]
+
+
+def physical_review(writer, plan, o, one):
+    """Check physical actions before the next scene uses them as facts."""
+    # The reader must distinguish the speaker from the player, with no
+    # protagonist instructions or changes to the seeds for later scenes.
+    reader = copy(writer)
+    reader.viewpoint = {}
+    review = reader.write(
+        "physical_review",
+        {
+            "traveler": plan["perspective"]["form"],
+            "observed_elsewhere": o["item"],
+            "obstacle": o["keeper"],
+            "plan": plan["task"],
+            "directions_and_result": [one[k] for k in ("take", "request", "opened")],
+            "speaker_later": [plan["roles"]["lead"], plan["leadRole"]],
+            "speaker_words": plan["memory"],
+        },
+        """Check two independent physical facts in these scenes.
+1. Only the traveler should move. The traveler remembers an observation from a different place. Is there an explicit instruction or action carrying material from that place, manipulating the obstacle, or using a tool? Select manipulation only for a physical intervention. Passing through, following a current, waiting and changing your own motion or body are all travel. Obstacles can move naturally. Metaphors and comparisons are harmless.
+2. The speaker later is a DIFFERENT being. Check their own words alone. Do they claim a body part their own form cannot have? Mark impossible only for a literal first-person claim of incompatible anatomy. Treat fictional anatomy or a lack of description as plausible.""",
+        {
+            "crossing": ("travel", "manipulation"),
+            "speaker": ("plausible", "impossible"),
+        },
+        temperature=0.1,
+    )
+
+    if review["speaker"] == "impossible" and mentions(plan["memory"], "my"):
+        plan["memory"] = f"I noticed the {o['token']} near the {o['topics']['true']}."
+    if review["crossing"] == "travel":
+        return
+
+    # Keep the action verb. It may need a preposition when the player
+    # passes the obstacle instead of acting on it. Use only a memory.
+    stem = plan["cross"].split()[0]
+    repair = reader.write(
+        "passage_revision",
+        {
+            "traveler": plan["perspective"]["form"],
+            "observed_elsewhere": o["item"],
+            "method": plan["task"],
+            "phrase": f"You {stem} ... the {o['keeper']}.",
+        },
+        """Only you move. Leave both the clue and the obstacle exactly as they are. Fit the movement to this body and to the method. The traveler carries only a memory. No tools, repairs, objects or people. Restore the natural English preposition in the phrase. Pick direct if the verb takes a direct object.""",
+        {
+            "link": (
+                "direct",
+                "through",
+                "over",
+                "past",
+                "under",
+                "across",
+                "along",
+                "around",
+            ),
+            "lesson": "What possible movement does this clue suggest? Start with 'You could'. Give the physical detail from the method. Omit the obstacle's name. 14 words.",
+        },
+        temperature=0.25,
+    )
+    link = repair["link"]
+    plan["cross"] = stem if link == "direct" else f"{stem} {link}"
+    one.update(
+        take=repair["lesson"],
+        request=f"You could {plan['cross']} the {o['keeper']}.",
+        opened=admission(plan, o),
+        after=f"You still know how to pass the {o['keeper']}.",
+    )
+    guard_gate(plan, o, one)
 
 
 def edit(writer, plan, props):

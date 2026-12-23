@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from studio.author import Author
-from studio.continuity import guard_gate
+from studio.continuity import guard_gate, physical_review
 from studio.layout import with_scenery
 from studio.outline import direction
 from studio.perspective import (
@@ -336,6 +336,60 @@ def test_crossing_leaves_the_observed_clue_at_its_original_location():
     before = scene.copy()
     guard_gate(plan, props, scene)
     assert scene == before
+
+
+def test_review_distinguishes_the_body_of_a_witness_and_a_traveler():
+    plan = dict(
+        entry="traverse",
+        cross="glide",
+        task="Fold your wings to fit between the bars.",
+        roles={"lead": "stone pillar"},
+        leadRole="A column with a resonant voice.",
+        memory="I caught the hum on my yellow wings.",
+        perspective={"form": "winged ribbon"},
+    )
+    props = dict(
+        token="hum",
+        topics={"true": "ridge"},
+        keeper="grating",
+        item="curl",
+        places={"meeting": "Bend"},
+    )
+    scene = dict(
+        find="A curl.",
+        item="It folds over itself.",
+        take="You could carry a tool.",
+        request="You could glide the grating by shifting it.",
+        opened="You use your tool to pry the grating free.",
+        after="Open.",
+    )
+    calls = []
+
+    class Reader:
+        viewpoint = {"viewpoint": "winged ribbon"}
+        index = 7
+
+        def write(self, name, context, task, fields, **options):
+            assert not self.viewpoint
+            self.index += 1
+            calls.append(name)
+            if name == "physical_review":
+                assert context["speaker_later"][0] == "stone pillar"
+                assert context["traveler"] == "winged ribbon"
+                return dict(crossing="manipulation", speaker="impossible")
+            assert "speaker_words" not in context
+            return dict(link="through", lesson="You could fold your wings.")
+
+    writer = Reader()
+    physical_review(writer, plan, props, scene)
+    assert writer.index == 7 and writer.viewpoint
+    assert calls == ["physical_review", "passage_revision"]
+    assert plan["memory"] == "I noticed the hum near the ridge."
+    assert plan["cross"] == "glide through"
+    assert scene["request"] == "You could glide through the grating."
+    assert scene["take"] == "You could fold your wings."
+    assert "glide through the grating" in scene["opened"]
+    assert "tool" not in scene["opened"]
 
 
 def test_echoes_always_have_one_common_signal_in_both_pairs():

@@ -1,6 +1,6 @@
 """A writing pass per dramatic beat. Fix speaker attribution in the compiler."""
 
-from .continuity import choices, guard_gate, on_stage
+from .continuity import choices, guard_gate, on_stage, physical_review
 from .finish import decision_scene, endings, reminisce
 from .perspective import trail
 from .editing import attribution, prologue, encounter, revelation, fair_clue, says
@@ -276,13 +276,15 @@ def write_scenes(writer, disk):
     a, o = disk["plan"], disk["props"]
     report(stage="Writing the opening", progress=22)
     disk["one"] = first_act(writer, a, o)
+    guard_gate(a, o, disk["one"])
+    if trail(a):
+        physical_review(writer, a, o, disk["one"])
     report(stage="Writing conversations", progress=30)
     disk["two"] = relationship(writer, a, o, disk["one"])
     report(stage="Connecting the clues", progress=37)
     disk["one"]["opening"] = introduce(writer, a, "you", disk["one"]["opening"])
     disk["one"]["ally"] = introduce(writer, a, "friend", disk["one"]["ally"])
     disk["two"]["entrance"] = introduce(writer, a, "lead", disk["two"]["entrance"])
-    guard_gate(a, o, disk["one"])
     if not trail(a):
         empty_hands(writer, disk)
     protect_identity(disk)
