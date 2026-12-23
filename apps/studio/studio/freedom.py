@@ -86,6 +86,28 @@ def latitude(amount, seed):
     return band, instruction
 
 
+def reality_limit(writer, brief):
+    """Quote an explicit restriction on events, independent of genre or setting."""
+    reading = writer.write(
+        "reality",
+        {"request": brief},
+        """Does the author EXPLICITLY require events to be realistic? Only count direct requests for a realistic or grounded story or genre, real-world physics, historical accuracy, or a ban on magic or supernatural events. Do not infer this from genre, place, time period or ordinary events. A ban on a specific object, creature or technology is not a request for realism. Exclude negations and requests that concern dialogue, characterization or appearance alone. Preserve any specified exceptions.""",
+        {
+            "words": "Copy ONLY the shortest exact phrase directly requiring realism in the plot. Include the adjective and the noun it qualifies. If there is no such phrase give a dash.",
+            "scope": ("no restriction on events", "realism required for events"),
+        },
+        temperature=0.1,
+        tokens=256,
+    )
+    words = reading["words"].strip('" ')
+    if reading["scope"] == "realism required for events" and words not in ("", "-"):
+        source = " ".join(brief.split())
+        start = source.lower().find(words.lower())
+        if start >= 0:
+            return source[start : start + len(words)]
+    return ""
+
+
 def invention(writer, brief, story, band, instruction):
     """Make one deliberate departure before deciding what the player does."""
     if band in ("faithful", "close"):
@@ -108,7 +130,7 @@ def invention(writer, brief, story, band, instruction):
         }
     else:
         change = {
-            "law": "Reinvent the proposed law as a spectacular impossibility with a radically different consequence for all concerned. One simple rule. 26 words."
+            "law": "Fulfil the explicit request for a law with ONE spectacular impossibility that radically changes the environment and what success means. One simple rule with a visible consequence. No injury as a requirement. 26 words."
             if story["custom"]
             else "Invent one NEW impossible law of reality unique to this story. Turn something ordinary here into a literal, spectacular impossibility with a simple and consistent consequence. 26 words.",
             "demonstration": "Show its strangest visible consequence happening immediately in the opening. 16 words.",
@@ -118,7 +140,7 @@ def invention(writer, brief, story, band, instruction):
         writer.style = (
             "The author requests a radical reinterpretation. Honour the original genre blended with an unexpected one. Preserve explicit constraints and period. "
             + (
-                "Everything must be possible in real life."
+                "Everything you add must be possible in real life. Respect any exceptions explicitly required in the original request."
                 if realism
                 else "Treat invented laws as physical facts. The extraordinary is normal here."
             )
@@ -142,7 +164,6 @@ def invention(writer, brief, story, band, instruction):
         {
             "source": brief,
             "realism_required_by": story["realism"],
-            "existing_law": story["custom"],
         },
         instruction
         + " Keep the author's explicit requirements. Work within the cast, setting and physical abilities. Add a single new idea that shapes events all the way to the ending. A restatement of the source is a failure.",
@@ -153,6 +174,9 @@ def invention(writer, brief, story, band, instruction):
 
 def direct(writer, brief, story, amount):
     band, instruction = latitude(amount, writer.seed)
+    # Only the three upper bands add a turn of our own. Check its
+    # boundaries independently before introducing any new event.
+    story["realism"] = reality_limit(writer, brief) if amount >= 35 else ""
     variation = invention(writer, brief, story, band, instruction)
     # "custom" is only a provisional invention in response to a request
     # for a new rule. Once reimagined, give every writer the same rule.

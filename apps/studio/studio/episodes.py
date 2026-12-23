@@ -215,8 +215,8 @@ def repair_actions(writer, plan, board, lines):
 
     def check(data):
         for k, edited in data.items():
-            if k in repeats and action_fragments(edited) & action_fragments(repeats[k]):
-                raise ValueError(f"{k} repeats a previous exchange.")
+            # A repeated phrase invites a rewrite, but a required ritual
+            # or physical action may legitimately share the same words.
             if points_to_choice(edited) or (
                 fixes[k][2] and not mentions(edited, "you")
             ):
@@ -271,78 +271,71 @@ def transcript(plan, board, lines, trial):
     return report
 
 
-def resolution(writer, plan, journey):
+def settle(writer, plan, journey):
+    """Make commitments once, after the player has all the relevant facts."""
     lead = plan["lead"]
-    return writer.write(
-        "resolution",
-        {
-            "request": plan["brief"],
-            "question": plan["question"],
-            "stakes": plan["design"]["stakes"],
-            "parties_to_keep": plan["design"]["parties"],
-            "law_of_this_world": plan["custom"],
-            "opportunity_to_include_in_one_ending": plan["design"]["opportunity"],
-            "timing": plan["design"]["timeline"],
-            "story": journey,
-        },
-        f"""Read the actual story. At the last location you and {lead} talk. Read question again. The requested decision is still yours. Address the opportunity in ONE ending, explicitly giving the reader the corresponding action. Base it on what the final location actually shows, including who is where and what has ALREADY happened. What would a real person in your circumstances want to do now? Give us those choices. Three genuinely different futures. Match the size and timescale of the decision to the situation. Answer the precise question, including anything the request leaves to the player. Keep our actions within our control. No sudden commitments, giving up a livelihood or other life changes unless requested. The alternatives must be clear about what will be decided. If the story has a strange physical rule, carry it into the consequences. If a question admits a yes and a no, one alternative MUST give a clear yes, another a clear no. Offer one intermediate or creative response. Stay focused on that question. Never manufacture a schedule or introduce a new deadline. Keep the same future commitments, destinations and times mentioned earlier. Never require committing to years of consequences for a small decision. Respect other people's agency, established facts, constraints and physical limits. Keep established events, other people's plans and dates consistent across the three alternatives. Only our actions and their direct consequences should differ. No contrived sacrifice, new obstacle, sudden resources, miracle or reward. Do not equate kindness with surrender. If somebody needs help, address their fate.
-Make each alternative defensible and easy to tell apart. The reader chooses what to DO, not how everything turns out. Show the protagonist doing that exact thing in action, preferably with quoted words. Let the answer be clear from the first few words we speak. Keep the people and groups in parties_to_keep exactly as given. No new individuals or groups. Then follow the choice to its consequence in epilogue. Answer every central question explicitly. If a desired event was left for the end, give us an ending where it actually happens. Do not fast forward years without a request for it. Keep the final note memorable and in genre. Second person. Omit the optional confidence and any asides. End on a specific, striking image or a line of direct dialogue. Avoid abstractions, platitudes and moralizing. The action and epilogue follow each other on a small display.""",
-        {
-            "dilemma": f"{lead} asks YOU. Quote their actual question in their own voice. Ask precisely the requested question. Never address the speaker by their own name. 16 words. End in a question mark.",
-            **{
-                k: {
-                    "intention": "What decision does the protagonist make right now? One specific answer to the question. 8 words.",
-                    "action": "You put that intention into practice. Write what you say or do. 16 words.",
-                    "title": "Short evocative title, up to three words.",
-                    "epilogue": "Carry our actual choice through to the next moment for these precise people. Do not fast forward. 22 words.",
-                }
-                for k in FINALS
-            },
-        },
-        deliberate=True,
-        temperature=0.68,
-    )
-
-
-def label_choices(writer, plan, lines, endings):
-    """Offer exactly the decisions the final scenes can deliver.
-
-    A second reader sees what each protagonist actually does. Keep the
-    writer's proposed intention, the plot outline and unused props out.
-    """
-    alternatives = {
-        k: {key: endings[k][key] for key in ("action", "epilogue")} for k in FINALS
+    scene = {
+        "request": plan["brief"],
+        "question": plan["question"],
+        "stakes": plan["design"]["stakes"],
+        "parties_to_keep": plan["design"]["parties"],
+        "law_of_this_world": plan["custom"],
+        "opportunity_to_include_in_one_ending": plan["design"]["opportunity"],
+        "timing": plan["design"]["timeline"],
+        "story": journey,
     }
     options = writer.write(
         "decisions",
+        scene,
+        f"""You and {lead} have just played out this story. Read the actual events, especially the last revelation, before offering the protagonist three distinct ways forward. What precise decision remains in the player's hands? Ask it in {lead}'s own voice. Keep the question open. If a yes and a no are possible, offer a clear yes, a clear no and a third creative alternative. Three methods of doing the same thing are ONE choice. Address the opportunity in ONE option. If somebody needs help, address their fate.
+Make each alternative defensible and easy to tell apart. What would somebody in this position actually do right now? Choose the action, never the other person's response. Match the size and timescale of the decision to the situation. No sudden commitments, giving up a livelihood or other life changes unless requested. Never manufacture a schedule, deadline, sacrifice, additional crisis, character or resource. Keep established events, other people's plans, identities, locations and times consistent across the three alternatives. Respect other people's agency, established facts, constraints and physical limits. Let the protagonist decide what affects them. If the story is strange, let the options be strange.
+The reader will type each command as an imperative. It must mean what the reader intends. Choose the decision itself, not an incidental movement that could apply to several outcomes. Use complete short phrases with articles and prepositions, no punctuation. The sentence 'You <command>.' will be printed verbatim in the story. Make it sound natural.""",
         {
-            "moment": lines["finale"]["scene"],
-            "question_at_stake": plan["question"],
-            "alternatives": alternatives,
-        },
-        """You have just read three alternative endings. Write the menu we must have seen BEFORE choosing one. What can we actually choose now? Name only the decision shown in each action. Never invent or assume an action, object, promise or commitment. If someone else takes an action, leave it to them. Match what the protagonist says or does. Label the relevant intention rather than an incidental movement that could apply to several outcomes. Read the epilogue to understand the difference, but do not reveal what happens later. Keep the scope of each choice small and distinct. Use everyday language in the voice of this story. Be specific about WHAT you accept, suggest or decline. Use a short natural verb phrase a reader would say themselves.""",
-        {
-            "question": "One short, open question that these three actions answer. Address the protagonist as you. No summary, answers or new facts. 12 words. End in a question mark.",
+            "dilemma": f"One short, open question from {lead} directly to YOU, in their own voice. No names or speaker tags. End in a question mark. 14 words.",
             **{
                 k: {
-                    "price": "What decision does the protagonist communicate? A short sentence beginning with You. Read actions in context. No spoilers. Eight words.",
-                    "command": "Express that exact decision, in a distinct imperative phrase with object. No incidental movement or prop. Two to four words. No punctuation.",
+                    "price": "A brief preview of exactly what you decide. Start with You. No spoilers. 8 words.",
+                    "command": "Express that exact decision with a distinct imperative verb and object. Two to five words, up to 34 characters. No punctuation.",
                 }
                 for k in FINALS
             },
         },
-        temperature=0.32,
         check=check_commands,
+        deliberate=True,
+        temperature=0.56,
     )
-    if "?" not in endings["dilemma"] or re.match(
-        rf"^[\s'\"‘“]*{re.escape(plan.get('lead', ''))}\s*,",
-        endings["dilemma"],
-        flags=re.I,
-    ):
-        endings["dilemma"] = options["question"]
+    starts = {}
+    for key in FINALS:
+        plan[key] = options[key]
+        action = options[key]["command"]
+        starts[key] = f"You {action[0].lower()}{action[1:]}."
+
+    outcomes = writer.write(
+        "resolution",
+        {
+            **scene,
+            "dilemma": options["dilemma"],
+            "decisions": {
+                k: {"already_printed": starts[k], "intent": plan[k]["price"]}
+                for k in FINALS
+            },
+        },
+        f"""Write three separate last scenes in second person present tense. In each, start immediately AFTER the printed sentence. The protagonist has just performed that specific action. Never repeat, replace, expand or undo it. Show us a line of actual dialogue or a gesture in response. Respect everyone's agency. If the decision offers a requested meeting or moment of intimacy, show it taking place by mutual agreement in that ending. Keep the scope of each choice small and distinct. {lead} is with you now. No sudden changes in the lives, plans or abilities of others. Carry the established physical rules to their natural consequence. Honour the opportunity in the corresponding ending. Answer every central question explicitly. If someone needs help, show what happens to them. Use only the people, groups and resources already established. No new encounter, deadline, dilemma, contrived sacrifice, miracle or reward. Do not fast forward years.
+Keep the final note memorable and in genre. Use the same voices and language as the story. Omit optional confidences and asides. End on a specific, striking image or a line of direct dialogue. Avoid abstractions, platitudes and moralizing. The response and epilogue follow each other on a small display.""",
+        {
+            k: {
+                "response": "The immediate response, preferably spoken. Do not summarize the choice. 12 words.",
+                "title": "Short evocative title, up to three words.",
+                "epilogue": "Carry this exact choice through to the next moment for these people. Resolve it. 22 words.",
+            }
+            for k in FINALS
+        },
+        temperature=0.72,
+    )
     for k in FINALS:
-        plan[k] = options[k]
-        endings[k].pop("intention", None)
+        outcomes[k]["action"] = starts[k]
+    outcomes["dilemma"] = options["dilemma"]
+    return outcomes
 
 
 def callbacks(writer, plan, lines, endings):
@@ -370,9 +363,8 @@ def revise(writer, plan, board, lines, trial, ending):
         f"{scene}.{key}": (record, key)
         for scene, record in (*lines.items(), *((k, ending[k]) for k in FINALS))
         for key in record
-        if scene != "trial" and key not in {"command", "intention", "title"}
+        if scene != "trial" and key not in {"command", "action", "title"}
     }
-    targets["dilemma"] = (ending, "dilemma")
     review = writer.write(
         "readthrough",
         {
@@ -385,10 +377,11 @@ def revise(writer, plan, board, lines, trial, ending):
             "available_means": plan["design"].get("means", ""),
             "people_affected": plan["design"].get("parties", ""),
             "playthrough": transcript(plan, board, lines, trial),
+            "decisions": {k: plan[k] for k in FINALS},
             "alternatives": ending,
             "editable_lines": list(targets),
         },
-        """You are a new fiction editor playing this adventure cold. Read the events in order. Only the player-facing lines count. The purpose, plans and headings do not appear in the story. Check why a person would do this now, and what they would expect to happen next. First check that the right character gives the news and the time references in every line are credible and consistent. Do not restate a plan as a past event. Make the actual objects in the story work from beginning to end. Check chronology. A character can only refer back to something we have ALREADY seen or heard. An optional or later conversation cannot cause an earlier act. Don't let time run out between two adjacent actions. Fix premature or repeated actions, changes in what an object can do or who holds it, missing causes and consequences that contradict the prompt. If a conversation, joke or promise is summarized, put the actual words on the page. Prioritize a clear motivation for each action and any missing promised experience or central revelation. Check that the THREE choices deliver what they say and answer the real question. Keep an intentionally strange story strange. Even a dream needs internal logic.
+        """You are a new fiction editor playing this adventure cold. Read the events in order. Only the player-facing lines count. The purpose, plans and headings do not appear in the story. Check why a person would do this now, and what they would expect to happen next. First check that the right character gives the news and the time references in every line are credible and consistent. Do not restate a plan as a past event. Make the actual objects in the story work from beginning to end. Check chronology. A character can only refer back to something we have ALREADY seen or heard. An optional or later conversation cannot cause an earlier act. Don't let time run out between two adjacent actions. Fix premature or repeated actions, changes in what an object can do or who holds it, missing causes and consequences that contradict the prompt. If a conversation, joke or promise is summarized, put the actual words on the page. Prioritize a clear motivation for each action and any missing promised experience or central revelation. The decision and its exact action are fixed. Check that the THREE responses and epilogues deliver what each decision says and answer the real question. Keep an intentionally strange story strange. Even a dream needs internal logic.
 You can replace up to five whole lines of prose. Each must fix a DIFFERENT problem on a DIFFERENT line. Never strip quotation marks from a line of direct dialogue. Do not just tweak punctuation. Each edit must fit the exact same moment, people, action, props, setting and facts. Keep the subject nouns and speaker names. Nobody may pick out, rank or point to a particular option before the reader selects one. Distinguish the protagonist from the other characters. Only the protagonist performs their commands. Preserve the identities of the people affected, including whole groups. Nobody can speak outside their scene. A confidence and its callbacks are optional. No extra decisions, added tasks or new information in the opening. Use the existing tense and voice. Do not edit for its own sake. For an unused slot give keep and a dash. No formatting.""",
         {
             f"edit{n}": {
@@ -417,8 +410,6 @@ You can replace up to five whole lines of prose. Each must fix a DIFFERENT probl
         if line == "answer.result" and not text.startswith(
             attribution(plan["lead"], plan)
         ):
-            continue
-        if key == "dilemma" and "?" not in text:
             continue
         # Don't let an edit move a person to a different scene or erase
         # the very thing the player typed. The clue matrix is read-only.
@@ -533,14 +524,15 @@ def dramatize(writer, brief, story):
     repair_actions(writer, plan, board, lines)
     writer.report(stage="Writing three endings", progress=43)
     played = transcript(plan, board, lines, trial)
-    ending = resolution(writer, plan, played)
+    ending = settle(writer, plan, played)
     writer.report(stage="Reading the story back", progress=50)
     revise(writer, plan, board, lines, trial, ending)
-    # Infer playable phrases only after the editor has settled the actions
+    # Infer encounter phrases only after the editor has settled the actions
     # and dialogue the player will actually see.
     approve(writer, plan, board, lines)
     ground_topics(writer, lines, trial, props, (plan["lead"], plan["friend"]))
-    label_choices(writer, plan, lines, ending)
+    for key in FINALS:
+        ending[key]["action"] += " " + ending[key].pop("response")
     callbacks(writer, plan, lines, ending)
     writer.report(
         preview={"place": props["places"]["arrival"], "line": lines["arrival"]["scene"]}

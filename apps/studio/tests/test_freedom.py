@@ -12,7 +12,7 @@ from studio.comparison import comparison, combinations_for, make_trial
 from studio.compiler import Book
 from studio.episodes import (
     ground_topics,
-    label_choices,
+    settle,
     reply,
     transcript,
     upcoming,
@@ -24,6 +24,7 @@ from studio.freedom import (
     DEFAULT_FREEDOM,
     direct,
     latitude,
+    reality_limit,
     invention,
     two_voices,
     without_reserve,
@@ -78,13 +79,39 @@ def test_freedom_controls_departure_from_the_brief():
                 assert ("law" in design) == (not limit)
 
 
+@pytest.mark.parametrize(
+    ("words", "scope", "expected"),
+    [
+        ("REALISTIC plot", "realism required for events", "realistic plot"),
+        ("realistic dialogue", "no restriction on events", ""),
+        ("Realistic", "no restriction on events", ""),
+        ("No magic", "realism required for events", ""),
+        ("-", "realism required for events", ""),
+    ],
+)
+def test_only_an_explicit_limit_on_events_constrains_wild_inventions(
+    words, scope, expected
+):
+    brief = "A realistic plot with realistic dialogue."
+
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            assert name == "reality"
+            assert context == {"request": brief}
+            return dict(words=words, scope=scope)
+
+    assert reality_limit(Reader(), brief) == expected
+
+
 def test_only_one_rule_survives_when_reinventing_a_world():
     class Writer:
         seed = 549
 
         def write(self, name, context, task, fields, **options):
+            if name == "reality":
+                return dict(words="-", scope="no restriction on events")
             if name == "invention":
-                assert context["existing_law"] == "It rains at night."
+                assert "It rains at night." not in str(context)
                 return dict(law="Rain falls upwards at night.")
             assert context["custom"] == "Rain falls upwards at night."
             assert "anecdote" not in fields
@@ -135,6 +162,8 @@ def test_director_keeps_hidden_identities_and_physical_limits(level):
 
         def write(self, name, context, task, fields, **options):
             self.calls.append(name)
+            if name == "reality":
+                return dict(words="-", scope="no restriction on events")
             if name == "invention":
                 return {"change": "Reverse the journey."}
             assert context["request"] == "A stranger in a dream."
@@ -160,7 +189,7 @@ def test_director_keeps_hidden_identities_and_physical_limits(level):
     design = direct(writer, "A stranger in a dream.", story, level)
     assert story["design"] == design and story["freedom"] == level
     assert writer.calls == (
-        ["invention", "story_arc"] if level >= 35 else ["story_arc"]
+        ["reality", "invention", "story_arc"] if level >= 35 else ["story_arc"]
     )
     assert "stranger" not in writer.style
 
@@ -303,39 +332,48 @@ def test_ask_topics_must_come_from_the_encounter_not_the_secret():
     assert props == dict(news="red letter", ask="curtain", secret="dream")
 
 
-def test_last_choices_describe_the_played_consequences_after_the_edit():
+def test_last_choices_start_with_exact_actions_decided_from_played_events():
     class Reader:
-        def write(self, name, context, task, fields, check, **opts):
-            assert name == "decisions"
+        def write(self, name, context, task, fields, **opts):
             assert "plane" not in str(context)
-            assert context["alternatives"]["first"] == dict(
-                action="You agree to phone.", epilogue="The phone rings."
+            assert context["story"]["finale"]["scene"] == "The last night of summer."
+            if name == "decisions":
+                labels = dict(
+                    dilemma="How will you stay in touch?",
+                    first=dict(
+                        command="Call Liv tomorrow", price="You arrange a call."
+                    ),
+                    second=dict(command="Write a letter", price="You write to her."),
+                    third=dict(command="Say goodbye", price="You part here."),
+                )
+                opts["check"](labels)
+                return labels
+            assert name == "resolution"
+            assert context["decisions"]["first"] == dict(
+                already_printed="You call Liv tomorrow.", intent="You arrange a call."
             )
-            labels = dict(
-                question="How will you stay in touch?",
-                first=dict(command="Call tomorrow", price="You arrange a call."),
-                second=dict(command="Write a letter", price="You write to her."),
-                third=dict(command="Say goodbye", price="You part here."),
-            )
-            check(labels)
-            return labels
+            assert "action" not in fields["first"]
+            return {k: {"response": "Liv smiles."} for k in fields}
 
-    plan = {"question": "Will we keep in touch?", "unused": "A plane ticket."}
-    lines = {"finale": {"scene": "The last night of summer."}}
-    endings = {
-        k: dict(
-            intention="Book the plane.",
-            action="You agree to phone.",
-            epilogue="The phone rings.",
-            callback="An optional memory of a plane.",
-        )
-        for k in ("first", "second", "third")
-    }
-    endings["dilemma"] = "You are both waiting."
-    label_choices(Reader(), plan, lines, endings)
-    assert plan["first"]["command"] == "Call tomorrow"
+    plan = dict(
+        brief="An evening.",
+        question="Will we keep in touch?",
+        unused="A plane ticket.",
+        custom="",
+        lead="Liv",
+        design=dict(
+            stakes="A connection.",
+            opportunity="A call.",
+            parties="Liv",
+            timeline="Tonight.",
+        ),
+    )
+    endings = settle(Reader(), plan, {"finale": {"scene": "The last night of summer."}})
+    assert plan["first"]["command"] == "Call Liv tomorrow"
     assert endings["dilemma"] == "How will you stay in touch?"
-    assert "intention" not in endings["first"]
+    assert endings["first"]["action"] == "You call Liv tomorrow."
+    assert endings["second"]["action"] == "You write a letter."
+    assert endings["third"]["action"] == "You say goodbye."
 
 
 def test_edit_cannot_rewrite_command_clue_or_bring_in_an_absent_character():
@@ -343,6 +381,10 @@ def test_edit_cannot_rewrite_command_clue_or_bring_in_an_absent_character():
         def write(self, name, context, task, fields, **options):
             assert "trial.question" not in fields["edit0"]["line"]
             assert "stage.command" not in fields["edit0"]["line"]
+            assert "first.action" not in fields["edit0"]["line"]
+            assert "dilemma" not in fields["edit0"]["line"]
+            assert "first.response" in fields["edit0"]["line"]
+            assert context["decisions"]["first"]["command"] == "Play the encore"
             return {
                 k: dict(issue="continuity", line=k, replacement=v)
                 for k, v in (
@@ -359,6 +401,9 @@ def test_edit_cannot_rewrite_command_clue_or_bring_in_an_absent_character():
     plan = dict(
         brief="At a concert.",
         design={"structure": "pursuit"},
+        first={"command": "Play the encore"},
+        second={},
+        third={},
         lead="Ali",
         friend="Chris",
         freedom=50,
@@ -377,7 +422,15 @@ def test_edit_cannot_rewrite_command_clue_or_bring_in_an_absent_character():
         board,
         lines,
         trial,
-        dict(first={}, second={}, third={}, dilemma="Now?"),
+        dict(
+            first={
+                "action": "You play the encore.",
+                "response": "The audience cheers.",
+            },
+            second={},
+            third={},
+            dilemma="Now?",
+        ),
     )
     assert lines["stage"] == dict(scene="You see the bow.", result="You bow and smile.")
     assert lines["meeting"]["scene"] == "Ali waves from the back row."
@@ -470,8 +523,9 @@ def test_repeated_beats_get_new_actions_without_changing_the_first_scene(monkeyp
             assert name == "repair_actions"
             assert set(fields) == {"stage.first"}
             assert data["exchanges"]["stage.first"]["already_done"] == earlier
-            with pytest.raises(ValueError):
-                kw["check"]({"stage.first": earlier})
+            # Shared phrasing is an editorial suggestion, not a reason to
+            # discard the whole story if it persists after this revision.
+            kw["check"]({"stage.first": earlier})
             kw["check"]({"stage.first": reply})
             return {"stage.first": reply}
 

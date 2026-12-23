@@ -135,13 +135,11 @@ def read_pitch(writer, brief):
 First decide how many voices the story needs from the pitch alone. Choose pair when this is about an encounter or relationship BETWEEN TWO PEOPLE OR BEINGS with no other necessary speaking role. Prefer pair if adding a bystander would be contrived. Choose ensemble when a third party participates in the request or the protagonist needs a witness, guide or other independent source. For casting, always include a reserve third person. In a pair story this reserve is not used.
 {casting} Account for requested groups or species with distinct roles. Never include a group the pitch excludes. Choose known even for an unnamed character or someone we haven't met before. Withhold the lead's identity ONLY when the pitch makes their identity a mystery for the protagonist.
 For limits, select keep for every sentence that imposes a condition on what could happen. Include practical constraints on how, when or where someone can act. Keep requests about the outcome. A character's wish is their wish, not necessarily the protagonist's goal.
-For invent_rule pick the sentence number ONLY if the writer is explicitly asked to invent a rule governing this world. Pick none for an existing constraint, a request to respect a period or to make the story realistic, or if no such invention was requested.
-For literal pick the sentence number ONLY if the user explicitly requires realism, historical accuracy, no magic or strict real-world physics. An ordinary setting or date alone does not count.""",
+For invent_rule pick the sentence number ONLY if the writer is explicitly asked to invent a rule governing this world. Pick none for an existing constraint, a request to respect a period or to make the story realistic, or if no such invention was requested.""",
         {
             "voices": ("pair", "ensemble"),
             "visibility": {k: ("known", "later", "instruction") for k in excerpts},
             "invent_rule": ("none", *excerpts),
-            "literal": ("none", *excerpts),
             "venue": f"Name the whole building, vessel, site or district the player can {travel}. The enclosing location, NOT a single room. Time and place. Under 14 words.",
             "occasion": "The EXACT situation at the start. State time, location, cause and who is where. No names, deductions, spoilers or added facts. 35 words.",
             **(
@@ -177,7 +175,6 @@ For literal pick the sentence number ONLY if the user explicitly requires realis
     # New rules need a direct request. Asking the author to fill this
     # field unconditionally can introduce a second cause for the incident.
     reading["rule_request"] = excerpts.get(reading.pop("invent_rule"), "")
-    reading["realism"] = excerpts.get(reading.pop("literal", "none"), "")
     reading["public"] = " ".join(
         text for k, text in excerpts.items() if visible[k] == "known"
     )
@@ -248,7 +245,7 @@ def treatment(writer, brief):
             "goal": "Your immediate attainable objective as you arrive. No spoilers. 12 words.",
             **(
                 {
-                    "custom": f"Fulfil this request: {rule_request} Give one simple rule and its exact terms. 18 words."
+                    "custom": f"Fulfil this request: {rule_request} Give one simple rule and its exact terms. Let the protagonist use it through a gesture, sound or something they can actually observe. No injury as a requirement. 18 words."
                 }
                 if rule_request
                 else {}
