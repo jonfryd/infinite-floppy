@@ -304,6 +304,40 @@ def test_crossing_uses_the_players_point_of_view():
     )
 
 
+def test_crossing_leaves_the_observed_clue_at_its_original_location():
+    plan = {"entry": "traverse", "cross": "thread"}
+    props = dict(
+        item="loose frond", token="glow", keeper="thicket", places={"meeting": "Bend"}
+    )
+    scene = dict(
+        find="A loose frond.",
+        item="It fits through the narrow spaces.",
+        take="You could slip the frond through the gaps.",
+        opened="You thread the thicket using the loose frond to clear a path.",
+        after="Clear.",
+    )
+    guard_gate(plan, props, scene)
+    assert "thread the thicket" in scene["take"] and "frond" not in scene["take"]
+    assert (
+        scene["opened"]
+        == "You remember the loose frond and thread the thicket. The way is clear."
+    )
+
+    # Keep useful comparisons and actions that name the actual obstacle.
+    scene.update(
+        take="You could match the frond's rhythm.",
+        opened="You thread the thicket with the current.",
+    )
+    before = scene.copy()
+    guard_gate(plan, props, scene)
+    assert scene == before
+    props.update(keeper="hanging frond")
+    scene.update(take="You could thread the frond.", opened="You thread the frond.")
+    before = scene.copy()
+    guard_gate(plan, props, scene)
+    assert scene == before
+
+
 def test_echoes_always_have_one_common_signal_in_both_pairs():
     marks = {"a": "deep", "b": "low", "c": "high"}
     answers = set()

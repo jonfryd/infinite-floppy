@@ -60,6 +60,21 @@ def guard_gate(plan, p, opening):
     for k, line in backup.items():
         if mentions_gift(opening[k], p):
             opening[k] = line
+    if trail(plan):
+        # The clue stays at the observation site. Don't make it the object
+        # of the proposed action or a tool at the crossing. A comparison
+        # with the clue's rhythm or shape is still a useful hint.
+        clue = present.rsplit(" ", 1)[-1]
+        if not mentions(p["keeper"], clue):
+            target = rf"(?:the |a |an |this |your )?(?:{re.escape(present)}|{re.escape(clue)})\b(?!['’]s)"
+            if re.search(rf"\byou (?:could|can) \w+ {target}", opening["take"], re.I):
+                opening["take"] = (
+                    f"You could {plan['cross']} the {p['keeper']} using what you learned here."
+                )
+            if re.search(
+                rf"\b(?:with|using|carrying) {target}", opening["opened"], re.I
+            ):
+                opening["opened"] = backup["opened"]
     if (
         plan["entry"] not in PHYSICAL
         and "gate" in opening
