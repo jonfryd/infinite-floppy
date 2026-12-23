@@ -13,7 +13,9 @@ const viewports = [
   [1024, 768],
   [1920, 1080],
 ];
-const disks = measuredDisks(process.argv.slice(2));
+const args = process.argv.slice(2);
+const measureLatency = args.includes("--latency");
+const disks = measuredDisks(args.filter((arg) => arg !== "--latency"));
 const results = [];
 
 // Exercise the disk's own directions through the guide and the command line.
@@ -71,6 +73,34 @@ function checkDiscovery(page, verbs) {
   };
 }
 
+// Include the disk's own movement and inspection verbs as well as common
+// commands. Warm up a full lap, then use the same paint bound as U03.
+async function timing(page, browser, engine, { startRoom, rooms, entities, verbs }) {
+  const { sampleCommands } = await import("../tests/browser/latency.ts");
+  const { run } = await import("../tests/browser/support.ts");
+  await page.reload();
+  await start(page);
+  const [out, exit] = Object.entries(rooms[startRoom].exits).find(([, e]) => !e.when.length);
+  const [back] = Object.entries(rooms[exit.target].exits).find(([, e]) => e.target === startRoom);
+  const move = verbs.go?.phrases[0] ?? "go";
+  const inspect = verbs[entities.letter.inspectAs].phrases[0] + " " + entities.letter.name;
+  const lap = [
+    move + " " + out,
+    "l",
+    "actions",
+    "exits",
+    move + " " + back,
+    inspect,
+    "verbs",
+    "look",
+    "actions",
+    "exits",
+  ];
+  await run(page, [inspect, ...lap]);
+  assert.equal(await page.locator("canvas").getAttribute("data-scene"), rooms[startRoom].scene);
+  return sampleCommands(page, browser, engine, lap);
+}
+
 async function inspect(browser, engine, { id, seed, folder, file }) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const errors = [],
@@ -126,6 +156,11 @@ async function inspect(browser, engine, { id, seed, folder, file }) {
       onFirstRoute: discovery?.check,
     });
     if (discovery) travel.discovered = discovery.complete();
+    if (measureLatency) {
+      travel.timing = await timing(page, browser, engine, game);
+      const { samples, summary } = travel.timing;
+      if (Math.min(...samples) <= 0 || summary.p95 >= 100) issues.push({ scene: "commands", summary });
+    }
     assert.deepEqual(errors, []);
     return { engine, version: browser.version(), id, seed, layouts, issues, ...travel, ...played };
   } finally {

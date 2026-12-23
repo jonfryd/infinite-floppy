@@ -256,6 +256,8 @@ npm run --silent studio:variety
 npm run --silent studio:layouts
 ```
 
+Add `--latency` to the layout command to measure offline responses. After warming up each disk, Playwright enters 100 commands per browser, including local movement, inspection, `ACTIONS` and `VERBS`. It waits two animation frames after the response appears and records the samples in the layout report. A response outside the log or a 95th percentile of 100 ms or more fails the check. Run this separately from generation.
+
 To review story continuity, add `--stories` to the comparison. The report shows only the passages a player sees, alongside room names and commands. The first path is followed by new text from the alternate endings and the optional confidence. Exact repeats are omitted. **Contains spoilers.**
 
 Append `--` and the directories printed by one or more benchmarks to check their finished disks instead of the samples. For example, if `RUN` is a benchmark directory, these commands save the measurements and the story text.
