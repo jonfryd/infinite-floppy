@@ -10,11 +10,11 @@ import pytest
 from studio.author import clean
 from studio.comparison import comparison, combinations_for, make_trial
 from studio.compiler import Book
+from studio.dialogue import exchange, ground_topics, reply
 from studio.episodes import (
-    ground_topics,
     settle,
+    menu_commands,
     finish_choice,
-    reply,
     transcript,
     upcoming,
     revise,
@@ -58,6 +58,8 @@ def test_freedom_controls_departure_from_the_brief():
             latitude(n, 25)
 
     class Writer:
+        seed = 25
+
         def write(self, name, context, task, fields, **options):
             assert name == "invention"
             return fields
@@ -333,6 +335,86 @@ def test_ask_topics_must_come_from_the_encounter_not_the_secret():
     assert props == dict(news="red letter", ask="curtain", secret="dream")
 
 
+def test_a_repeated_object_can_lead_to_a_distinct_follow_up_question():
+    class Reader:
+        def write(self, name, data, task, fields, **options):
+            assert name == "conversation"
+            assert data["first_speaker"] == data["second_speaker"] == "Liv"
+            return dict(
+                remark="I never use that camera strap.",
+                ask="camera strap",
+                reply="It hides a train ticket.",
+                news="train ticket",
+                explanation="I leave at dawn. I was scared to tell you.",
+            )
+
+    plan = dict(brief="A walk.", lead="Liv", design={"structure": "duet"})
+    props = dict(ask="camera strap", news="camera strap", secret="journey")
+    board = dict(meeting={}, square={}, answer={})
+    meeting = dict(
+        scene="Liv holds a camera strap.",
+        observe="Hello.",
+        result="You wave.",
+        confidence="You talk about your journey.",
+    )
+    lines = dict(
+        meeting=meeting,
+        square=dict(scene="Liv turns."),
+        answer=dict(result="She must leave."),
+    )
+    exchange(Reader(), plan, board, lines, props)
+    ground_topics(Reader(), lines, {"memory": "picture"}, props, follows=True)
+    assert props["ask"] == "camera strap"
+    assert props["news"] == board["answer"]["topic"] == "train ticket"
+    assert lines["square"]["result"] == 'Liv says, "It hides a train ticket."'
+    assert lines["answer"]["result"].startswith('Liv says, "I leave')
+
+
+def test_topic_reuse_or_a_secret_alone_cannot_be_a_parser_collision():
+    class Reader:
+        def write(self, name, context, task, fields, **opts):
+            assert name == "topic"
+            return dict(topic="secret", alternative="tide", detail="you")
+
+    props = dict(ask="tide", news="tide", secret="tide")
+    lines = dict(
+        meeting=dict(confidence="I remember the tide."),
+        square=dict(scene="A wave.", observe="The tide.", result="The tide."),
+        answer=dict(result="My secret."),
+    )
+    ground_topics(Reader(), lines, {"memory": "tide"}, props, follows=True)
+    assert len(set(props.values()) | {"tide"}) == 4
+    assert "secret" not in props.values()
+
+
+def test_only_the_menu_changes_when_a_command_wont_fit():
+    class Reader:
+        def write(self, name, data, task, fields, **options):
+            assert name == "short_choices"
+            assert "34" in data["problem"]
+            choices = {
+                k: {"command": text}
+                for k, text in zip(
+                    fields,
+                    ["Accept the invitation", "Decline the invitation", "Request time"],
+                    strict=True,
+                )
+            }
+            options["check"](choices)
+            return choices
+
+    answer = dict(
+        first=dict(
+            command="Accept the invitation to the garden party", price="You agree."
+        ),
+        second=dict(command="Decline gracefully", price="You decline."),
+        third=dict(command="Wait here", price="You pause."),
+    )
+    menu_commands(Reader(), answer)
+    assert answer["first"] == dict(command="Accept the invitation", price="You agree.")
+    assert answer["third"] == dict(command="Request time", price="You pause.")
+
+
 def test_last_choices_start_with_exact_actions_decided_from_played_events():
     class Reader:
         def write(self, name, context, task, fields, **opts):
@@ -347,7 +429,6 @@ def test_last_choices_start_with_exact_actions_decided_from_played_events():
                     second=dict(command="Write a letter", price="You write to her."),
                     third=dict(command="Say goodbye", price="You part here."),
                 )
-                opts["check"](labels)
                 return labels
             assert name == "resolution"
             assert context["decisions"]["first"] == dict(

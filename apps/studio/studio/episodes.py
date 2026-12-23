@@ -3,11 +3,12 @@
 import re
 
 from .comparison import comparison
-from .editing import attribution, line as quote
+from .dialogue import exchange, ground_topics
+from .editing import attribution
 from .freedom import two_voices
 from .continuity import check_commands
 from .journey import ARCS, learn_criteria_after, order, prerequisite
-from .naming import mentions, plain
+from .naming import mentions
 from .outline import FINALS, anonymous
 from .perspective import signals
 from .gestures import approve, SLOTS
@@ -143,25 +144,10 @@ Write this as a series of exchanges. The protagonist types the command or then. 
             temperature=0.76 + plan["freedom"] * 0.0015,
         )
         lines.update({k: story[parts[k]] for k in keys})
-    lines["answer"]["result"] = reply(plan, lines["answer"]["result"])
     for key, field in SLOTS.values():
         if field in lines[key]:
             board[key][field] = lines[key].pop(field)
     return lines
-
-
-def reply(plan, response):
-    """Make it clear whose secret this is, even after returning to the room."""
-    lead = plan["lead"]
-    spoken = re.findall(r'"([^"]+)"', response)
-    if spoken:
-        words = " ".join(spoken)
-    elif re.match(re.escape(lead) + r"\b", response, re.I):
-        # A physical description of a signal may already name its source.
-        return response
-    else:
-        words = response.strip("'")
-    return attribution(lead, plan) + quote(words)
 
 
 def points_to_choice(text):
@@ -274,6 +260,28 @@ def transcript(plan, board, lines, trial):
     return report
 
 
+def menu_commands(writer, options):
+    """Shorten an overlong command without inventing three new futures."""
+    try:
+        check_commands(options)
+        return
+    except ValueError as exc:
+        problem = str(exc)
+    fixed = writer.write(
+        "short_choices",
+        {"choices": options, "problem": problem},
+        "Keep all three commitments. Give each a different short verb phrase describing only the action, in the imperative. Use a simple verb and a specific object. No names unless necessary. Each phrase must read naturally after You.",
+        {
+            key: {"command": "Two or three words. Less than 30 characters."}
+            for key in FINALS
+        },
+        check=check_commands,
+        temperature=0.25,
+    )
+    for k in FINALS:
+        options[k]["command"] = fixed[k]["command"]
+
+
 def settle(writer, plan, journey):
     """Make commitments once, after the player has all the relevant facts."""
     lead = plan["lead"]
@@ -292,7 +300,7 @@ def settle(writer, plan, journey):
         scene,
         f"""You and {lead} have just played out this story. Read the actual events, especially the last revelation, before offering the protagonist three distinct ways forward. What precise decision remains in the player's hands? Ask exactly that in {lead}'s own voice, even when the original request phrases it in the third person. Where the author has posed a question, answer it explicitly in the options, including the future of anyone involved. If a yes and a no are possible, offer a clear yes, a clear no and a third creative alternative. Three methods of doing the same thing are ONE choice. Address the opportunity in ONE option. If somebody needs help, address their fate.
 Give the protagonist ONE path toward the requested opportunity. Leave the other two genuinely free to decline it. Make each alternative defensible and easy to tell apart. What would somebody in this position actually do right now? Choose the action, never the other person's response. Match the size and timescale of the decision to the situation. No sudden commitments, giving up a livelihood or other life changes unless requested. Never manufacture a schedule, deadline, sacrifice, additional crisis, character or resource. Keep established events, other people's plans, identities, locations and times consistent across the three alternatives. Respect other people's agency, established facts, constraints and physical limits. Let the protagonist decide what affects them. If the story is strange, let the options be strange.
-The reader will type each command as an imperative. It must mean what the reader intends. Choose the decision itself, not an incidental movement that could apply to several outcomes. Use complete short phrases with articles and prepositions, no punctuation. The sentence 'You <command>.' will be printed verbatim in the story. Make it sound natural.""",
+The reader will type each command as an imperative. It must mean what the reader intends. Choose the decision itself, not an incidental movement that could apply to several outcomes. Use complete short phrases with articles and prepositions, no punctuation. The sentence 'You <command>.' will be printed verbatim in the story. Make it sound natural. No first person pronouns. Use the other character’s name for their possessions.""",
         {
             "dilemma": f"One short, open question from {lead} directly to YOU, in their own voice. No names or speaker tags. End in a question mark. 14 words.",
             **{
@@ -303,10 +311,10 @@ The reader will type each command as an imperative. It must mean what the reader
                 for k in FINALS
             },
         },
-        check=check_commands,
         deliberate=True,
         temperature=0.56,
     )
+    menu_commands(writer, options)
     # The model sometimes omits the punctuation if the preceding
     # instruction about typing short commands dominates the question.
     dilemma = options["dilemma"].strip(' "').rstrip("?.!, ") + "?"
@@ -430,10 +438,14 @@ You can replace up to five whole lines of prose. Each must fix a DIFFERENT probl
         record, key = targets[line]
         if record[key].count('"') >= 2 and text.count('"') < 2:
             continue
-        if line == "answer.result" and not text.startswith(
-            attribution(plan["lead"], plan)
-        ):
-            continue
+        if line in {"answer.result", "square.observe", "square.result"}:
+            speaker = plan[
+                "friend"
+                if line.startswith("square") and not two_voices(plan)
+                else "lead"
+            ]
+            if not text.startswith(attribution(speaker, plan)):
+                continue
         # Don't let an edit move a person to a different scene or erase
         # the very thing the player typed. The clue matrix is read-only.
         scene = line.partition(".")[0]
@@ -479,56 +491,6 @@ You can replace up to five whole lines of prose. Each must fix a DIFFERENT probl
     writer.report(review={"edits": len(changed), "reasons": list(changed.values())})
 
 
-def ground_topics(writer, lines, trial, props, cast=()):
-    """Offer topics the player has heard, without giving away the answer."""
-    meet, ally = lines["meeting"], lines["square"]
-    ignore = set(
-        "i a an the me he my she her him his who we you your their our this it these that they them those us yours mine".split()
-    )
-    ignore.update(name.lower() for name in cast)
-    source = {
-        "news": " ".join(meet[k] for k in ("scene", "observe", "result")),
-        "ask": ally["scene"] + " " + ally["observe"],
-        "secret": meet["confidence"],
-    }
-    for key, heard in source.items():
-        if props[key] not in ignore and mentions(heard, props[key]):
-            continue
-        reserved = {props[k] for k in source} | {trial["memory"]}
-        # A phrase like "red paint" must survive intact. A single word
-        # reader could leave the player asking a witness about "red".
-        choices = writer.write(
-            "topic",
-            {
-                "encounter": heard,
-                **({"reply": ally["result"]} if key == "ask" else {}),
-                **(
-                    {"reply": lines["answer"]["result"]}
-                    if key == "news" and "answer" in lines
-                    else {}
-                ),
-            },
-            "Which exact noun phrase from the encounter is the natural topic here? What could we ask about to get the reply? What did we notice about their behaviour? Avoid background scenery. Copy the noun itself, with any necessary adjective. No names, articles or punctuation. Use ONLY words from the encounter. Give three possibilities in order of preference.",
-            {
-                k: "Exact phrase from encounter. One to three words."
-                for k in ("topic", "alternative", "detail")
-            },
-            temperature=0.15,
-        )
-        for value in choices.values():
-            candidate = plain(value).lower()
-            if (
-                candidate
-                and candidate[0].isalpha()
-                and len(candidate) <= 34
-                and candidate not in ignore
-                and candidate not in reserved
-                and mentions(heard, candidate)
-            ):
-                props[key] = candidate
-                break
-
-
 def dramatize(writer, brief, story):
     plan = {"brief": brief, **story}
     writer.report(stage="Designing the clues", progress=15)
@@ -545,6 +507,7 @@ def dramatize(writer, brief, story):
     writer.report(stage="Writing conversations", progress=30)
     lines = script(writer, plan, board, trial)
     repair_actions(writer, plan, board, lines)
+    exchange(writer, plan, board, lines, props)
     writer.report(stage="Writing three endings", progress=43)
     played = transcript(plan, board, lines, trial)
     ending = settle(writer, plan, played)
@@ -553,7 +516,14 @@ def dramatize(writer, brief, story):
     # Infer encounter phrases only after the editor has settled the actions
     # and dialogue the player will actually see.
     approve(writer, plan, board, lines)
-    ground_topics(writer, lines, trial, props, (plan["lead"], plan["friend"]))
+    ground_topics(
+        writer,
+        lines,
+        trial,
+        props,
+        (plan["lead"], plan["friend"]),
+        follows=prerequisite(plan, "answer") == ("square",),
+    )
     for key in FINALS:
         finish_choice(ending[key])
     callbacks(writer, plan, lines, ending)

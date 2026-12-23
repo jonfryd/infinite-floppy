@@ -263,12 +263,9 @@ def outline(writer, plan, trial):
         def get(k, field):
             return data[parts[k]][field]
 
-        distinct(
-            get("square", "topic"),
-            get("meeting", "private"),
-            get("answer", "topic"),
-            trial["memory"],
-        )
+        # These are working titles for conversations. A person can
+        # mention one object more than once. We assign distinct topics
+        # only once we know the words the player has actually heard.
         if combine:
             item = get("supply", "subject")
             if is_person(item, plan):

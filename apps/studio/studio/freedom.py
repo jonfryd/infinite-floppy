@@ -48,6 +48,20 @@ ANGLES = (
     "Let the same event tell a different story when seen from another position.",
 )
 
+# Choose a kind of change. Its trigger, consequences and dramatic use
+# still come from the writer. This prevents a single familiar metaphor
+# from becoming the premise of every adventurous story.
+DEPARTURES = (
+    "Change scale. What becomes unimaginably big or small, and when?",
+    "Change the order of events. What can we see happen before its cause?",
+    "Change geometry. What two things can occupy the same space or touch from far apart?",
+    "Change the way information travels. Which surprising sense must somebody use?",
+    "Change identity. What can two people exchange that cannot normally be exchanged?",
+    "Change the cost of a familiar action. What would somebody have to give or give up?",
+    "Change the relationship between a thing and its image, trace or echo.",
+    "Change who is able to influence something. What gains an extraordinary agency of its own?",
+)
+
 # The compiler implements a different dependency graph for each structure.
 PAIR_ARCS = ("duet", "reprise")
 STRUCTURES = {
@@ -115,12 +129,12 @@ def invention(writer, brief, story, band, instruction):
     realism = bool(story["realism"])
     if band == "twist":
         change = {
-            "twist": "One genuinely new but believable reversal within the original genre. Change what an existing action means to someone. Preserve the stakes and the reason we're here. What will we have to do differently? 30 words.",
+            "twist": "A believable reversal within the original genre. Surprise us with an unexpected motive for an action in the brief. Preserve existing stakes and relationships. No new people, pre-existing ties, crises, histories or hidden evidence. What will we have to do differently? 30 words.",
         }
     elif band == "bend":
         change = {
-            "second_genre": "A contrasting genre absent from the request. Name it.",
-            "crossover": "Invent an event from this second genre that completely changes how we approach the original problem. 30 words.",
+            "second_genre": "A contrasting genre compatible with the period and physical rules in the request. Name it.",
+            "crossover": "Borrow how this second genre tells a story. Give us an event that changes how we approach the original problem. Stay within the same era, technology and world. 30 words.",
         }
     elif realism:
         change = {
@@ -129,10 +143,15 @@ def invention(writer, brief, story, band, instruction):
             "new_goal": "A surprising new purpose for the original activity arising directly from the reversal. Keep this personal, possible and small in scale. 20 words.",
         }
     else:
+        direction = Random(f"world:{writer.seed}").choice(DEPARTURES)
         change = {
-            "law": "Fulfil the explicit request for a law with ONE spectacular impossibility that radically changes the environment and what success means. One simple rule with a visible consequence. No injury as a requirement. 26 words."
-            if story["custom"]
-            else "Invent one NEW impossible law of reality unique to this story. Turn something ordinary here into a literal, spectacular impossibility with a simple and consistent consequence. 26 words.",
+            "law": direction
+            + " "
+            + (
+                "Fulfil the explicit request for a law with ONE spectacular impossibility that radically changes the environment and what success means. One simple rule with a visible consequence. No injury as a requirement. 26 words."
+                if story["custom"]
+                else "Invent one NEW impossible law of reality unique to this story. Turn something ordinary here into a literal, spectacular impossibility with a simple and consistent consequence. 26 words."
+            ),
             "demonstration": "Show its strangest visible consequence happening immediately in the opening. 16 words.",
             "new_goal": "A completely unexpected new purpose for the original activity made necessary by this law. Give the player something specific to DO that nobody would predict. 20 words.",
         }
@@ -142,6 +161,8 @@ def invention(writer, brief, story, band, instruction):
             + (
                 "Everything you add must be possible in real life. Respect any exceptions explicitly required in the original request."
                 if realism
+                else "Borrow a second genre's storytelling, keeping all the original physical rules."
+                if band == "bend"
                 else "Treat invented laws as physical facts. The extraordinary is normal here."
             )
         )
