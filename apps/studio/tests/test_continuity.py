@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+import pytest
+
 
 from studio.compiler import Book
 from studio.continuity import choices, early_exchange
@@ -195,6 +197,48 @@ def test_first_exchange_uses_the_final_room_and_the_revised_activity():
     disk["one"]["letter"] = '"Has the tide turned?"'
     result = encounter(Reader(), plan, props, disk["one"])
     assert result["exchange"] == "The two maps overlap."
+
+
+def test_observers_can_report_a_call_without_claiming_to_be_the_sender():
+    disk = story()
+    plan, props = disk["plan"], disk["props"]
+    plan.update(
+        meeting="investigate",
+        entry="traverse",
+        encounter="A complete stranger.",
+        portraits={"lead": "A tall stranger."},
+        perspective={"communication": "signals"},
+        lead="Pip",
+        friend="Nora",
+        device="ridge",
+    )
+    props["secret"] = "call"
+
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            if name == "encounter":
+                scene = dict(
+                    entrance="You see Pip.",
+                    invitation="Was that mine?",
+                    activity="You move closer.",
+                    quip="I know that sound.",
+                )
+                options["check"](scene)
+                with pytest.raises(ValueError, match="entrance"):
+                    options["check"](dict(scene, entrance="I have never met Pip."))
+                return scene
+            if name == "recognition":
+                return dict(news="That is our family.", topic="ferry")
+            assert name == "reckoning"
+            return dict(order="Find our family at the ridge.")
+
+    meeting = encounter(Reader(), plan, props, disk["one"])
+    assert "notice about the call" in meeting["invitation"]
+    assert "I know that sound." in meeting["exchange"]
+    result = revelation(Reader(), disk)
+    assert "our family" not in result["show"] + result["order"]
+    assert "ridge" in result["order"]
+    assert result["show"].endswith(plan["observation"])
 
 
 def test_last_puzzle_response_uses_the_actual_answer_and_document():

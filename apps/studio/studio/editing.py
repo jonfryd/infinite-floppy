@@ -205,7 +205,7 @@ def encounter(writer, a, o, one):
     invitation, response = {
         "join": ("Invite me to join you in the activity.", "Accept the invitation."),
         "investigate": (
-            f"Ask if I received your call about the {subject}. You sent it. A question, no claims."
+            f"Ask what I noticed about the {subject}. Just a question. No claim about who caused or sent it."
             if trail(a)
             else f"Ask me to discuss the {subject} in your message. Only a question. No claims.",
             f"Ask about the {subject}. A real question that follows from the message.",
@@ -221,6 +221,14 @@ def encounter(writer, a, o, one):
             "Ask why they think that is the best approach. No new facts or accusations.",
         ),
     }[a["meeting"]]
+
+    def check_voice(scene):
+        # The same response contains both narration and quoted dialogue.
+        # Only the latter belongs to a first-person speaker.
+        for key in ("entrance", "activity"):
+            if re.search(r"\b(?:I|[Mm]e|[Mm]y|[Mm]yself)\b", scene[key]):
+                raise ValueError(f"Use you and your throughout the narration in {key}.")
+
     sent = "sent" if trail(a) else "wrote"
     result = writer.write(
         "encounter",
@@ -244,7 +252,7 @@ def encounter(writer, a, o, one):
         f"""You have left the starting area. The scene heading says {place}. You and {lead} are face to face here, alone. They {sent} the message to you. Nobody else is present. Anything left_elsewhere is out of sight. Nobody shows or hands over an object. Write a real conversation in this particular time and culture. Respond directly to each other. Perform the activity right here. If urgent stay on task. If lighthearted let us enjoy a joke. This is only the first encounter. No spoilers or mention of anything they might lend you. Keep your early conversation within what was said in the message and opening. Preserve every uncertainty. Ask open questions. Save any explanations for later.
 Each dialogue field is JUST the spoken words, no quotation marks or descriptions of speaking. No 'she said'. No other characters, instructions or change of location. In narration call the player YOU. In dialogue the player can say I.""",
         {
-            "entrance": f"Name {lead}, the {a['roles']['lead']}. Make the requested encounter explicit. Have you ever met anyone like this before? Show one physical difference as they notice you. No other location. 22 words."
+            "entrance": f"Narration. Begin with You. Introduce {lead}, the {a['roles']['lead']}. Convey the requested encounter through one striking physical difference you notice at close range. No dialogue, first person or other location. 22 words."
             if trail(a)
             else f"Narration. You meet {lead}. Name {lead}, their role {a['roles']['lead']}, relationship to you and a posture. No other location or directions. 20 words.",
             "invitation": f"Voice of {lead}. {invitation} One short sentence.",
@@ -255,10 +263,15 @@ Each dialogue field is JUST the spoken words, no quotation marks or descriptions
             if trail(a)
             else f"Your voice. {response} Don't repeat what the message said. 12 words.",
         },
+        check=check_voice if trail(a) else None,
         temperature=0.63,
     )
     if a["meeting"] == "investigate" and not mentions(result["invitation"], subject):
-        result["invitation"] = f"Did you get my {o['letter']} about the {subject}?"
+        result["invitation"] = (
+            f"What did you notice about the {subject}?"
+            if trail(a)
+            else f"Did you get my {o['letter']} about the {subject}?"
+        )
     if early_exchange(result["activity"], o["token"]):
         result["activity"] = (
             f"{lead} pauses." if trail(a) else f"{lead} leans closer to hear you."
@@ -285,6 +298,8 @@ def discovery(plan, props, news):
         or re.search(r"(?:^|[.!?,]\s+)" + re.escape(lead) + r"[,.!?]", reaction, re.I)
         or not text.startswith(attribution(witness, plan))
         or re.search(r"\b(?:you|yours?|yourself)\b", reaction, re.I)
+        # Recognizing a signal doesn't make a witness a member of its group.
+        or (trail(plan) and re.search(r"\bours?\b", reaction, re.I))
     ):
         text = (
             f"{witness} recognizes your description of the {props['token']}."
@@ -337,7 +352,9 @@ def revelation(writer, disk):
         },
         f"""You're {friend}. You recognize the {o["token"]} {seen} to you. Speak one line in your own voice about how you know it, just before next_sentence. Don't repeat that sentence or draw conclusions. Use I for yourself. No names, quotations, narration, instructions or new information.""",
         {
-            "news": "Your actual words. A short personal reaction about the object. 10 words.",
+            "news": "A sensation you remember in your own body. Everyday words, no theories, jargon or claims about anyone else. 10 words."
+            if trail(a)
+            else "Your actual words. A short personal reaction about the object. 10 words.",
             "topic": "One concrete noun copied from next_sentence. Neither a name nor a pronoun.",
         },
         temperature=0.56,
@@ -364,7 +381,7 @@ def revelation(writer, disk):
         },
         f"""One spoken line from {lead} to you. Suggest a specific place to go next, mentioning the device and what we want to see there. Speak to the person directly. No names, quotations or narration. Don't tell them how to use it. Nothing to collect.""",
         {
-            "order": f"Suggest exploring the {a['device']} at {o['places']['stage']}. Plain language. Under 17 words."
+            "order": f"Suggest exploring the {a['device']} at {o['places']['stage']}. Name a physical detail to look for. No people, groups or conclusions. Plain language. Under 17 words."
             if trail(a)
             else f"Start with 'Try the {a['device']}' and give the purpose. Under 17 words."
         },
@@ -378,5 +395,7 @@ def revelation(writer, disk):
         or re.match(r"^(?:he|she|they) ", directive, re.I)
     ):
         directive = f"Try the {a['device']}. I'll wait here."
+    if trail(a) and re.search(r"\bours?\b", directive, re.I):
+        directive = f"Look for the {a['device']} at {o['places']['stage']}."
     three["order"] = line(directive)
     return three
