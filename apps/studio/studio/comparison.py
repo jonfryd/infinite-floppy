@@ -60,7 +60,7 @@ def comparison(writer, context):
         context,
         purpose
         + """\nMake this integral to the requested story. Use its unique logic and its people. No side errands, new rules, technology or paperwork. Never turn a personal choice into a correct answer.
-Picture THREE examples of the same kind. Why would we have three of them here? Use only ordinary resources of the setting, or the wonderful and impossible where requested. No new equipment. Never assume an ability we do not have.
+Picture THREE real alternatives. Require a clear, practical reason to choose. Stay within the available means. If obtaining or comparing physical samples takes too long for this story, consider whether we could observe three different approaches, appearances or moments in place. Why would we have three of them here? Use only ordinary resources of the setting, or the wonderful and impossible where requested. No new equipment. Never assume an ability we do not have.
 Suggest FOUR unrelated ways of telling them apart. Each is a property of a DIFFERENT part, something the protagonist can directly observe. For each, describe the detail that best fits our practical goal, then ONE alternative on that axis. Use precise sensory details. No evaluations or abstract qualities. Each should vary independently of the other three. Don't just rephrase one clue. The two best tests will be selected by a reader. No reference to order or names of individual examples. We will label them by position.""",
         {
             "subject": "Name the three comparable things from the activity. Concrete plural noun. One or two words.",
@@ -88,8 +88,8 @@ Suggest FOUR unrelated ways of telling them apart. Each is a property of a DIFFE
 Do not mention any labels, order or how the comparison works. The engine shuffles the examples and prints the details and instructions.""",
         {
             "selection": tuple(choices),
-            "reason": "State why we want BOTH details of the first example. Make each matter. For preparation use only facts known at the start. For outcome this line follows the revelation. Concrete language. No names, positions, instructions or backstory. 20 words.",
-            "result": "You pick ONE example. For preparation simply identify the suitable example. No interaction with anyone else. For outcome acknowledge the success you already achieved. No new task or personal decision. Second person present. 16 words.",
+            "reason": "State why we want BOTH details of the first example. Use an actual request, preference or agreed standard from this particular activity. No need to prove a feeling, a moral, a relationship or worthiness. For preparation use only facts known at the start. For outcome this line follows the revelation. Concrete language. No names, positions, instructions or backstory. 20 words.",
+            "result": "You pick ONE example. For preparation simply identify the suitable example. No interaction with anyone else. For outcome show the particular detail that won. No claims about emotion or meaning. No new task or personal decision. Second person present. 16 words.",
         },
         temperature=0.28,
     )

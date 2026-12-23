@@ -10,12 +10,23 @@ import pytest
 from studio.author import clean
 from studio.comparison import comparison, combinations_for, make_trial
 from studio.compiler import Book
-from studio.episodes import names_for, ground_topics, revise
+from studio.episodes import company, names_for, ground_topics, label_choices, revise
 from studio.freedom import DEFAULT_FREEDOM, direct, latitude, invention
 from studio.gestures import CONTROL, approve, available
 from studio.journey import ARCS, FINISHED, prerequisite
 from studio.models import ROOT
-from studio.stories import ROOMS
+from studio.stories import ROOMS, deduction
+
+
+def test_specific_traditional_puzzle_precedes_random_draw_when_supported():
+    for seed in range(10):
+        assert deduction("modern", seed, "combination") == "combination"
+        assert deduction("clockwork", seed, "clock") == "clock"
+        assert deduction("clockwork", seed, "combination") == "combination"
+        assert deduction("natural", seed, "patterns") == "patterns"
+        assert deduction("natural", seed, "combination") in {"patterns", "echoes"}
+        assert deduction("ancient", seed, "clock") == "symbols"
+    assert len({deduction("modern", seed) for seed in range(30)}) == 3
 
 
 def test_freedom_controls_departure_from_the_brief():
@@ -239,6 +250,41 @@ def test_ask_topics_must_come_from_the_encounter_not_the_secret():
     assert props == dict(news="red letter", ask="curtain", secret="dream")
 
 
+def test_last_choices_describe_the_played_consequences_after_the_edit():
+    class Reader:
+        def write(self, name, context, task, fields, check, **opts):
+            assert name == "decisions"
+            assert "plane" not in str(context)
+            assert context["alternatives"]["first"] == dict(
+                action="You agree to phone.", epilogue="The phone rings."
+            )
+            labels = dict(
+                question="How will you stay in touch?",
+                first=dict(command="Call tomorrow", price="You arrange a call."),
+                second=dict(command="Write a letter", price="You write to her."),
+                third=dict(command="Say goodbye", price="You part here."),
+            )
+            check(labels)
+            return labels
+
+    plan = {"question": "Will we keep in touch?", "unused": "A plane ticket."}
+    lines = {"finale": {"scene": "The last night of summer."}}
+    endings = {
+        k: dict(
+            intention="Book the plane.",
+            action="You agree to phone.",
+            epilogue="The phone rings.",
+            callback="An optional memory of a plane.",
+        )
+        for k in ("first", "second", "third")
+    }
+    endings["dilemma"] = "You are both waiting."
+    label_choices(Reader(), plan, lines, endings)
+    assert plan["first"]["command"] == "Call tomorrow"
+    assert endings["dilemma"] == "How will you stay in touch?"
+    assert "intention" not in endings["first"]
+
+
 def test_edit_cannot_rewrite_command_clue_or_bring_in_an_absent_character():
     class Editor:
         def write(self, name, context, task, fields, **options):
@@ -347,6 +393,25 @@ def test_unusual_movements_leave_navigation_and_examine_usable():
 def test_director_instructions_are_not_narration(line):
     with pytest.raises(ValueError, match="copied the instruction"):
         clean(line, "Describe the reaction.")
+
+
+def test_writer_sees_the_cast_present_in_each_encounter():
+    plan = {"lead": "Sam", "friend": "Cass"}
+    assert company(plan, "arrival", {}) is None
+    assert company(plan, "square", {}) == "Cass"
+    for key in ("meeting", "answer", "finale"):
+        assert company(plan, key, {}) == "Sam"
+    for key in ("supply", "gate", "stage", "memory", "trial"):
+        assert company(plan, key, {}) is None
+        assert company(plan, key, {"company": "alone"}) is None
+        assert company(plan, key, {"company": "together"}) == "Sam"
+
+
+def test_single_copied_instruction_inside_a_longer_response():
+    directions = "Place the named subject here. Why would you care? One sentence."
+    with pytest.raises(ValueError, match="instruction"):
+        clean("The pier shakes. Why would you care? It may collapse.", directions)
+    assert clean("The pier shakes.", directions) == "The pier shakes."
 
 
 def sample(arc, combine, together, timing, seed):

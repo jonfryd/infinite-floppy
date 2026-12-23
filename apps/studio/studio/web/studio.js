@@ -190,6 +190,7 @@ async function refresh(resume = true) {
       const title = disk.title.toLowerCase();
       const label = document.createElement("small");
       label.textContent = disk.genre;
+      if (Number.isInteger(disk.freedom)) label.append(" · " + disk.freedom + "% freedom");
       if (disk.sample) label.append(" · Sample");
       else if (titles.get(title) > 1)
         label.append(

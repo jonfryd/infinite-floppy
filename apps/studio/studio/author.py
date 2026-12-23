@@ -35,6 +35,18 @@ def schema(field):
     return {"type": "string", "minLength": 1}
 
 
+def echoes_instruction(text, instruction):
+    """Catch a single copied direction even in a multi-sentence field."""
+    if len(instruction) > 25 and instruction in text:
+        return True
+    lower = text.lower()
+    return any(
+        len(sentence.split()) >= 4 and sentence.lower() in lower
+        for sentence in re.split(r"(?<=[.!?])\s+", instruction)
+        if sentence.endswith((".", "!", "?"))
+    )
+
+
 def clean(data, fields, path="$"):
     if isinstance(fields, dict):
         if not isinstance(data, dict) or set(data) != fields.keys():
@@ -48,7 +60,7 @@ def clean(data, fields, path="$"):
     if isinstance(fields, tuple) and data not in fields:
         raise ValueError(f"Allowed values are {fields}.")
     if isinstance(fields, str) and (
-        (len(fields) > 25 and fields in data)
+        echoes_instruction(data, fields)
         or re.search(
             r"\b(?:no spoilers|give only the words|no speaker labels?|spoken words only|begin with i|no dialogue|no metaphors|no introductions|use second person|preserve \w+'s (?:news|secret)|hint at the (?:command|action)|show the (?:exact|first|second) command|mention the subject|without doing it for you)\b",
             data,

@@ -261,7 +261,7 @@ def evidence(writer, brief, story):
     )
 
 
-def deduction(technology, seed):
+def deduction(technology, seed, requested="any"):
     # The author decides what belongs in this world. A seeded draw avoids
     # always choosing the same kind of device for otherwise different tales.
     available = {
@@ -270,6 +270,10 @@ def deduction(technology, seed):
         "clockwork": ("symbols", "clock"),
         "modern": ("symbols", "clock", "combination"),
     }
+    if requested in available[technology] or (
+        technology == "clockwork" and requested == "combination"
+    ):
+        return requested
     return random.Random(f"trial:{seed}").choice(available[technology])
 
 
@@ -299,7 +303,9 @@ def premise(writer: Author, brief: str):
 
 def design(writer: Author, brief: str, story):
     chosen = direction(writer, brief, story)
-    chosen["trial"] = deduction(chosen["technology"], writer.seed)
+    chosen["trial"] = deduction(
+        chosen["technology"], writer.seed, chosen.pop("requested_puzzle", "any")
+    )
     # Anchor the mechanics in tangible facts. Keep the evidence, its owner
     # and the dramatic news together for every subsequent writer.
     story["confirmation"] = account(writer, brief, story)["confirmation"]

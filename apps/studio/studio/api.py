@@ -149,6 +149,8 @@ def create_app(studio=None):
                     k: meta[k] for k in ("id", "title", "created", "elapsed_seconds")
                 }
                 disk["sample"] = path.parent.parent == studio.samples
+                if "freedom" in meta:
+                    disk["freedom"] = meta["freedom"]
                 # The measured examples predate genre in the receipt.
                 if "genre" in meta:
                     disk["genre"] = meta["genre"]

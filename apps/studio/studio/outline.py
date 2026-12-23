@@ -230,10 +230,10 @@ def treatment(writer, brief):
     return writer.write(
         "treatment",
         {"pitch": brief, **reading},
-        f"""Set up a short story in one continuous stretch of time. Stay literal and true to the pitch. Keep the three cast members separate from any other people. You can {travel} LEAD and FRIEND. They stay at two different accessible places. Everyone else stays where the pitch put them. Preserve the difference between a fact, a claim and a wish. Do not invent the solution yet. The public cast descriptions must be safe to show a reader right after their introduction. Give each a distinct point of view. There may be others in the story, including people who are out of reach.{anatomy}""",
+        f"""Set up a short story in one continuous stretch of time. Stay literal and true to the pitch. Keep the three cast members separate from any other people. You can {travel} LEAD and FRIEND. They stay at two different accessible places. Everyone else stays where the pitch put them. Preserve the difference between a fact, a claim and a wish. Do not invent the solution yet. Leave equipment and procedures unspecified unless the pitch names them. The public cast descriptions must be safe to show a reader right after their introduction. Give each a distinct point of view. There may be others in the story, including people who are out of reach.{anatomy}""",
         {
             "world": "A view from INSIDE the venue where the player is now. Exact place, period, weather and light. 16 words.",
-            "you": "Your role and reason for being here. No age, name or backstory. 12 words.",
+            "you": "Your role and reason for being here. No extra props, age, name or backstory. 12 words.",
             "lead": f"One given name for LEAD, starting with {lead} if possible. Respect any name requested.",
             "leadRole": "Physical form and relationship to you. Match the requested encounter. No secrets. 14 words."
             if adapted
@@ -276,7 +276,8 @@ def direction(writer, brief, story):
         {"pitch": brief, **{k: v for k, v in story.items() if k != "perspective"}},
         f"""Choose the mechanics that need the least explanation in this exact situation. Match the technology and resources available here. Think about what a person in your role would naturally have to do.
 First earn access to meet {story["lead"]}. {approach} Choose how you would meet from {ENCOUNTERS}. Pick the best fit. If another approach would also feel natural to the characters, offer it as an alternative. If the pitch requests a specific activity, preserve it and select none as the alternative.
-{trial}""",
+{trial}
+For requested_puzzle choose 'any' unless the pitch explicitly requests one of the offered puzzles. With a specific requirement, prefer an available technology that can support it. Use combination for a numerical combination lock, clock for clock hands, symbols for an ordering of emblems, patterns for a sequence of signals or echoes for matching pairs of signals.""",
         {
             "label": "In-world time, date or period. Use the stated date if given. No invented deadline or countdown. Max 8 characters.",
             "genre": "Two words of genre, at most 22 characters.",
@@ -286,6 +287,9 @@ First earn access to meet {story["lead"]}. {approach} Choose how you would meet 
             "technology": ("natural",)
             if observe
             else ("modern", "clockwork", "ancient"),
+            "requested_puzzle": ("any", "patterns", "echoes")
+            if observe
+            else ("any", "symbols", "clock", "combination"),
         },
         temperature=0.58,
     )

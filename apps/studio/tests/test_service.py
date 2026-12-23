@@ -113,6 +113,7 @@ def test_receipt_and_offline_player(tmp_path):
             [disk] = (await session.get("/api/studio")).json()["disks"]
             assert disk["id"] == identifier
             assert disk["genre"] == receipt["genre"] == "Romantic comedy"
+            assert disk["freedom"] == receipt["freedom"]
             prefix = "/disks/" + identifier + "/"
             html = await session.get(prefix + "play.html")
             assert html.status_code == 200

@@ -82,6 +82,26 @@ test("Studio · browse, edit, submit, reconnect and cancel without a GPU", async
   await expect(slider).toHaveValue("75");
 });
 
+test("Studio · tell disks with the same title apart without guessing older settings", async ({
+  page,
+}) => {
+  await page.route("**/api/studio", async (route) => {
+    const response = await route.fetch();
+    const data = await response.json();
+    const sample = data.disks[0];
+    const disk = { ...sample, sample: false };
+    const disks = [sample, { ...disk, freedom: 0 }, { ...disk, freedom: 85 }];
+    await route.fulfill({ response, json: { ...data, disks } });
+  });
+  await page.goto("/");
+  await page.locator("#library").click();
+  const labels = page.locator("#list small");
+  await expect(labels.nth(0)).toContainText("Sample");
+  await expect(labels.nth(0)).not.toContainText("% freedom");
+  await expect(labels.nth(1)).toContainText("0% freedom");
+  await expect(labels.nth(2)).toContainText("85% freedom");
+});
+
 test("Studio · starters and disk box fit a narrow screen", async ({ page }) => {
   await page.goto("/");
   for (const width of [320, 375, 760, 768, 1024, 1440]) {
