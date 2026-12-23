@@ -1,0 +1,800 @@
+{
+  "commit": "3aca83d85d9d193421a378e2ccea105c0a2bc8da",
+  "dirty": false,
+  "start": "2026-12-23T12:00:38.775Z",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "ram_bytes": 66903937024,
+  "browser": "Chromium 161.0.8219.4",
+  "node": "v24.21.0",
+  "python": "Python 3.13.5",
+  "prompts": {
+    "fish": "I'm a little silver fish living on a coral reef. After a storm, the current that used to bring food to our cove has stopped. Find out why and help my school survive. Tell it from a fish's point of view, entirely underwater. No humans or human technology.",
+    "alien": "I'm an alien native to a gas giant, a translucent violet balloon creature with no limbs. I drift on the winds and communicate by flashing light. A distress signal is coming from beneath the storm layer where my lost colony vanished. Give me a strange, moving first contact story."
+  },
+  "schedule": [
+    {
+      "genre": "fish",
+      "seed": 73100
+    },
+    {
+      "genre": "alien",
+      "seed": 73101
+    },
+    {
+      "genre": "alien",
+      "seed": 73102
+    },
+    {
+      "genre": "fish",
+      "seed": 73103
+    },
+    {
+      "genre": "fish",
+      "seed": 73104
+    },
+    {
+      "genre": "alien",
+      "seed": 73105
+    }
+  ],
+  "results": [
+    {
+      "genre": "fish",
+      "seed": 73100,
+      "status": "passed",
+      "id": "31662cd078ac42eb828d2c57f3c4ecc1",
+      "preview_seconds": 144.359,
+      "result_seconds": 176.756,
+      "playable_seconds": 176.988,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "capabilities": {
+        "handling": "unaided",
+        "information": "observations",
+        "communication": "signals",
+        "composition": "silhouette",
+        "scenery": "wild",
+        "movement": "swim"
+      },
+      "created": "2026-12-23T12:00:38+00:00",
+      "title": "Silver Scales Flash",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 175.983,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 12.9425,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0038827
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 410,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 28027,
+      "output_tokens": 5198,
+      "size": 874033,
+      "game_id": "disk_dbbd2465f05995f2",
+      "author_seconds": 122.717,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.072
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.422
+        },
+        {
+          "name": "Casting the story",
+          "at": 46.862
+        },
+        {
+          "name": "Writing the opening",
+          "at": 56.089
+        },
+        {
+          "name": "Writing conversations",
+          "at": 62.711
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 70.177
+        },
+        {
+          "name": "Following the evidence",
+          "at": 73.965
+        },
+        {
+          "name": "Checking the story",
+          "at": 79.635
+        },
+        {
+          "name": "Writing three endings",
+          "at": 100.915
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 108.864
+        },
+        {
+          "name": "Directing the music",
+          "at": 126.903
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 129.366
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 135.725
+        },
+        {
+          "name": "Composing the score",
+          "at": 174.413
+        },
+        {
+          "name": "Testing every route",
+          "at": 174.417
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 174.685
+        }
+      ],
+      "game_sha256": "0fa9fdfdf0ca79f28a53991d0ce951a57610a0a08b1b186b1ebe04f12681b3fc",
+      "routes_tested": 6,
+      "puzzle": "echoes"
+    },
+    {
+      "genre": "alien",
+      "seed": 73101,
+      "status": "passed",
+      "id": "36ca9768c57249da955911e39726f89d",
+      "preview_seconds": 146.842,
+      "result_seconds": 179.243,
+      "playable_seconds": 179.481,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "capabilities": {
+        "handling": "unaided",
+        "information": "observations",
+        "communication": "signals",
+        "composition": "silhouette",
+        "scenery": "wild",
+        "movement": "drift"
+      },
+      "created": "2026-12-23T12:03:41+00:00",
+      "title": "Violet Pulse",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 178.429,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 13.2501,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.003975
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 410,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 27826,
+      "output_tokens": 5320,
+      "size": 794788,
+      "game_id": "disk_8d5bcc552875e91b",
+      "author_seconds": 125.511,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.053
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.253
+        },
+        {
+          "name": "Casting the story",
+          "at": 46.354
+        },
+        {
+          "name": "Writing the opening",
+          "at": 56.459
+        },
+        {
+          "name": "Writing conversations",
+          "at": 63.615
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 71.011
+        },
+        {
+          "name": "Following the evidence",
+          "at": 74.636
+        },
+        {
+          "name": "Checking the story",
+          "at": 80.526
+        },
+        {
+          "name": "Writing three endings",
+          "at": 103.579
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 111.442
+        },
+        {
+          "name": "Directing the music",
+          "at": 129.439
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 131.993
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 138.196
+        },
+        {
+          "name": "Composing the score",
+          "at": 176.856
+        },
+        {
+          "name": "Testing every route",
+          "at": 176.86
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 177.08
+        }
+      ],
+      "game_sha256": "36bda7c3f7585ab42a94f141daf9e1b1ab3c7ef1f9587106b3f99c7db1fd4870",
+      "routes_tested": 6,
+      "puzzle": "patterns"
+    },
+    {
+      "genre": "alien",
+      "seed": 73102,
+      "status": "passed",
+      "id": "fc5ce81227ec4f958129c2b5f153ecf0",
+      "preview_seconds": 144.343,
+      "result_seconds": 176.727,
+      "playable_seconds": 176.971,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "capabilities": {
+        "handling": "unaided",
+        "information": "observations",
+        "communication": "signals",
+        "composition": "silhouette",
+        "scenery": "wild",
+        "movement": "drift"
+      },
+      "created": "2026-12-23T12:06:45+00:00",
+      "title": "Violet Shimmer",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 176.162,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 13.0598,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.003918
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 410,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 27848,
+      "output_tokens": 5217,
+      "size": 787257,
+      "game_id": "disk_4ae1d2c2aecedd8b",
+      "author_seconds": 123.212,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.052
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.247
+        },
+        {
+          "name": "Casting the story",
+          "at": 46.933
+        },
+        {
+          "name": "Writing the opening",
+          "at": 55.841
+        },
+        {
+          "name": "Writing conversations",
+          "at": 62.218
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 69.577
+        },
+        {
+          "name": "Following the evidence",
+          "at": 73.14
+        },
+        {
+          "name": "Checking the story",
+          "at": 78.704
+        },
+        {
+          "name": "Writing three endings",
+          "at": 101.735
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 109.215
+        },
+        {
+          "name": "Directing the music",
+          "at": 127.287
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 129.684
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 135.87
+        },
+        {
+          "name": "Composing the score",
+          "at": 174.593
+        },
+        {
+          "name": "Testing every route",
+          "at": 174.598
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 174.819
+        }
+      ],
+      "game_sha256": "3a46a558b624ead042e59b9e7045b1aaecad3be803fc19737f364180efb57b6c",
+      "routes_tested": 6,
+      "puzzle": "patterns"
+    },
+    {
+      "genre": "fish",
+      "seed": 73103,
+      "status": "passed",
+      "id": "291ebd2439184979953472e1c2ff7dd6",
+      "preview_seconds": 145.87,
+      "result_seconds": 178.265,
+      "playable_seconds": 178.484,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "capabilities": {
+        "handling": "unaided",
+        "information": "observations",
+        "communication": "signals",
+        "composition": "silhouette",
+        "scenery": "wild",
+        "movement": "swim"
+      },
+      "created": "2026-12-23T12:09:45+00:00",
+      "title": "The Low Thrum",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 177.411,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 13.2084,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0039625
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 27671,
+      "output_tokens": 5296,
+      "size": 863645,
+      "game_id": "disk_dba4ecfd5691aaca",
+      "author_seconds": 124.282,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.052
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.248
+        },
+        {
+          "name": "Casting the story",
+          "at": 46.315
+        },
+        {
+          "name": "Writing the opening",
+          "at": 55.641
+        },
+        {
+          "name": "Writing conversations",
+          "at": 63.648
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 70.02
+        },
+        {
+          "name": "Following the evidence",
+          "at": 73.476
+        },
+        {
+          "name": "Checking the story",
+          "at": 79.192
+        },
+        {
+          "name": "Writing three endings",
+          "at": 102.816
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 110.128
+        },
+        {
+          "name": "Directing the music",
+          "at": 128.075
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 130.757
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 137.142
+        },
+        {
+          "name": "Composing the score",
+          "at": 175.833
+        },
+        {
+          "name": "Testing every route",
+          "at": 175.838
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 176.062
+        }
+      ],
+      "game_sha256": "bc3c6337fa9d830c877dc759f594368f332e36fd22f2029134f42a2f9beb70a2",
+      "routes_tested": 6,
+      "puzzle": "echoes"
+    },
+    {
+      "genre": "fish",
+      "seed": 73104,
+      "status": "passed",
+      "id": "b88b5c16ef53424992497f3e043c91e0",
+      "preview_seconds": 148.363,
+      "result_seconds": 180.253,
+      "playable_seconds": 180.483,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "capabilities": {
+        "handling": "unaided",
+        "information": "observations",
+        "communication": "signals",
+        "composition": "silhouette",
+        "scenery": "wild",
+        "movement": "swim"
+      },
+      "created": "2026-12-23T12:12:50+00:00",
+      "title": "The Blocked Current",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 179.823,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 13.3413,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0040024
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 33,
+        "second": 33,
+        "third": 33,
+        "first_confided": 34,
+        "second_confided": 34,
+        "third_confided": 34
+      },
+      "input_tokens": 27568,
+      "output_tokens": 5376,
+      "size": 799864,
+      "game_id": "disk_b7b6050d721536bb",
+      "author_seconds": 126.732,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.055
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.252
+        },
+        {
+          "name": "Casting the story",
+          "at": 46.854
+        },
+        {
+          "name": "Writing the opening",
+          "at": 55.948
+        },
+        {
+          "name": "Writing conversations",
+          "at": 63.667
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 71.432
+        },
+        {
+          "name": "Following the evidence",
+          "at": 74.712
+        },
+        {
+          "name": "Checking the story",
+          "at": 80.683
+        },
+        {
+          "name": "Writing three endings",
+          "at": 104.658
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 111.959
+        },
+        {
+          "name": "Directing the music",
+          "at": 130.87
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 133.215
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 139.58
+        },
+        {
+          "name": "Composing the score",
+          "at": 178.26
+        },
+        {
+          "name": "Testing every route",
+          "at": 178.264
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 178.494
+        }
+      ],
+      "game_sha256": "83400ac8eed6d3e20d41e0e526b99ffafa716b773cc905ef086ba761ae02ee23",
+      "routes_tested": 6,
+      "puzzle": "patterns"
+    },
+    {
+      "genre": "alien",
+      "seed": 73105,
+      "status": "passed",
+      "id": "6a70ba0d33964640bcd2d4729d72639c",
+      "preview_seconds": 144.363,
+      "result_seconds": 176.758,
+      "playable_seconds": 177.001,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "capabilities": {
+        "handling": "unaided",
+        "information": "observations",
+        "communication": "signals",
+        "composition": "silhouette",
+        "scenery": "wild",
+        "movement": "drift"
+      },
+      "created": "2026-12-23T12:15:56+00:00",
+      "title": "Violet Pulse",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 175.977,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 13.0771,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0039231
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 410,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 27495,
+      "output_tokens": 5228,
+      "size": 718741,
+      "game_id": "disk_eaeaa005f7ae3c16",
+      "author_seconds": 122.893,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.055
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.255
+        },
+        {
+          "name": "Casting the story",
+          "at": 45.978
+        },
+        {
+          "name": "Writing the opening",
+          "at": 54.876
+        },
+        {
+          "name": "Writing conversations",
+          "at": 62.432
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 70.608
+        },
+        {
+          "name": "Following the evidence",
+          "at": 72.797
+        },
+        {
+          "name": "Checking the story",
+          "at": 78.169
+        },
+        {
+          "name": "Writing three endings",
+          "at": 101.309
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 108.296
+        },
+        {
+          "name": "Directing the music",
+          "at": 126.988
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 129.372
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 135.753
+        },
+        {
+          "name": "Composing the score",
+          "at": 174.43
+        },
+        {
+          "name": "Testing every route",
+          "at": 174.434
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 174.64
+        }
+      ],
+      "game_sha256": "1dea04fe925da67620b0220e261934063c8ee6b20eb4e379dee6031f671fd65e",
+      "routes_tested": 6,
+      "puzzle": "patterns"
+    }
+  ],
+  "slices": [
+    {
+      "start": "2026-12-23T12:00:38.775Z",
+      "offset": 0,
+      "count": 1
+    },
+    {
+      "start": "2026-12-23T12:03:41.124Z",
+      "offset": 1,
+      "count": 1
+    },
+    {
+      "start": "2026-12-23T12:06:44.907Z",
+      "offset": 2,
+      "count": 1
+    },
+    {
+      "start": "2026-12-23T12:09:45.844Z",
+      "offset": 3,
+      "count": 1
+    },
+    {
+      "start": "2026-12-23T12:12:50.722Z",
+      "offset": 4,
+      "count": 1
+    },
+    {
+      "start": "2026-12-23T12:15:56.490Z",
+      "offset": 5,
+      "count": 1
+    }
+  ]
+}

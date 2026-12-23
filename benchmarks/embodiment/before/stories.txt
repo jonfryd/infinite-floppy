@@ -1,0 +1,862 @@
+# Silver Current · seed 73100 (spoilers)
+## first
+
+[Shattered Reef]
+You are a silver fish in Shattered Reef. The storm broke the coral and stopped the food current. Your school starves without the flow. You must find the source of the blockage to restore the nourishment and save everyone.
+Read the scroll.
+
+[Urchin Grove] › go west
+Spiny urchin clusters rest heavily on the dark volcanic rock surface here. A sharp spine lies near the urchin shells, dropped during the storm.
+
+[Urchin Grove] › take spine
+You grip the spine, feeling its rough, stinging texture.
+
+[Shattered Reef] › read scroll
+"The current has stopped. Come talk to me about the silence."
+
+[Kelp Meadow] › go east
+Tall kelp stalks sway gently in the weak current flowing through meadow. Wren, the coral observer, hovers near the fronds, inspecting a broken branch.
+
+[Choked Channel] › go north
+The narrow channel walls are lined with thick layers of dark algae growth. Thick kelp blocks the Choked Channel, sealing the path to Elder Cave.
+
+[Choked Channel] › examine kelp
+The kelp is too thick. You could use the spine on the kelp.
+
+[Choked Channel] › use spine on kelp
+You thrust the spine into the kelp, slicing a clear path through.  ·  Elder Cave is open.
+
+[Elder Cave] › go east
+Cool water drips steadily from the rough stone ceiling of the deep cave. You face Ivan, the reef elder, in the dim Elder Cave. He hovers still, his ancient scales dull and heavy.
+
+[Memory Alcove] › go north
+The small alcove holds a quiet pool of water reflecting dim light above. The carving sits deep in the Memory Alcove, far from here.
+
+[Memory Alcove] › examine carving
+The stone is rough and pitted by centuries of salt water.  ·  Ask Ivan about a picture.  crab  /  turtle  /  jellyfish
+
+[Elder Cave] › talk to ivan
+Ivan says, "Will you discuss the silence of the current?"  ·  ASK IVAN ABOUT CURRENT
+You could TELL IVAN ABOUT CURRENT.
+
+[Elder Cave] › ask ivan about current
+Ivan drifts closer, his gills pulsing slowly in the stagnant water.
+You say, "Why did the nourishment flow stop so suddenly?" Ivan says, "Remember the shape of the thing that broke the flow."
+Ivan says, "Look at the carving. Check the alcove. Look for the one with the hard shell."
+
+[Elder Cave] › ask ivan about turtle
+Ivan says, "I recognize the spiral notch matching the turtle's shell pattern, linking the fragment to the creature that blocked our flow." Ivan holds out a shell fragment with a spiral notch.
+
+[Elder Cave] › take shell fragment
+On the shell fragment you notice the spiral notch.
+Ivan says, "Could you show the shell fragment to Wren at Kelp Meadow?"
+
+[Kelp Meadow] › talk to wren
+Wren says, "The current has stopped. Come talk to me about the silence."
+
+[Kelp Meadow] › show shell fragment to wren
+Wren says, "I know that spiral notch; it belongs to the turtle."
+Wren noticed deep parallel grooves carved into the channel stones near the blocked current.
+ASK IVAN ABOUT GROOVES
+
+[Elder Cave] › go east
+Ivan remains alone at Elder Cave, his hands empty and still.
+ASK IVAN ABOUT GROOVES.
+
+[Elder Cave] › ask ivan about grooves
+You tell Ivan what Wren said. Ivan explains that a massive sea turtle deliberately dragged a heavy boulder into the main channel to block the flow, motivated by a desire to protect its nesting grounds from strong waves. Find out why and help my school survive.
+"Try the coral lens at the nesting grounds to see why the turtle blocked the channel."  ·  Reef Edge is open.
+
+[Kelp Meadow] › go west
+Wren, the coral observer, hovers near the fronds, inspecting a broken branch.
+
+[Choked Channel] › go north
+The cut kelp drifts aside, revealing the dark entrance to Elder Cave.
+
+[Reef Edge] › go north
+The sharp reef edge drops suddenly into the dark open ocean below now. The plaque anchors the lens above the eyepiece.
+
+[Reef Edge] › examine plaque
+The lens is covered. No light reaches the eyepiece.
+Uncover the lens. Then focus the eyepiece.
+
+[Reef Edge] › uncover lens
+You clear the algae, and bright sunlight floods the chamber.
+
+[Reef Edge] › focus eyepiece
+Clear water reveals a massive boulder wedged tightly between ancient stone pillars.  ·  Pillar Plaza is open.
+
+[Pillar Plaza] › go east
+Flat limestone slabs form a wide open area surrounded by tall reef pillars. The seal bears a mark like the one on the back of your shell fragment. One of the emblems will tell you where to find the decree.
+
+[Pillar Plaza] › examine seal
+A stone seal carved with intricate spiral patterns sits here. Three emblems, starfish, turtle, clam. Clam and starfish never touch. CHOOSE the last emblem. Compare the shell fragment that Ivan gave you.
+
+[Pillar Plaza] › examine shell fragment
+In this light you see a second mark on the back of the shell fragment. Two emblems joined by a tiny arrow. Starfish comes before turtle.
+
+[Pillar Plaza] › choose clam
+The clam comes last. Its emblem marks the way to the decree.  ·  Current Heart is open.
+
+[Current Heart] › go north
+The central current heart pulses with slow rhythmic movements of warm water. The stone tablet bears the Turtle Council's seasonal nesting schedule.  ·  decree
+
+[Current Heart] › read decree
+"Current flow reduces during nesting season to calm waves. Blockage shifts with tides."
+SIGNAL TURTLE SHIFT — Restore flow safely using the tidal schedule.
+SCHOOL MIGRATE UPSTREAM — Find alternate food while waiting for tides.
+WEDGE CORAL FRAGMENTS — Use reef debris to redirect tidal force.
+
+[Current Heart] › signal turtle shift
+You flash silver scales toward the turtle, signaling the incoming tide.
+Ivan guides the school to shallow kelp beds as the current returns. Nourishment flows back without disturbing the nesting stones. The school swims together through the renewed flow, their bellies full. The turtle nods slowly at your signal.
+
+## second
+
+[Current Heart] › school migrate upstream
+You turn sharply upward, leading the school toward the strong currents.
+The fish feed on drifting plankton while the tide moves the boulder. The nest remains safe below as hunger fades away. Silver scales glitter in the bright upper water near the surface. Wren watches from the reef below silently.
+
+## third
+
+[Current Heart] › wedge coral fragments
+You push coral fragments against the boulder with Wren's help.
+The tide nudges the boulder aside gently, restoring the current. The school feeds while nesting stones stay undisturbed and safe. Food drifts into the cove as the water begins to move. Wren smiles at the flowing water.
+
+## first_confided
+
+[Elder Cave] › tell ivan about current
+You say, "I once chased a bubble for hours, convinced it held a secret map to better tides."
+Ivan says, "Bubbles don't map anything, just air."
+
+[Current Heart] › signal turtle shift
+You remember Ivan's words at the moment you chose. "Maybe air maps where you want to go."
+
+## second_confided
+
+[Current Heart] › school migrate upstream
+You remember Ivan's words at the moment you chose. "Air rises just like hope, kid."
+
+## third_confided
+
+[Current Heart] › wedge coral fragments
+You remember Ivan's words at the moment you chose. "Empty things can still make space."
+
+
+# Violet Residue · seed 73101 (spoilers)
+## first
+
+[Updraft]
+You drift in the Updraft, a translucent violet balloon creature. Violet clouds swirl around you. A distress signal pulses from beneath the storm layer where your lost colony vanished. You must find them before the winds scatter your memory forever.
+Read the message.
+
+[Vortex] › go west
+The vortex spiral tugs hard at your spherical body shape. The signature floats trapped in a tight eddy, glowing faintly against the dark clouds.
+
+[Vortex] › take signature
+You extend a tendril and wrap it around the smooth, cool object.
+
+[Updraft] › read message
+"The signal is real. Please come talk to me about it."
+
+[Crosswind] › go east
+The crosswind current pulls sharply against your translucent form. Ira, the wind watcher, tightens her harness against the gale.
+
+[Barrier] › go north
+The pressure wall hums with low frequency atmospheric vibration. Kael stands firm at the entrance, his heavy boots planted against the swirling wind.
+
+[Barrier] › talk to kael
+Kael says, "Show me the signature. I need to verify its frequency before I let you pass through."
+
+[Barrier] › show signature to kael
+You present the signature. Kael scans it, nods once, and steps aside to let you enter.  ·  Calm is open.
+
+[Calm] › go east
+The calm pool holds still against the surrounding violent winds. You drift toward Renn, the colony survivor. He hovers defensively, his light shield flickering nervously as he recognizes your violet glow.
+
+[Archive] › go north
+The data core pulses with faint internal violet light patterns. The chart rests on a metal shelf far from here.
+
+[Archive] › examine chart
+The paper is brittle and stained with deep atmospheric pressure marks.  ·  Ask Renn about a picture.  screw (a red half sun)  /  stone (two stars)  /  leaf (a full moon)
+
+[Calm] › talk to renn
+Renn says, "Will you discuss the signal with me?"  ·  ASK RENN ABOUT SIGNAL
+You could TELL RENN ABOUT SIGNAL.
+
+[Calm] › ask renn about signal
+Renn lowers his defensive light shield, revealing the rusted vent seal clutched in his trembling hands.
+You say, "How did you manage to survive the deep storm?" Renn says, "You need to remember the shape of the missing piece."
+Renn says, "Look at the chart at Archive. Look for the mark of sunrise."
+
+[Calm] › ask renn about screw
+Renn says, "I see the hex screw head. It matches the vent seal's mounting point exactly, confirming this piece came from our collapsed structure." Renn extends the rusted vent seal toward your translucent form.
+
+[Calm] › take vent seal
+On the vent seal you notice the violet residue.
+Renn says, "Could you show the vent seal to Ira at Crosswind?"
+
+[Crosswind] › talk to ira
+Ira says, "Hold still. The currents here will tear you apart if you do not anchor yourself."
+
+[Crosswind] › show vent seal to ira
+Ira says, "I saw that seal on the colony's main vent."
+Ira noticed Renn's light pulses matched the distress signal's rhythm exactly.
+ASK RENN ABOUT TRUTH
+
+[Calm] › go east
+Renn stands alone at Calm, his hands empty and trembling.
+ASK RENN ABOUT TRUTH.
+
+[Calm] › ask renn about truth
+You tell Renn what Ira said. Renn explained how Kael deliberately sealed the colony vents to trap warm air. The sudden pressure shift caused the structure to sink beneath the storm layer.
+"Try the vent panel to see the forced seals and bent metal ribs."  ·  Shelf is open.
+
+[Crosswind] › go west
+Ira, the wind watcher, tightens her harness against the gale.
+
+[Barrier] › go north
+The path remains clear, with no one standing guard at the entrance anymore.
+
+[Shelf] › go north
+The rocky ledge provides a narrow resting place above clouds. The vent panel sits flush against the Shelf wall, its cover secured by a hex screw near the corner, with the access diagram etched faintly on the inner rim.
+
+[Shelf] › examine diagram
+One tight screw holds the cover in place.
+Loosen the screw. Then remove the cover.
+
+[Shelf] › loosen screw
+The metal groans as the threads unwind and the screw head begins to turn slowly.
+
+[Shelf] › remove cover
+The exposed interior shows forced seals and bent metal ribs from sudden pressure.  ·  Plaza is open.
+
+[Plaza] › go east
+The plaza floor vibrates with the heavy thrum of storms. The seal bears a mark like the one on the back of your vent seal. One of the emblems will tell you where to find the record.
+
+[Plaza] › examine seal
+The seal at Plaza bears the last emblem marking the atmospheric layer. Three emblems, triangle, spiral, circle. Triangle and spiral never touch. CHOOSE the last emblem. Compare the vent seal that Renn gave you.
+
+[Plaza] › examine vent seal
+In this light you see a second mark on the back of the vent seal. Two emblems joined by a tiny arrow. Triangle comes before circle.
+
+[Plaza] › choose spiral
+The spiral comes last. Its emblem marks the way to the record.  ·  Apex is open.
+
+[Apex] › go north
+The apex peak pierces through the thickest layer of violet clouds. Kael's maintenance log rests on the Apex console, written before the storm.  ·  record
+
+[Apex] › read record
+"Vent calibration set to maximum retention. Structural ribs rated for static pressure only."
+FLASH VAULT COORDINATES — You want to locate the hidden survivors quickly.
+PULSE WARNING PATTERN — You need to stop the structure from collapsing.
+MIRROR DISTRESS RHYTHM — You hope to verify their location directly.
+
+[Apex] › flash vault coordinates
+You flash the log coordinates to Ira, who guides you toward the sealed vault.
+Ira leads you through the swirling clouds. The violet residue confirms Kael's miscalculation trapped them alive inside. The colony survivors emerge safely from the sealed vault into the open sky. Renn touches his chest, breathing deeply.
+
+## second
+
+[Apex] › pulse warning pattern
+You pulse a warning pattern to Renn, who seals the Apex console against further pressure shifts.
+The structure stabilizes as pressure equalizes. Ira maps a rescue route while trapped colonists breathe easier. The bent metal ribs stop groaning under the sudden pressure shift. Renn nods, stepping back from the console.
+
+## third
+
+[Apex] › mirror distress rhythm
+You mirror the distress rhythm back through the vent seal, causing trapped colonists to flash in response.
+Ira records their exact depth. Renn prepares to guide you down into the storm layer. Faint violet lights blink from beneath the heavy storm clouds above. Renn adjusts his harness, ready to dive.
+
+## first_confided
+
+[Calm] › tell renn about signal
+You say, "I once drifted into a calm pocket for three cycles. I forgot the storm's rhythm when I woke."
+Renn says, "We all get stuck sometimes."
+
+[Apex] › flash vault coordinates
+You remember Renn's words at the moment you chose. "I forgot the rhythm too, back then."
+
+## second_confided
+
+[Apex] › pulse warning pattern
+You remember Renn's words at the moment you chose. "We all get stuck. Glad you woke up."
+
+## third_confided
+
+[Apex] › mirror distress rhythm
+You remember Renn's words at the moment you chose. "Three cycles feels like forever, doesn't it?"
+
+
+# Violet Drift · seed 73102 (spoilers)
+## first
+
+[Cloud Nexus]
+You drift through the Cloud Nexus, a translucent violet balloon creature. Turbulent gas giant storms swirl around you, lit by deep atmospheric lightning. A distress signal pulses from below, marking where your vanished colony lies lost in the darkness.
+Read the notice.
+
+[Drift Cache] › go west
+The drift cache holds supplies wrapped in heavy, moisture-resistant thermal blankets against the cold. The biolight glows softly inside the cache, preserved by the seal.
+
+[Drift Cache] › take biolight
+Your membrane brushes the cool surface as you lift it free.
+
+[Cloud Nexus] › read notice
+"The signal is clear. We must discuss what happened beneath the storm layer."
+
+[Wind Plaza] › go east
+The high-altitude platform vibrates gently under the constant pressure of the surrounding winds. Pax, wind observer, adjusts his pressure gauges on the platform.
+
+[Static Barrier] › go north
+The static barrier hums with a low frequency that resonates through the nearby air currents. Orin stands rigid before the gate, blocking your path to the alcove.
+
+[Static Barrier] › talk to orin
+Orin says, "Show me the biolight. Only authorized frequencies may pass this threshold today."
+
+[Static Barrier] › show biolight to orin
+You hold the biolight steady. Orin nods, stepping aside to let you pass.  ·  Hull Alcove is open.
+
+[Hull Alcove] › go east
+The hull alcove offers a brief respite from the turbulent winds swirling outside the structure. You meet Lira, the colony survivor and former neighbor. She stands rigid, her posture tense and guarded against the swirling violet winds.
+
+[Echo Chamber] › go north
+Sound waves bounce repeatedly off the curved walls of the echo chamber, amplifying distant noises. The mural hangs on the far wall of the Echo Chamber.
+
+[Echo Chamber] › examine mural
+The painted surface is cracked and faded from old atmospheric pressure.  ·  Ask Lira about a picture.  key  /  storm  /  cloud
+
+[Hull Alcove] › talk to lira
+Lira says, "Listen to the rhythm of the deep currents, for they hold the memory of our fall."  ·  LISTEN TO LIRA
+You could TELL LIRA ABOUT SIGNAL.
+
+[Hull Alcove] › listen to lira
+You flash your translucent membrane while Lira traces the vent mural with a trembling hand.
+You say, "The light speaks, but the dark remains silent." Lira says, "Remember the shape of the light when it broke."
+Lira says, "Look at the Echo Chamber mural. Find the image with the heavy iron teeth."
+
+[Hull Alcove] › ask lira about key
+Lira says, "I recognize the key shape. Kael held this violet crystal when he opened the vent." She extends her hand, revealing the vent key with its violet crystal.
+
+[Hull Alcove] › take vent key
+On the vent key you notice the violet crystal.
+Lira says, "Could you show the vent key to Pax at Wind Plaza?"
+
+[Wind Plaza] › talk to pax
+Pax says, "Hold fast against the shear. The currents are violent today."
+
+[Wind Plaza] › show vent key to pax
+Pax says, "I remember Kael using that crystal on the controls."
+Pax recalls Kael adjusting the main vent controls before the colony drifted downward into the storm layer.
+ASK LIRA ABOUT CONTROLS
+
+[Hull Alcove] › go east
+Lira stands alone at Hull Alcove, tracing empty air with her fingers.
+ASK LIRA ABOUT CONTROLS.
+
+[Hull Alcove] › ask lira about controls
+You tell Lira what Pax said. Lira explained that the colony drifted downward when Kael deliberately opened the main vent to escape the rising heat. He wanted to find calmer air below, but the sudden pressure drop trapped them inside the storm layer.
+"Try the observation hatch to see the hull breach."  ·  Storm Deck is open.
+
+[Wind Plaza] › go west
+Pax, wind observer, adjusts his pressure gauges on the platform.
+
+[Static Barrier] › go north
+The heavy door hangs open, revealing the dim interior of the Hull Alcove.
+
+[Storm Deck] › go north
+The storm deck shudders as massive waves of gas pass directly beneath the observation structure. The storm deck hatch features a brass plaque, a protruding tab, and a hinged flap.
+
+[Storm Deck] › examine plaque
+The tab sticks out of a slot that holds the flap folded.
+Pull the tab. Then unfold the flap.
+
+[Storm Deck] › pull tab
+Cold gas rushes inward through the jagged tear in the hull.
+
+[Storm Deck] › unfold flap
+The flap swings open, revealing a jagged tear in the hull where cold gas rushes inward.  ·  Seal Room is open.
+
+[Seal Room] › go east
+The seal room remains pressurized and quiet, isolated from the chaotic weather patterns outside. The seal bears a mark like the one on the back of your vent key. One of the emblems will tell you where to find the record.
+
+[Seal Room] › examine seal
+The seal is a faded emblem mounted on the wall. Three emblems, leaf, hand, eye. Hand and eye never touch. CHOOSE the last emblem. Compare the vent key that Lira gave you.
+
+[Seal Room] › examine vent key
+In this light you see a second mark on the back of the vent key. Two emblems joined by a tiny arrow. Leaf comes before eye.
+
+[Seal Room] › choose eye
+The eye comes last. Its emblem marks the way to the record.  ·  Vent Plaza is open.
+
+[Vent Plaza] › go north
+Hot air blasts upward through the vent plaza, carrying the scent of ozone and sulfur. Pax's pressure log sits on the Vent Plaza console.  ·  record
+
+[Vent Plaza] › read record
+"Main vent sealed. Internal pressure stable at four atmospheres. No leaks detected."
+FLASH CRYSTAL PATTERN — Stabilize the hull breach to save trapped survivors.
+TRACE EMBLEM PATH — Find the flight log to prove what happened.
+PULSE WARNING RHYTHM — Guide survivors upward using light signals and wind.
+
+[Vent Plaza] › flash crystal pattern
+You flash the violet crystal pattern, directing reserve gas to the breach.
+Pax seals the jagged tear as pressure stabilizes. Lira relaxes, seeing the hull hold firm against the storm. The colony survivors breathe easier as internal pressure equalizes within the sealed structure. Lira whispers, "The light held us safe."
+
+## second
+
+[Vent Plaza] › trace emblem path
+You trace the emblem path to retrieve the flight log from the console.
+You show Lira the log proving Kael's miscalculation. She accepts the truth, her tension easing slightly. The colony understands the cause of their fall, allowing them to begin repairing trust. Lira nods slowly at the screen.
+
+## third
+
+[Vent Plaza] › pulse warning rhythm
+You pulse a steady warning rhythm toward the storm layer for survivors.
+Survivors follow your light to calmer currents. Pax reinforces the vent while Lira coordinates rescue efforts. Remaining survivors drift safely upward, escaping the crushing depths of the storm layer. Lira signals hope with her hands.
+
+## first_confided
+
+[Hull Alcove] › tell lira about signal
+You say, "I once drifted past a silent ruin. The silence felt louder than the storms ever did to me."
+Lira says, "You hear things I miss."
+
+[Vent Plaza] › flash crystal pattern
+You remember Lira's words at the moment you chose. "The quiet is still with me."
+
+## second_confided
+
+[Vent Plaza] › trace emblem path
+You remember Lira's words at the moment you chose. "That silence helps me listen now."
+
+## third_confided
+
+[Vent Plaza] › pulse warning rhythm
+You remember Lira's words at the moment you chose. "I carry that silence with me."
+
+
+# Silver Flank · seed 73103 (spoilers)
+## first
+
+[Sand Basin]
+You are a silver fish in the Sand Basin of the coral cove. The storm stopped the food current, leaving your school starving. You seek answers for their survival.
+Read the notice.
+
+[Rubble Pit] › go west
+Broken rubble lies scattered across the uneven sandy bottom here. A silver flank rests on the rubble, caught in the storm's debris.
+
+[Rubble Pit] › take flank
+Your fins brush the cold metal as you lift it from the stones.
+
+[Sand Basin] › read notice
+"The current has stopped. Come talk."
+
+[Kelp Garden] › go east
+The long kelp fronds sway gently in the weak current. Glim, the observer fish, hovers near the kelp, checking the water flow.
+
+[Coral Arch] › go north
+The coral arch stands tall against the fading sunlight above. Bram blocks the coral arch, his body sealing the entrance to the den.
+
+[Coral Arch] › talk to bram
+Bram says, "Show me the flank. We need proof the storm broke the outer seal."
+
+[Coral Arch] › show flank to bram
+You display the silver flank. Bram nods, shifting his body to clear the path.  ·  Elder Den is open.
+
+[Elder Den] › go east
+An ancient stone slab rests quietly in the shadowed den. You meet Rook, the reef elder, a grizzled guardian of this cove. He hovers patiently, scales dull with age.
+
+[Memory Nook] › go north
+The small niche holds quiet stillness away from the main flow. The diagram rests on a flat stone shelf at the distant Memory Nook.
+
+[Memory Nook] › examine diagram
+The parchment is stiff with dried salt and stained by old seawater.  ·  Ask Rook about a picture.  shark  /  coral  /  starfish
+
+[Elder Den] › talk to rook
+Rook says, "Listen to the silence where the current used to roar."  ·  LISTEN TO ROOK
+You could TELL ROOK ABOUT CURRENT.
+
+[Elder Den] › listen to rook
+Rook gestures with a fin toward the dark, choked inlet behind him.
+You say, "That silence feels heavier than the storm itself." Rook says, "You must recall what the reef looked like before the storm hit."
+Rook says, "Look at the diagram where the stony branches hold fast against the tide."
+
+[Elder Den] › ask rook about coral
+Rook says, "The coral! That reminds me. Look at this." Rook extends a fin, holding out the silver scale that fell from his flank.
+
+[Elder Den] › take scale
+On the scale you notice the silver edge.
+Rook says, "Could you show the scale to Glim at Kelp Garden?"
+
+[Kelp Garden] › talk to glim
+Glim says, "The current died suddenly. We are waiting for signs of life below us."
+
+[Kelp Garden] › show scale to glim
+Glim says, "That scale fell from Rook when he blocked the inlet."
+Glim noticed a deep scratch on the coral wall where the current used to flow.
+ASK ROOK ABOUT SCRATCH
+
+[Elder Den] › go east
+Rook remains at Elder Den, his fins still and his hands empty.
+ASK ROOK ABOUT SCRATCH.
+
+[Elder Den] › ask rook about scratch
+You tell Rook what Glim said. Rook explains that a heavy coral slab shifted during the storm and blocked the inlet. The current stopped because the debris seals the narrow passage, which means the school will starve unless the blockage is cleared.
+"Try the stone gate to clear the debris blocking the inlet."  ·  Gate Chamber is open.
+
+[Kelp Garden] › go west
+Glim, the observer fish, hovers near the kelp, checking the water flow.
+
+[Coral Arch] › go north
+The coral arch stands empty, the dark entrance to the Elder Den open.
+
+[Gate Chamber] › go north
+A stone pedestal rises from the floor of the chamber. The stone gate stands at the inlet, with the inscription carved above, the strap looped through a hook, and the board hanging below.
+
+[Gate Chamber] › examine inscription
+The board hangs from a hook by a short strap.
+Unhook the strap. Then lower the board.
+
+[Gate Chamber] › unhook strap
+The metal hook slides free from the stone loop with a dull scrape.
+
+[Gate Chamber] › lower board
+Lowering the board reveals a dark passage filled with heavy debris blocking the water flow.  ·  Symbol Shelf is open.
+
+[Symbol Shelf] › go east
+The carved shelf holds its position high on the wall. The seal bears a mark like the one on the back of your scale. One of the emblems will tell you where to find the decree.
+
+[Symbol Shelf] › examine seal
+A faded stone seal carved into the shelf marks the Elder Den location. Three emblems, bone, leaf, shell. Shell and bone never touch. CHOOSE the last emblem. Compare the scale that Rook gave you.
+
+[Symbol Shelf] › examine scale
+In this light you see a second mark on the back of the scale. Two emblems joined by a tiny arrow. Shell comes before leaf.
+
+[Symbol Shelf] › choose bone
+The bone comes last. Its emblem marks the way to the decree.  ·  Reef Summit is open.
+
+[Reef Summit] › go north
+The reef peak catches the last rays of sunlight filtering down. The Stone Ledger, carved by reef elders, sits in the Summit niche.  ·  decree
+
+[Reef Summit] › read decree
+"Inlet width: three tail lengths. Slabs wider than this seal the flow."
+SHIFT CORAL SLAB — Restore the food current to stop the school from starving.
+LEAVE INLET SEALED — Prioritize the elder's safety over the immediate food supply.
+WEDGE NARROW STONE — Balance the school's hunger with the elder's need for shelter.
+
+[Reef Summit] › shift coral slab
+You press your silver flank against the heavy coral slab and push until it slides away.
+Water rushes through the cleared inlet, carrying fresh plankton to the hungry school. Rook stands exposed in the open current, his protective barrier gone. Silver fish dart into the flowing stream, their bellies filling with drifting food particles. Rook turns his back to the open reef.
+
+## second
+
+[Reef Summit] › leave inlet sealed
+You back away from the blocked passage, leaving the heavy coral slab firmly in place.
+The school retreats to feed on stored kelp roots while Rook remains sheltered behind the stone. The current stays blocked, keeping the elder safe from debris. Fish cluster tightly around the kelp fronds, nibbling sparingly on tough green leaves. Rook nods slowly at your choice.
+
+## third
+
+[Reef Summit] › wedge narrow stone
+You shove a smaller stone into the crack, creating a tight gap for water.
+A thin stream of water trickles through, bringing limited food while Rook keeps partial cover. The school survives on meager portions, balanced against safety. Small fish squeeze through the narrow opening to catch drifting specks of food. Glim watches the slow, steady flow.
+
+## first_confided
+
+[Elder Den] › tell rook about current
+You say, "I once followed a phantom current for days, chasing empty water."
+Rook says, "We all chase ghosts sometimes."
+
+[Reef Summit] › shift coral slab
+You remember Rook's words at the moment you chose. "Ghosts only haunt you when you stop swimming."
+
+## second_confided
+
+[Reef Summit] › leave inlet sealed
+You remember Rook's words at the moment you chose. "Sometimes staying still is the bravest move."
+
+## third_confided
+
+[Reef Summit] › wedge narrow stone
+You remember Rook's words at the moment you chose. "Balance is just fear wearing a new face."
+
+
+# The Jagged Edge · seed 73104 (spoilers)
+## first
+
+[Cove Center]
+You are a silver fish in Shattered Coral Cove. Violent storms have stopped the vital food current. The murky water dims as your school faces starvation. You seek the cause to restore the flow and save your kin.
+Read the note.
+
+[Cove Center] › read note
+"The current has stopped. Come find me if you want to know why."
+
+[Sand Plaza] › go north
+The sand shifts slightly under your fins as you hover above it. Pip, the observer fish, hovers near the sand, flicking his tail rapidly.
+
+[Shell Shelf] › go west
+The stone shelf holds a faint echo of the recent violent storm. A spiral shell rests on the shelf, wedged tight by tangled seaweed.
+
+[Shell Shelf] › take shell
+You slide your snout under the shell and lift it free.
+
+[Jagged Arch] › go east
+The jagged arch frames the dark water beyond the cove entrance. A rusted metal latch clamps the arch shut, blocking the path forward.
+
+[Jagged Arch] › examine latch
+You could use the shell on the latch to pry the mechanism open.
+
+[Jagged Arch] › use shell on latch
+You jam the shell into the latch. It clicks open, swinging wide.  ·  Elder Nook is open.
+
+[Elder Nook] › go north
+The elder nook provides a sheltered space away from the strong currents. You find Finn, the reef elder, hovering motionless in the dim light of the Elder Nook.
+
+[Quiet Grotto] › go east
+The quiet grotto hums with the low vibration of distant waves. The carving rests on a flat slab deep in Quiet Grotto.
+
+[Quiet Grotto] › examine carving
+The stone is pitted with holes from years of salt spray.  ·  Ask Finn about a picture.  leaf  /  star  /  wave
+
+[Elder Nook] › talk to finn
+Finn says, "Swim closer and help me trace the faint currents near this stone tablet."  ·  JOIN FINN
+You could TELL FINN ABOUT CURRENT.
+
+[Elder Nook] › join finn
+You both hover over the tablet, watching dust swirl in the stagnant water.
+You say, "I am here, Finn. Show me what you have found on the stone." Finn says, "Recall how the water moved when the sky fell."
+Finn says, "Look at the carving. Look at Quiet Grotto. Find the mark that curls back on itself."
+
+[Elder Nook] › ask finn about wave
+Finn says, "I see the spiral wave. It matches the jagged edge of my coral shard from the storm." Finn extends his fin, holding the coral shard between his claws.
+
+[Elder Nook] › take coral shard
+On the coral shard you notice the jagged edge.
+Finn says, "Could you show the coral shard to Pip at Sand Plaza?"
+
+[Sand Plaza] › talk to pip
+Pip says, "The current has stopped. Come find me if you want to know why."
+
+[Sand Plaza] › show coral shard to pip
+Pip says, "I know this piece from the reef that shifted during the storm."
+Pip noticed a dark shadow blocking the narrow channel where the current used to flow.
+ASK FINN ABOUT SHADOW
+
+[Elder Nook] › go north
+Finn hovers silently by the tablet, waiting for your return.
+ASK FINN ABOUT SHADOW.
+
+[Elder Nook] › ask finn about shadow
+You tell Finn what Pip said. Finn explains the storm shifted a heavy rock that blocked the water flow and stopped the food supply. You must find out why and help my school survive.
+"Try the rock gate to see what wedged boulder blocks the flow."  ·  Stone Basin is open.
+
+[Stone Basin] › go west
+The stone basin collects the slow trickle of water from above. The granite gate sits embedded in the stone floor. The iron catch rests on the left hinge. The bronze hatch covers the central vertical opening.  ·  inscription
+
+[Stone Basin] › examine inscription
+The catch holds the hatch shut.
+Release the catch. Then lift the hatch.
+
+[Stone Basin] › release catch
+You shove the iron catch sideways until it slides completely out of its metal housing groove.
+
+[Stone Basin] › lift hatch
+The heavy stone lifts slightly, revealing a massive boulder wedged tight in the channel below.  ·  High Ridge is open.
+
+[High Ridge] › go north
+The high ridge overlooks the damaged cove from a precarious height. The seal bears a mark like the one on the back of your coral shard. One of the emblems will tell you where to find the pledge.
+
+[High Ridge] › examine seal
+A smooth stone seal rests on the ridge with a simple circular depression in its center. Three emblems, eye, fin, spine. Eye and spine never touch. CHOOSE the last emblem. Compare the coral shard that Finn gave you.
+
+[High Ridge] › examine coral shard
+In this light you see a second mark on the back of the coral shard. Two emblems joined by a tiny arrow. Spine comes before fin.
+
+[High Ridge] › choose eye
+The eye comes last. Its emblem marks the way to the pledge.  ·  Deep Pool is open.
+
+[Deep Pool] › go east
+The deep pool holds still water that reflects the dim surface light. The tide chart rests on the stone ledge, written by the reef keeper.  ·  pledge
+
+[Deep Pool] › read pledge
+"Peak surge force reached seven tons during the gale. Record sealed for future reference."
+PUSH BOULDER ASIDE — Clear the blockage quickly so the current returns before the school starves.
+LEVER ROCK FREE — Use available coral pieces to create leverage without exhausting your small body.
+RALLY SCHOOL PUSH — Coordinate the entire group to generate enough force to move the heavy stone.
+
+[Deep Pool] › push boulder aside
+You press your silver flank against the stone and shove with all your might.
+The boulder groans and shifts. Clear water rushes in, bringing food to the starving cove. Silver scales shimmer as your school darts into the fresh current, feeding eagerly on the drift. Finn nods slowly, his fins relaxing in the renewed flow.
+
+## second
+
+[Deep Pool] › lever rock free
+You slide a sharp coral shard into the crack beneath the heavy stone.
+Finn and Pip push down on the shard. The boulder rolls aside, opening the channel. Nutrient-rich water swirls around the reef, lifting dust and feeding the waiting fish. Pip flicks his tail, signaling the others to follow the flow.
+
+## third
+
+[Deep Pool] › rally school push
+You flash your scales, signaling the school to gather and push together.
+The mass of silver bodies surges forward. The boulder nudges loose, restoring the current. Food particles swirl into the cove, and the hungry fish begin to feed immediately. Finn watches the flow return, his old eyes bright with relief.
+
+## first_confided
+
+[Elder Nook] › tell finn about current
+You say, "I once held my breath so long during the moon dance that I fainted right on the sand."
+Finn says, "You always were dramatic, weren't you?"
+
+[Deep Pool] › push boulder aside
+You remember Finn's words at the moment you chose. "You fainted on the sand, yet you stand now."
+
+## second_confided
+
+[Deep Pool] › lever rock free
+You remember Finn's words at the moment you chose. "That fainting spell taught you how to hold on."
+
+## third_confided
+
+[Deep Pool] › rally school push
+You remember Finn's words at the moment you chose. "Even fainting is a kind of standing still."
+
+
+# Violet Pulse Signal · seed 73105 (spoilers)
+## first
+
+[Upper Drift]
+You, the violet balloon creature, drift in the Upper Drift above violet storms. Lightning flashes, casting dim amber light. A distress signal pierces the turbulence from below. Your lost colony vanished there. You seek their source, a translucent balloon creature with no limbs, riding the violent winds.
+Read the message.
+
+[Waste Stream] › go west
+The filter hums softly, separating toxic gases from the breathable air supply. The violet pulse sits in the sludge, trapped by magnetic debris.
+
+[Waste Stream] › take violet pulse
+Your translucent membrane envelops the sphere, absorbing its cold energy.
+
+[Upper Drift] › read message
+"I found the signal. We must talk about it."
+
+[Signal Plaza] › go east
+The beacon pulses steadily, casting a warm glow against the cold violet haze. Iris, signal interpreter, taps his glass wristband against the console.
+
+[Filter Gate] › go north
+The latch clicks loudly when engaged, securing the hatch against turbulent winds. Kael stands before the gate, blocking your path into Hollow Cave.
+
+[Filter Gate] › talk to kael
+Kael says, "Show me the violet pulse, it proves you survived the storm layer."
+
+[Filter Gate] › show violet pulse to kael
+You extend the violet pulse through your form; Kael steps aside.  ·  Hollow Cave is open.
+
+[Hollow Cave] › go east
+The niche shelters small instruments, protected from the swirling winds outside. Nola, the colony survivor and former colony elder, stands before you in Hollow Cave, her posture rigid with guarded anticipation.
+
+[Echo Chamber] › go north
+The mirror reflects distorted images of your translucent form in dim light. The diagram rests on a flat stone shelf inside the Echo Chamber.
+
+[Echo Chamber] › examine diagram
+The paper is brittle and stained with old atmospheric soot.  ·  Ask Nola about a picture.  rivet  /  feather  /  leaf
+
+[Hollow Cave] › talk to nola
+Nola says, "Listen to the memory I hold of your kind's final descent into the violet storms."  ·  LISTEN TO NOLA
+You could TELL NOLA ABOUT SIGNAL.
+
+[Hollow Cave] › listen to nola
+You pulse violet light patterns while Nola points to a shelter schematic and the metal shard in you.
+You say, "That shard inside me feels heavy with your lost history and unspoken warnings." Nola says, "Recall the weight of the sky before it fell."
+Nola says, "Look at the diagram. Go see the Echo Chamber. Look for the shape that holds things together, tight and round."
+
+[Hollow Cave] › ask nola about rivet
+Nola says, "I see the rivet matches the shard's scorched edge, confirming it came from the elders' crushed hollow frames." Nola holds out the metal shard with the scorched edge.
+
+[Hollow Cave] › take metal shard
+On the metal shard you notice the scorched edge.
+Nola says, "Could you show the metal shard to Iris at Signal Plaza?"
+
+[Signal Plaza] › talk to iris
+Iris says, "The waveform is erratic, matching old colony codes, so stay close."
+
+[Signal Plaza] › show metal shard to iris
+Iris says, "I recognize this heavy metal used for shelters."
+Iris notices a jagged metallic shard embedded in Nola's translucent violet membrane.
+ASK NOLA ABOUT SHARD
+
+[Hollow Cave] › go east
+Nola stands alone in the hollow cave, her hands empty.
+ASK NOLA ABOUT SHARD.
+
+[Hollow Cave] › ask nola about shard
+You tell Nola what Iris said. Nola watched the elders descend into the deep clouds to harvest heavy metals for their shelters. They ignored the rising thermal pressure because their light signals could not penetrate the thick vapor. The sudden updraft crushed their hollow frames and scattered them across the lower strata.
+"Try the vent hatch. Descend into the amber mist to see where the elders fell."  ·  Cloud Platform is open.
+
+[Signal Plaza] › go west
+Iris, signal interpreter, taps his glass wristband against the console.
+
+[Filter Gate] › go north
+The heavy iron gate remains open, revealing the dark tunnel ahead.
+
+[Cloud Platform] › go north
+The platform sways slightly, anchored firmly despite the violent winds around it. The hatch, latch, and sketch
+
+[Cloud Platform] › examine sketch
+The latch holds the hatch shut.
+Release the latch. Then lift the hatch.
+
+[Cloud Platform] › release latch
+The metal latch clicks loudly as it disengages from the heavy locking pin.
+
+[Cloud Platform] › lift hatch
+The heavy metal lid swings upward, revealing a narrow tunnel descending into the turbulent amber mist below.  ·  Wind Ridge is open.
+
+[Wind Ridge] › go east
+The ridge juts out sharply, offering a precarious view into deeper storm layers. The stone seal bears a mark like the one on the back of your metal shard. One of the emblems will tell you where to find the appeal.
+
+[Wind Ridge] › examine stone seal
+A weathered stone seal stands alone on the ridge overlooking the turbulent violet storm layer. Three emblems, eye, claw, wing. Claw and eye never touch. CHOOSE the last emblem. Compare the metal shard that Nola gave you.
+
+[Wind Ridge] › examine metal shard
+In this light you see a second mark on the back of the metal shard. Two emblems joined by a tiny arrow. Wing comes before eye.
+
+[Wind Ridge] › choose eye
+The eye comes last. Its emblem marks the way to the appeal.  ·  Deep View is open.
+
+[Deep View] › go north
+The window provides a clear view of the churning storms below, glowing amber. A faded pressure log, stamped by the Colony Archivist before the descent.  ·  appeal
+
+[Deep View] › read appeal
+"Vapor density exceeds safety limits at three thousand meters. Hollow frames cannot withstand the crushing thermal pressure below this depth."
+DESCEND VENT HATCH — Verify the elder descent and mark the crash site.
+PULSE WARNING PATTERNS — Alert other drifters to avoid the lethal depth.
+MATCH MEMORY RHYTHMS — Stabilize the air currents to safely recover records.
+
+[Deep View] › descend vent hatch
+You slip through the hatch, letting the heavy amber mist swallow your glowing form.
+Crushing pressure squeezes your membrane as hollow frames drift past. You flash a steady violet beacon to mark the burial stratum for future recovery. Nola watches from above as your light anchors the dark, silent grave below. Nola nods slowly at the steady glow.
+
+## second
+
+[Deep View] › pulse warning patterns
+You pulse rapid warning patterns upward, signaling danger to all surface drifters.
+Iris relays thermal limits to prevent further descents. Nola catalogs recovered metal fragments for memorial archives while you hold position. Surface drifters alter their course, avoiding the lethal depth marked by your signal. Iris taps his wristband in confirmation.
+
+## third
+
+[Deep View] › match memory rhythms
+You hover at the hatch threshold, matching Nola's memory rhythms with light.
+Synchronized display stabilizes vapor currents, allowing Iris to retrieve the archivist log safely. You hold the air steady while he works. Iris secures the faded pressure log, preserving the colony's final recorded warning. Iris hands the log to Nola.
+
+## first_confided
+
+[Hollow Cave] › tell nola about signal
+You say, "I once inflated myself so tightly I couldn't drift for three days. I just floated, scared stiff."
+Nola says, "You've always been remarkably buoyant."
+
+[Deep View] › descend vent hatch
+You remember Nola's words at the moment you chose. "That was one heavy day for you."
+
+## second_confided
+
+[Deep View] › pulse warning patterns
+You remember Nola's words at the moment you chose. "You stayed afloat through that."
+
+## third_confided
+
+[Deep View] › match memory rhythms
+You remember Nola's words at the moment you chose. "You held your shape so well."

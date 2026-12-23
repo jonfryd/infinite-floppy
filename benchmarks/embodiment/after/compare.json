@@ -1,0 +1,156 @@
+[
+  {
+    "game": "neptune",
+    "title": "Echoes of Neptune",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 23,
+    "scores": 4,
+    "hints": 17,
+    "commands": [
+      32,
+      36
+    ],
+    "actions": [
+      17,
+      18
+    ],
+    "words": [
+      957,
+      1021
+    ]
+  },
+  {
+    "game": "disk_dbbd2465f05995f2",
+    "title": "Silver Scales Flash",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      839,
+      882
+    ]
+  },
+  {
+    "game": "disk_8d5bcc552875e91b",
+    "title": "Violet Pulse",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      843,
+      891
+    ]
+  },
+  {
+    "game": "disk_4ae1d2c2aecedd8b",
+    "title": "Violet Shimmer",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      789,
+      831
+    ]
+  },
+  {
+    "game": "disk_dba4ecfd5691aaca",
+    "title": "The Low Thrum",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      889,
+      934
+    ]
+  },
+  {
+    "game": "disk_b7b6050d721536bb",
+    "title": "The Blocked Current",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      33,
+      34
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      807,
+      846
+    ]
+  },
+  {
+    "game": "disk_eaeaa005f7ae3c16",
+    "title": "Violet Pulse",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      854,
+      896
+    ]
+  }
+]

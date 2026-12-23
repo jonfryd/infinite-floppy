@@ -1,0 +1,112 @@
+[
+  {
+    "game": "neptune",
+    "title": "Echoes of Neptune",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 23,
+    "scores": 4,
+    "hints": 17,
+    "commands": [
+      32,
+      36
+    ],
+    "actions": [
+      17,
+      18
+    ],
+    "words": [
+      957,
+      1021
+    ]
+  },
+  {
+    "game": "disk_f390a452eb8bf532",
+    "title": "Stagnant Weight",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      814,
+      859
+    ]
+  },
+  {
+    "game": "disk_8aa1f6538eaa5aa4",
+    "title": "The Rising Glow",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      35,
+      36
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      819,
+      866
+    ]
+  },
+  {
+    "game": "disk_f615881dcf838f6b",
+    "title": "The Rising Heat",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      33,
+      34
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      807,
+      853
+    ]
+  },
+  {
+    "game": "disk_5e151d383d29268e",
+    "title": "The Heavy Weight",
+    "rooms": 9,
+    "endings": 3,
+    "routes": 6,
+    "scenes": 19,
+    "scores": 4,
+    "hints": 20,
+    "commands": [
+      33,
+      34
+    ],
+    "actions": [
+      20,
+      21
+    ],
+    "words": [
+      784,
+      823
+    ]
+  }
+]

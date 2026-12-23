@@ -1,0 +1,289 @@
+# The Silent Eddy · seed 93420 (spoilers)
+## first
+
+[Moonlit Pelagic]
+You are a golden carp in the moonlit pelagic. The oldest pike needs help. You must find out why minnows left the warm spring. Cold water presses against your scales as the current shifts.
+Examine the vibration.
+
+[Silent Eddy] › go west
+Fine grains shift softly under gentle water flow. You see the silent eddy within reach.
+
+[Silent Eddy] › examine silent eddy
+Your lateral line senses detect no vibration here.
+You picture the crossing. You could slip between the fronds where currents cancel.
+
+[Moonlit Pelagic] › examine vibration
+You make out the vibration. "The minnows are gone. Come discuss this."
+You could TELL LORIC ABOUT MINNOWS.
+
+[Trout Reef] › go east
+Rough stone juts out into the cold current. Elara, a lake trout, hovers motionless near the jagged rocks.
+
+[Kelp Tangle] › go north
+Long leaves sway rhythmically with the moving water. The kelp tangle blocks the path to Loric Den.
+
+[Kelp Tangle] › examine kelp tangle
+Why do you want to thread the kelp tangle? You could thread the kelp tangle.
+
+[Kelp Tangle] › thread kelp tangle
+You remember the silent eddy and thread the kelp tangle. The way is clear.  ·  Loric Den is open.
+
+[Loric Den] › go east
+Dark shadows deepen inside the rocky hollow space. You approach Loric, the oldest pike. His elongated jaw and jagged green scales differ sharply from your smooth golden form.
+
+[Pattern Stones] › go north
+Flat rocks lie scattered across the lake bottom. Black basalt rises from the lake floor nearby.  ·  basalt face
+
+[Pattern Stones] › examine basalt face
+Sharp edges catch the faint moonlight above.  ·  Ask Loric about a pattern.  Spiral  /  Crack  /  Ripple
+
+[Loric Den] › talk to loric
+Loric says, "Listen to the silence where the minnows used to dart."  ·  LISTEN TO LORIC
+
+[Loric Den] › listen to loric
+You flare your fins. Loric mirrors the gesture, his body tilting slightly to acknowledge your presence.
+You say, "They left the warmth. Why did they vanish?" Loric says, "Hold that sudden chill in your memory."
+Loric says, "Look at the basalt face. The mark winds inward without breaking its line."
+
+[Loric Den] › ask loric about spiral
+Loric says, "I felt the cold shiver at the Spiral. The water turned icy instantly." Loric nudges the cold shiver with his snout.
+
+[Loric Den] › examine cold shiver
+The sudden chill spreads through the dark water. You catch part of a pattern. The first pair of signals is low and steady.
+Loric says, "Tell Elara about the cold shiver at Trout Reef."
+
+[Trout Reef] › talk to elara
+Elara says, "The water feels strange near the spring today."
+
+[Trout Reef] › tell elara about cold shiver
+Elara says, "I know that cold bite from my own scales."
+Elara recalls the sharp, freezing tremor that shook her fins near the vents.
+ASK LORIC ABOUT TREMOR
+
+[Loric Den] › go east
+Loric shifts his tail against the current.
+ASK LORIC ABOUT TREMOR.
+
+[Loric Den] › ask loric about tremor
+You tell Loric what Elara said. Loric watched the water grow icy near the spring vents. The sudden cold drove every minnow away from the warm currents. They now drift in the upper layers without reliable heat.
+"Swim to the vent rocks. Watch for the dead zone where currents stop."  ·  Spring Vents is open.
+
+[Trout Reef] › go west
+Elara, a lake trout, hovers motionless near the jagged rocks.
+
+[Kelp Tangle] › go north
+The kelp remains thick, but you know the path.
+
+[Spring Vents] › go north
+Warm water rises steadily from the heated ground. Jagged basalt columns rise from the silt, shrouded by a shimmering curtain of rising bubbles that hides the sudden vacuum of still water.  ·  vent rocks  ·  current veil  ·  pressure drop
+
+[Spring Vents] › examine vent rocks
+The rushing water masks the stillness of the cold vent rocks.
+Swim beneath the current veil. Then detect the pressure drop.
+
+[Spring Vents] › swim beneath current veil
+You slip under the roaring veil and feel the sudden absence of current against your skin.
+
+[Spring Vents] › detect pressure drop
+Your lateral line registers a dead zone where warm currents should pulse.  ·  Current Veil is open.
+
+[Current Veil] › go east
+Water spins rapidly in a tight circular motion. The thermal vent reminds you of the cold shiver. Follow the signal you recognize at both sites to find the stone gap.
+
+[Current Veil] › examine thermal vent
+This thermal blockage stops the flow entirely, creating the same vibration drop as the cold shiver. The second pair of signals is steady and sharp. CHOOSE the signal common to both pairs. Recall the cold shiver that Loric showed you.
+
+[Current Veil] › recall cold shiver
+You remember the earlier pair. The first pair of signals is low and steady.
+
+[Current Veil] › choose steady
+Steady is the only signal you recognize at both sites. It leads you to the stone gap.  ·  Deep Basin is open.
+
+[Deep Basin] › go north
+Black water stretches endlessly into the deep void. Moonlight glints off the jagged stone gap in the dark basin.
+
+[Deep Basin] › examine stone gap
+Icy water pools in the crack. A warm current pulses behind the stone, offering safety.
+GUIDE MINNOWS BEHIND — I want them safe from the sudden frost tonight.
+TEACH CURRENT RIDING — I want them to survive the cold water changes.
+MAP WARM CHANNELS — I want to keep them safe for future seasons.
+
+[Deep Basin] › guide minnows behind
+You signal Elara to guide drifting minnows behind the stone wall.
+Elara darts forward, her silver fins cutting through the dark. She herds the trembling minnows into the narrow crack where warmth pulses steadily. The icy water laps at the stone edge, but the small fish huddle safely in the heat.
+
+## second
+
+[Deep Basin] › teach current riding
+You circle the crack, showing minnows how to ride the cold edges.
+The minnows watch your golden scales glide along the sharp temperature divide. They mimic your path, skirting the freezing pool without entering it. Their bodies shiver less as they learn to stay close to the warm current.
+
+## third
+
+[Deep Basin] › map warm channels
+You memorize the pulse pattern and return to teach minnows the route.
+You swim back to the scattered school, vibrating the rhythm of the safe channel. The minnows align their bodies, following your lead through the dark water. They reach the warm vent, their scales glowing faintly in the heat.
+
+## first_confided
+
+[Loric Den] › tell loric about minnows
+You say, "I once chased a reflection and slammed into a rock. Stupid, but I learned."
+Loric says, "Water tricks us all sometimes."
+
+[Deep Basin] › guide minnows behind
+You remember Loric's words at the moment you chose. "That rock taught you to look closer."
+
+## second_confided
+
+[Deep Basin] › teach current riding
+You remember Loric's words at the moment you chose. "Slamming in helped you learn the flow."
+
+## third_confided
+
+[Deep Basin] › map warm channels
+You remember Loric's words at the moment you chose. "You hit that rock, but you kept swimming."
+
+
+# Shade Override · seed 93421 (spoilers)
+## first
+
+[Dome Entrance]
+You are an alien engineer at the dome entrance. Your iridescent blue shell reflects the sharp light as automatic shades close for the orbital eclipse. You hold maintenance records, but a vibration signals trouble. Jax needs you to fix the failing climate controls before darkness falls.
+Read the notice.
+
+[Tool Locker] › go west
+At Tool Locker. Steel hooks vibrate slightly from distant machinery noise. The access badge lies on the lower shelf of Tool Locker, misplaced after the last repair shift.
+
+[Tool Locker] › take badge
+Your pincers close around the cool metal disc, lifting it from the wooden shelf.
+
+[Dome Entrance] › read notice
+"Shades closing soon. Please check the climate logs."
+You could TELL JAX ABOUT SHADES.
+
+[Central Plaza] › go east
+At Central Plaza. Soil emits a rich, earthy scent of damp growth. Kael the observer waits in Central Plaza, adjusting his matte green pincers with slow precision.
+
+[Security Arch] › go north
+At Security Arch. Cool air currents rush through the narrow metal passage. Vex blocks the Security Arch entrance, his heavy legs planted firmly to stop your passage.
+
+[Security Arch] › signal vex
+Vex signals, "Show me the badge. It proves you have permission to enter the Private Nook area."
+
+[Security Arch] › show badge to vex
+You hold the badge up to Vex's eyes. He scans it and steps aside to let you pass.  ·  Private Nook is open.
+
+[Private Nook] › go east
+At Private Nook. Woven fabric seats retain warmth from previous occupants. You meet Jax, the crew chief, in the Private Nook. He stands rigid, his red shell reflecting the dimming light, pincers twitching slightly.
+
+[Archive Shelf] › go north
+At Archive Shelf. Old paper records smell faintly of dry chemical preservatives. The diagram rests on the high shelf near the ventilation ducts.
+
+[Archive Shelf] › examine diagram
+The paper is yellowed and brittle from decades of humidity.  ·  Ask Jax about a picture.  Gear  /  Bird  /  Leaf
+
+[Private Nook] › signal jax
+Jax signals, "We should verify the climate logs immediately before the shades fully close."  ·  CHALLENGE JAX
+
+[Private Nook] › challenge jax
+Your pincers grip a small sensor module, stabilizing it against the vibrating floor as you inspect its readings.
+You signal, "Why do you think checking the logs is the best approach right now?" Jax signals, "Recall the sequence of events before the eclipse."
+Jax signals, "Check the diagram. Look for the symbol that turns."
+
+[Private Nook] › ask jax about gear
+Jax signals, "The Gear! That reminds me. Look at this." Jax extends his pincers, holding out the heavy metal wrench.
+
+[Private Nook] › take wrench
+On the wrench you notice the blue scratch.
+Jax signals, "Could you show the wrench to Kael at Central Plaza?"
+
+[Central Plaza] › signal kael
+Kael signals, "The floor hums with wrong vibrations. Check the climate logs before the shades fully close."
+
+[Central Plaza] › show wrench to kael
+Kael signals, "I remember fixing the hinge with this tool yesterday."
+Kael noticed Jax standing near the manual override lever when the shades dropped.
+ASK JAX ABOUT LEVER
+
+[Private Nook] › go east
+Jax remains at the nook, his legs tapping a slow rhythm.
+ASK JAX ABOUT LEVER.
+
+[Private Nook] › ask jax about lever
+You tell Jax what Kael noticed. Jax explains that Kael overrode the schedule to protect the seedlings from sudden temperature drops. The observer manually triggered the closure because the eclipse would have frozen the young roots.
+Jax signals, "Try the control panel to review the manual override logs."  ·  Control Corner is open.
+
+[Central Plaza] › go west
+Kael the observer waits in Central Plaza, adjusting his matte green pincers with slow precision.
+
+[Security Arch] › go north
+The Security Arch stands open, its barriers retracted, allowing free passage into the Private Nook.
+
+[Control Corner] › go north
+At Control Corner. Indicator lights pulse with a steady rhythmic green glow. The climate log terminal sits at Control Corner. The manual rests beside the rotating catch, which locks the metal drawer shut.
+
+[Control Corner] › examine manual
+The rotating catch holds the drawer in place.
+Turn the catch. Then pull the drawer.
+
+[Control Corner] › turn catch
+The brass catch clicks into position, releasing the tension on the metal drawer frame immediately.
+
+[Control Corner] › pull drawer
+The drawer slides out, revealing a log sheet with a recent manual entry.  ·  Observation Deck is open.
+
+[Observation Deck] › go east
+At Observation Deck. Glass reflects the dimming orbital light above. The shadow clock bears a mark like the one on the back of your wrench. Work out the hour and you'll know which log to look for.
+
+[Observation Deck] › examine shadow clock
+A flat disc casts a sharp shadow line across the numbered floor tiles. The hands stopped at 10. A line on the dial reads 'One hour forward for every dot.' SET SHADOW CLOCK TO the new hour on a twelve-hour face. Compare the wrench that Jax gave you.
+
+[Observation Deck] › examine wrench
+In this light you see a second mark on the back of the wrench. A row of small dots, evenly spaced.  *  *  *  *  *  *
+
+[Observation Deck] › set shadow clock to 4
+At 4 o'clock, the hands point to the entry for the log.  ·  Main Hub is open.
+
+[Main Hub] › go north
+At Main Hub. Humid air feels thick against your smooth chitin shell. The maintenance ledger rests on the desk, filed by Jax yesterday.  ·  log
+
+[Main Hub] › read log
+"Manual override lever engaged at 14:00 by Kael. Reason: Protect seedlings from temperature drop."
+SECURE OVERRIDE LEVER — Stabilize the climate system before temperatures drop too low.
+QUESTION OBSERVER DIRECTLY — Verify the manual entry before changing any climate settings.
+MEASURE ROOT TEMPERATURE — Confirm actual heat loss before trusting the override log.
+
+[Main Hub] › secure override lever
+You grip the lever tight, flashing urgent blue patterns at Jax.
+Jax adjusts the vents while you hold the mechanism steady. The temperature stabilizes just as darkness fully covers the dome. The seedlings remain upright, their green leaves unbruised by sudden frost. Jax taps your shoulder with a relaxed pincer.
+
+## second
+
+[Main Hub] › question observer directly
+You point pincers at the ledger, flashing questioning gold patterns at Kael.
+Kael explains the risk, then helps you adjust the vents. The air stays warm enough to protect the young roots. Kael's shell settles into a calm, steady green hue. Kael nods slowly, his eyes tracking your pattern.
+
+## third
+
+[Main Hub] › measure root temperature
+You grip the sensor, scuttling to the beds while flashing red.
+Jax opens secondary vents, allowing gradual cooling. The temperature drops slowly, avoiding shock to the plants. The soil retains warmth, keeping the delicate roots safe. Jax signals approval with a slow blink.
+
+## first_confided
+
+[Private Nook] › tell jax about shades
+You signal, "My old mentor clicked blue when stuck. I mimic that rhythm now to keep calm."
+Jax signals, "Cute trick. Just fix the pipes."
+
+[Main Hub] › secure override lever
+You remember Jax's words at the moment you chose. "That blue click saved me once, too."
+
+## second_confided
+
+[Main Hub] › question observer directly
+You remember Jax's words at the moment you chose. "I forgot how steady that rhythm feels."
+
+## third_confided
+
+[Main Hub] › measure root temperature
+You remember Jax's words at the moment you chose. "Your calm kept the whole dome steady."

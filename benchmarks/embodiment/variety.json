@@ -1,0 +1,73 @@
+{
+  "games": [
+    "disk_0668416b858040e7",
+    "disk_1c89c22727270cbd",
+    "disk_2a809997b8a3ba60",
+    "disk_4174595027a9c936",
+    "disk_4ae1d2c2aecedd8b",
+    "disk_5c03080e5b9d4a14",
+    "disk_5e151d383d29268e",
+    "disk_646346801a3b6f30",
+    "disk_7185b682bb103d9a",
+    "disk_8aa1f6538eaa5aa4",
+    "disk_8d5bcc552875e91b",
+    "disk_96cbcc0d68f19c99",
+    "disk_9d4069064b7e1a51",
+    "disk_9f657cb2b26f3a93",
+    "disk_ad2cf8f9e63abb94",
+    "disk_b7b6050d721536bb",
+    "disk_dba4ecfd5691aaca",
+    "disk_dbbd2465f05995f2",
+    "disk_eaeaa005f7ae3c16",
+    "disk_f390a452eb8bf532",
+    "disk_f615881dcf838f6b"
+  ],
+  "scenes_excluding_shell": 315,
+  "distinct_scene_pixels": 315,
+  "colours_used": [
+    10,
+    32
+  ],
+  "distinct_soundtracks": 21,
+  "distinct_title_hooks": 19,
+  "distinct_hook_rhythms": 5,
+  "distinct_hook_pitch_patterns": 17,
+  "distinct_tracks": {
+    "title": 21,
+    "walk": 21,
+    "tension": 21,
+    "resolution": 21
+  },
+  "disks_per_layout": [
+    14,
+    5,
+    2
+  ],
+  "disks_per_action_pair": [
+    2,
+    2,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "encounters": {
+    "ask": 9,
+    "challenge": 1,
+    "join": 2,
+    "witness": 9
+  }
+}

@@ -1,0 +1,433 @@
+# Worst Holiday Snap · seed 31700 (spoilers)
+## first
+
+[Pier Entrance]
+You stand at the pier entrance as dusk settles. A date awaits to compete for the worst holiday photo. The neon flickers under clouds. You seek a small envelope, empty-handed, ready to begin this tender, funny challenge together.
+Read the envelope.
+
+[Lost And Found] › go west
+The dusty shelf holds a row of abandoned plastic containers. The wristband lies on the counter, misplaced during the morning rush.
+
+[Lost And Found] › take wristband
+Your fingers brush the cool plastic as you lift it up.
+
+[Pier Entrance] › read envelope
+"Let us capture the worst holiday photo together tonight."
+You could TELL PETE ABOUT PHOTO.
+
+[Main Plaza] › go east
+The cracked mosaic floor reflects the dull gray light from above. Ina, the photographer, adjusts her lens cap while checking her watch.
+
+[Turnstile] › go north
+The cold metal bar turns with a sharp metallic click. The Attendant stands firm, blocking the path to the Ferris Wheel.
+
+[Turnstile] › talk to attendant
+Attendant says, "Show me the wristband. It proves you are registered."
+
+[Turnstile] › show wristband to attendant
+You extend the wristband. The Attendant nods and steps aside.  ·  Ferris Wheel is open.
+
+[Ferris Wheel] › go east
+The rusted cage hangs still against the darkening cloudy sky. You meet Pete, your date, who stands near the Ferris Wheel with a relaxed, open posture.
+
+[Photo Booth] › go north
+The foggy lens shows smudges of old fingerprints and dust. The poster leans against a peeling wall near the Photo Booth.
+
+[Photo Booth] › examine poster
+The paper is thick cardstock with a glossy, water-resistant finish.  ·  Ask Pete about a picture.  Suitcase  /  Seagull  /  Lobster
+
+[Ferris Wheel] › talk to pete
+Pete says, "Shall we step onto the platform and try for the worst holiday photo together?"  ·  JOIN PETE
+
+[Ferris Wheel] › join pete
+You both cross your eyes and stick out your tongues while Ina snaps the flash.
+You say, "I am ready to ruin our reputations with terrible photography skills." Pete says, "I need to remember the feeling of this specific moment."
+Pete says, "Look at the poster. Look for the picture with the handle on top."
+
+[Ferris Wheel] › ask pete about suitcase
+Pete says, "I see the battered suitcase on the poster, reminding me of the worn envelope I hold in my hand right now." Pete holds out a small, sealed keepsake envelope for you to take.
+
+[Ferris Wheel] › take keepsake envelope
+The envelope features a crisp print of the Norwegian flag.
+Pete says, "Could you show the keepsake envelope to Ina at Main Plaza?"
+
+[Main Plaza] › talk to ina
+Ina says, "The neon is flickering again, just like last summer."
+
+[Main Plaza] › show keepsake envelope to ina
+Ina says, "I recognize that envelope from a recent photography contest announcement."
+Ina noticed Pete staring at a glossy envelope with a Norwegian flag logo while he avoided eye contact.
+ASK PETE ABOUT ENVELOPE
+
+[Ferris Wheel] › go east
+Pete stands alone on the Ferris Wheel platform, hands empty at his sides.
+ASK PETE ABOUT ENVELOPE.
+
+[Ferris Wheel] › ask pete about envelope
+You tell Pete what Ina said. Pete explains that he secured a research position in Oslo because the funding matched his career goals perfectly. He received the acceptance letter yesterday and has not worked out how to tell you yet.
+"Try the letter slot to verify the acceptance letter inside the envelope."  ·  Ticket Booth is open.
+
+[Main Plaza] › go west
+Ina, the photographer, adjusts her lens cap while checking her watch.
+
+[Turnstile] › go north
+The gate arm rises automatically, revealing the spinning wheel.
+
+[Ticket Booth] › go north
+The cloudy window pane traps the scent of stale popcorn inside. The slot, the cover, the page  ·  diagram
+
+[Ticket Booth] › examine diagram
+The page is tucked under the cover.
+Open the cover. Then turn the page.
+
+[Ticket Booth] › open cover
+The stiff cardboard cover creaks open, revealing the white paper tucked neatly underneath.
+
+[Ticket Booth] › turn page
+The acceptance letter slides out, showing the Oslo university logo and a start date next month.  ·  Arcade is open.
+
+[Arcade] › go east
+The broken joystick wobbles loosely in its cracked plastic housing. The lockbox bears a mark like the one on the back of your keepsake envelope. With the right code you can get to the letter.
+
+[Arcade] › examine lockbox
+A heavy steel box with a dial sits on the arcade counter. Three digits. Start with the number of dots. Add 4 for the second digit. Subtract 5 from that for the last. SET LOCKBOX TO the three digits in order. Compare the keepsake envelope that Pete gave you.
+
+[Arcade] › examine keepsake envelope
+In this light you see a second mark on the back of the keepsake envelope. A cluster of little dots.  *  *  *  *  *
+
+[Arcade] › set lockbox to 594
+On 594 the lock clicks open. You can reach the letter now.  ·  Boardwalk is open.
+
+[Boardwalk] › go north
+The warped plank creaks softly under the weight of the wind. A university admission form rests in the kiosk slot, mailed weeks ago.  ·  letter
+
+[Boardwalk] › read letter
+"Oslo University confirms your research fellowship starts September first. Please confirm attendance by Friday."
+PROPOSE SECOND DATE — I want to enjoy another evening together.
+WISH HIM WELL — I respect his career path and choice.
+SUGGEST LONG DISTANCE — I value our connection enough to try.
+
+[Boardwalk] › propose second date
+You hand Pete a ticket stub and ask for dinner tomorrow.
+Pete smiles and pockets the letter. He agrees to meet you before he flies. The neon sign buzzes softly above your joined hands on the railing. Pete squeezes your fingers gently.
+
+## second
+
+[Boardwalk] › wish him well
+You wave goodbye as Pete walks toward the exit gate.
+Pete nods gratefully and leaves. Ina packs her camera quietly. The wooden planks creak under your solitary footsteps in the salt air. Pete tips his hat once.
+
+## third
+
+[Boardwalk] › suggest long distance
+You suggest video calls and exchange numbers for a long distance try.
+Pete considers this carefully then agrees. Ina captures the tentative promise. Two phone screens glow brightly against the darkening pier floorboards. Pete types your number in.
+
+## first_confided
+
+[Ferris Wheel] › tell pete about photo
+You say, "I once used a polaroid filter to make my cat look like a distinguished French critic."
+Pete says, "He probably deserved better lighting."
+
+[Boardwalk] › propose second date
+You remember Pete's words at the moment you chose. "He'd hate the bad lighting."
+
+## second_confided
+
+[Boardwalk] › wish him well
+You remember Pete's words at the moment you chose. "I'll miss those cat photos."
+
+## third_confided
+
+[Boardwalk] › suggest long distance
+You remember Pete's words at the moment you chose. "Text me when he reviews dinner."
+
+
+# Split Stone Oath · seed 31701 (spoilers)
+## first
+
+[Antechamber]
+You stand in the Antechamber as an elven keeper. First snow falls on the frozen pass. Your orc friend Rorg broke a sacred oath by bringing refugees here. The sanctuary was promised exclusively to your ancient bloodline.
+Read the scroll.
+
+[Armoury] › go west
+Damp wool hangs heavy on the wooden weapon rack. The iron seal rests on the dusty shelf behind a broken shield.
+
+[Armoury] › take seal
+Cold metal bites your palm as you lift the heavy disc.
+
+[Antechamber] › read scroll
+"The snow is heavy. Come talk about this mess."
+You could TELL RORG ABOUT SNOW.
+
+[Hall] › go east
+Cold ash coats the iron grate of the central hearth. Hara, the refugee elder, shivers while tightening her wool cloak.
+
+[Threshold] › go north
+The iron lock is frosted over with thin white ice. Kael stands firm before the locked gate, barring all entry.
+
+[Threshold] › talk to kael
+Kael says, "Show me the seal. The sanctuary belongs only to our bloodline."
+
+[Threshold] › show seal to kael
+You show the seal to Kael, then put it away. You're waved through.  ·  Nook is open.
+
+[Nook] › go east
+Water stains ring the surface of the oak table. You meet Rorg, your orc friend, in the Nook. He stands rigid, shoulders squared against the cold, waiting for your judgment.
+
+[Archive] › go north
+Dust coats the top of the stone bookshelf. The carving sits deep in the Archive, away from the cold.
+
+[Archive] › examine carving
+The stone is grey granite, polished smooth by centuries of touch.  ·  Ask Rorg about a picture.  bone (three circles)  /  stone (twin dashes)  /  leaf (one dot)
+
+[Nook] › talk to rorg
+Rorg says, "Listen to the echo of the oath we swore together."  ·  LISTEN TO RORG
+
+[Nook] › listen to rorg
+Your fingers tighten on his rough leather shoulder, pressing hard into the fabric.
+You say, "Stone does not forgive, Rorg, and neither do I." Rorg says, "Remember the mark that binds our breath to the mountain."
+Rorg says, "Look at the carving at Archive. Look for two marks side by side."
+
+[Nook] › ask rorg about stone
+Rorg says, "I see basalt. My chisel struck that same dark stone when we carved the original oath marks together." Rorg holds out the chisel.
+
+[Nook] › take chisel
+On the chisel you notice the split iron blade.
+Rorg says, "Could you show the chisel to Hara at Hall?"
+
+[Hall] › talk to hara
+Hara says, "The wind howls harder since your orc friend arrived with his burden."
+
+[Hall] › show chisel to hara
+Hara says, "I remember holding this chisel when Rorg carved the oath marks."
+Hara noticed Rorg tracing the deep vertical grooves carved into the shelter's central stone pillar.
+ASK RORG ABOUT PILLAR
+
+[Nook] › go east
+Rorg stands alone at Nook, his hands empty in the snow.
+ASK RORG ABOUT PILLAR.
+
+[Nook] › ask rorg about pillar
+You tell Rorg what Hara said. Rorg remembers that the ancient carving pits hold equal weight for every life lost. He will split the final shelter stone down the middle so both groups share the grief and claim the safety.
+"Try the stone shutter to see the grooves."  ·  Pillar is open.
+
+[Hall] › go west
+Hara, the refugee elder, shivers while tightening her wool cloak.
+
+[Threshold] › go north
+The heavy stone gate stands wide, revealing the dark path ahead.
+
+[Pillar] › go north
+Moss grows in cracks on the marble pillar base. Iron flap, sliding bolt, stone pillar  ·  inscription
+
+[Pillar] › examine inscription
+The flap covers the handle of the sliding bolt.
+Lift the flap. Then draw the bolt.
+
+[Pillar] › lift flap
+Cold metal scrapes against stone as the flap lifts upward slowly.
+
+[Pillar] › draw bolt
+The bolt slides aside, revealing deep vertical grooves carved into the dark stone interior.  ·  Court is open.
+
+[Court] › go east
+The wooden bench creaks under the cold air pressure. The tablet bears a mark like the one on the back of your chisel. One of the emblems will tell you where to find the pledge.
+
+[Court] › examine tablet
+A flat slate tablet with carved symbols sits on a stone pedestal. Three emblems, wolf, bear, eagle. Eagle and bear never touch. CHOOSE the last emblem. Compare the chisel that Rorg gave you.
+
+[Court] › examine chisel
+In this light you see a second mark on the back of the chisel. Two emblems joined by a tiny arrow. Bear comes before wolf.
+
+[Court] › choose eagle
+The eagle comes last. Its emblem marks the way to the pledge.  ·  Sanctum is open.
+
+[Sanctum] › go north
+Frost crystals glitter on the silver dais surface. The Stone Ledger, carved by ancient keepers, rests on the granite desk.  ·  pledge
+
+[Sanctum] › read pledge
+"The shelter binds only when breath-counts match the carved grooves. Each life claims one groove."
+ALIGN LEDGER GROOVES — I must balance the breath-count to activate the shelter binding.
+ASSIGN ELDER GROOVES — I protect my lineage while granting the refugees rightful shelter space.
+MERGE BREATH COUNTS — I unite both peoples under one shared obligation to secure shelter.
+
+[Sanctum] › align ledger grooves
+You trace the ledger grooves, matching them to Hara's shivering breath count.
+The central pillar cracks cleanly down the middle. Both groups enter the warmed halves, sharing the cold and the grief equally. Rorg places his calloused hand on the new seam, feeling the shared warmth. Rorg says, "We stand together now."
+
+## second
+
+[Sanctum] › assign elder grooves
+You point to the elder grooves for the orcs, keeping the bloodline marks.
+The stone seals two separate chambers. Your kin stay left, the refugees right, divided by thick rock. Hara leans against the cold wall, listening to your quiet breathing on the other side. Hara nods silently to the stone.
+
+## third
+
+[Sanctum] › merge breath counts
+You press your palm and Rorg's hand together into the central groove.
+The stone accepts the combined weight, binding everyone together. Grief and safety become one shared burden. Snow drifts outside, but inside, all breaths warm the single sealed chamber. Rorg grips your arm tightly.
+
+## first_confided
+
+[Nook] › tell rorg about snow
+You say, "I once tracked a fox through knee-deep powder just to see its breath fog in the moonlight."
+Rorg says, "That sounds like a waste of good fur."
+
+[Sanctum] › align ledger grooves
+You remember Rorg's words at the moment you chose. "Foxes know how to keep warm together."
+
+## second_confided
+
+[Sanctum] › assign elder grooves
+You remember Rorg's words at the moment you chose. "Wasted fur stays warm enough alone."
+
+## third_confided
+
+[Sanctum] › merge breath counts
+You remember Rorg's words at the moment you chose. "We breathe that same fog now."
+
+
+# The Chipped Star · seed 31702 (spoilers)
+## first
+
+[Entryway]
+You are the youngest sibling stranded home alone after an airport mix-up on Christmas Eve. Heavy snow falls outside your living room window. The doorbell camera shows someone sneaking up your snowy driveway, needing help.
+Read the note.
+
+[Garage] › go west
+The door smells of damp concrete and old oil cans. A roll of heavy-duty duct tape sits on the workbench, left behind after fixing the leaky gutter last week.
+
+[Garage] › take tape
+Your fingers press against the cold, rough cardboard core as you lift the heavy roll from the shelf.
+
+[Entryway] › read note
+"I see you in the driveway. Let us talk."
+
+[Porch] › go east
+The step holds a thin layer of fresh, soft snow. Mara, your neighbor, stands on her porch adjusting her thick wool scarf against the biting cold.
+
+[Front Door] › go north
+The lock feels cold and stiff against your gloved fingers. The front doorbell is jammed shut by ice, blocking your attempt to signal anyone inside the house.
+
+[Front Door] › examine bell
+You could attach the tape to the bell to create a makeshift latch that stays open for Mara.
+
+[Front Door] › use tape on bell
+You fasten the tape to the bell. It holds.  ·  Hallway is open.
+
+[Hallway] › go east
+The rug muffles the sound of your heavy winter boots. You meet Liam, your estranged sibling, standing rigid in the hallway with shoulders tense against the cold.
+
+[Study] › go north
+The desk surface is warm from the nearby radiator vent. The wooden block sits on the dusty shelf behind your desk chair.  ·  carving
+
+[Study] › examine carving
+Deep grooves from our old chisel mark the rough pine surface.  ·  Ask Liam about a picture.  star  /  tree  /  snowman
+
+[Hallway] › talk to liam
+Liam says, "Will you discuss what happened in the driveway?"  ·  ASK LIAM ABOUT DRIVEWAY
+You could TELL LIAM ABOUT DRIVEWAY.
+
+[Hallway] › ask liam about driveway
+You touch the chipped point of the ornament while Liam gestures toward it.
+You say, "Why did you sneak up my driveway needing help tonight?" Liam says, "You need to recall the memory we carved that night."
+Liam says, "Look at the carving. Go check the study. Look for the shape with five sharp points reaching outward."
+
+[Hallway] › ask liam about star
+Liam says, "I remember carving that star. The chip matches the crack from our childhood accident." Liam holds out the ornament.
+
+[Hallway] › take ornament
+On the ornament you notice the chipped point.
+Liam says, "Could you show the ornament to Mara at Porch?"
+
+[Porch] › talk to mara
+Mara says, "I saw someone slipping through the snow near your steps. Please open the door before they freeze."
+
+[Porch] › show ornament to mara
+Mara says, "I helped carve that chip into the glass myself."
+Mara noticed Liam carrying a glass star ornament with a distinct chip near the top point.
+ASK LIAM ABOUT ORNAMENT
+
+[Hallway] › go east
+Liam stands in the hallway, his empty hands hanging by his sides.
+ASK LIAM ABOUT ORNAMENT.
+
+[Hallway] › ask liam about ornament
+You tell Liam what Mara said. Liam explains that a flight cancellation stranded him and he returned to retrieve the glass star you both carved. Mara knows he came back because she watched him park and understands your family history.
+"Try the guest book. I'll wait here."  ·  Kitchen is open.
+
+[Porch] › go west
+Mara, your neighbor, stands on her porch adjusting her thick wool scarf against the biting cold.
+
+[Front Door] › go north
+The doorbell remains depressed under the weight of the tape, signaling that the entryway is now clear.
+
+[Kitchen] › go north
+The sink drips slowly into the stainless steel basin below. The guest book, its leather cover, and the hidden page  ·  drawing
+
+[Kitchen] › examine drawing
+The page is tucked under the cover.
+Open the cover. Then turn the page.
+
+[Kitchen] › open cover
+Your fingers brush the rough texture of the leather before the cover lifts.
+
+[Kitchen] › turn page
+The page reveals Mara's handwritten note explaining she saw Liam park and knows your family history.  ·  Sunroom is open.
+
+[Sunroom] › go east
+The panes fog up slightly from the warm indoor air. The seal bears a mark like the one on the back of your ornament. One of the emblems will tell you where to find the card.
+
+[Sunroom] › examine seal
+A small brass seal sits quietly on the sunroom table near the window. Three emblems, lock, key, bell. Lock and bell never touch. CHOOSE the last emblem. Compare the ornament that Liam gave you.
+
+[Sunroom] › examine ornament
+In this light you see a second mark on the back of the ornament. Two emblems joined by a tiny arrow. Lock comes before key.
+
+[Sunroom] › choose bell
+The bell comes last. Its emblem marks the way to the card.  ·  Living Room is open.
+
+[Living Room] › go north
+The fireplace radiates a steady, dry heat into the room. A greeting card from last year's holiday sits on the mantel.
+
+[Living Room] › read card
+"I promise to return this star. Liam."
+INVITE LIAM INSIDE — Reconnect with family after years apart.
+JOIN MARA OUTSIDE — Trust a neighbor who understands history.
+DECIDE TO OPEN DOOR FULLY — Balance family ties with neighborhood trust.
+
+[Living Room] › invite liam inside
+You turn the deadbolt and pull the heavy door inward.
+Liam steps past the threshold, shaking snow from his coat. He warms his hands by the fire while holding the chipped star. Mara turns off her porch light and walks away into the night. Liam says, "I kept it safe for you."
+
+## second
+
+[Living Room] › join mara outside
+You step outside into the cold and close the door behind you.
+Mara hands you a steaming mug from her thermos. Liam remains in your hallway, watching the snow fall. Liam leans against the wall and waits for the morning light. Mara says, "We remember the good times."
+
+## third
+
+[Living Room] › decide to open door fully
+You gesture for both of them to come inside together.
+They enter and sit at the kitchen table quietly. The tape alarm falls loose and clatters on the floor. The ornament sits between them, reflecting the warm kitchen light. Liam nods slowly at Mara across the table.
+
+## first_confided
+
+[Hallway] › tell liam about driveway
+You say, "I once built a snowman in July, just to feel something familiar when everything else felt wrong."
+Liam says, "Only you would do that."
+
+[Living Room] › invite liam inside
+You remember Liam's words at the moment you chose. "I kept that star safe for you."
+
+## second_confided
+
+[Living Room] › join mara outside
+You remember Liam's words at the moment you chose. "Only you would build snow in summer."
+
+## third_confided
+
+[Living Room] › decide to open door fully
+You remember Liam's words at the moment you chose. "You always find warmth in the cold."

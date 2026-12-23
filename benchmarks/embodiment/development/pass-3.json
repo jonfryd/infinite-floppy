@@ -1,0 +1,181 @@
+{
+  "commit": "b0ba2eab6cbaa70cb80da903805ad61acc10ef05",
+  "dirty": false,
+  "start": "2026-12-21T07:21:48.574Z",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "ram_bytes": 66903937024,
+  "browser": "Chromium 161.0.8219.4",
+  "node": "v24.21.0",
+  "python": "Python 3.13.5",
+  "prompts": {
+    "fish": "I'm a little silver fish living on a coral reef. After a storm, the current that used to bring food to our cove has stopped. Find out why and help my school survive. Tell it from a fish's point of view, entirely underwater. No humans or human technology.",
+    "alien": "I'm an alien native to a gas giant, a translucent violet balloon creature with no limbs. I drift on the winds and communicate by flashing light. A distress signal is coming from beneath the storm layer where my lost colony vanished. Give me a strange, moving first contact story."
+  },
+  "schedule": [
+    {
+      "genre": "fish",
+      "seed": 73100
+    },
+    {
+      "genre": "alien",
+      "seed": 73101
+    }
+  ],
+  "results": [
+    {
+      "genre": "fish",
+      "seed": 73100,
+      "status": "failed",
+      "id": "f142a8a6d92f4cd68398502cf6b6d919",
+      "result_seconds": 64.055,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-21T07:21:48+00:00",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 63.552,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 4.5,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.00135
+      },
+      "input_tokens": 12201,
+      "output_tokens": 2488,
+      "author_seconds": 56.617,
+      "retries": 3,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.079
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.277
+        },
+        {
+          "name": "Casting the story",
+          "at": 45.779
+        }
+      ],
+      "error": "Could not finish props. \nRepair this error from the previous draft: 'debris shadow' occurs twice. Use a different name for the second object."
+    },
+    {
+      "genre": "alien",
+      "seed": 73101,
+      "status": "passed",
+      "id": "f6cd48db66c94b04b421b20f3a2817a4",
+      "preview_seconds": 147.371,
+      "result_seconds": 179.27,
+      "playable_seconds": 179.509,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "created": "2026-12-21T07:22:52+00:00",
+      "title": "Violet Anchor",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 178.807,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 13.3501,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.004005
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 410,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 29071,
+      "output_tokens": 5314,
+      "size": 777097,
+      "game_id": "disk_ba335ce004818ca0",
+      "author_seconds": 126.266,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.046
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.095
+        },
+        {
+          "name": "Casting the story",
+          "at": 45.631
+        },
+        {
+          "name": "Writing the opening",
+          "at": 56.019
+        },
+        {
+          "name": "Writing conversations",
+          "at": 63.889
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 71.511
+        },
+        {
+          "name": "Following the evidence",
+          "at": 75.18
+        },
+        {
+          "name": "Checking the story",
+          "at": 81.29
+        },
+        {
+          "name": "Writing three endings",
+          "at": 102.888
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 112.309
+        },
+        {
+          "name": "Directing the music",
+          "at": 129.898
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 132.587
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 138.662
+        },
+        {
+          "name": "Composing the score",
+          "at": 177.298
+        },
+        {
+          "name": "Testing every route",
+          "at": 177.302
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 177.565
+        }
+      ],
+      "game_sha256": "732bf8c56d7f09ec005ee38891638dff9932ceddd292fcfeb589f23428c6b172",
+      "routes_tested": 6,
+      "puzzle": "patterns"
+    }
+  ]
+}

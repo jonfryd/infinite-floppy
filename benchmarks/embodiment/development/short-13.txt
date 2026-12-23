@@ -1,0 +1,283 @@
+# The Stolen Moon · seed 63800 (spoilers)
+## first
+
+[Pond Center]
+You are a silver fish in the stone garden pond. The water holds still, but a ripple disturbs the calm. A water beetle needs help finding the missing moon reflection. You feel the vibration through your scales.
+Examine the ripple.
+
+[Pond Center] › examine ripple
+You make out the ripple. "The ripples ask if you can discuss the missing reflection."
+You could TELL GARRICK ABOUT RIPPLES.
+
+[Algae Mat] › go north
+At Algae Mat. Green filaments drift lazily in the still, warm water currents. Zora, a dragonfly nymph, clings to the algae with pale, grasping legs.
+
+[Sun Beam] › go north
+At Sun Beam. Warmth radiates through the clear water, heating your streamlined body gently. You see the light shaft within reach.
+
+[Sun Beam] › examine light shaft
+The beam feels warm against your scales, illuminating the drifting algae.
+You picture the crossing. You could angle your body to slip through the gaps between the fibers.
+
+[Reed Tangle] › go west
+At Reed Tangle. Sharp, slender stems press against your sides as you swim deeper. Tight reed stalks block the passage to the Stone Nook below.
+
+[Reed Tangle] › examine reed stalks
+You could thread the reed stalks by aligning your body with the light beam.
+
+[Reed Tangle] › thread reed stalks
+You remember the light shaft and thread the reed stalks. The way is clear.  ·  Stone Nook is open.
+
+[Stone Nook] › go north
+At Stone Nook. Cool shadows gather in the deep crevice behind the large rock. You glide into the Stone Nook. Garrick, the water beetle, rests on the surface skin, his dark, glossy exoskeleton contrasting sharply with your shimmering silver scales.
+
+[Moss Bed] › go west
+At Moss Bed. Soft, fuzzy growth cushions the bottom of the shallow pond area. A single sand grain rests alone on the damp moss.
+
+[Moss Bed] › examine sand grain
+It holds a faint spiral groove carved by slow erosion.  ·  Ask Garrick about a pattern.  Leaf (one spot)  /  Shell (two spots)  /  Stone (a streak)
+
+[Stone Nook] › signal garrick
+Garrick signals, "What patterns did you read in those ripples?"  ·  ASK GARRICK ABOUT RIPPLES
+
+[Stone Nook] › ask garrick about ripples
+You flick your tail in a slow arc. Garrick twitches his antennae, mirroring the gentle curve of your movement.
+You signal, "Do the ripples point to where the reflection hid?" Garrick signals, "Remember the weight of what sinks below."
+Garrick signals, "Look at the sand grain at Moss Bed. Look for a pair of spots."
+
+[Stone Nook] › ask garrick about shell
+Garrick signals, "I saw the water shift near the Shell. The displacement was heavy and rhythmic." Garrick draws your attention to the displacement.
+
+[Stone Nook] › examine displacement
+The sinking pressure has left a deep hollow in the mud. You catch part of a pattern. The first pair of signals is slow and round.
+Garrick signals, "Tell Zora about the displacement at Algae Mat."
+
+[Reed Tangle] › go south
+The reeds stand firm, but you know exactly where to slip through.
+
+[Algae Mat] › signal zora
+Zora signals, "The water trembles again. That beetle always makes such a fuss about light."
+
+[Algae Mat] › tell zora about displacement
+Zora signals, "I feel that heavy pull in my own bones every time."
+Zora recalls the heavy, rhythmic displacement of water near the lily pads.
+ASK GARRICK ABOUT TRUTH
+
+[Stone Nook] › go north
+Garrick twitches his antennae while waiting on the surface.
+ASK GARRICK ABOUT TRUTH.
+
+[Stone Nook] › ask garrick about truth
+You tell Garrick what Zora noticed. Garrick watched the pond turtle drag the silver disc beneath the lily pads. The creature moved the object to create a stable surface for basking. You and Zora remain near the reeds while the turtle rests away from the open water.
+Garrick signals, "Check the silver disc under the lily pads for scratch marks."  ·  Lily Pad is open.
+
+[Algae Mat] › go east
+Zora, a dragonfly nymph, clings to the algae with pale, grasping legs.
+
+[Lily Pad] › go east
+At Lily Pad. The broad, waxy leaf floats motionless on the calm water surface. The silver disc lies motionless beneath the lily pads while a reed stalk stands guard and water ripples distort its surface.
+
+[Lily Pad] › examine silver disc
+The reed stalk blocks your view of the silver disc beneath the water.
+Swim past the reed stalk. Then detect the water ripple.
+
+[Lily Pad] › swim past reed stalk
+You slip past the reed stalk and the water ripple comes within reach.
+
+[Lily Pad] › detect water ripple
+You detect a heavy, rhythmic vibration in the water, confirming the turtle rests nearby.  ·  Kelp Frond is open.
+
+[Kelp Frond] › go south
+At Kelp Frond. Long, ribbon-like leaves sway gently in the subtle underwater current. The beetle wing reminds you of the displacement. Follow the signal you recognize at both sites to find the mud print.
+
+[Kelp Frond] › examine beetle wing
+The wing ripple shares the same rhythmic cadence as the heavy displacement pressure. The second pair of signals is slow and deep. CHOOSE the signal common to both pairs. Recall the displacement that Garrick showed you.
+
+[Kelp Frond] › recall displacement
+You remember the earlier pair. The first pair of signals is slow and round.
+
+[Kelp Frond] › choose slow
+Slow is the only signal you recognize at both sites. It leads you to the mud print.  ·  Shallow Edge is open.
+
+[Shallow Edge] › go east
+At Shallow Edge. Smooth stones line the border where the water meets the bank. A deep, oval depression in the soft mud near the reeds.  ·  mud print
+
+[Shallow Edge] › examine mud print
+The hollow shows heavy drag marks. The undisturbed water nearby offers calm refuge. Garrick stays at the Stone Nook. Zora remains on the Algae Mat.
+TRACE MUD MARKS — I want to see where the reflection went.
+DECIDE TO STUDY WATER SHADOWS — I want to understand how light moves here.
+SIGNAL BOTH FRIENDS — I want us to share what I found.
+
+[Shallow Edge] › trace mud marks
+You swim toward the lily pads and trace the drag marks in the mud.
+You push aside heavy leaves to find the dull silver disc resting on the pond floor. A faint shaft of light catches its surface, sending quiet ripples back to the open water. Garrick and Zora feel the gentle vibration, confirming the reflection has been found.
+
+## second
+
+[Shallow Edge] › decide to study water shadows
+You stay near the reeds and study how light bends through the algae.
+The missing reflection teaches you to read deeper shadows and temperature shifts in the water. Garrick patrols the surface while Zora monitors stems, adapting to a pond without a single bright spot. You learn to navigate by shadow patterns instead of chasing surface reflections.
+
+## third
+
+[Shallow Edge] › signal both friends
+You send a steady ripple toward the Stone Nook and Algae Mat.
+Garrick follows the vibration to the lily pads while Zora maps the current shifts. They learn to signal each other about hidden light sources, turning your discovery into a shared way of navigating. You guide them to share the hidden light without disturbing the resting turtle.
+
+## first_confided
+
+[Stone Nook] › tell garrick about ripples
+You signal, "I once chased a leaf shadow and bumped my snout on a smooth stone."
+Garrick signals, "Leaves are tricky. Stay clear."
+
+[Shallow Edge] › trace mud marks
+You remember Garrick's words at the moment you chose. "That stone was tougher than it looked."
+
+## second_confided
+
+[Shallow Edge] › decide to study water shadows
+You remember Garrick's words at the moment you chose. "You learned to watch where you swim."
+
+## third_confided
+
+[Shallow Edge] › signal both friends
+You remember Garrick's words at the moment you chose. "Better safe than bumping your snout again."
+
+
+# Aarhus Last Train · seed 63801 (spoilers)
+## first
+
+[Platform Entrance]
+You stand at the Aarhus platform entrance under harsh sodium lights. Cold rain slicks the empty ground. You are an alien visitor stranded without your spaceship key, which you left on the departed train. You need to recover that key to return home.
+Read the notice.
+
+[Platform Entrance] › read notice
+"I found the key. Please come talk to me."
+You could TELL ELIAS ABOUT KEY.
+
+[Central Plaza] › go north
+The wooden bench slats feel cold and brittle against your palms despite the damp air. Gunnar, the night porter, polishes a brass rail with quiet precision.
+
+[Lost Bin] › go west
+The metal bin stands dented and rusted near the wall, smelling faintly of old paper. The visitor pass lies in the Lost Bin, discarded after the last departure.
+
+[Lost Bin] › take visitor pass
+Your fingers close around the smooth plastic edge of the visitor pass.
+
+[Security Gate] › go east
+The turnstile arm spins with a heavy metallic clank that echoes through the empty hall. Hans stands by the turnstile, blocking the path to the Manager Office.
+
+[Security Gate] › talk to hans
+Hans says, "Show me the visitor pass. I cannot let anyone past without proper authorization."
+
+[Security Gate] › show visitor pass to hans
+You show the visitor pass to Hans, then put it away. You're waved through.  ·  Manager Office is open.
+
+[Manager Office] › go north
+The laminate desk surface is sticky with dried residue from spilled coffee cups. You meet Elias, the station manager, who stands with rigid posture near the desk.
+
+[Archive Shelf] › go east
+The wooden shelf holds stacks of faded ledgers that smell of dry mold and dust. The laminated chart rests on the high metal shelf.  ·  diagram
+
+[Archive Shelf] › examine diagram
+The paper has yellowed slightly along the folded edges.  ·  Ask Elias about a picture.  tree  /  bird  /  train
+
+[Manager Office] › talk to elias
+Elias says, "Shall we discuss the key you mentioned?"  ·  ASK ELIAS ABOUT KEY
+
+[Manager Office] › ask elias about key
+Elias points to a wall diagram of seat four.
+You say, "How did you find my key so quickly?" Elias says, "You need to recall the specific visual mark."
+Elias says, "Check the archive shelf for the diagram showing the wheels."
+
+[Manager Office] › ask elias about train
+Elias says, "I recognize the train model. The silver key fits the ignition slot of that specific carriage type, confirming my ownership." He extends his hand holding the silver key for you to take.
+
+[Manager Office] › take silver key
+The silver key is smooth and cold to the touch.
+Elias says, "Could you show the silver key to Gunnar at Central Plaza?"
+
+[Central Plaza] › talk to gunnar
+Gunnar says, "The rain never stops here. You look like you have lost something important."
+
+[Central Plaza] › show silver key to gunnar
+Gunnar says, "I saw it fall from that passenger's pocket."
+Gunnar recalled the passenger in seat four dropping a silver key before the train departed Aarhus.
+ASK ELIAS ABOUT TRUTH
+
+[Manager Office] › go north
+Elias stands by the desk, his hands clasped behind his back.
+ASK ELIAS ABOUT TRUTH.
+
+[Manager Office] › ask elias about truth
+You tell Elias what Gunnar said. Elias explained that the cleaning crew found the metal object in seat four and logged it at the depot. He filed a standard retrieval request so the porter could bring it back tomorrow.
+"Try the access panel to verify the log entry."  ·  Depot Office is open.
+
+[Depot Office] › go west
+The wall clock ticks loudly, its second hand jumping with visible hesitation each minute. The rusted access panel, its sliding bolt, and the hinged metal guard.  ·  instructions
+
+[Depot Office] › examine instructions
+The guard covers the handle of the sliding bolt.
+Lift the guard. Then draw the bolt.
+
+[Depot Office] › lift guard
+The metal guard swings upward with a sharp, sudden metallic clatter.
+
+[Depot Office] › draw bolt
+The bolt slides back, revealing a ledger with today's found items listed in neat handwriting.  ·  Locker Bank is open.
+
+[Locker Bank] › go north
+The steel lockers vibrate slightly when the distant train engines rumble through the ground. The lockbox bears a mark like the one on the back of your silver key. With the right code you can get to the report.
+
+[Locker Bank] › examine lockbox
+A steel lockbox with a three-digit combination dial sits on the counter. Three digits. Start with the number of dots. Add 2 for the second digit. Subtract 1 from that for the last. SET LOCKBOX TO the three digits in order. Compare the silver key that Elias gave you.
+
+[Locker Bank] › examine silver key
+In this light you see a second mark on the back of the silver key. A cluster of little dots.  *  *  *
+
+[Locker Bank] › set lockbox to 354
+On 354 the lock clicks open. You can reach the report now.  ·  Viewing Deck is open.
+
+[Viewing Deck] › go east
+The large window reflects the empty platform, distorting the sodium lights into long yellow streaks. A depot ledger sits on the desk, recording routine inventory checks.  ·  report
+
+[Viewing Deck] › read report
+"Seat four: silver key found during evening cleaning. Logged at 21:15. Awaiting return to lost property."
+WAIT FOR DELIVERY — I trust the station procedure to return my property safely.
+FETCH KEY TONIGHT — I need to leave Earth before the morning schedules begin.
+REQUEST DEPOT PASS — I prefer handling the retrieval directly to avoid further delays.
+
+[Viewing Deck] › wait for delivery
+You nod at Elias and step back toward the bench.
+Elias notes the time and locks the ledger away. You sit on the bench, waiting for morning. Gunnar finishes polishing the brass rail and heads to his quarters. Elias says, "See you at dawn."
+
+## second
+
+[Viewing Deck] › fetch key tonight
+You ask Gunnar to walk with you to the depot now.
+Gunnar nods and leads you through the service door. You walk past the sleeping trains. Elias watches from the window as your figures disappear into the rain. Gunnar says, "Keep your coat dry."
+
+## third
+
+[Viewing Deck] › request depot pass
+You ask Elias to issue a temporary pass for the gate.
+Elias stamps a paper and hands it to you. You take the key yourself. Elias returns to his desk and updates the log entry. Elias says, "Be careful on the tracks."
+
+## first_confided
+
+[Manager Office] › tell elias about key
+You say, "I once left my map on a bus. I walked home by following the smell of burnt sugar."
+Elias says, "You have good instincts, then."
+
+[Viewing Deck] › wait for delivery
+You remember Elias's words at the moment you chose. "Smell the way home when it gets dark."
+
+## second_confided
+
+[Viewing Deck] › fetch key tonight
+You remember Elias's words at the moment you chose. "Trust your nose through the rain tonight."
+
+## third_confided
+
+[Viewing Deck] › request depot pass
+You remember Elias's words at the moment you chose. "Follow that scent wherever the tracks lead."

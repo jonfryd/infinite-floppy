@@ -1,0 +1,284 @@
+# The Bronze Pulse · seed 92140 (spoilers)
+## first
+
+[Sunken Plaza]
+You are a silver-scaled fish drifting through the Sunken Plaza. Cold water presses against your iridescent stripes. Sudden vibrations ripple from the old tower. Something is wrong there. You feel the tremor along your lateral line, signaling a need for help.
+Examine the ripple.
+
+[Sunken Plaza] › examine ripple
+You make out the ripple. "The vibration invites you to investigate the disturbance."
+
+[Market Ruins] › go north
+Silt settles softly on the cracked stone floor. Finn the seal rests on the bench, whiskers twitching.
+
+[Coral Arch] › go north
+Green algae coats the curved stone structure gently. You see the current eddy within reach.
+
+[Coral Arch] › examine current eddy
+Vibrations pull your scales toward the center of the spin.
+You picture the crossing. You could angle your fins to ride the inner spiral.
+
+[Kelp Tangle] › go west
+Long brown leaves sway in the slow current. Thick kelp blocks the entrance to the hidden stone niche.  ·  kelp tangle
+
+[Kelp Tangle] › examine kelp tangle
+The vibration stops here. You could thread the kelp tangle to reach the source.
+
+[Kelp Tangle] › thread kelp tangle
+You remember the current eddy and thread the kelp tangle. The way is clear.  ·  Stone Niche is open.
+
+[Stone Niche] › go north
+Smooth stone feels cool against your silver scales. You drift into the Stone Niche. Vesper, the orca, looms, her massive white belly stark against the dark, echoing ruins.
+
+[Mosaic Wall] › go west
+Broken tiles reflect the dim blue water light. The tile grid at Mosaic Wall displays three distinct images carved into stone.
+
+[Mosaic Wall] › examine tile grid
+The tiles are made of rough coral fragments set into damp grey mortar.  ·  Ask Vesper about a pattern.  Column (a dark center)  /  Archway (a glowing rim)  /  Step (three small dots)
+
+[Stone Niche] › signal vesper
+Vesper signals, "Focus your mind on the memory I am about to share with you."  ·  FOCUS ON VESPER
+You could TELL VESPER ABOUT VIBRATION.
+
+[Stone Niche] › focus on vesper
+You nudge her snout. She pauses, then clicks softly, confirming she understands your silent greeting.
+You signal, "That vibration felt wrong. What broke inside the tower?" Vesper signals, "Hold that vibration pattern firmly in your mind."
+Vesper signals, "Look at the tile grid at Mosaic Wall. Look for the one that glows around the edge."
+
+[Stone Niche] › ask vesper about archway
+Vesper signals, "I noticed the thrum near the Archway." Vesper nudges your flank toward the thrum vibrating through the water.
+
+[Stone Niche] › examine thrum
+A deep rhythmic pulse shudders through the cold water around you. You catch part of a pattern. Steady comes before low.
+Vesper signals, "Tell Finn about the thrum at Market Ruins."
+
+[Kelp Tangle] › go south
+The kelp remains dense, but you know exactly where to swim.
+
+[Market Ruins] › signal finn
+Finn signals, "Come closer. The water tastes of old stone and salt."
+
+[Market Ruins] › tell finn about thrum
+Finn signals, "I know that rhythm from my own beating heart."
+Finn recalls a heavy thrumming pulse that traveled through the water long before you arrived at the tower.
+ASK VESPER ABOUT PULSE
+
+[Stone Niche] › go north
+Vesper drifts slowly, her tail fin giving a single lazy flick.
+ASK VESPER ABOUT PULSE.
+
+[Stone Niche] › ask vesper about pulse
+You tell Vesper what Finn noticed. Vesper observed a large sea turtle strike the bronze clapper to mark a safe migration route. The turtle now rests in the deep trench beyond the ruins. You lack the strength to lift the heavy bronze piece or trace the exact path.
+Vesper signals, "Check the bronze clapper's hinge for fresh scratches."  ·  Tower Base is open.
+
+[Market Ruins] › go east
+Finn the seal rests on the bench, whiskers twitching.
+
+[Tower Base] › go east
+Worn stone rises steadily toward the dark entrance. The bronze clapper hangs motionless behind the stony coral arch, while faint ripples tremble in the water before it.  ·  water ripple
+
+[Tower Base] › examine bronze clapper
+The coral arch blocks your lateral line from sensing the clapper.
+Swim under the coral arch. Then detect the water ripple.
+
+[Tower Base] › swim under coral arch
+You slip under the arch, and the water ripple comes within reach of your snout.
+
+[Tower Base] › detect water ripple
+You detect faint ripples against your scales, confirming the recent impact.  ·  Shallow Reef is open.
+
+[Shallow Reef] › go south
+Bright orange branches sway in the gentle tide. The clapper swing reminds you of the thrum. Follow the last signal in each burst to find the bell rim.
+
+[Shallow Reef] › examine clapper swing
+The clapper swing creates a sustained resonance that matches the thrum you felt earlier. Three signals, in no particular order, steady, high, low. Steady and high never follow each other directly. CHOOSE the last signal. Recall the thrum that Vesper showed you.
+
+[Shallow Reef] › recall thrum
+You remember the order. Steady comes before low.
+
+[Shallow Reef] › choose high
+High comes last. Following it brings you within reach of the bell rim.  ·  Bell Chamber is open.
+
+[Bell Chamber] › go east
+Echoes bounce off the high curved stone walls. Bronze bell hangs silent, cold water dripping from its cracked rim.  ·  bell rim
+
+[Bell Chamber] › examine bell rim
+Fresh scratches mark the hinge. The deep trench offers safety. Vesper waits in the Stone Niche. Finn rests near the Market Ruins.
+DECIDE TO SIGNAL VESPER — I want her to verify the turtle theory.
+PUSH CURRENT — I want to share the silence with a friend.
+BUMP FLOOR — I want to preserve this memory for others.
+
+[Bell Chamber] › decide to signal vesper
+You flash your blue stripes toward the tower entrance.
+Vesper reads the pattern and turns her massive body toward the trench. She swims away to watch for migrating turtles, leaving you alone. Cold water drips from the cracked rim.
+
+## second
+
+[Bell Chamber] › push current
+You push a gentle current toward the market ruins.
+Finn feels the shift and lifts his head near the bench. He signals back that he will stay to listen for ripples. You swim toward the market ruins to rest with him.
+
+## third
+
+[Bell Chamber] › bump floor
+You bump the stone floor three times in rhythm.
+Vesper watches your movements and clicks softly, promising to remember the pattern. You circle the bell repeatedly to teach her the rhythm. Fresh scratches mark the hinge.
+
+## first_confided
+
+[Stone Niche] › tell vesper about vibration
+You signal, "I once chased a shimmering bubble into a dead end, trapping myself in a narrow crevice."
+Vesper signals, "A costly lesson in curiosity."
+
+[Bell Chamber] › decide to signal vesper
+You remember Vesper's words at the moment you chose. "That bubble was just light, wasn't it?"
+
+## second_confided
+
+[Bell Chamber] › push current
+You remember Vesper's words at the moment you chose. "You always did love chasing shimmering things."
+
+## third_confided
+
+[Bell Chamber] › bump floor
+You remember Vesper's words at the moment you chose. "I remember how scared you were then."
+
+
+# Shattered Lens · seed 92141 (spoilers)
+## first
+
+[Outer Gallery]
+You are vapor swirling in the lighthouse gallery. Your home beacon just died, leaving Elias stranded. You feel a thermal pulse in the mist. Find out why the light failed and help him restore it before the coast claims him.
+Examine the thermal pulse.
+
+[Outer Gallery] › examine thermal pulse
+You make out the thermal pulse. "The mist invites you to speak."
+You could TELL ELIAS ABOUT MIST.
+
+[Keeper's Vestibule] › go north
+Warped wood planks creak under shifting atmospheric weight. Sera, the observer, stands rigid in the vestibule, checking her pulse watch.
+
+[Storage Alcove] › go west
+Dusty wooden shelves hold jars of dried botanical samples. You see the rust flakes within reach.
+
+[Storage Alcove] › examine rust flakes
+The vapor perceives the rust as a porous lattice of oxidized iron particles.
+You picture the crossing. You could seep through microscopic gaps in the porous metal structure.
+
+[Corridor Threshold] › go east
+Drafts rush through the narrow gap beneath the door. The iron gate stands closed, blocking the path to the Private Quarters completely.
+
+[Corridor Threshold] › examine iron gate
+You could seep through the iron gate.
+
+[Corridor Threshold] › seep through iron gate
+You remember the rust flakes and seep through the iron gate. The way is clear.  ·  Private Quarters is open.
+
+[Private Quarters] › go north
+Scratched oak surface holds scattered papers and ink stains. You drift into the cold quarters. Elias, the keeper, stands before you, his solid mass blocking the faint light.
+
+[Observatory Balcony] › go east
+Cold stone blocks the wind from the open balcony area. The stone lintel spans the archway with rough-hewn grey rock.
+
+[Observatory Balcony] › examine stone lintel
+Sea salt crystals glaze the porous surface of the ancient stone.  ·  Ask Elias about a pattern.  triangle (one spot)  /  circle (a streak)  /  spiral (two spots)
+
+[Private Quarters] › signal elias
+Elias signals, "Focus on the memory I am about to share with you now."  ·  FOCUS ON ELIAS
+
+[Private Quarters] › focus on elias
+You condense mist on the glass into a spiral. Elias nods slowly, recognizing the pattern.
+You signal, "The thermal pulse suggests a blockage in the lens housing." Elias signals, "Hold that thermal memory steady before it fades."
+Elias signals, "Look at the stone lintel at Observatory Balcony. Look for a pair of spots."
+
+[Private Quarters] › ask elias about spiral
+Elias signals, "I noticed the spiral staircase and the sudden cold draft sweeping past it." Elias draws your attention to the cold draft.
+
+[Private Quarters] › examine cold draft
+The sharp chill bites through the air with sudden intensity. You catch part of a pattern. The first pair of signals is sharp and hollow.
+Elias signals, "Tell Sera about the cold draft at Keeper's Vestibule."
+
+[Keeper's Vestibule] › signal sera
+Sera signals, "The air feels thin here. Elias has not returned from the gallery yet."
+
+[Keeper's Vestibule] › tell sera about cold draft
+Sera signals, "I know that chill. It feels like ice."
+Sera recalls the sudden cold draft that swept through the gallery before the light failed.
+ASK ELIAS ABOUT DRAFT
+
+[Private Quarters] › go north
+Elias rubs his hands together to generate warmth against the cold.
+ASK ELIAS ABOUT DRAFT.
+
+[Private Quarters] › ask elias about draft
+You tell Elias what Sera noticed. Elias watched the main lens crack and fall when the temperature dropped sharply. The broken glass now lies scattered across the stone floor below. The keepers remain trapped inside without a working light source.
+Elias signals, "Check the glass shards in the Lens Chamber for cold air drafts."  ·  Lens Chamber is open.
+
+[Lens Chamber] › go west
+Heavy metal gears grind slowly in the dim chamber light. Shattered lens glass glitters below the stone railing where a sharp pressure drop pulls at the mist.  ·  glass shards
+
+[Lens Chamber] › examine glass shards
+The stone railing blocks thermal gradients from the scattered glass shards below.
+Drift behind the stone railing. Then detect the pressure drop.
+
+[Lens Chamber] › drift behind stone railing
+You drift behind the stone railing and feel the pressure void come within reach.
+
+[Lens Chamber] › detect pressure drop
+You detect a sharp pressure void where cold air rushes through the broken lens housing.  ·  Maintenance Hatch is open.
+
+[Maintenance Hatch] › go north
+Rusted iron lid sits slightly ajar on the concrete floor. The vent shaft reminds you of the cold draft. Follow the signal you recognize at both sites to find the fracture line.
+
+[Maintenance Hatch] › examine vent shaft
+The vent shaft shows a pressure drop identical to the cold draft in the gallery. The second pair of signals is muffled and hollow. CHOOSE the signal common to both pairs. Recall the cold draft that Elias showed you.
+
+[Maintenance Hatch] › recall cold draft
+You remember the earlier pair. The first pair of signals is sharp and hollow.
+
+[Maintenance Hatch] › choose hollow
+Hollow is the only signal you recognize at both sites. It leads you to the fracture line.  ·  Beacon Platform is open.
+
+[Beacon Platform] › go east
+Massive glass prism reflects the faint ambient light source. A jagged crack splits the lens housing, exhaling sharp cold air.  ·  fracture line
+
+[Beacon Platform] › examine fracture line
+Frost rims the fracture. The vestibule holds steady warmth. Elias waits below, safe from the biting draft.
+CONDENSE SPIRAL PATTERN — To keep him safe from the biting coastal winds.
+TRACE WARM CURRENTS — To help him navigate without relying on the broken glass lens.
+PULSE OPACITY WAVES — To teach them a reliable method for warning approaching vessels.
+
+[Beacon Platform] › condense spiral pattern
+You pull moisture into a tight spiral shape near the door.
+Elias reads the pattern and bolts the iron shutters against the wind. Sera watches from the vestibule as the biting draft dies away. You feel the room warm as the cold air escapes through the stone.
+
+## second
+
+[Beacon Platform] › trace warm currents
+You drift low to trace the faint heat rising from the floor.
+Elias follows your thermal trail to a small window overlooking the dark sea. He learns to read the water temperature by the air currents. You sense his steady breathing as he maps the safe route.
+
+## third
+
+[Beacon Platform] › pulse opacity waves
+You pulse your density in steady rhythmic waves through the open window.
+Elias records the timing and shares the pattern with Sera below. They establish a new warning system based on atmospheric pressure shifts. You feel the air settle as the rhythm stabilizes.
+
+## first_confided
+
+[Private Quarters] › tell elias about mist
+You signal, "I once tangled in a chimney draft and shivered for hours."
+Elias signals, "Sounds chilly. You're fine now."
+
+[Beacon Platform] › condense spiral pattern
+You remember Elias's words at the moment you chose. "That draft was colder than this sea."
+
+## second_confided
+
+[Beacon Platform] › trace warm currents
+You remember Elias's words at the moment you chose. "You always shiver when the wind shifts."
+
+## third_confided
+
+[Beacon Platform] › pulse opacity waves
+You remember Elias's words at the moment you chose. "Even vapor remembers being cold."

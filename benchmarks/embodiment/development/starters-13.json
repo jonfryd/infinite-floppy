@@ -1,0 +1,411 @@
+{
+  "commit": "3aca83d85d9d193421a378e2ccea105c0a2bc8da",
+  "dirty": false,
+  "start": "2026-12-23T12:39:17.457Z",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "ram_bytes": 66903937024,
+  "browser": "Chromium 161.0.8219.4",
+  "node": "v24.21.0",
+  "python": "Python 3.13.5",
+  "prompts": {
+    "romance": "A tender, funny first date between adults at a fading amusement pier on the final night of summer. Compete to take the worst holiday photo together. Your date just got a dream job abroad and hasn't worked out how to tell you. Let the joke lead to a possible first kiss. Will there be a second date? Nobody should have to give up that job.",
+    "fantasy": "An original northern high fantasy epic. You are an elven keeper of a mountain pass. Your oldest friend is an orc who has broken a sacred oath by bringing refugees here. The first snow is falling and the last refuge was promised to the elves. Give both peoples honour, grief and a claim to safety. Invent a strange law of magic that governs the shelter.",
+    "christmas": "Christmas Eve 2026. A mix-up at the airport leaves you, the youngest adult sibling, home alone. The doorbell camera shows someone sneaking up the snowy driveway. Build a ridiculous homemade alarm. The visitor turns out to be your estranged sibling carrying a familiar Christmas ornament. A neighbour knows why they came back. A realistic family comedy-drama. Whom will you spend tonight with?"
+  },
+  "schedule": [
+    {
+      "genre": "romance",
+      "seed": 31700
+    },
+    {
+      "genre": "fantasy",
+      "seed": 31701
+    },
+    {
+      "genre": "christmas",
+      "seed": 31702
+    }
+  ],
+  "results": [
+    {
+      "genre": "romance",
+      "seed": 31700,
+      "status": "passed",
+      "id": "9554c7a553314d7d9eef2118827b2bc5",
+      "preview_seconds": 147.876,
+      "result_seconds": 180.278,
+      "playable_seconds": 180.501,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "capabilities": {
+        "handling": "tools",
+        "information": "records",
+        "communication": "speech",
+        "composition": "portrait",
+        "scenery": "mixed",
+        "movement": "walk"
+      },
+      "created": "2026-12-23T12:39:17+00:00",
+      "title": "Worst Holiday Snap",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 179.85,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 13.2262,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0039679
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 25822,
+      "output_tokens": 5368,
+      "size": 764293,
+      "game_id": "disk_ad2cf8f9e63abb94",
+      "author_seconds": 126.823,
+      "retries": 1,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.054
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.255
+        },
+        {
+          "name": "Casting the story",
+          "at": 45.433
+        },
+        {
+          "name": "Writing the opening",
+          "at": 61.012
+        },
+        {
+          "name": "Writing conversations",
+          "at": 67.408
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 74.697
+        },
+        {
+          "name": "Following the evidence",
+          "at": 78.694
+        },
+        {
+          "name": "Checking the story",
+          "at": 84.09
+        },
+        {
+          "name": "Writing three endings",
+          "at": 105.759
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 113.431
+        },
+        {
+          "name": "Directing the music",
+          "at": 130.823
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 133.304
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 139.58
+        },
+        {
+          "name": "Composing the score",
+          "at": 178.278
+        },
+        {
+          "name": "Testing every route",
+          "at": 178.282
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 178.499
+        }
+      ],
+      "game_sha256": "c57fdd879b921b8e95e2765b8a3e7d67282d4ceb450e6648a53bcb6673835684",
+      "routes_tested": 6,
+      "puzzle": "combination"
+    },
+    {
+      "genre": "fantasy",
+      "seed": 31701,
+      "status": "passed",
+      "id": "fd69f815bc67451a830e0259ecea2cbb",
+      "preview_seconds": 141.362,
+      "result_seconds": 173.756,
+      "playable_seconds": 173.986,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "capabilities": {
+        "handling": "tools",
+        "information": "records",
+        "communication": "speech",
+        "composition": "portrait",
+        "scenery": "mixed",
+        "movement": "move"
+      },
+      "created": "2026-12-23T12:42:23+00:00",
+      "title": "Split Stone Oath",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 173.21,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 12.8005,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0038402
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 482,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 24044,
+      "output_tokens": 5120,
+      "size": 742979,
+      "game_id": "disk_0668416b858040e7",
+      "author_seconds": 120.323,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.055
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.253
+        },
+        {
+          "name": "Casting the story",
+          "at": 45.621
+        },
+        {
+          "name": "Writing the opening",
+          "at": 56.945
+        },
+        {
+          "name": "Writing conversations",
+          "at": 63.655
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 70.378
+        },
+        {
+          "name": "Following the evidence",
+          "at": 72.778
+        },
+        {
+          "name": "Checking the story",
+          "at": 77.746
+        },
+        {
+          "name": "Writing three endings",
+          "at": 98.187
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 107.007
+        },
+        {
+          "name": "Directing the music",
+          "at": 124.489
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 126.799
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 132.982
+        },
+        {
+          "name": "Composing the score",
+          "at": 171.666
+        },
+        {
+          "name": "Testing every route",
+          "at": 171.67
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 171.909
+        }
+      ],
+      "game_sha256": "401b1b4dfdcb0ee2ebc9c4537cb1ed535a7915ea70d0cc1cf66fb4e87c0d1399",
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    },
+    {
+      "genre": "christmas",
+      "seed": 31702,
+      "status": "passed",
+      "id": "0bcefb32d81c41b19fe3cd6f44a75d2d",
+      "preview_seconds": 147.365,
+      "result_seconds": 179.757,
+      "playable_seconds": 179.969,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "capabilities": {
+        "handling": "tools",
+        "information": "records",
+        "communication": "speech",
+        "composition": "portrait",
+        "scenery": "built",
+        "movement": "walk"
+      },
+      "created": "2026-12-23T12:45:21+00:00",
+      "title": "The Chipped Star",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 178.91,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 13.2195,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0039659
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 410,
+      "variants": 6,
+      "turns": {
+        "first": 35,
+        "second": 35,
+        "third": 35,
+        "first_confided": 36,
+        "second_confided": 36,
+        "third_confided": 36
+      },
+      "input_tokens": 25957,
+      "output_tokens": 5336,
+      "size": 744720,
+      "game_id": "disk_9d4069064b7e1a51",
+      "author_seconds": 126.032,
+      "retries": 1,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.054
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.253
+        },
+        {
+          "name": "Casting the story",
+          "at": 48.195
+        },
+        {
+          "name": "Writing the opening",
+          "at": 58.882
+        },
+        {
+          "name": "Writing conversations",
+          "at": 66.778
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 74.001
+        },
+        {
+          "name": "Following the evidence",
+          "at": 78.197
+        },
+        {
+          "name": "Checking the story",
+          "at": 83.317
+        },
+        {
+          "name": "Writing three endings",
+          "at": 104.237
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 113.258
+        },
+        {
+          "name": "Directing the music",
+          "at": 129.869
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 132.512
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 138.661
+        },
+        {
+          "name": "Composing the score",
+          "at": 177.349
+        },
+        {
+          "name": "Testing every route",
+          "at": 177.353
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 177.569
+        }
+      ],
+      "game_sha256": "efb259ab82855f6da4727111b226f589bca17f2d2d28afb2167dcef996a831a5",
+      "routes_tested": 6,
+      "puzzle": "symbols"
+    }
+  ],
+  "slices": [
+    {
+      "start": "2026-12-23T12:39:17.457Z",
+      "offset": 0,
+      "count": 1
+    },
+    {
+      "start": "2026-12-23T12:42:23.776Z",
+      "offset": 1,
+      "count": 1
+    },
+    {
+      "start": "2026-12-23T12:45:21.295Z",
+      "offset": 2,
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,280 @@
+{
+  "commit": "3aca83d85d9d193421a378e2ccea105c0a2bc8da",
+  "dirty": false,
+  "start": "2026-12-23T12:48:26.363Z",
+  "cpu": "13th Gen Intel(R) Core(TM) i7-13700K",
+  "ram_bytes": 66903937024,
+  "browser": "Chromium 161.0.8219.4",
+  "node": "v24.21.0",
+  "python": "Python 3.13.5",
+  "prompts": {
+    "pond": "I'm a little fish in a garden pond. Who stole the moon?",
+    "tourist": "I'm an alien visiting Earth. I left the key to my spaceship on the last train out of Aarhus."
+  },
+  "schedule": [
+    {
+      "genre": "pond",
+      "seed": 63800
+    },
+    {
+      "genre": "tourist",
+      "seed": 63801
+    }
+  ],
+  "results": [
+    {
+      "genre": "pond",
+      "seed": 63800,
+      "status": "passed",
+      "id": "dc909ac1239c489dbdb0d13a51e76784",
+      "preview_seconds": 148.388,
+      "result_seconds": 180.783,
+      "playable_seconds": 181.018,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "capabilities": {
+        "handling": "unaided",
+        "information": "observations",
+        "communication": "signals",
+        "composition": "silhouette",
+        "scenery": "mixed",
+        "movement": "swim"
+      },
+      "created": "2026-12-23T12:48:26+00:00",
+      "title": "The Stolen Moon",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 180.011,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 13.4214,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0040264
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 410,
+      "variants": 6,
+      "turns": {
+        "first": 36,
+        "second": 36,
+        "third": 36,
+        "first_confided": 37,
+        "second_confided": 37,
+        "third_confided": 37
+      },
+      "input_tokens": 26585,
+      "output_tokens": 5465,
+      "size": 779814,
+      "game_id": "disk_5c03080e5b9d4a14",
+      "author_seconds": 127.201,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.052
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.247
+        },
+        {
+          "name": "Casting the story",
+          "at": 45.637
+        },
+        {
+          "name": "Writing the opening",
+          "at": 54.863
+        },
+        {
+          "name": "Writing conversations",
+          "at": 61.873
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 68.739
+        },
+        {
+          "name": "Following the evidence",
+          "at": 72.083
+        },
+        {
+          "name": "Checking the story",
+          "at": 77.592
+        },
+        {
+          "name": "Writing three endings",
+          "at": 102.344
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 110.827
+        },
+        {
+          "name": "Directing the music",
+          "at": 131.099
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 133.674
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 139.822
+        },
+        {
+          "name": "Composing the score",
+          "at": 178.498
+        },
+        {
+          "name": "Testing every route",
+          "at": 178.502
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 178.708
+        }
+      ],
+      "game_sha256": "c05a17024822ee368f6f2d16c0b46ab1a08fee473051f2d6356730dc183dde3f",
+      "routes_tested": 6,
+      "puzzle": "echoes"
+    },
+    {
+      "genre": "tourist",
+      "seed": 63801,
+      "status": "passed",
+      "id": "39abc8ca1ae741fdb776ec8a57cff10f",
+      "preview_seconds": 138.833,
+      "result_seconds": 171.231,
+      "playable_seconds": 171.454,
+      "model": "Qwen3.6-27B-UD-Q3_K_XL.gguf",
+      "server": "b13514",
+      "illustrator": [
+        "sdxl_lightning_8step_unet.safetensors",
+        "pixel-art-xl.safetensors"
+      ],
+      "selector": "laion/CLIP-ViT-B-32-laion2B-s34B-b79K",
+      "capabilities": {
+        "handling": "tools",
+        "information": "records",
+        "communication": "speech",
+        "composition": "portrait",
+        "scenery": "built",
+        "movement": "walk"
+      },
+      "created": "2026-12-23T12:51:31+00:00",
+      "title": "Aarhus Last Train",
+      "gpu": "NVIDIA GeForce RTX 5080",
+      "elapsed_seconds": 170.632,
+      "cost": {
+        "api_usd": 0,
+        "gpu_wh": 12.5444,
+        "usd_per_kwh": 0.3,
+        "estimated_gpu_usd": 0.0037633
+      },
+      "rooms": 9,
+      "endings": 3,
+      "states": 410,
+      "variants": 6,
+      "turns": {
+        "first": 33,
+        "second": 33,
+        "third": 33,
+        "first_confided": 34,
+        "second_confided": 34,
+        "third_confided": 34
+      },
+      "input_tokens": 22329,
+      "output_tokens": 5010,
+      "size": 796501,
+      "game_id": "disk_6588f78ca6621faa",
+      "author_seconds": 117.846,
+      "retries": 0,
+      "stages": [
+        {
+          "name": "Loading the local author",
+          "at": 0.051
+        },
+        {
+          "name": "Designing the story",
+          "at": 6.245
+        },
+        {
+          "name": "Casting the story",
+          "at": 42.344
+        },
+        {
+          "name": "Writing the opening",
+          "at": 53.6
+        },
+        {
+          "name": "Writing conversations",
+          "at": 60.502
+        },
+        {
+          "name": "Connecting the clues",
+          "at": 67.124
+        },
+        {
+          "name": "Following the evidence",
+          "at": 69.255
+        },
+        {
+          "name": "Checking the story",
+          "at": 74.27
+        },
+        {
+          "name": "Writing three endings",
+          "at": 94.366
+        },
+        {
+          "name": "Scouting nine locations",
+          "at": 102.614
+        },
+        {
+          "name": "Directing the music",
+          "at": 122.056
+        },
+        {
+          "name": "Loading the illustrator",
+          "at": 124.315
+        },
+        {
+          "name": "Illustrating the disk",
+          "at": 130.438
+        },
+        {
+          "name": "Composing the score",
+          "at": 169.112
+        },
+        {
+          "name": "Testing every route",
+          "at": 169.116
+        },
+        {
+          "name": "Packing the offline player",
+          "at": 169.321
+        }
+      ],
+      "game_sha256": "07498dfb5373dfb3a1469bbbabcd8b694fdb96c57ec66dcba7c008eeab244fc0",
+      "routes_tested": 6,
+      "puzzle": "combination"
+    }
+  ],
+  "slices": [
+    {
+      "start": "2026-12-23T12:48:26.363Z",
+      "offset": 0,
+      "count": 1
+    },
+    {
+      "start": "2026-12-23T12:51:31.855Z",
+      "offset": 1,
+      "count": 1
+    }
+  ]
+}
