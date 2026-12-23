@@ -528,7 +528,7 @@ def test_gestures_keep_the_whole_action_and_reserve_controls_and_travel():
             commands = dict(
                 participate=dict(command="High-five Adi", also="Greet Adi"),
                 perform_one=dict(command="Lean closer", also="Bend forward"),
-                perform_two=dict(command="Take a bow", also="Bow"),
+                perform_two=dict(command="Salute the crowd", also="Take a bow"),
                 act_memory=dict(command="Lean back", also="Bend back"),
             )
             check(commands)
@@ -539,11 +539,16 @@ def test_gestures_keep_the_whole_action_and_reserve_controls_and_travel():
     lines = {
         k: dict(first="Start.", observe="Watch.", result="You act.") for k in board
     }
+    board["stage"]["then"] = "wait"
+    lines["stage"]["result"] = "You take a bow and the audience cheers."
     approve(Writer(), plan, board, lines)
     assert board["meeting"]["command"] == "high-five adi"
     assert board["stage"]["command"] == "lean closer"
     assert board["stage"]["then"] == "take a bow"
-    assert plan["alternatives"] == {"perform_one": "bend forward", "perform_two": "bow"}
+    assert plan["alternatives"] == {
+        "perform_one": "bend forward",
+        "perform_two": "salute the crowd",
+    }
 
 
 def test_unusual_movements_leave_navigation_and_examine_usable():

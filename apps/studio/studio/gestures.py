@@ -135,6 +135,17 @@ def approve(writer, plan, board, lines):
                 raise ValueError(
                     f"For {label} replace '{phrases[0]}' with a different short imperative starting with a new verb."
                 )
+            # Prefer the words in the resulting action for VERBS and
+            # HINT. The first suggestion wins ties.
+            result = requests[label]["result"].lower()
+
+            def rank(word):
+                for i, part in enumerate((word, word.split()[0])):
+                    if re.search(r"\b" + re.escape(part) + r"\b", result):
+                        return i
+                return 2
+
+            good.sort(key=rank)
             item["command"] = good[0]
             item["also"] = good[-1]
             used.add(good[0])

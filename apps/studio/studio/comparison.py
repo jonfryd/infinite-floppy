@@ -103,7 +103,7 @@ Suggest FOUR unrelated ways of telling them apart. Each is a property of a DIFFE
             "question": "Which one fits our purpose? Ask the specific practical question with no answers. Singular noun. Ten words.",
             "result": "Second person. You select the example and recognise what makes it useful. Do not start using it yet. 16 words."
             if timing == "preparation"
-            else "You recognise a result that ALREADY exists. Show your immediate response to what you notice. No repeating the activity or making something new. 16 words.",
+            else "You pick out the winning example from the three available. Describe it with both details in the present tense. The activity is over. No new events. 16 words.",
         },
         check=check_question,
         temperature=0.42,
