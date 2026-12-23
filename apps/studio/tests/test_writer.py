@@ -37,6 +37,7 @@ from studio.stories import (
     separate_symbols,
     deduction,
     inventory_review,
+    check_pickup,
     evidence,
     is_person,
     account,
@@ -205,6 +206,54 @@ def test_hidden_news_is_revealed_before_the_actual_decision():
             question=question,
         ),
     )
+
+
+def test_unresolved_object_is_not_already_in_the_players_inventory():
+    story = dict(
+        goal="Get my lost kite back.",
+        subject="wind",
+        question="Where is the kite?",
+        lead="Kit",
+        friend="Jo",
+        roles=dict(lead="carpenter", friend="baker", you="tailor"),
+        keepsake="none",
+        confirmation="Kit saw it caught in a tree.",
+        constraints="The kite is missing.",
+        custom="",
+    )
+
+    class Reader:
+        def write(self, name, context, task, fields, *, check=None, **kwargs):
+            if name == "possession":
+                assert context["proposed_pickup"] == "green kite"
+                assert context["later_account"] == story["confirmation"]
+                return {
+                    "status": "unavailable"
+                    if "lost" in context["objective"]
+                    else "available"
+                }
+            assert name == "evidence"
+            clue = dict(observation="Jo saw the torn sail.", sign="a knot")
+            if isinstance(fields["token"], str):
+                with pytest.raises(ValueError, match="unresolved goal"):
+                    check(dict(clue, token="green kite"))
+                check(dict(clue, token="broken string"))
+            else:
+                check(dict(clue, token=fields["token"][0]))
+            return fields["token"]
+
+    assert isinstance(evidence(Reader(), "I lost my kite.", story), str)
+    story.update(keepsake="kite", goal="Fly the kite.", question="Can we fly the kite?")
+    assert evidence(Reader(), "Kit brings a kite.", story) == ("kite",)
+    story.update(
+        subject="kite", question="Who threw it?", confirmation="Kit saw us fly it."
+    )
+    check_pickup(Reader(), story, "green kite")
+    story["goal"] = "Find my lost kite."
+    with pytest.raises(ValueError, match="unresolved goal"):
+        check_pickup(Reader(), story, "green kite")
+    check_pickup(Reader(), story, "kite string")
+    check_pickup(Reader(), story, "kit")
 
 
 def test_actor_check_retries_a_reversed_handover_and_counts_the_review(monkeypatch):

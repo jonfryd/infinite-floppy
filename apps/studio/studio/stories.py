@@ -146,6 +146,47 @@ def check_attribution(writer, story, observation, token):
         )
 
 
+def check_pickup(writer, story, label, *, clue=False):
+    """Keep a missing object distinct from things we can carry early on."""
+    # A shared noun is a reason to check. The object might legitimately
+    # be needed to do something, or it could be the very thing we seek.
+    noun = label.rsplit(" ", 1)[-1]
+    if not (
+        noun
+        and mentions(story.get("goal", ""), noun)
+        and (
+            mentions(story["question"], noun)
+            or mentions(story.get("subject", ""), noun)
+        )
+    ):
+        return
+    reading = writer.write(
+        "possession",
+        {
+            "situation": story["constraints"],
+            "objective": story["goal"],
+            "later_account": story["confirmation"],
+            "proposed_pickup": label,
+        },
+        """Check continuity. Could the protagonist already be carrying this exact object BEFORE learning what happened, without changing the later account or resolving the objective? Choose unavailable if this is the missing object itself, must still be elsewhere, or has yet to be recovered. Choose available if the protagonist can plausibly have it now and the point is to use, fix, deliver or learn about it. A different object with a similar name can also be available.""",
+        {"status": ("unavailable", "available")},
+        temperature=0.1,
+    )
+    if reading["status"] == "unavailable":
+        replacement = (
+            f"Keep the observation about the {noun}. The lead lends their own separate record "
+            f"of it, such as a duplicate receipt. This record never travels with the {noun}. "
+            "Use a different noun for the token. Name it in origin and explain how the lead "
+            "made or received a copy. Do not invent a second missing object."
+            if clue
+            else "Choose a different tool with a different noun for this task."
+        )
+        raise ValueError(
+            f"The {noun} is central to the unresolved goal. Leave it where the account places it. "
+            + replacement
+        )
+
+
 def evidence(writer, brief, story):
     trace = needs_trail(story.get("perspective"))
 
@@ -164,6 +205,10 @@ def evidence(writer, brief, story):
             )
         if len(items["token"].split()) > 3:
             raise ValueError("The token must be one or two short words.")
+        # A trace stays in place. Also honour a specific keepsake the
+        # player asked the lead to bring, which is fixed in the schema.
+        if not trace and not named:
+            check_pickup(writer, story, items["token"], clue=True)
         check_attribution(writer, story, items["observation"], items["token"])
 
     lead = story["lead"]
@@ -453,6 +498,7 @@ def props(writer, plan):
                 raise ValueError(
                     f"{plan['token']} is reserved for later. Invent a different first item, with a different noun."
                 )
+        check_pickup(writer, plan, plain(items["item"]))
         prepare(items, plan)
 
     attended = plan["entry"] not in PHYSICAL
