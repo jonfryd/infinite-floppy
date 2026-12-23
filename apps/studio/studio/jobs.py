@@ -12,6 +12,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from .energy import Meter, charge
+from .freedom import DEFAULT_FREEDOM
 from .models import BOOK, BRUSH, CACHE, LLAMA_BUILD, PEN, ROOT, SELECTOR
 
 LIMIT_SECONDS = 300
@@ -30,13 +31,16 @@ def receipt(directory, data):
 
 
 class Job:
-    def __init__(self, prompt, seed, rate, budget=LIMIT_SECONDS):
+    def __init__(
+        self, prompt, seed, rate, budget=LIMIT_SECONDS, *, freedom=DEFAULT_FREEDOM
+    ):
         self.started = time.monotonic()
         self.status = {
             "id": uuid4().hex,
             "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "prompt": prompt,
             "seed": seed,
+            "freedom": freedom,
             "status": "running",
             "stage": "Starting the drive",
             "progress": 0,
@@ -93,7 +97,9 @@ async def run_worker(job, folder):
         )
         try:
             proc.stdin.write(
-                json.dumps({k: job.status[k] for k in ("prompt", "seed")}).encode()
+                json.dumps(
+                    {k: job.status[k] for k in ("prompt", "seed", "freedom")}
+                ).encode()
             )
             await proc.stdin.drain()
             proc.stdin.close()
@@ -155,7 +161,7 @@ class Studio:
                 return path
         return None
 
-    def submit(self, prompt, seed):
+    def submit(self, prompt, seed, *, freedom=DEFAULT_FREEDOM):
         if self.active:
             raise Busy
         # A second launch on a different port should not load two copies of
@@ -173,7 +179,7 @@ class Studio:
             if error.errno in (errno.EAGAIN, errno.EACCES):
                 raise Busy from error
             raise
-        job = Job(prompt, seed, self.rate, self.budget)
+        job = Job(prompt, seed, self.rate, self.budget, freedom=freedom)
         self.active = job
         self.task = asyncio.create_task(self.generate(job, drive))
         return job

@@ -35,7 +35,33 @@ async function request(path, body) {
   return data;
 }
 
+const freedom = el("freedom");
+function describeFreedom() {
+  const amount = freedom.valueAsNumber;
+  const help =
+    amount === 0
+      ? "Follow your brief closely, however strange it is."
+      : amount < 35
+        ? "Stay close to your idea with a few surprises."
+        : amount < 65
+          ? "Let a new twist change how the story unfolds."
+          : amount < 85
+            ? "Bend the genre and take the story somewhere unexpected."
+            : "Reinvent the world and the goal within your rules.";
+  el("amount").textContent = amount + "%";
+  el("latitude").textContent = help;
+  freedom.style.setProperty("--level", amount + "%");
+  freedom.setAttribute("aria-valuetext", amount + "% creative freedom. " + help);
+}
+freedom.oninput = describeFreedom;
+describeFreedom();
+
 function writing(data) {
+  if (Number.isInteger(data.freedom) && freedom.valueAsNumber !== data.freedom) {
+    freedom.value = data.freedom;
+    describeFreedom();
+  }
+  el("setting").textContent = "Creative freedom · " + freedom.value + "%";
   if (data.prompt !== el("prompt").value) {
     el("prompt").value = data.prompt;
     count();
@@ -73,7 +99,10 @@ function ready(data, genre = data.genre) {
   el("cover").src = folder + "cover.png";
   el("genre").textContent = genre;
   el("summary").textContent = data.rooms + " rooms · " + data.endings + " endings";
-  el("time").textContent = "Written in " + clock(data.elapsed_seconds);
+  el("time").textContent =
+    "Written in " +
+    clock(data.elapsed_seconds) +
+    (Number.isInteger(data.freedom) ? " · " + data.freedom + "% freedom" : "");
   const cost = data.cost;
   el("price").textContent =
     "No API charges. " +
@@ -220,7 +249,7 @@ for (const button of document.querySelectorAll("[data-genre]")) {
     count();
   };
 }
-el("prompt").onkeydown = (event) => {
+el("compose").onkeydown = (event) => {
   if (
     (event.ctrlKey || event.metaKey) &&
     event.key === "Enter" &&
@@ -238,7 +267,7 @@ el("compose").onsubmit = async (event) => {
   if (prompt.length < 3) return announce("Give the story a few more letters.");
   el("submit").disabled = true;
   try {
-    const data = await request("/api/jobs", { prompt });
+    const data = await request("/api/jobs", { prompt, freedom: freedom.valueAsNumber });
     active = data.id;
     writing(data);
     show("working");
