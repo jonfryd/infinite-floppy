@@ -185,8 +185,7 @@ def direct(writer, brief, story, amount):
             + " Keep the scale and stakes of the actual request. No supernatural events or invented laws."
         )
     if pair:
-        casting = "Only the protagonist and LEAD speak. Let LEAD tell us something personal, revealing or amusing about their past in a separate exchange BEFORE they confide the main news."
-        aside = "An anecdote about LEAD that grows naturally from what we are doing. Make it specific and worth hearing. Save the central revelation. 22 words."
+        casting = "Only the protagonist and LEAD speak. Keep this about the relationship between them right now. Save backstory for the dialogue."
     else:
         casting = "Give FRIEND a reason to know one useful thing without stealing LEAD's reveal."
         aside = "What exactly must FRIEND contribute according to the request? What can they tell us from experience without spoiling a later reveal? 22 words."
@@ -211,7 +210,7 @@ Before selecting the task, picture exactly three things actually available to co
             "means": "How to actually accomplish this here and now with the protagonist's abilities. Pick the simplest plausible means available. State what they can and cannot do and when the result becomes available. 30 words.",
             "development": "What action sets off the main activity and why does it change our objective? Make it specific to the people and place. 36 words.",
             "setup": "One concrete early sign that will make the change feel earned. 14 words.",
-            "anecdote" if pair else "witness": aside,
+            **({} if pair else {"witness": aside}),
             "line": "An original line we will hear from LEAD in the first encounter. Speak like someone with their own agenda. Match the requested tone. If the story should be funny, make a joke with a punchline. No spoilers. 18 words.",
             "payoff": "What does the author expect to actually SEE happen? Give a physical or social consequence of the protagonist's effort before the final choice. 20 words.",
             "truth": "The later discovery, in literal terms. What will LEAD reveal to us and why now? 26 words.",

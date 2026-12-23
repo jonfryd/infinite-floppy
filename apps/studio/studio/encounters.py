@@ -2,7 +2,17 @@
 
 from .gestures import bind
 from .freedom import two_voices
-from .journey import FINISHED, SUBJECT, lead_in, order, prerequisite, room, route, steps
+from .journey import (
+    FINISHED,
+    SUBJECT,
+    lead_in,
+    learn_criteria_after,
+    order,
+    prerequisite,
+    room,
+    route,
+    steps,
+)
 from .layout import (
     cue,
     fact,
@@ -110,8 +120,7 @@ def afterwards(book, key):
         return f"\n{book.plan['lead']} will meet you at {book.places['finale']}."
     # A criterion for judging the results can depend on the very
     # secret we're investigating. Don't give it away in the first room.
-    preparation = book.plan.get("task_timing") == "preparation"
-    if key == (order(book.plan)[1] if preparation else "answer"):
+    if key == learn_criteria_after(book.plan):
         trial = book.draft["trial"]
         return f"\n{trial['memory'].capitalize()}  ·  {trial['reason']}"
     return ""

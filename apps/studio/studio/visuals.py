@@ -13,6 +13,12 @@ from .perspective import silhouette, trail
 PORTRAITS = {"meeting": "lead", "square": "friend"}
 
 
+def is_portrait(plan, scene):
+    # The second conversation may be with the same person. Give that
+    # exchange its own location shot, not a second version of their face.
+    return scene in PORTRAITS and (scene != "square" or not two_voices(plan))
+
+
 def draw_body(writer, profile):
     artist = copy(writer)
     artist.viewpoint = {}
@@ -133,6 +139,13 @@ def paint_list(writer, disk):
             "cover": "Striking key art illustrating the opening situation. Central character prominently framed against the landmark. "
             + shot,
             "arrival": f"Establishing shot of {p['arrival']} with a strong focal point.",
+            **(
+                {
+                    "square": f"The view you share from {p['square']}. Frame the setting through the {disk['rooms']['square']['feature']}. Capture the light and mood, no people or faces."
+                }
+                if two_voices(a)
+                else {}
+            ),
             "supply": f"Close view of the {o['item']} at {p['supply']} in its surroundings."
             if organic or "script" in disk
             else f"Close-up on a {o['item']} at {p['supply']}. Use the table or shelf to frame a view.",
@@ -166,14 +179,14 @@ def paint_list(writer, disk):
             if design["reference"].lower() != "none":
                 a["anatomy"] = design["reference"] + " shape, " + a["anatomy"]
     for k in ROOMS:
-        disk["rooms"][k]["visual"] = portrait(k, disk) if k in PORTRAITS else art[k]
+        disk["rooms"][k]["visual"] = portrait(k, disk) if is_portrait(a, k) else art[k]
     for k in FINALS:
         disk["endings"][k]["visual"] = art[k]
 
 
 def portrait(name, draft):
     plan = draft["plan"]
-    person = "lead" if two_voices(plan) else PORTRAITS[name]
+    person = PORTRAITS[name]
     room = draft["props"]["places"][name]
     if silhouette(plan):
         return f"{plan['portraits'][person].rstrip('.')} at {room}, {plan['palette']}."
@@ -197,7 +210,7 @@ def prompts_for(name, description, draft):
         # Human portrait language can outweigh the character sheet in a
         # short diffusion prompt. Lead with the silhouette and its medium.
         subject = " ".join(description.split()[:19])
-        if name in PORTRAITS:
+        if is_portrait(plan, name):
             subject = "Close view of one character, " + subject
         if name in ("cover", "arrival", "shared", *FINALS):
             framing = (
@@ -224,7 +237,7 @@ def prompts_for(name, description, draft):
             f"Retro pixel art, {subject}. {medium}, side light, {background}, high contrast",
         )
     foreground = ""
-    if name in PORTRAITS:
+    if is_portrait(plan, name):
         foreground = "Detailed face, lit eyes, waist up, "
         background = draft["rooms"]["arrival"]["visual"]
         setting += ", far behind the person " + " ".join(background.split()[:6])

@@ -3,9 +3,10 @@
 import re
 
 from .comparison import comparison
+from .editing import attribution, line as quote
 from .freedom import two_voices
 from .continuity import check_commands
-from .journey import ARCS, order, prerequisite
+from .journey import ARCS, learn_criteria_after, order, prerequisite
 from .naming import mentions, plain
 from .outline import FINALS, anonymous
 from .perspective import signals
@@ -14,6 +15,16 @@ from .storyboard import company, context, outline, rehearse, task_context
 
 ACT = "A complete command the protagonist would type here. Verb, preposition if needed and target, or a gesture on its own. Two or three words."
 LINE = "One sentence, 10-16 words."
+
+
+def upcoming(plan, board, keys, lines):
+    # The second conversation can tell a story inspired by an earlier
+    # gesture. Don't let the opening assume we have already heard it.
+    return [
+        v["beat"]
+        for k, v in board.items()
+        if k not in keys and k not in lines and not (k == "square" and two_voices(plan))
+    ]
 
 
 def script(writer, plan, board, trial):
@@ -49,7 +60,7 @@ def script(writer, plan, board, trial):
             "result": f"Direct quotation from {friend}, answering your question about {board['square']['topic']}. Give one USEFUL FACT they saw or know. No advice, platitudes, or repeating the question. 26 words.",
         },
         "answer": {
-            "result": f"You have already asked {lead} about {board['answer']['topic']}. Do not repeat the question. Direct speech. Begin with a natural reaction to that detail, then the actual news and why they waited. Be specific. 40 words.",
+            "result": f"You have just asked {lead} about {board['answer']['topic']}. Give only {lead}'s answer in their own words, in first person. No narration, stage direction, speaker tags or question. React to that detail. Reveal the actual news and why they waited. Be specific. 34 words.",
         },
         "stage": {
             "scene": "Set up the requested task, naming the subject. The protagonist has not taken either action yet. 18 words.",
@@ -114,11 +125,7 @@ Write this as a series of exchanges. The protagonist types the command or then. 
             {
                 **context(plan),
                 "opening_facts": plan["public"],
-                "upcoming_events_to_save_for_later": [
-                    v["beat"]
-                    for k, v in board.items()
-                    if k not in keys and k not in lines
-                ],
+                "upcoming_events_to_save_for_later": upcoming(plan, board, keys, lines),
                 "earlier_text": {parts[k]: v for k, v in lines.items()},
                 "outline_in_order": {
                     parts[k]: {**v, "present": company(plan, k, v) or "alone"}
@@ -132,10 +139,25 @@ Write this as a series of exchanges. The protagonist types the command or then. 
             temperature=0.76 + plan["freedom"] * 0.0015,
         )
         lines.update({k: story[parts[k]] for k in keys})
+    lines["answer"]["result"] = reply(plan, lines["answer"]["result"])
     for key, field in SLOTS.values():
         if field in lines[key]:
             board[key][field] = lines[key].pop(field)
     return lines
+
+
+def reply(plan, response):
+    """Make it clear whose secret this is, even after returning to the room."""
+    lead = plan["lead"]
+    spoken = re.findall(r'"([^"]+)"', response)
+    if spoken:
+        words = " ".join(spoken)
+    elif re.match(re.escape(lead) + r"\b", response, re.I):
+        # A physical description of a signal may already name its source.
+        return response
+    else:
+        words = response.strip("'")
+    return attribution(lead, plan) + quote(words)
 
 
 def points_to_choice(text):
@@ -150,9 +172,17 @@ def points_to_choice(text):
     )
 
 
+def action_fragments(text):
+    """Detect an action replayed verbatim in a later scene, ignoring punctuation."""
+    words = re.findall(r"[a-z']+", text.lower())
+    return {tuple(words[i : i + 6]) for i in range(len(words) - 5)}
+
+
 def repair_actions(writer, plan, board, lines):
-    """Rewrite only an early selection or a command performed by the wrong actor."""
+    """Catch an early selection, someone else acting for us, or a repeated beat."""
     fixes = {}
+    repeats = {}
+    earlier = {}
     seen = False
     for scene, record in lines.items():
         seen |= scene == "trial"
@@ -164,15 +194,28 @@ def repair_actions(writer, plan, board, lines):
                 "then" if field == "result" and "then" in board[scene] else "command"
             )
             actor = move and field in ("result", "first")
-            if (actor and not mentions(text, "you")) or (
-                not seen and points_to_choice(text)
+            key = f"{scene}.{field}"
+            if actor:
+                fragments = action_fragments(text)
+                # Same action, different words in the command. This can
+                # happen when the second half echoes an earlier exchange.
+                overlap = earlier.keys() & fragments
+                if overlap:
+                    repeats[key] = earlier[min(overlap)]
+                earlier.update(dict.fromkeys(fragments, text))
+            if (
+                key in repeats
+                or (actor and not mentions(text, "you"))
+                or (not seen and points_to_choice(text))
             ):
-                fixes[f"{scene}.{field}"] = (record, field, move if actor else "")
+                fixes[key] = (record, field, move if actor else "")
     if not fixes:
         return
 
     def check(data):
         for k, edited in data.items():
+            if k in repeats and action_fragments(edited) & action_fragments(repeats[k]):
+                raise ValueError(f"{k} repeats a previous exchange.")
             if points_to_choice(edited) or (
                 fixes[k][2] and not mentions(edited, "you")
             ):
@@ -185,11 +228,16 @@ def repair_actions(writer, plan, board, lines):
         {
             **context(plan),
             "exchanges": {
-                k: {"scene": scene, "suggested_action": action, "replace": field}
+                k: {
+                    "scene": scene,
+                    "suggested_action": action,
+                    "replace": field,
+                    **({"already_done": repeats[k]} if k in repeats else {}),
+                }
                 for k, (scene, field, action) in fixes.items()
             },
         },
-        """Rewrite just the affected lines. Where there is a suggested action, start with You. Make the protagonist perform a simple action, followed by its visible consequence. Where there is no action describe only the situation or the clue. If a draft singles out a particular choice or position, remove the selection. Help us SEE the entire set of possibilities instead. The protagonist has not yet picked anything. Keep the surrounding facts intact and write in the same voice, with all characters in place. No instructions.""",
+        """Rewrite just the affected lines. Where there is a suggested action, start with You. Make the protagonist perform a simple action, followed by its visible consequence. If already_done is given, that action has happened in another scene. Give us a fresh action that follows naturally from the observation here. Keep any required item or tool in use. Show a different outcome. Where there is no action describe only the situation or the clue. If a draft singles out a particular choice or position, remove the selection. Help us SEE the entire set of possibilities instead. The protagonist has not yet picked anything. Keep the surrounding facts intact and write in the same voice, with all characters in place. No instructions.""",
         {k: "One corrected line. 18 words." for k in fixes},
         check=check,
         temperature=0.36,
@@ -202,17 +250,20 @@ def transcript(plan, board, lines, trial):
     # This is what the player can actually experience, including the two
     # interchangeable scenes. Don't hand the ending writer unplayed plans.
     report = {}
+    reason_at = learn_criteria_after(plan)
     for key in order(plan):
         beat = board[key]
         report[key] = {
             **{k: v for k, v in beat.items() if k != "beat"},
             **lines[key],
         }
+        if key == reason_at:
+            report[key]["remember"] = trial["reason"]
         if key == "trial":
             report[key].update(
                 {
                     k: trial[k]
-                    for k in ("question", "reason", "options", "answer", "result")
+                    for k in ("question", "options", "answer", "result")
                     if k in trial
                 }
             )
@@ -333,7 +384,7 @@ def revise(writer, plan, board, lines, trial, ending):
             "alternatives": ending,
             "editable_lines": list(targets),
         },
-        """You are a new fiction editor playing this adventure cold. Read the events in order. Only the player-facing lines count. The purpose, plans and headings do not appear in the story. Check why a person would do this now, and what they would expect to happen next. Fix missing causes, changes in what an object can do or who holds it, premature actions, canned or unnatural lines, goals or consequences that contradict the prompt. If a conversation, joke or promise is summarized, put the actual words on the page. Prioritize a clear motivation for each action and any missing promised experience or central revelation. Check that the THREE choices deliver what they say and answer the real question. Keep an intentionally strange story strange. Even a dream needs internal logic.
+        """You are a new fiction editor playing this adventure cold. Read the events in order. Only the player-facing lines count. The purpose, plans and headings do not appear in the story. Check why a person would do this now, and what they would expect to happen next. First check chronology. A character can only refer back to something we have ALREADY seen or heard. An optional or later conversation cannot cause an earlier act. Don't let time run out between two adjacent actions. Fix premature or repeated actions, changes in what an object can do or who holds it, missing causes and consequences that contradict the prompt. If a conversation, joke or promise is summarized, put the actual words on the page. Prioritize a clear motivation for each action and any missing promised experience or central revelation. Check that the THREE choices deliver what they say and answer the real question. Keep an intentionally strange story strange. Even a dream needs internal logic.
 You can replace up to five whole lines of prose. Each must fix a DIFFERENT problem on a DIFFERENT line. Never strip quotation marks from a line of direct dialogue. Do not just tweak punctuation. Each edit must fit the exact same moment, people, action, props, setting and facts. Keep the subject nouns and speaker names. Nobody may pick out, rank or point to a particular option before the reader selects one. Distinguish the protagonist from the other characters. Only the protagonist performs their commands. Preserve the identities of the people affected, including whole groups. Nobody can speak outside their scene. A confidence and its callbacks are optional. No extra decisions, added tasks or new information in the opening. Use the existing tense and voice. Do not edit for its own sake. For an unused slot give keep and a dash. No formatting.""",
         {
             f"edit{n}": {
@@ -359,6 +410,10 @@ You can replace up to five whole lines of prose. Each must fix a DIFFERENT probl
         record, key = targets[line]
         if record[key].count('"') >= 2 and text.count('"') < 2:
             continue
+        if line == "answer.result" and not text.startswith(
+            attribution(plan["lead"], plan)
+        ):
+            continue
         if key == "dilemma" and "?" not in text:
             continue
         # Don't let an edit move a person to a different scene or erase
@@ -377,6 +432,14 @@ You can replace up to five whole lines of prose. Each must fix a DIFFERENT probl
             step.get("private", ""),
         ]
         if key in ("first", "result") and command:
+            fragments = action_fragments(text)
+            if any(
+                fragments & action_fragments(v)
+                for other in lines.values()
+                for v in (other.get("first", ""), other.get("result", ""))
+                if v != record[key]
+            ):
+                continue
             required.extend(("you", command.split()[0]))
         if any(
             word and mentions(record[key], word) and not mentions(text, word)
@@ -418,8 +481,16 @@ def ground_topics(writer, lines, trial, props, cast=()):
         # reader could leave the player asking a witness about "red".
         choices = writer.write(
             "topic",
-            {"encounter": heard, **({"reply": ally["result"]} if key == "ask" else {})},
-            "Which exact noun phrase from the encounter is the natural topic here? What could we ask about to get the reply? Copy the noun itself, with any necessary adjective. No names, articles or punctuation. Use ONLY words from the encounter. Give three possibilities in order of preference.",
+            {
+                "encounter": heard,
+                **({"reply": ally["result"]} if key == "ask" else {}),
+                **(
+                    {"reply": lines["answer"]["result"]}
+                    if key == "news" and "answer" in lines
+                    else {}
+                ),
+            },
+            "Which exact noun phrase from the encounter is the natural topic here? What could we ask about to get the reply? What did we notice about their behaviour? Avoid background scenery. Copy the noun itself, with any necessary adjective. No names, articles or punctuation. Use ONLY words from the encounter. Give three possibilities in order of preference.",
             {
                 k: "Exact phrase from encounter. One to three words."
                 for k in ("topic", "alternative", "detail")

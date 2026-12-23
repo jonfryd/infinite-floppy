@@ -101,7 +101,9 @@ Suggest FOUR unrelated ways of telling them apart. Each is a property of a DIFFE
         {
             "reason": "A natural sentence about why these two details would work here. A concrete preference or a physical need. 16 words.",
             "question": "Which one fits our purpose? Ask the specific practical question with no answers. Singular noun. Ten words.",
-            "result": "Second person. Show the physical outcome of selecting this one. For preparation simply identify the useful example. Otherwise pay off the task. No new information. 16 words.",
+            "result": "Second person. You select the example and recognise what makes it useful. Do not start using it yet. 16 words."
+            if timing == "preparation"
+            else "You recognise a result that ALREADY exists. Show your immediate response to what you notice. No repeating the activity or making something new. 16 words.",
         },
         check=check_question,
         temperature=0.42,

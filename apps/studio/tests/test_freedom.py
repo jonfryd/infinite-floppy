@@ -13,6 +13,9 @@ from studio.compiler import Book
 from studio.episodes import (
     ground_topics,
     label_choices,
+    reply,
+    transcript,
+    upcoming,
     revise,
     repair_actions,
     points_to_choice,
@@ -84,6 +87,7 @@ def test_only_one_rule_survives_when_reinventing_a_world():
                 assert context["existing_law"] == "It rains at night."
                 return dict(law="Rain falls upwards at night.")
             assert context["custom"] == "Rain falls upwards at night."
+            assert "anecdote" not in fields
             assert fields["structure"] == ("reprise", "classic")
             assert "friend" not in context
             return dict(structure="reprise", handling="act")
@@ -380,6 +384,17 @@ def test_edit_cannot_rewrite_command_clue_or_bring_in_an_absent_character():
     assert trial["question"] == "Which one?"
 
 
+def test_reveal_names_the_speaker_and_keeps_the_whole_answer():
+    plan = {"lead": "Ali"}
+    assert (
+        reply(plan, 'You wait. "I heard," Ali says. "I cannot stay."')
+        == 'Ali says, "I heard, I cannot stay."'
+    )
+    plan["perspective"] = {"communication": "signals"}
+    assert reply(plan, "I have been waiting.") == 'Ali signals, "I have been waiting."'
+    assert reply(plan, "Ali flashes twice.") == "Ali flashes twice."
+
+
 def test_spoken_lines_preserve_articles_and_close_unfinished_speech():
     assert set(spoken_forms("close eyes", {"scene": "You close your eyes."})) == {
         "close your eyes",
@@ -444,6 +459,51 @@ def test_fix_a_premature_selection_and_another_actor_doing_the_work(monkeypatch)
     assert lines["stage"]["first"] == "You unpack the samples."
     assert lines["stage"]["result"] == "You lift the lid."
     assert lines["finale"]["scene"] == "You point to the middle one."
+
+
+def test_repeated_beats_get_new_actions_without_changing_the_first_scene(monkeypatch):
+    earlier = "You lift the flag. The crowd roars its approval."
+    reply = "You whistle and the team runs on."
+
+    class Writer:
+        def write(self, name, data, prompt, fields, **kw):
+            assert name == "repair_actions"
+            assert set(fields) == {"stage.first"}
+            assert data["exchanges"]["stage.first"]["already_done"] == earlier
+            with pytest.raises(ValueError):
+                kw["check"]({"stage.first": earlier})
+            kw["check"]({"stage.first": reply})
+            return {"stage.first": reply}
+
+    monkeypatch.setattr("studio.episodes.context", lambda plan: {})
+    lines = {
+        "meeting": {"result": earlier},
+        "stage": {
+            "first": "You raise the flag, the crowd roars its approval.",
+            "result": "You signal to start.",
+        },
+    }
+    repair_actions(
+        Writer(),
+        {},
+        {
+            "meeting": {"command": "lift flag"},
+            "stage": {"command": "raise flag", "then": "signal"},
+        },
+        lines,
+    )
+    assert lines["meeting"]["result"] == earlier
+    assert lines["stage"]["first"] == reply
+
+
+def test_opening_cannot_recall_an_anecdote_told_later():
+    plan = {"design": {"structure": "duet"}}
+    board = {
+        "meeting": {"beat": "Meet Ali."},
+        "square": {"beat": "Ali recalls a concert."},
+        "finale": {"beat": "An important decision."},
+    }
+    assert upcoming(plan, board, ["meeting"], {}) == ["An important decision."]
 
 
 def test_second_exchange_can_stay_with_the_lead():
@@ -617,6 +677,16 @@ def sample(arc, combine, together, timing, seed):
         next(r for r in disk["rules"] if r["id"] == "answered")["room"]
         == plan["reveal"]
     )
+    # The editor and the player should learn the reason at the same
+    # point. It can motivate an early choice or depend on a late secret.
+    record = transcript(
+        plan, {k: {} for k in draft["script"]}, draft["script"], draft["trial"]
+    )
+    expected = ARCS[arc][0] if timing == "preparation" else "answer"
+    assert [k for k, v in record.items() if "remember" in v] == [expected]
+    assert [
+        r["id"] for r in disk["rules"] if record[expected]["remember"] in r["success"]
+    ] == [FINISHED[expected]]
     phases = [h["id"] for h in disk["hints"]]
     if timing == "preparation":
         assert phases.index("solved") < phases.index("answered")

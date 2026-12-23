@@ -56,6 +56,11 @@ def order(plan):
     return [k for step in steps(plan) for k in step]
 
 
+def learn_criteria_after(plan):
+    """The observation must arrive before the test and after its motivation."""
+    return order(plan)[1] if plan.get("task_timing") == "preparation" else "answer"
+
+
 def room(plan, key):
     return plan.get("reveal", "meeting") if key == "answer" else key
 
