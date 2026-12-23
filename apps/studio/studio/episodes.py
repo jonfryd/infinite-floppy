@@ -14,12 +14,14 @@ from .gestures import approve, SLOTS
 from .storyboard import company, context, outline, rehearse, task_context
 
 ACT = "A complete command the protagonist would type here. Verb, preposition if needed and target, or a gesture on its own. Two or three words."
-LINE = "One sentence, 10-16 words."
+LINE = "One sentence, up to 14 words."
+
+VOICE = """Write for the ear. Short, ordinary sentences, with room for a surprising detail. Match this story's period, tone and sense of humour. People can hesitate, tease, dodge a question or change the subject. They speak to each other, not to an audience. Try saying it aloud. Use contractions. Cut explanations after the action, especially trailing clauses beginning with an -ing word. Let a gesture or a few words carry the emotion. No speeches about connection or closure. Word counts are ceilings. Stop early."""
 
 
 def upcoming(plan, board, keys, lines):
-    # The second conversation can tell a story inspired by an earlier
-    # gesture. Don't let the opening assume we have already heard it.
+    # Keep a later conversation out of the opening even if inspired
+    # by an earlier gesture.
     return [
         v["beat"]
         for k, v in board.items()
@@ -32,13 +34,13 @@ def script(writer, plan, board, trial):
     first, fork, *_ = ARCS[plan["design"]["structure"]]
     preparation = trial["timing"] == "preparation"
     voices = (
-        f"Only you and {lead} take part in the story. Let them tell the anecdote at {board['square']['place']}."
+        f"Only you and {lead} take part in the story. Save the personal exchange for {board['square']['place']}."
         if two_voices(plan)
         else f"Only {friend} is present at {board['square']['place']}. Respect the information they are meant to contribute."
     )
     fields = {
         "arrival": {
-            "scene": "Write the opening three sentences of a novel. We have no context. Tell us where and who you are and exactly what happened. Give us YOUR immediate goal and why it matters. Show the central activity and why someone in your position actually cares. Avoid describing feelings or stating the genre. Use the subject. 32 words.",
+            "scene": "Three sentences. We know nothing. Place us in the exact situation of the request. What have you come here to do, who with and why? Bring in the subject. Start in the middle of the action. 34 words.",
             "result": f"What you discover about this exact subject. An observation, NOT an instruction, that motivates going to {board[first]['place']}. 18 words.",
         },
         "meeting": {
@@ -51,7 +53,7 @@ def script(writer, plan, board, trial):
         "square": {
             "scene": f"Describe a new change in {lead}'s manner, perhaps a sudden laugh or silence, that invites conversation. 16 words.",
             "observe": f"Direct quote from {lead} mentioning the exact words '{board['square']['topic']}' naturally, tempting us to ask more. 14 words.",
-            "result": f"Direct quote from {lead}. Answer our question about {board['square']['topic']} with the anecdote in their own voice. Something intimate or funny. No major revelations. 32 words.",
+            "result": f"Direct quote from {lead}. Answer our question about {board['square']['topic']} by referring to what you just did together. Give us a reason to care about them. Let a private thought slip out. No major revelations. 24 words.",
         }
         if two_voices(plan)
         else {
@@ -103,10 +105,11 @@ def script(writer, plan, board, trial):
     parts = {k: f"part_{i + 1}" for i, k in enumerate(board)}
     # Split the performance just after the two interchangeable scenes.
     # The second writer gets the actual earlier choices and responses.
-    task = f"""Bring this exact short story to life in second person, present tense. Make this read like a scene in a novel, with natural sentences, pronouns and articles even if that means a few more words. Write the actual joke, gesture, awkward pause or uncomfortable question. No summaries of conversations, moralizing, filler, lists or compass directions. Give the characters their own voices. Use dialogue in double quotes, with the speaker identified in the line. {"Translate signals through the body that produces them. No human speech." if signals(plan) else "Use contractions where natural. No role labels. Avoid saying how someone feels."}
+    task = f"""{VOICE}
+Bring this exact short story to life in second person, present tense. Make this read like a scene in a novel, with natural sentences, pronouns and articles even if that means a few more words. Write the actual joke, gesture, awkward pause or uncomfortable question. No summaries of conversations, moralizing, filler, lists or compass directions. Give the characters their own voices. Use dialogue in double quotes, with the speaker identified in the line. {"Translate signals through the body that produces them. No human speech." if signals(plan) else "Use contractions where natural. No role labels. Avoid saying how someone feels."}
 Continuity is essential. We have {plan["design"]["resource"]}. Use it for the activity. It cannot change, acquire unexpected properties or be replaced. The setting is one continuous moment. Respect the timeline. Never invent departure dates, times or deadlines. Events that take only an instant must start and finish in the same scene. Show the result before we leave.
 At the start {"keep the stranger's identity secret until the encounter" if anonymous(plan) else "honour the relationships in the brief"}. {voices} {lead} first appears in {parts["meeting"]}. Include the exact words '{board["answer"]["topic"]}' as a visible detail at that first encounter. Honour the specific request even if it is unusual. Save any physical intimacy or commitments for the player's possible final decision. Keep the news itself secret until {parts["answer"]}. The present field tells you who can act or speak with you in each scene. When alone, nobody else acts, speaks or reacts, even if the rough outline mentions them. Optional confidence and asides can be skipped. {parts[fork[0]]} and {parts[fork[1]]} may occur in either order. {"Take just the one required item and use it later, nothing else." if plan["entry"] == "combine" else "Act where you are. Avoid passing props between people or places."}
-Write this as a series of exchanges. The protagonist types the command or then. Every other line is your reply. An observation should invite the action that follows it. A command expresses an intentional action by YOU in ordinary English. The next reply MUST show that action happening and its immediate effect. The reader needs to understand why the next step matters. Use each subject noun in the room where it belongs. The setting is described separately. Spend your words on intentions and behaviour. Avoid scenic filler or unlikely metaphors. Never give scenery a human emotion or let a thing urge us to act. Quote actual dialogue rather than saying what people talk about. If someone tells a joke or a lie, put their exact words on the page. Reread each previous result. Never do the same thing twice, change how a prop works, introduce someone before they arrive or preempt the final decision. Avoid references to plots or symbolism. Leave the final decision open. The criteria appear after {parts[first] if preparation else parts["answer"]} and the selection is resolved in {parts["trial"]}. Do NOT repeat those lines or any instructions. No new revelations in optional lines. Never point to, rank or choose an individual candidate. The engine displays the alternatives. Do not anticipate the protagonist’s actions in scene descriptions."""
+Write this as a series of exchanges. The protagonist types the command or then. Every other line is your reply. An observation should invite the action that follows it. A command expresses an intentional action by YOU in ordinary English. The next reply MUST show that action happening and its immediate effect. The reader needs to understand why the next step matters. Use each subject noun in the room where it belongs. The setting is described separately. Spend your words on intentions and behaviour. Avoid scenic filler or unlikely metaphors. Never give scenery a human emotion or let a thing urge us to act. Quote actual dialogue rather than saying what people talk about. If someone tells a joke or a lie, put their exact words on the page. A response must actually answer the question the protagonist asks. Actions must follow from what the protagonist can see or hear. Each one needs a different, tangible effect. Reread each previous result. Never do the same thing twice, change how a prop works, introduce someone before they arrive or preempt the final decision. Avoid references to plots or symbolism. Leave the final decision open. The criteria appear after {parts[first] if preparation else parts["answer"]} and the selection is resolved in {parts["trial"]}. Do NOT repeat those lines or any instructions. No new revelations in optional lines. Never point to, rank or choose an individual candidate. The engine displays the alternatives. Do not anticipate the protagonist’s actions in scene descriptions."""
     intro = tuple(board)[: order(plan).index(fork[-1]) + 1]
     lines = {}
     for chapter, keys, direction in (
@@ -287,14 +290,14 @@ def settle(writer, plan, journey):
     options = writer.write(
         "decisions",
         scene,
-        f"""You and {lead} have just played out this story. Read the actual events, especially the last revelation, before offering the protagonist three distinct ways forward. What precise decision remains in the player's hands? Ask it in {lead}'s own voice. Keep the question open. If a yes and a no are possible, offer a clear yes, a clear no and a third creative alternative. Three methods of doing the same thing are ONE choice. Address the opportunity in ONE option. If somebody needs help, address their fate.
-Make each alternative defensible and easy to tell apart. What would somebody in this position actually do right now? Choose the action, never the other person's response. Match the size and timescale of the decision to the situation. No sudden commitments, giving up a livelihood or other life changes unless requested. Never manufacture a schedule, deadline, sacrifice, additional crisis, character or resource. Keep established events, other people's plans, identities, locations and times consistent across the three alternatives. Respect other people's agency, established facts, constraints and physical limits. Let the protagonist decide what affects them. If the story is strange, let the options be strange.
+        f"""You and {lead} have just played out this story. Read the actual events, especially the last revelation, before offering the protagonist three distinct ways forward. What precise decision remains in the player's hands? Ask exactly that in {lead}'s own voice, even when the original request phrases it in the third person. Where the author has posed a question, answer it explicitly in the options, including the future of anyone involved. If a yes and a no are possible, offer a clear yes, a clear no and a third creative alternative. Three methods of doing the same thing are ONE choice. Address the opportunity in ONE option. If somebody needs help, address their fate.
+Give the protagonist ONE path toward the requested opportunity. Leave the other two genuinely free to decline it. Make each alternative defensible and easy to tell apart. What would somebody in this position actually do right now? Choose the action, never the other person's response. Match the size and timescale of the decision to the situation. No sudden commitments, giving up a livelihood or other life changes unless requested. Never manufacture a schedule, deadline, sacrifice, additional crisis, character or resource. Keep established events, other people's plans, identities, locations and times consistent across the three alternatives. Respect other people's agency, established facts, constraints and physical limits. Let the protagonist decide what affects them. If the story is strange, let the options be strange.
 The reader will type each command as an imperative. It must mean what the reader intends. Choose the decision itself, not an incidental movement that could apply to several outcomes. Use complete short phrases with articles and prepositions, no punctuation. The sentence 'You <command>.' will be printed verbatim in the story. Make it sound natural.""",
         {
             "dilemma": f"One short, open question from {lead} directly to YOU, in their own voice. No names or speaker tags. End in a question mark. 14 words.",
             **{
                 k: {
-                    "price": "A brief preview of exactly what you decide. Start with You. No spoilers. 8 words.",
+                    "price": "State the decision itself, including what you accept or decline. No incidental movements or descriptions of mood. Start with You. No spoilers. 10 words.",
                     "command": "Express that exact decision with a distinct imperative verb and object. Two to five words, up to 34 characters. No punctuation.",
                 }
                 for k in FINALS
@@ -304,6 +307,9 @@ The reader will type each command as an imperative. It must mean what the reader
         deliberate=True,
         temperature=0.56,
     )
+    # The model sometimes omits the punctuation if the preceding
+    # instruction about typing short commands dominates the question.
+    dilemma = options["dilemma"].strip(' "').rstrip("?.!, ") + "?"
     starts = {}
     for key in FINALS:
         plan[key] = options[key]
@@ -314,19 +320,20 @@ The reader will type each command as an imperative. It must mean what the reader
         "resolution",
         {
             **scene,
-            "dilemma": options["dilemma"],
+            "dilemma": dilemma,
             "decisions": {
                 k: {"already_printed": starts[k], "intent": plan[k]["price"]}
                 for k in FINALS
             },
         },
-        f"""Write three separate last scenes in second person present tense. In each, start immediately AFTER the printed sentence. The protagonist has just performed that specific action. Never repeat, replace, expand or undo it. Show us a line of actual dialogue or a gesture in response. Respect everyone's agency. If the decision offers a requested meeting or moment of intimacy, show it taking place by mutual agreement in that ending. Keep the scope of each choice small and distinct. {lead} is with you now. No sudden changes in the lives, plans or abilities of others. Carry the established physical rules to their natural consequence. Honour the opportunity in the corresponding ending. Answer every central question explicitly. If someone needs help, show what happens to them. Use only the people, groups and resources already established. No new encounter, deadline, dilemma, contrived sacrifice, miracle or reward. Do not fast forward years.
+        f"""{VOICE}
+Write three separate last scenes in second person present tense. In each, start immediately AFTER the printed sentence. The protagonist has just performed that specific action. Never repeat, replace, expand or undo it. Show us a line of actual dialogue or a gesture in response. Respect everyone's agency. The other two choices have NOT been made. Never give the protagonist a reward or intimate contact they declined or didn't choose. If the decision offers a meeting or a moment of intimacy, show it taking place by mutual agreement in that ending only. Keep the scope of each choice small and distinct. {lead} is with you now. No sudden changes in the lives, plans or abilities of others. Carry the established physical rules to their natural consequence. Answer the question explicitly in that scene. Respect any choice the author leaves to the player. If someone needs help, show what happens to them. Use only the people, groups and resources already established. No new encounter, deadline, dilemma, contrived sacrifice, miracle or reward. Do not fast forward years.
 Keep the final note memorable and in genre. Use the same voices and language as the story. Omit optional confidences and asides. End on a specific, striking image or a line of direct dialogue. Avoid abstractions, platitudes and moralizing. The response and epilogue follow each other on a small display.""",
         {
             k: {
-                "response": "The immediate response, preferably spoken. Do not summarize the choice. 12 words.",
+                "response": f"{lead} responds to the printed action. Give us their exact words in double quotes, with a specific detail. 14 words.",
                 "title": "Short evocative title, up to three words.",
-                "epilogue": "Carry this exact choice through to the next moment for these people. Resolve it. 22 words.",
+                "epilogue": "Show the consequence AFTER the action and response. What happens to those involved? End with a specific image. Never restate a decision. 20 words.",
             }
             for k in FINALS
         },
@@ -334,8 +341,24 @@ Keep the final note memorable and in genre. Use the same voices and language as 
     )
     for k in FINALS:
         outcomes[k]["action"] = starts[k]
-    outcomes["dilemma"] = options["dilemma"]
+    outcomes["dilemma"] = dilemma
     return outcomes
+
+
+def finish_choice(ending):
+    """Keep the chosen action once, even if the epilogue restates it."""
+    action = ending["action"]
+    response = ending.pop("response")
+
+    # Only remove a whole repeated sentence. An echo in dialogue,
+    # an intentional reprise or a very short epilogue can stand.
+    def continuation(text):
+        if text.casefold().startswith(action.casefold() + " "):
+            return text[len(action) :].lstrip() or text
+        return text
+
+    ending["action"] = action + " " + continuation(response)
+    ending["epilogue"] = continuation(ending["epilogue"])
 
 
 def callbacks(writer, plan, lines, endings):
@@ -532,7 +555,7 @@ def dramatize(writer, brief, story):
     approve(writer, plan, board, lines)
     ground_topics(writer, lines, trial, props, (plan["lead"], plan["friend"]))
     for key in FINALS:
-        ending[key]["action"] += " " + ending[key].pop("response")
+        finish_choice(ending[key])
     callbacks(writer, plan, lines, ending)
     writer.report(
         preview={"place": props["places"]["arrival"], "line": lines["arrival"]["scene"]}

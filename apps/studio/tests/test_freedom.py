@@ -13,6 +13,7 @@ from studio.compiler import Book
 from studio.episodes import (
     ground_topics,
     settle,
+    finish_choice,
     reply,
     transcript,
     upcoming,
@@ -339,7 +340,7 @@ def test_last_choices_start_with_exact_actions_decided_from_played_events():
             assert context["story"]["finale"]["scene"] == "The last night of summer."
             if name == "decisions":
                 labels = dict(
-                    dilemma="How will you stay in touch?",
+                    dilemma="How will you stay in touch",
                     first=dict(
                         command="Call Liv tomorrow", price="You arrange a call."
                     ),
@@ -374,6 +375,25 @@ def test_last_choices_start_with_exact_actions_decided_from_played_events():
     assert endings["first"]["action"] == "You call Liv tomorrow."
     assert endings["second"]["action"] == "You write a letter."
     assert endings["third"]["action"] == "You say goodbye."
+
+
+def test_the_ending_carries_the_action_exactly_once():
+    ending = dict(
+        action="You wave goodbye.",
+        response="You wave goodbye. Liv waves too.",
+        epilogue="You wave goodbye. The train pulls away.",
+    )
+    finish_choice(ending)
+    assert ending == dict(
+        action="You wave goodbye. Liv waves too.", epilogue="The train pulls away."
+    )
+    ending = dict(
+        action="You wave goodbye.",
+        response="Liv waves too.",
+        epilogue="You wave goodbye again through the window.",
+    )
+    finish_choice(ending)
+    assert ending["epilogue"] == "You wave goodbye again through the window."
 
 
 def test_edit_cannot_rewrite_command_clue_or_bring_in_an_absent_character():
@@ -458,6 +478,7 @@ def test_spoken_lines_preserve_articles_and_close_unfinished_speech():
     ) == ["rest against the wall"]
     assert not list(spoken_forms("back away", {"result": "You take a step."}))
     assert clean('She says, "Leave!', "Short speech.") == 'She says, "Leave!"'
+    assert clean('"Hold on,', "Speech.") == '"Hold on."'
     assert clean('A 6" ruler.', "Subject.") == 'A 6" ruler.'
 
 

@@ -96,9 +96,11 @@ def clean(data, fields, path="$"):
     # closing quote. Leave measurements and balanced dialogue untouched.
     if (
         text.count('"') % 2
-        and text.endswith((".", "!", "?", "…"))
+        and text.endswith((".", "!", "?", "…", ","))
         and re.search(r'(?:^|\s)"[A-Za-z]', text)
     ):
+        if text.endswith(","):
+            text = text[:-1] + "."
         text += '"'
     return re.sub(r"(?<!\.)\.\.(?!\.)", ".", text)
 

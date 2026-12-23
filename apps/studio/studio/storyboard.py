@@ -44,7 +44,7 @@ def rehearse(writer, plan):
         "rehearsal",
         working,
         """You are the practical director staging this short story in one continuous scene. The request sets the rules of reality. Honour them even when fantastic. Aim for a situation a reader could follow without explanation.
-Work backwards from the requested experience. Imagine accomplishing it here, in the time and place available, with these physical abilities. What would someone really do? Prefer the simplest means already to hand. No waiting for results, special equipment, technical procedures, unrelated props or bystanders unless the situation requires them. Use ordinary contemporary resources for a present-day setting. Leave anything fixed, awkward, dangerous or large in place. If the task is a shared activity, have both protagonists actually participate. Build a single thread from the activity to the revelation. The ending belongs to the player. Preserve optional events as possibilities at the end.""",
+Work backwards from the requested experience. Imagine accomplishing it here, in the time and place available, with these physical abilities. What would someone really do? Prefer the simplest means already to hand. No waiting for results, special equipment, technical procedures, unrelated props or bystanders unless the situation requires them. Use ordinary contemporary resources for a present-day setting. Check that the idea is practical and safe for the people here. Prefer harmless materials. Leave anything fixed, awkward, dangerous or large in place. If the task is a shared activity, have both protagonists actually participate. Build a single thread from the activity to the revelation. The ending belongs to the player. Preserve optional events as possibilities at the end.""",
         {
             "parties": "In the author's own words, what relationship do we have right now? List groups affected by the decision. No ages or invented history. 18 words.",
             "timeline": "Distinguish what HAS already happened from what is STILL to come. Include only dates and deadlines the author supplies. 24 words.",
@@ -148,7 +148,7 @@ def sketch(writer, plan, trial):
     action = {
         "arrival": "Begin with the specific event the author requested. Show what you want and why. No secrets yet. Give the reader an immediate stake in it.",
         "meeting": f"Meet {lead}. They say the line in the plan. Let us do one thing together. Add a visible tell that will mean more later.",
-        "square": f"You and {lead} take a moment for a personal exchange. Something you've JUST done reminds them of an amusing or revealing incident from their past. Invent that anecdote now. It's new to us. Tell it in their own words. Keep the main news private."
+        "square": f"You and {lead} take a moment for a personal exchange. Something you've JUST done prompts a very personal remark. One specific question you want to ask them about that remark and the little truth that slips out in reply. Give us their exact words. Stay in the moment. No backstory. Keep the main news private."
         if two_voices(plan)
         else f"A brief encounter with {friend}. Give us one useful specific fact from personal experience, in their own voice. Respect the timing of this encounter relative to the main event. Respect their precise role in the request.",
         "supply": "Pick up the one small thing we will use later."

@@ -89,6 +89,11 @@ def paint_list(writer, disk):
                 if k in o
             )
         )
+    if "script" in disk:
+        # The description and the encounter are read in one breath.
+        # Avoid echoing its most prominent detail as new scenery.
+        context["foreground"] = {k: disk["script"][k]["scene"] for k in ROOMS}
+        medium += " The foreground is already written. Give us a different detail in the background. Never repeat the description we already have."
     disk["rooms"] = writer.write(
         "locations",
         context,
