@@ -1,6 +1,17 @@
 import type { CompiledGame, Rule } from "@floppy/format";
 import type { GameEvent, Intent, Result, State } from "./types.ts";
-import { eligible, exits, help, inScope, look, matches, present, variant, view } from "./view.ts";
+import {
+  eligible,
+  exits,
+  guideCommands,
+  help,
+  inScope,
+  look,
+  matches,
+  present,
+  variant,
+  view,
+} from "./view.ts";
 
 function message(s: State, text: string, status: Result["status"] = "observed"): Result {
   return { status, state: s, events: [{ kind: "text", text }] };
@@ -147,7 +158,12 @@ export function step(g: CompiledGame, s: State, intent: Intent): Result {
   if (rule && s.completed.includes(rule.id))
     return message(s, rule.repeat ?? "You've already done that.");
   if (!args.every((value, i) => inScope(g, s, verb, i, value)))
-    return blocked(s, "That isn't available here. Try LOOK or INVENTORY.");
+    return blocked(
+      s,
+      guideCommands(view(g, s)).inventory
+        ? "That isn't available here. Try LOOK or INVENTORY."
+        : "That isn't available here. Try LOOK or HELP.",
+    );
   if (rule) return apply(g, s, rule);
   if (pattern.wrongNumber) {
     const candidates = rules.filter(
