@@ -63,41 +63,41 @@ def account(writer, brief, story):
         if revelations
         else "What simple discovery answers the question?"
     )
-    ordinary = (
-        "What would one of these people be able to do as part of their normal routine?"
-    )
-    trace = needs_trail(story.get("perspective"))
-    if trace:
-        ordinary = "What do these characters perceive at first hand? Tie the requested encounter directly to the answer. Show how the person you meet knows what happened, even if they come from a different group."
-        discovery += " Never quote the brief or its instructions. A requested goal is not news. Use ONE simple cause and one consequence, in everyday words. Displacement can be enough. Nothing irreversible or fatal unless requested. Preserve scale and direction. No invented technology or culprit. Give the reader an opening for action that does not require reversing the physical cause."
+    facts = {
+        "request": brief,
+        **({"encounter": story["encounter"]} if "encounter" in story else {}),
+        "protagonist": story["roles"]["you"],
+        "talking_to_me_now": {story[k]: story["roles"][k] for k in ("lead", "friend")},
+        "question": story["question"],
+        **({"news_to_reveal": revelations} if revelations else {}),
+        "limits": story["constraints"],
+        **({"local_rule": story["custom"]} if story["custom"] else {}),
+    }
+    if needs_trail(story.get("perspective")):
+        # Keep the direction of travel and the origin of a clue straight.
+        # Write the constraints before asking for the in-game explanation.
+        return writer.write(
+            "account",
+            facts,
+            f"""{discovery} Write the passage where {story["lead"]} shares what they know at first hand. Answer only what was asked. If the question is WHO, identify them and their reason. If it is WHY, give one concrete cause. Stick to the original event. When the request already gives the situation, show us what it looks like up close. No extra incident, new danger or technical explanation. Preserve relative positions and who belongs to which group. Both witnesses are in reach. Any missing individuals are elsewhere.
+Narrator, plain everyday English. Address the protagonist as 'you', their group as 'your'. Only established facts, no advice, solutions, dialogue or instructions. Stop before anyone decides how to respond.""",
+            {
+                "positions": "Where is the trouble relative to you? Keep the exact directions from the request. 12 words.",
+                "answer": "Direct answer in one sentence. If there is a message, who deliberately sent it and why? 14 words.",
+                "need": "Which group or individual is affected? What do they lack right now? A full sentence about THEM, not what you should do. 12 words.",
+                "confirmation": f"The actual passage the reader sees. Begin with {story['lead']}. Retell the answer IN FULL including the cause or sender, what the witness noticed, and where the affected group is now. Conclude with their need. Complete sentences about them. Three sentences, 40 words.",
+            },
+            temperature=0.36,
+            deliberate=True,
+        )
     return writer.write(
         "account",
-        {
-            "request": brief,
-            **({"encounter": story["encounter"]} if "encounter" in story else {}),
-            "protagonist": story["roles"]["you"],
-            "talking_to_me_now": {
-                story[k]: story["roles"][k] for k in ("lead", "friend")
-            },
-            "question": story["question"],
-            **({"news_to_reveal": revelations} if revelations else {}),
-            "limits": story["constraints"],
-            **({"local_rule": story["custom"]} if story["custom"] else {}),
-        },
-        f"""{discovery} Work backwards from the actual request. {ordinary} Use ordinary means as intended. No tricks, coincidences, new machinery, subplot, punishment or extra complication. Both people talking to me are alive and here now. Anyone absent or out of reach is a different person.
+        facts,
+        f"""{discovery} Work backwards from the actual request. What would one of these people be able to do as part of their normal routine? Use ordinary means as intended. No tricks, coincidences, new machinery, subplot, punishment or extra complication. Both people talking to me are alive and here now. Anyone absent or out of reach is a different person.
 If someone needs help, find an ordinary way of helping them within the limits. Do not mistake someone else's wish for the protagonist's objective. When the question is what happened, explain the whole event in time order. Give a deliberate act one cause and a name. Include the person's motivation and what made the event possible as well as anything that seemed puzzling. Stop before the protagonist decides what to do next.
 Write the actual passage the reader will see. {story["lead"]} tells us the answer. What does this person know at first hand? Third person narration. No quotations or stage directions. Names and everyday English.""",
         {
-            **(
-                {
-                    "cause": "Just one simple cause for the original problem. Name the agent or force and the specific change. 12 words.",
-                    "situation": "Who needs help and what routes or resources remain available to them? No solution. 14 words.",
-                }
-                if trace
-                else {
-                    "opportunity": "One routine thing someone here can do. Who can normally do this and what means are already at their disposal? 16 words."
-                }
-            ),
+            "opportunity": "One routine thing someone here can do. Who can normally do this and what means are already at their disposal? 16 words.",
             "confirmation": (
                 f"Begin with {story['lead']}. Give the complete explanation. Include who, why, how. "
                 + (
@@ -105,11 +105,7 @@ Write the actual passage the reader will see. {story["lead"]} tells us the answe
                     if revelations
                     else "This passage must answer the entire question on its own. "
                 )
-                + (
-                    "Retell cause then situation in those exact terms. No other events, causes or objects. End on who needs what help RIGHT NOW and where. Three sentences, 38 words."
-                    if trace
-                    else "Two sentences, 42 words."
-                )
+                + "Two sentences, 42 words."
             ),
         },
         temperature=0.38,

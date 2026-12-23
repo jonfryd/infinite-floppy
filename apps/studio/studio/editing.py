@@ -205,7 +205,9 @@ def encounter(writer, a, o, one):
     invitation, response = {
         "join": ("Invite me to join you in the activity.", "Accept the invitation."),
         "investigate": (
-            f"Ask me to discuss the {subject} in your message. Only a question. No claims.",
+            f"Ask if I received your call about the {subject}. You sent it. A question, no claims."
+            if trail(a)
+            else f"Ask me to discuss the {subject} in your message. Only a question. No claims.",
             f"Ask about the {subject}. A real question that follows from the message.",
         ),
         "witness": (
@@ -246,7 +248,7 @@ Each dialogue field is JUST the spoken words, no quotation marks or descriptions
             if trail(a)
             else f"Narration. You meet {lead}. Name {lead}, their role {a['roles']['lead']}, relationship to you and a posture. No other location or directions. 20 words.",
             "invitation": f"Voice of {lead}. {invitation} One short sentence.",
-            "activity": "Start 'You'. Show two different gestures as you come to understand each other. Second person present. No dialogue, 18 words."
+            "activity": "Begin 'You'. Show a simple greeting with your own body and how the other responds. What movement tells you they understand? No theory, explanations or dialogue. 18 words."
             if trail(a)
             else "Narration. Do the planned activity right now. One physical detail. No dialogue, at most 18 words.",
             "quip": f"You, the {a['roles']['you']}, answer {lead}. {response} Stay on the problem. No mention of either body. 10 words."

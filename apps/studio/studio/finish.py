@@ -41,7 +41,7 @@ def decision_scene(writer, disk):
             "arrival": f"Name the {o['decision']} where you find it. One specific sensory image. Under 16 words."
             if trail(a)
             else f"Introduce the {o['decision']} by name. How did it get here or who wrote it? One sentence under 16 words.",
-            "document": f"Examine the {o['decision']}. What confirms the explanation? What other places could you reach or see? Two concrete observations. Second person present. No speech or actions. 25 words."
+            "document": f"What observable detail of the {o['decision']} confirms the explanation? A second detail suggests a safe place. No locations or directions that could contradict the account. Second person present. 25 words."
             if trail(a)
             else f"Exact words of the {o['decision']}. One short authentic entry. Give a detail recorded before the incident that now matters. No hindsight, investigations, conclusions or instructions. Under 28 words.",
         },
@@ -76,6 +76,7 @@ def endings(writer, disk):
         context["intent"] = (
             "Respect the physical limits even in the final action. Never grant extra strength or tools to make a plan work. "
             "Signs convey information. Only living things can respond. The environment is indifferent. No control over physical forces. "
+            "Show where everyone ends up. Keep the locations consistent. No explanations of the physics or technical jargon. "
             "Let each ending deliver a different future. "
             "Close with a vivid sensory detail specific to this way of living. No slogan or moral."
         )

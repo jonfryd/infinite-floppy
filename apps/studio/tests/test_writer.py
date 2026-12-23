@@ -155,6 +155,31 @@ def test_planning_sees_the_premise_without_game_objects_and_bills_all_tokens(
     assert [row["output_tokens"] for row in events] == [330, 131]
 
 
+def test_observation_account_keeps_the_witnesses_separate_from_a_distant_call():
+    brief = "A call for help comes from the far bank."
+    story = dict(
+        lead="Rue",
+        friend="Al",
+        roles=dict(you="traveller", lead="guide", friend="observer"),
+        question="Who is calling?",
+        custom="",
+        constraints=brief,
+        perspective=dict(handling="unaided", information="observations"),
+    )
+
+    class Reader:
+        def write(self, name, context, task, fields, **options):
+            assert name == "account"
+            assert options["deliberate"]
+            assert context["limits"] == brief
+            assert context["talking_to_me_now"] == {"Rue": "guide", "Al": "observer"}
+            assert context["question"] == story["question"]
+            assert list(fields) == ["positions", "answer", "need", "confirmation"]
+            return {"confirmation": "Rue saw a stranger calling from the far bank."}
+
+    assert "stranger" in account(Reader(), brief, story)["confirmation"]
+
+
 def test_hidden_news_is_revealed_before_the_actual_decision():
     news = "Your brother is the lighthouse keeper."
     question = "Will you sign on for the winter?"
