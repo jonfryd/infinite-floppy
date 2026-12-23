@@ -28,7 +28,7 @@ function comparison(log: string) {
 }
 
 /**
- * Independently reconstruct the fourth puzzle from the two on-screen clues.
+ * Independently reconstruct the deduction from the two on-screen clues.
  * The decoder has no access to the manifest, seed, proof, hint or answer.
  * A missing or ambiguous clue should fail the publication check.
  */

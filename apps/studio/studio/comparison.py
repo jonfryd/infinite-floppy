@@ -1,9 +1,36 @@
 """A practical goal from the brief, with two necessary clues and one solution."""
 
+from itertools import combinations
 from random import Random
 import re
 
 from .naming import distinct, plain
+
+
+def combinations_for(data):
+    """Let the reader compare the three *actual* alternatives before committing.
+
+    One observation alone does not distinguish the right choice. The two
+    observations must describe independent differences, so even the near
+    misses can exist.
+    """
+    axes = {}
+    for key in ("one", "two", "three", "four"):
+        axis = data[key]
+        yes, no = (axis[k].strip(" .\"'").lower() for k in ("want", "other"))
+        if yes != no and all(
+            re.fullmatch(r"[a-z0-9][a-z0-9' -]{0,30}", v) for v in (yes, no)
+        ):
+            axes[key] = (yes, no)
+    choices = {}
+    for (first, (a, c)), (second, (b, d)) in combinations(axes.items(), 2):
+        if len(set((a, b, c, d))) == 4:
+            choices[first + "_" + second] = [[a, b], [a, d], [c, b]]
+    if not choices:
+        raise ValueError(
+            "Use independent observations. Each feature needs two different short plain English details with no punctuation."
+        )
+    return choices
 
 
 def comparison(writer, context):
@@ -20,19 +47,7 @@ def comparison(writer, context):
             re.I,
         ):
             raise ValueError("Ask which ONE of three works. Give no numbers or pairs.")
-        traits = []
-        for key in ("a", "b", "c", "d"):
-            text = data[key].strip(" .\"'").lower()
-            if len(text) > 31 or not re.fullmatch(r"[a-z0-9][a-z0-9' -]*", text):
-                raise ValueError(
-                    f"{key} must be a short plain English detail without punctuation."
-                )
-            data[key] = text
-            traits.append(text)
-        if len(set(traits)) != 4:
-            raise ValueError(
-                "Give four different details. The first pair contrasts, the second pair contrasts."
-            )
+        combinations_for(data)
 
     timing = context["design"]["task"]
     purpose = (
@@ -41,29 +56,49 @@ def comparison(writer, context):
         else "OUTCOME. Let us recognize the result of the central activity AFTER we have done it. Compare the results of our efforts. Which one best meets the goal, shows how to help or provides the right evidence? This is the last thing we do before the personal decision. It must bring the main task to a satisfying conclusion."
     )
     outline = writer.write(
-        "comparison",
+        "observations",
         context,
         purpose
         + """\nMake this integral to the requested story. Use its unique logic and its people. No side errands, new rules, technology or paperwork. Never turn a personal choice into a correct answer.
-Picture THREE examples of the same kind. Why would we have three of them here? How would we tell them apart with two senses or features? Use the ordinary resources of the setting. The selection can compare the wonderful or impossible if the request or invention calls for it. Never assume an ability we do not have.
-Of three possible examples, only one has features A and B. One near miss has A and D. The other has C and B. C is the opposite of A, D the opposite of B. Make every pairing plausible. Check that the protagonist can see, hear or sense both features and has a reason to care about each. We select exactly one example. No mention of order, position or names of individual examples. The engine shows the three options and their properties.""",
+Picture THREE examples of the same kind. Why would we have three of them here? Use only ordinary resources of the setting, or the wonderful and impossible where requested. No new equipment. Never assume an ability we do not have.
+Suggest FOUR unrelated ways of telling them apart. Each is a property of a DIFFERENT part, something the protagonist can directly observe. For each, describe the detail that best fits our practical goal, then ONE alternative on that axis. Use precise sensory details. No evaluations or abstract qualities. Each should vary independently of the other three. Don't just rephrase one clue. The two best tests will be selected by a reader. No reference to order or names of individual examples. We will label them by position.""",
         {
             "subject": "Name the three comparable things from the activity. Concrete plural noun. One or two words.",
             "question": "Ask which ONE we need and why. Use a singular noun. No numbers, answers or properties. 14 words.",
             "memory": "One noun. What early event, agreement or idea establishes these criteria? A topic to recall.",
-            "a": "First required feature. One or two words. Plain text, no punctuation.",
-            "c": "Clear opposite of A. Same form.",
-            "b": "Second required feature, on a different axis. One or two words.",
-            "d": "Clear opposite of B.",
-            "reason": "Why you need A and B. For preparation use only facts known at the start. For outcome this line follows the revelation. Plain English, second person. No names, spoilers, instructions or backstory. 18 words.",
             "display": ("side by side", "one after another"),
-            "result": "You pick ONE example. For preparation simply identify the suitable example. No interaction with anyone else. For outcome acknowledge the success you already achieved. No new task or personal decision. Second person present. 16 words.",
+            **{
+                k: {
+                    "want": "One telling detail. One to three words. Plain text, no punctuation.",
+                    "other": "A contrasting detail about this same part. Same form.",
+                }
+                for k in ("one", "two", "three", "four")
+            },
         },
         check=check,
-        temperature=0.56,
-        deliberate=True,
+        temperature=0.68,
     )
-    return make_trial({**outline, "timing": timing}, writer.seed, (context["lead"],))
+    choices = combinations_for(outline)
+    subject = {k: outline[k] for k in ("subject", "memory", "question", "display")}
+    response = writer.write(
+        "comparison",
+        {**context, **subject, "possible_sets": choices},
+        purpose
+        + """\nRead these possible sets. In each, we want the FIRST example, and the next two each miss by one detail. Pick the best set. Imagine all three examples side by side. Could each one exist? Discard sets with contradictory or redundant details. Prefer two specific, independent observations a protagonist in this story could genuinely make. Both must matter to this story and make sense together.
+Do not mention any labels, order or how the comparison works. The engine shuffles the examples and prints the details and instructions.""",
+        {
+            "selection": tuple(choices),
+            "reason": "State why we want BOTH details of the first example. Make each matter. For preparation use only facts known at the start. For outcome this line follows the revelation. Concrete language. No names, positions, instructions or backstory. 20 words.",
+            "result": "You pick ONE example. For preparation simply identify the suitable example. No interaction with anyone else. For outcome acknowledge the success you already achieved. No new task or personal decision. Second person present. 16 words.",
+        },
+        temperature=0.28,
+    )
+    (a, b), (_, d), (c, _) = choices[response.pop("selection")]
+    return make_trial(
+        dict(subject, **response, a=a, b=b, c=c, d=d, timing=timing),
+        writer.seed,
+        (context["lead"],),
+    )
 
 
 def make_trial(data, seed, unavailable=()):

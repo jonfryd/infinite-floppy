@@ -72,6 +72,7 @@ def test_benchmark_costs_and_price_projection_are_read_only(tmp_path, capsys):
     first = {
         "id": "a" * 32,
         "seed": 731,
+        "freedom": 0,
         "title": "Snow",
         "status": "passed",
         "elapsed_seconds": 172.6,
@@ -98,10 +99,12 @@ def test_benchmark_costs_and_price_projection_are_read_only(tmp_path, capsys):
     output = capsys.readouterr().out
     assert "Private" not in output
     paid, missing = json.loads(output)
+    assert paid["freedom"] == 0 and missing["freedom"] is None
     assert paid["projection"]["estimated_gpu_usd"] == 0.005625
     assert paid["estimated_gpu_usd"] == 0.003375
     assert missing["projection"]["estimated_gpu_usd"] is None
     show(False, [file], 0)
     summary = capsys.readouterr().out
+    assert "Freedom" in summary and "0%" in summary
     assert "1/2" in summary and "0.0000000" in summary and "173.255" in summary
     assert file.read_text() == raw

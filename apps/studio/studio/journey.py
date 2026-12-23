@@ -11,6 +11,9 @@ ARCS = {
     "pursuit": ("square", ("supply", "memory"), "gate", "meeting", "answer", "stage"),
     "reversal": ("memory", ("meeting", "square"), "supply", "stage", "answer", "gate"),
     "return": ("supply", ("square", "meeting"), "stage", "memory", "gate", "answer"),
+    # When recognition is the surprise, even an innocent conversation
+    # with a witness who knows the stranger can ruin it.
+    "discovery": ("memory", ("supply", "stage"), "gate", "meeting", "square", "answer"),
 }
 FINISHED = {
     "arrival": "read_note",

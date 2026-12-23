@@ -8,7 +8,7 @@ import subprocess
 import pytest
 
 from studio.author import clean
-from studio.comparison import make_trial
+from studio.comparison import comparison, combinations_for, make_trial
 from studio.compiler import Book
 from studio.episodes import names_for, ground_topics, revise
 from studio.freedom import DEFAULT_FREEDOM, direct, latitude, invention
@@ -59,8 +59,9 @@ def test_only_the_unclear_location_is_renamed():
 
     scenes = dict(
         start=dict(place="The Theatre"),
+        dark=dict(place="Dark Room"),
         a=dict(beat="Speak."),
-        end=dict(place="THEATRE", beat="Return for the evening show."),
+        end=dict(place="darkroom", beat="Return for the evening show."),
     )
     names_for(Writer(), {"world": "The performing arts."}, scenes)
     assert scenes["start"]["place"] == "Theatre"
@@ -82,14 +83,14 @@ def test_director_keeps_hidden_identities_and_physical_limits(level):
                 return {"change": "Reverse the journey."}
             assert context["request"] == "A stranger in a dream."
             assert ("change" in context["mandatory_invention"]) == (level >= 35)
-            assert fields["structure"] == ("pursuit", "classic")
+            assert fields["structure"] == ("discovery", "classic")
             assert fields["handling"] == ("act",)
-            return dict(structure="pursuit", handling="act")
+            return dict(structure="discovery", handling="act")
 
         def report(self, design):
             assert design == {
                 "band": latitude(level, self.seed)[0],
-                "structure": "pursuit",
+                "structure": "discovery",
                 "handling": "act",
             }
 
@@ -108,6 +109,26 @@ def test_director_keeps_hidden_identities_and_physical_limits(level):
     assert "stranger" not in writer.style
 
 
+def test_contextual_inventory_needs_hands_or_tools_but_no_paperwork():
+    class Writer:
+        seed = 198
+
+        def write(self, name, context, task, fields, **options):
+            assert name == "story_arc"
+            assert fields["handling"] == ("act", "combine")
+            return dict(structure="together", handling="combine")
+
+        def report(self, design):
+            assert design["handling"] == "combine"
+
+    story = dict(
+        identity="known",
+        realism="",
+        perspective=dict(handling="tools", information="observations"),
+    )
+    direct(Writer(), "Repair a wheel with a spare part.", story, 20)
+
+
 def test_a_cramped_setting_can_revisit_the_same_landmark():
     class Writer:
         def write(self, *args, **kwargs):
@@ -118,6 +139,47 @@ def test_a_cramped_setting_can_revisit_the_same_landmark():
     names = {s["place"] for s in scenes.values()}
     assert len(names) == len(ROOMS)
     assert all(n.endswith("Stage") for n in names)
+
+
+def test_reader_sees_all_three_combinations_before_selecting_the_pair():
+    axes = {
+        "one": dict(want="curved", other="flat"),
+        "two": dict(want="Curved", other="flat"),
+        "three": dict(want="blue", other="blue"),
+        "four": dict(want="dry", other="wet"),
+    }
+
+    class Writer:
+        seed = 12
+
+        def write(self, name, context, task, fields, **options):
+            if name == "observations":
+                data = dict(
+                    subject="The stones",
+                    question="Which stone fits?",
+                    memory="wall",
+                    display="side by side",
+                    **axes,
+                )
+                options["check"](data)
+                return data
+            assert name == "comparison"
+            assert fields["selection"] == ("one_four", "two_four")
+            assert context["possible_sets"]["one_four"] == [
+                ["curved", "dry"],
+                ["curved", "wet"],
+                ["flat", "dry"],
+            ]
+            return dict(selection="one_four", reason="Curved and dry.", result="Fits.")
+
+    trial = comparison(Writer(), {"design": {"task": "outcome"}, "lead": "Ali"})
+    assert trial["subject"] == "stones"
+    assert next(row for row in trial["rows"] if row[0] == trial["answer"])[1:] == [
+        "curved",
+        "dry",
+    ]
+    with pytest.raises(ValueError, match="independent"):
+        combinations_for({**axes, "four": dict(want="a!", other="b!")})
 
 
 @pytest.mark.parametrize(
@@ -229,12 +291,12 @@ def test_gestures_keep_the_whole_action_and_reserve_controls_and_travel():
             assert name == "actions"
             for bad in ("save", "GO WEST", "menu", "act 1"):
                 with pytest.raises(ValueError):
-                    check({"participate": bad})
+                    check({"participate": dict(command=bad, also=bad)})
             commands = dict(
-                participate="High-five Adi",
-                perform_one="Lean closer",
-                perform_two="Take a bow",
-                act_memory="Lean back",
+                participate=dict(command="High-five Adi", also="Greet Adi"),
+                perform_one=dict(command="Lean closer", also="Bend forward"),
+                perform_two=dict(command="Take a bow", also="Bow"),
+                act_memory=dict(command="Lean back", also="Bend back"),
             )
             check(commands)
             return commands
@@ -248,13 +310,21 @@ def test_gestures_keep_the_whole_action_and_reserve_controls_and_travel():
     assert board["meeting"]["command"] == "high-five adi"
     assert board["stage"]["command"] == "lean closer"
     assert board["stage"]["then"] == "take a bow"
+    assert plan["alternatives"] == {"perform_one": "bend forward", "perform_two": "bow"}
 
 
 def test_unusual_movements_leave_navigation_and_examine_usable():
     def ok(phrase):
         return available(phrase, CONTROL | {"drift"}, "drift", {"north", "bridge", "n"})
 
-    for action in ("look away", "look back", "drift sideways", "lean closer"):
+    for action in (
+        "look away",
+        "look back",
+        "drift sideways",
+        "lean closer",
+        "adjust buoyancy",
+        "set the table",
+    ):
         assert ok(action)
     for action in (
         "drift north",
@@ -288,10 +358,11 @@ def sample(arc, combine, together, timing, seed):
         roles={"lead": "partner", "friend": "witness"},
         design={"structure": arc},
         task_timing=timing,
+        alternatives=dict(perform_one="turn the dial", perform_two="join in"),
         entry="combine" if combine else "act",
         moves=dict(
             participate="sing with " + plan["lead"].lower(),
-            act_memory="turn cover",
+            act_memory="flip cover",
             perform_one="tune dial",
             perform_two="play along",
         ),
@@ -345,6 +416,8 @@ def sample(arc, combine, together, timing, seed):
         "assets"
     ]
     disk = Book(draft, seed).assemble(assets)
+    assert disk["verbs"]["perform_one"]["phrases"] == ["tune", "turn"]
+    assert disk["verbs"]["perform_two"]["phrases"] == ["play along", "join in"]
     assert ("take" in disk["verbs"]) == combine
     assert sum(e["portable"] for e in disk["entities"].values()) == int(combine)
     assert disk["topics"]["news"]["when"][0]["id"] == FINISHED[last]
@@ -393,6 +466,7 @@ def test_every_arc_with_both_handling_modes_and_reveal_locations():
           const {routes} = certify(g);
           const path = routes.first;
           assert.equal(Object.keys(routes).length, 6);
+          assert.equal(play(g,path.map(x=>x === "tune dial" ? "turn the dial" : x === "play along" ? "join in" : x)).state.ending,"first");
           const i = path.findIndex(command=>command.startsWith("choose "));
           assert.ok(i > 1);
           const session = play(g,path.slice(0,i));

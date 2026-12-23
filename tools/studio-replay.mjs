@@ -1,4 +1,4 @@
-/** Play the certified routes with a real keyboard and solve the final puzzle
+/** Play the certified routes with a real keyboard and solve the deduction
  * using only the player's transcript. Timing and offline display audits share this path. */
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";

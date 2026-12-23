@@ -58,7 +58,14 @@ def test_puzzles_depend_on_capability_and_available_evidence(
     plan = {"lead": "Luz", "perspective": profile}
     assert needs_trail(profile) == observe
     assert signals(plan) and silhouette(plan)
-    assert viewpoint(profile)["viewpoint"]["movement"] == "glide"
+    directions = viewpoint(profile)
+    assert directions["viewpoint"]["movement"] == "glide"
+    assert ("without carrying" in directions["physical_limits"]) == (
+        handling != "tools"
+    )
+    assert ("written records" in directions["physical_limits"]) == (
+        information != "records"
+    )
     direction(Reader(), "An unnamed visitor.", plan)
     profile.update(communication="speech", composition="portrait", movement="walk")
     assert not signals(plan) and not silhouette(plan)

@@ -260,6 +260,9 @@ def action_scene(book, key):
     needs = [fact(check, blocked=focus + " first.")]
     if asked:
         book.rules[-1]["repeat"] = scene["aside"]
+        # Examining the subject elicits this same line from the companion.
+        # A player who has heard it can already act on it.
+        book.alternative("examined_" + target, "examine", [target])
     if key == "stage":
         if "aside" in scene:
             character(book, key)

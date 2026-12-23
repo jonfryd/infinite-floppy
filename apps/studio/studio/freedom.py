@@ -54,6 +54,7 @@ STRUCTURES = {
     "pursuit": "Start with FRIEND. Follow separate leads and overcome a practical obstacle BEFORE reaching LEAD. Learn the truth upon meeting and act on it.",
     "reversal": "Begin with a puzzling consequence. Visit both characters in either order. Reconstruct how it happened, hear the truth, then change its course.",
     "return": "Try something alone. Meet the characters in either order. Repeat the initial situation with a difference, then confront LEAD just before deciding.",
+    "discovery": "Investigate alone. Prepare in two independent steps. Put your work to use and see its effect. Only then identify and meet LEAD. Ask FRIEND for context afterwards. Return to LEAD for an explanation before deciding.",
     "classic": "Only for an explicit request for a traditional chain of inventory puzzles, locks, codes, ordered symbols or a sequence of sensory riddles.",
 }
 
@@ -126,9 +127,12 @@ def direct(writer, brief, story, amount):
     variation = invention(writer, brief, story, band, instruction)
     # First decide what changes and why. There are no required objects,
     # activities, or mechanisms in this pass.
-    tools = not needs_trail(story.get("perspective"))
+    profile = story.get("perspective")
+    # A contextual action can use an object even when there is no written
+    # evidence. Only a classic inventory chain needs both capabilities.
+    tools = not profile or profile["handling"] == "tools"
     if story["identity"] == "withheld":
-        structures = ("pursuit", "classic")
+        structures = ("discovery", "classic")
     elif band == "wild":
         structures = ("reversal", "return", "classic")
     else:
@@ -173,7 +177,7 @@ For task, choose 'preparation' if the main activity REQUIRES building something,
             "handling": design["handling"]
             if design["structure"] != "classic"
             else "trail"
-            if not tools
+            if needs_trail(profile)
             else "inventory",
         }
     )
