@@ -663,6 +663,17 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
                 optional=d["two"]["confide"],
             )
         )
+        # A non-speaking tool user should be able to meet a gatekeeper,
+        # show evidence and perform each type of physical entrance puzzle.
+        if i < 4:
+            plan["perspective"] = {"communication": "signals", "movement": "scuttle"}
+            game = Book(d, i).assemble(assets)
+            assert game["verbs"]["talk"]["phrases"][0] == "signal"
+            assert game["verbs"]["go"]["phrases"] == ["scuttle"]
+            assert game["entities"]["item"]["portable"]
+            cases.append(
+                dict(disk=game, common=on_stage(d), optional=d["two"]["confide"])
+            )
     # A trail uses the same engine, with conversation topics standing in
     # for physical evidence. Exercise every encounter and layout.
     for i, meeting in enumerate(ENCOUNTERS):
@@ -730,6 +741,13 @@ def test_every_grammar_family_reaches_all_endings_in_m1():
           for (const [beat, passage] of Object.entries(common))
             assert.ok(seen.includes(passage), name + " is missing " + beat);
           assert.equal(seen.includes(optional), name.includes("confided"), name);
+        }
+        if (game.verbs.talk.phrases[0] === "signal") {
+          const route = routes.first;
+          assert.ok(route.some(c => c.startsWith("signal ")));
+          const alternative = route.map(c => c.replace(/^signal /, "talk to ")
+            .replace(/^go /, game.verbs.go.phrases[0] + " "));
+          assert.deepEqual(play(game, alternative).state, play(game, route).state);
         }
         if (game.verbs.traverse) {
           const route = routes.first;
