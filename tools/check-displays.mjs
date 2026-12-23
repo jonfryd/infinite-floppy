@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium, firefox, webkit } from "@playwright/test";
 import { exercise, start } from "./studio-replay.mjs";
+import { followHints } from "./check-hints.mjs";
 import { measuredDisks } from "./measured-disks.mjs";
 
 const viewports = [
@@ -15,7 +16,8 @@ const viewports = [
 ];
 const args = process.argv.slice(2);
 const measureLatency = args.includes("--latency");
-const disks = measuredDisks(args.filter((arg) => arg !== "--latency"));
+const hints = args.includes("--hints");
+const disks = measuredDisks(args.filter((arg) => arg !== "--latency" && arg !== "--hints"));
 const results = [];
 
 // Exercise the disk's own directions through the guide and the command line.
@@ -148,6 +150,12 @@ async function inspect(browser, engine, { id, seed, folder, file }) {
       await page.setViewportSize({ width: 1440, height: 900 });
     }
     await checkLayout("arrival");
+    let guided;
+    if (hints) {
+      guided = await followHints(page);
+      await page.reload();
+      await start(page);
+    }
     const game = JSON.parse(await readFile(join(folder, "game.json"), "utf8"));
     const travel = await testTravel(page, game);
     const discovery = game.verbs.traverse ? checkDiscovery(page, game.verbs) : undefined;
@@ -162,7 +170,17 @@ async function inspect(browser, engine, { id, seed, folder, file }) {
       if (Math.min(...samples) <= 0 || summary.p95 >= 100) issues.push({ scene: "commands", summary });
     }
     assert.deepEqual(errors, []);
-    return { engine, version: browser.version(), id, seed, layouts, issues, ...travel, ...played };
+    return {
+      engine,
+      version: browser.version(),
+      id,
+      seed,
+      layouts,
+      issues,
+      guided,
+      ...travel,
+      ...played,
+    };
   } finally {
     await page.close();
   }

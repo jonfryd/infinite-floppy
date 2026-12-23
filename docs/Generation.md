@@ -238,6 +238,7 @@ Run the suites sequentially. Both write to `test-results/`. The first uses the r
 ```sh
 npm run studio:benchmark
 npm run studio:benchmark -- --cases benchmarks/embodiment/prompts.json --rounds 3 --seed 73100
+npm run studio:benchmark -- --cases benchmarks/embodiment/holdout.json --rounds 1 --seed 93420
 npm run studio:benchmark -- --cases benchmarks/premises/prompts.json --rounds 3 --seed 42100
 npm run studio:benchmark -- --cases benchmarks/custom.json --rounds 1 --seed 31800
 npm run studio:benchmark -- --cases benchmarks/short-prompts.json --rounds 1 --seed 31900
@@ -257,6 +258,8 @@ npm run --silent studio:compare
 npm run --silent studio:variety
 npm run --silent studio:layouts
 ```
+
+Add `--hints` to the layout command to try one ending using only what a player can see. Before loading the game data and certified routes, the test opens the Field Guide, asks for the three levels of `HINT` and follows `EXITS` to find each destination. It uses the character’s own movement verb where available. The report lists each browser’s results under `guided`.
 
 Add `--latency` to the layout command to measure offline responses. After warming up each disk, Playwright enters 100 commands per browser, including local movement, inspection, `ACTIONS` and `VERBS`. It waits two animation frames after the response appears and records the samples in the layout report. A response outside the log or a 95th percentile of 100 ms or more fails the check. Run this separately from generation.
 
