@@ -21,10 +21,16 @@ const { values } = parseArgs({
     genre: { type: "string" },
     prompt: { type: "string" },
     cases: { type: "string" },
+    freedom: { type: "string", default: "20" },
   },
 });
 const rounds = Number(values.rounds),
   base = Number(values.seed);
+const levels = values.freedom.split(",").map((value) => {
+  assert(/^(?:[1-9]?\d|100)$/.test(value), "Use percentages from 0 to 100, separated by commas.");
+  return Number(value);
+});
+assert.equal(new Set(levels).size, levels.length, "Repeat the prompt with different settings.");
 const starters = ["romance", "fantasy", "christmas"];
 assert(!values.genre || starters.includes(values.genre), "Use romance, fantasy or christmas.");
 assert(
@@ -49,11 +55,9 @@ assert(Number.isInteger(base) && base >= 0 && base + rounds * genres.length <= 2
 // Slice the already-rotated schedule so separately launched batches exercise
 // exactly the same order, prompts and seeds as the uninterrupted benchmark.
 const offset = Number(values.offset);
-const limit = Number(values.limit ?? rounds * genres.length);
-assert(
-  Number.isSafeInteger(offset) && offset >= 0 && offset < rounds * genres.length,
-  "Offset outside the schedule.",
-);
+const total = rounds * genres.length * levels.length;
+const limit = Number(values.limit ?? total);
+assert(Number.isSafeInteger(offset) && offset >= 0 && offset < total, "Offset outside the schedule.");
 assert(Number.isSafeInteger(limit) && limit >= 1, "Limit must be a positive integer.");
 const schedule = Array.from({ length: rounds }, (_, round) =>
   genres.map((_, i) => ({
@@ -62,6 +66,8 @@ const schedule = Array.from({ length: rounds }, (_, round) =>
   })),
 )
   .flat()
+  // Match prompt and seed across settings. Rotate which setting runs first.
+  .flatMap((job, i) => levels.map((_, j) => ({ ...job, freedom: levels[(i + j) % levels.length] })))
   .slice(offset, offset + limit);
 
 const root = resolve(".floppy/benchmarks");
@@ -99,7 +105,7 @@ async function startup() {
 }
 
 async function measure(entry, prompt) {
-  const { genre, seed } = entry;
+  const { genre, seed, freedom } = entry;
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const failures = [];
   const row = { ...entry, status: "failed" };
@@ -120,6 +126,8 @@ async function measure(entry, prompt) {
     if (cases) await page.fill("#prompt", prompt);
     else await page.locator('[data-genre="' + genre + '"]').click();
     assert.equal(await page.inputValue("#prompt"), prompt);
+    await page.locator("#freedom").fill(String(freedom));
+    assert.equal(await page.textContent("#amount"), freedom + "%");
     const submission = page.waitForResponse((r) => r.url() === url + "/api/jobs");
     const startTime = performance.now();
     await page.click("#submit");
@@ -143,6 +151,7 @@ async function measure(entry, prompt) {
     const receipt = await (await fetch(url + "/api/jobs/" + row.id)).json();
     assert.equal(receipt.seed, seed);
     assert.equal(receipt.prompt, prompt);
+    assert.equal(receipt.freedom, freedom);
     const {
       calls,
       stages,
@@ -167,6 +176,10 @@ async function measure(entry, prompt) {
       illustrator: receipt.illustrator,
       selector: receipt.selector,
       capabilities: receipt.capabilities,
+      design: receipt.design,
+      task_timing: receipt.task_timing,
+      music: receipt.music,
+      review: receipt.review,
       created,
       title,
       gpu,
@@ -195,7 +208,7 @@ async function measure(entry, prompt) {
     row.game_sha256 = createHash("sha256")
       .update(await readFile(join(folder, "game.json")))
       .digest("hex");
-    await page.screenshot({ path: join(output, genre + "-" + seed + ".png") });
+    await page.screenshot({ path: join(output, [genre, seed, freedom].join("-") + ".png") });
     Object.assign(row, await exercise(page, folder));
     assert.deepEqual(failures, []);
     row.status = row.playable_seconds <= 300 ? "passed" : "slow";
@@ -245,7 +258,7 @@ try {
   await save();
   for (const entry of schedule) {
     if (service.killed) break;
-    console.log("Writing", entry.genre, entry.seed);
+    console.log("Writing", entry.genre, entry.seed, entry.freedom + "%");
     const row = await measure(entry, report.prompts[entry.genre]);
     report.results.push(row);
     await save();

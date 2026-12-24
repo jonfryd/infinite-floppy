@@ -85,6 +85,34 @@ function edited(edit: (game: Game) => void) {
   return result.game;
 }
 
+test("A story comparison needs three different choices and two independently useful clues", () => {
+  const options = [
+    "SLOOP  —  eyes shut  ·  still",
+    "TEA CUPS  —  eyes shut  ·  blurred",
+    "BIG WHEEL  —  eyes open  ·  blurred",
+  ];
+  const question = "CHOOSE one that fits both clues.\n";
+  for (const first of ["Keep  ·  eyes shut", "Avoid  ·  eyes open"]) {
+    for (const second of ["Keep  ·  blurred", "Avoid  ·  still"]) {
+      for (const rows of [options, [...options].reverse()]) {
+        const log =
+          "Pick a print.\n" + rows.join("\n") + "\nRecall the bet.\n" + question + first + "\n" + second;
+        const solved = { puzzle: "comparison", command: "choose tea cups" };
+        assert.deepEqual(deduce(log), solved);
+        const recall = rows.join("\n") + "\n" + question + first + "   /   " + second;
+        assert.deepEqual(deduce(recall), solved);
+        assert.deepEqual(deduce(rows.join("\n") + "\nRecall the bet.\n" + recall), solved);
+      }
+    }
+  }
+  const log = options.join("\n") + "\n" + question + "Keep  ·  eyes shut\nAvoid  ·  still";
+  assert.throws(() => deduce(log.split("Avoid")[0]!), /Two comparison/);
+  assert.throws(() => deduce(log.replace("SLOOP", "BIG WHEEL")), /distinct/);
+  assert.throws(() => deduce(log.replace("eyes open", "eyes shut")), /eliminate/);
+  assert.throws(() => deduce(log.replace("Avoid  ·  still", "Avoid  ·  eyes open")), /one match/);
+  assert.throws(() => deduce(log.replace("Avoid  ·  still", "Keep  ·  still")), /eliminate/);
+});
+
 test("Perceived signals require both clues, in either inspection order", () => {
   const pattern =
     "One burst of three signals, red, blue, gold. Blue and red never follow each other directly. CHOOSE the last signal.";

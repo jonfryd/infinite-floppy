@@ -126,16 +126,18 @@ def read_pitch(writer, brief):
     casting = (
         "Cast three distinct sentient individuals who can exchange information in this medium. YOU are the unnamed protagonist, LEAD is the main character you meet, FRIEND an independent observer. Start with the defining dramatic event of the requested story type. Who must we meet to experience it? Cast that individual as LEAD even if not previously mentioned. Distinguish an encounter with an unknown group from a reunion. Include requested characters, keeping anyone missing or out of reach offstage. Use what each individual physically IS, not a fictional title or occupation. No talking forces, objects, locations or magical guardians unless explicitly requested."
         if adapted
-        else "Cast three different reachable adults. YOU are the unnamed protagonist, LEAD is the main person you must meet, FRIEND is an independent observer who can help interpret something. Use the actual people named or described in the pitch wherever possible. Pick the people with first-hand knowledge of the central question. Invent a role only for an unfilled place. Keep other people offstage, especially anyone absent or out of reach."
+        else "Cast three different reachable adults. YOU are the unnamed protagonist, LEAD is the main person you must meet. Preserve the exact relationship. FRIEND is a minor speaking role. Use the actual people named or described in the pitch wherever possible. Invent a role only for an unfilled place. Pick someone already there for an ordinary reason of their own who could plausibly help in passing. No hired helper, chaperone or close confidant unless requested. Keep absent people offstage."
     )
     reading = writer.write(
         "premise",
         {"pitch_in_order": excerpts},
         f"""You are the script supervisor, not yet writing the story. Record only what the pitch says. Separate what the protagonist KNOWS at the start from what the author wants the player to discover later. An uncertainty or a claim stays uncertain. Do not invent a solution, conflict, obstacle, deadline or choice.
-{casting} Account for requested groups or species with distinct roles. Never include a group the pitch excludes. Withhold the lead's identity only if recognizing them when you meet is itself a reveal.
+First decide how many voices the story needs from the pitch alone. Choose pair when this is about an encounter or relationship BETWEEN TWO PEOPLE OR BEINGS with no other necessary speaking role. Prefer pair if adding a bystander would be contrived. Choose ensemble when a third party participates in the request or the protagonist needs a witness, guide or other independent source. For casting, always include a reserve third person. In a pair story this reserve is not used.
+{casting} Account for requested groups or species with distinct roles. Never include a group the pitch excludes. Choose known even for an unnamed character or someone we haven't met before. Withhold the lead's identity ONLY when the pitch makes their identity a mystery for the protagonist.
 For limits, select keep for every sentence that imposes a condition on what could happen. Include practical constraints on how, when or where someone can act. Keep requests about the outcome. A character's wish is their wish, not necessarily the protagonist's goal.
 For invent_rule pick the sentence number ONLY if the writer is explicitly asked to invent a rule governing this world. Pick none for an existing constraint, a request to respect a period or to make the story realistic, or if no such invention was requested.""",
         {
+            "voices": ("pair", "ensemble"),
             "visibility": {k: ("known", "later", "instruction") for k in excerpts},
             "invent_rule": ("none", *excerpts),
             "venue": f"Name the whole building, vessel, site or district the player can {travel}. The enclosing location, NOT a single room. Time and place. Under 14 words.",
@@ -227,23 +229,23 @@ def treatment(writer, brief):
     return writer.write(
         "treatment",
         {"pitch": brief, **reading},
-        f"""Set up a short story in one continuous stretch of time. Stay literal and true to the pitch. Keep the three cast members separate from any other people. You can {travel} LEAD and FRIEND. They stay at two different accessible places. Everyone else stays where the pitch put them. Preserve the difference between a fact, a claim and a wish. Do not invent the solution yet. The public cast descriptions must be safe to show a reader right after their introduction. Give each a distinct point of view. There may be others in the story, including people who are out of reach.{anatomy}""",
+        f"""Set up a short story in one continuous stretch of time. Stay literal and true to the pitch. Keep the three cast members separate from any other people. You can {travel} LEAD and FRIEND. They stay at two different accessible places. Everyone else stays where the pitch put them. Preserve the difference between a fact, a claim and a wish. Do not invent the solution yet. Leave equipment and procedures unspecified unless the pitch names them. The public cast descriptions must be safe to show a reader right after their introduction. Give each a distinct point of view. There may be others in the story, including people who are out of reach.{anatomy}""",
         {
             "world": "A view from INSIDE the venue where the player is now. Exact place, period, weather and light. 16 words.",
-            "you": "Your role and reason for being here. No age, name or backstory. 12 words.",
+            "you": "Your role and reason for being here. No extra props, age, name or backstory. 12 words.",
             "lead": f"One given name for LEAD, starting with {lead} if possible. Respect any name requested.",
             "leadRole": "Physical form and relationship to you. Match the requested encounter. No secrets. 14 words."
             if adapted
             else "Role, adult age and relationship to you. No secrets. 14 words.",
             "friend": f"One given name for FRIEND, starting with {ally} unless specified.",
-            "friendRole": "Physical form and relationship to you. No secrets. 14 words."
+            "friendRole": "Physical form and reason for being here. No secrets. 14 words."
             if adapted
-            else "Role, adult age and relationship to you. No secrets. 14 words.",
+            else "Their everyday reason for being here independent of you or LEAD. A minor encounter. No secrets. 14 words.",
             "portraits": {k: portrait for k in ("you", "lead", "friend")},
             "goal": "Your immediate attainable objective as you arrive. No spoilers. 12 words.",
             **(
                 {
-                    "custom": f"Fulfil this request: {rule_request} Give one simple rule and its exact terms. 18 words."
+                    "custom": f"Fulfil this request: {rule_request} Give one simple rule and its exact terms. Let the protagonist use it through a gesture, sound or something they can actually observe. No injury as a requirement. 18 words."
                 }
                 if rule_request
                 else {}
@@ -273,7 +275,8 @@ def direction(writer, brief, story):
         {"pitch": brief, **{k: v for k, v in story.items() if k != "perspective"}},
         f"""Choose the mechanics that need the least explanation in this exact situation. Match the technology and resources available here. Think about what a person in your role would naturally have to do.
 First earn access to meet {story["lead"]}. {approach} Choose how you would meet from {ENCOUNTERS}. Pick the best fit. If another approach would also feel natural to the characters, offer it as an alternative. If the pitch requests a specific activity, preserve it and select none as the alternative.
-{trial}""",
+{trial}
+For requested_puzzle choose 'any' unless the pitch explicitly requests one of the offered puzzles. With a specific requirement, prefer an available technology that can support it. Use combination for a numerical combination lock, clock for clock hands, symbols for an ordering of emblems, patterns for a sequence of signals or echoes for matching pairs of signals.""",
         {
             "label": "In-world time, date or period. Use the stated date if given. No invented deadline or countdown. Max 8 characters.",
             "genre": "Two words of genre, at most 22 characters.",
@@ -283,6 +286,9 @@ First earn access to meet {story["lead"]}. {approach} Choose how you would meet 
             "technology": ("natural",)
             if observe
             else ("modern", "clockwork", "ancient"),
+            "requested_puzzle": ("any", "patterns", "echoes")
+            if observe
+            else ("any", "symbols", "clock", "combination"),
         },
         temperature=0.58,
     )

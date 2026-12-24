@@ -5,11 +5,18 @@ import re
 
 from .stories import ROOMS, FINALS
 from .outline import VISUAL
+from .freedom import two_voices, without_reserve
 from .perspective import silhouette, trail
 
 # These locations show one specific cast member. Reuse the character
 # sheet directly, including for ranking and alt text.
 PORTRAITS = {"meeting": "lead", "square": "friend"}
+
+
+def is_portrait(plan, scene):
+    # The second conversation may be with the same person. Give that
+    # exchange its own location shot, not a second version of their face.
+    return scene in PORTRAITS and (scene != "square" or not two_voices(plan))
 
 
 def draw_body(writer, profile):
@@ -51,7 +58,11 @@ def paint_list(writer, disk):
             "device",
         )
     }
+    if two_voices(a):
+        context = without_reserve(context)
     context["first_impression"] = disk["one"]["opening"]
+    if "design" in a:
+        context["motif"] = a["design"]["motif"]
     organic = silhouette(a) or trail(a)
     medium = (
         "Give each location a vivid physical detail belonging to the setting. Keep the environment physically consistent, seen at the protagonist's scale from inside the medium. No props, characters, actions, clues, messages, directions or metaphors. One enduring feature per location. Let the player notice a fresh detail on closer inspection. Use concrete sensory language, vary the type of feature and sense used from scene to scene."
@@ -69,14 +80,20 @@ def paint_list(writer, disk):
                     "item",
                     "keeper",
                     "souvenir",
-                    "proof",
                     "instrument",
                     "signal",
+                    "proof",
                     "test",
                     "decision",
                 )
+                if k in o
             )
         )
+    if "script" in disk:
+        # The description and the encounter are read in one breath.
+        # Avoid echoing its most prominent detail as new scenery.
+        context["foreground"] = {k: disk["script"][k]["scene"] for k in ROOMS}
+        medium += " The foreground is already written. Give us a different detail in the background. Never repeat the description we already have."
     disk["rooms"] = writer.write(
         "locations",
         context,
@@ -116,20 +133,34 @@ def paint_list(writer, disk):
             "features": {k: r["feature"] for k, r in disk["rooms"].items()},
             "ending_scenes": {k: disk["endings"][k]["epilogue"] for k in FINALS},
         },
-        direction,
+        direction
+        + (
+            " Echo the motif subtly through framing and light. Choose daring perspectives and surprising contrasts within this world."
+            if a.get("freedom", 0) >= 65
+            else ""
+        ),
         {
             "palette": "Materials and light visible from inside this setting. Convey the period. Six concrete words.",
             "cover": "Striking key art illustrating the opening situation. Central character prominently framed against the landmark. "
             + shot,
             "arrival": f"Establishing shot of {p['arrival']} with a strong focal point.",
+            **(
+                {
+                    "square": f"The view you share from {p['square']}. Frame the setting through the {disk['rooms']['square']['feature']}. Capture the light and mood, no people or faces."
+                }
+                if two_voices(a)
+                else {}
+            ),
             "supply": f"Close view of the {o['item']} at {p['supply']} in its surroundings."
-            if organic
+            if organic or "script" in disk
             else f"Close-up on a {o['item']} at {p['supply']}. Use the table or shelf to frame a view.",
             "gate": f"Low angle at {p['gate']}. Show the setting surrounding {o['keeper']}.",
             "memory": f"View across {p['memory']}, focus on the {o['souvenir']}.",
             "stage": f"Side view of the {a['device']} at {p['stage']} in its surroundings.",
             "trial": f"Dramatic view of {p['trial']}, the {o['test']} in bright light.",
-            "finale": f"View from the protagonist’s eyes at {p['finale']} before choosing. Show the {o['decision']} where it rests in last_room. No people or legible text.",
+            "finale": f"View from inside {p['finale']} before choosing. Show the {o['decision']} and the lead as described in last_room."
+            if "script" in disk
+            else f"View from the protagonist’s eyes at {p['finale']} before choosing. Show the {o['decision']} where it rests in last_room. No people or legible text.",
             "shared": "A close-up of the protagonist and the lead interacting, two distinct silhouettes. "
             + shot
             if organic
@@ -140,7 +171,7 @@ def paint_list(writer, disk):
                 for k in FINALS
             },
         },
-        temperature=0.73,
+        temperature=0.68 + a.get("freedom", 20) * 0.0025,
     )
     a.update(cover=art["cover"], shared=art["shared"], palette=art["palette"])
     if silhouette(a):
@@ -153,14 +184,14 @@ def paint_list(writer, disk):
             if design["reference"].lower() != "none":
                 a["anatomy"] = design["reference"] + " shape, " + a["anatomy"]
     for k in ROOMS:
-        disk["rooms"][k]["visual"] = portrait(k, disk) if k in PORTRAITS else art[k]
+        disk["rooms"][k]["visual"] = portrait(k, disk) if is_portrait(a, k) else art[k]
     for k in FINALS:
         disk["endings"][k]["visual"] = art[k]
 
 
 def portrait(name, draft):
-    person = PORTRAITS[name]
     plan = draft["plan"]
+    person = PORTRAITS[name]
     room = draft["props"]["places"][name]
     if silhouette(plan):
         return f"{plan['portraits'][person].rstrip('.')} at {room}, {plan['palette']}."
@@ -184,7 +215,7 @@ def prompts_for(name, description, draft):
         # Human portrait language can outweigh the character sheet in a
         # short diffusion prompt. Lead with the silhouette and its medium.
         subject = " ".join(description.split()[:19])
-        if name in PORTRAITS:
+        if is_portrait(plan, name):
             subject = "Close view of one character, " + subject
         if name in ("cover", "arrival", "shared", *FINALS):
             framing = (
@@ -211,7 +242,7 @@ def prompts_for(name, description, draft):
             f"Retro pixel art, {subject}. {medium}, side light, {background}, high contrast",
         )
     foreground = ""
-    if name in PORTRAITS:
+    if is_portrait(plan, name):
         foreground = "Detailed face, lit eyes, waist up, "
         background = draft["rooms"]["arrival"]["visual"]
         setting += ", far behind the person " + " ".join(background.split()[:6])

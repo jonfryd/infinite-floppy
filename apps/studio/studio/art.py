@@ -7,9 +7,10 @@ import unicodedata
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
+from .freedom import two_voices
 from .models import ROOT
 from .perspective import silhouette
-from .visuals import prompts_for, visible_form
+from .visuals import is_portrait, prompts_for, visible_form
 from .stories import FINALS, ROOMS
 
 BRAND = ROOT / "games" / "neptune" / "assets"
@@ -190,20 +191,23 @@ def illustrate(draft, target: Path, artist, seed, report, *, takes=4):
             progress=68 + int(21 * i / len(prompts)),
         )
         descriptions = prompts_for(name, description, draft)
-        solo = name in ("meeting", "square")
+        solo = is_portrait(draft["plan"], name)
+        # With one speaking role, spend the second pair of extra takes
+        # on the harder illustration of both protagonists together.
+        extra = solo or (name == "shared" and two_voices(draft["plan"]))
         candidates = [
             artist.render(
                 descriptions[n % len(descriptions)],
                 (seed + 97 * i + n * 104729) % 2**32,
             )
-            for n in range(takes + (2 if solo else 0))
+            for n in range(takes + (2 if extra else 0))
         ]
         focus = (
             ""
             if silhouette(draft["plan"])
             else {
                 "meeting": "A close up portrait of one face, sharp detailed eyes. ",
-                "square": "A person in the foreground. ",
+                "square": "A person in the foreground. " if solo else "",
                 "shared": "Two people together. ",
             }.get(name, "")
         )

@@ -120,7 +120,9 @@ def check_browser_reports(by_id, layouts, comparison):
         row = by_id[q["id"]]
         for k in ("seed", "routes_tested", "puzzle"):
             assert q[k] == row[k]
-        assert q["layouts"] == (1 + row["routes_tested"]) * len(check["viewports"])
+        assert q["layouts"] == (1 + row["routes_tested"]) * len(
+            check["viewports"]
+        ) + q.get("comparisonLayouts", 0)
         assert not q["issues"]
     control, *profiles = json.loads(comparison.read_text(encoding="utf-8"))
     assert control["game"] == "neptune"

@@ -97,8 +97,10 @@ def test_receipt_and_offline_player(tmp_path):
             assert response.status_code == 202
             job = response.json()
             assert job["seed"] == 0 and job["prompt"] == "a dinner date"
+            assert job["freedom"] == 20
             identifier = job["id"]
             receipt = await studio.task
+            assert receipt["freedom"] == 20
             assert studio.active is None
             assert receipt["status"] == "ready"
             assert not (tmp_path / "attempts" / identifier / "receipt.json").exists()
@@ -111,6 +113,7 @@ def test_receipt_and_offline_player(tmp_path):
             [disk] = (await session.get("/api/studio")).json()["disks"]
             assert disk["id"] == identifier
             assert disk["genre"] == receipt["genre"] == "Romantic comedy"
+            assert disk["freedom"] == receipt["freedom"]
             prefix = "/disks/" + identifier + "/"
             html = await session.get(prefix + "play.html")
             assert html.status_code == 200
@@ -172,6 +175,10 @@ def test_untrusted_requests_and_origin(tmp_path):
                 {"prompt": "test", "seed": True},
                 {"prompt": "test", "folder": "/tmp/test"},
                 {"prompt": "test", "seed": "100"},
+                *(
+                    {"prompt": "test", "freedom": value}
+                    for value in (False, 1.5, -1, 101, "0", None)
+                ),
             ]:
                 assert (await session.post("/api/jobs", json=body)).status_code == 422
             assert (
@@ -217,7 +224,7 @@ def test_no_queue_and_cancel(tmp_path):
 
         studio = Studio(tmp_path, worker=hold, meter=Meter)
         async with client(studio) as session:
-            request = dict(prompt="a return train")
+            request = dict(prompt="a return train", freedom=0)
             identifier = (await session.post("/api/jobs", json=request)).json()["id"]
             await asyncio.wait_for(started.wait(), timeout=3)
             assert (await session.get("/api/studio")).json()["active"] == identifier
@@ -229,11 +236,13 @@ def test_no_queue_and_cancel(tmp_path):
             assert (await session.post(url, json={})).status_code == 202
             receipt = await asyncio.wait_for(studio.task, timeout=3)
             assert stopped.is_set() and receipt["status"] == "cancelled"
+            assert receipt["freedom"] == 0
             assert (await session.post(url, json={})).status_code == 409
             assert not (tmp_path / "disks" / identifier).exists()
             assert other.get(identifier) == receipt
-            other.submit("another try", 1)
-            assert (await other.task)["status"] == "ready"
+            other.submit("another try", 1, freedom=100)
+            final = await other.task
+            assert final["status"] == "ready" and final["freedom"] == 100
 
     asyncio.run(verify())
 

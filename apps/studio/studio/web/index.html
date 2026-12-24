@@ -35,7 +35,7 @@
         <div id="error" role="alert" hidden></div>
         <form id="compose">
           <h2><label for="prompt">Your adventure</label></h2>
-          <p id="prompt-help">Describe your world, what you can do and what just changed.</p>
+          <p id="prompt-help">Who are you, where are you and what changed?</p>
           <div class="input">
             <textarea
               id="prompt"
@@ -53,12 +53,31 @@
             <button type="button" data-genre="fantasy">High fantasy</button>
             <button type="button" data-genre="christmas">Christmas ’26</button>
           </div>
+          <div class="freedom">
+            <label for="freedom">Creative freedom</label>
+            <output id="amount" for="freedom">20%</output>
+            <div class="scale">
+              <span>Faithful</span>
+              <input
+                type="range"
+                id="freedom"
+                min="0"
+                max="100"
+                step="1"
+                value="20"
+                aria-describedby="latitude"
+              />
+              <span>Wild</span>
+            </div>
+            <p id="latitude">Stay close to your idea with a few surprises.</p>
+          </div>
           <button id="submit" class="primary" type="submit" disabled>
             <span>Write disk</span><kbd>Ctrl + Enter</kbd>
           </button>
         </form>
         <section id="working" hidden>
           <h2 id="writing">Writing disk</h2>
+          <p id="setting"></p>
           <p id="premise"></p>
           <div id="preview" hidden>
             <img id="frame" width="320" height="120" alt="" hidden />

@@ -58,7 +58,14 @@ def test_puzzles_depend_on_capability_and_available_evidence(
     plan = {"lead": "Luz", "perspective": profile}
     assert needs_trail(profile) == observe
     assert signals(plan) and silhouette(plan)
-    assert viewpoint(profile)["viewpoint"]["movement"] == "glide"
+    directions = viewpoint(profile)
+    assert directions["viewpoint"]["movement"] == "glide"
+    assert ("without carrying" in directions["physical_limits"]) == (
+        handling != "tools"
+    )
+    assert ("written records" in directions["physical_limits"]) == (
+        information != "records"
+    )
     direction(Reader(), "An unnamed visitor.", plan)
     profile.update(communication="speech", composition="portrait", movement="walk")
     assert not signals(plan) and not silhouette(plan)
@@ -280,6 +287,11 @@ def test_location_text_does_not_repeat_the_same_scene_or_lose_the_clue():
     assert with_scenery("The dark ridge rises above the wall.", event) == event
     detail = "A trickle of warm air escapes from the ridge."
     assert with_scenery(detail, event) == f"{detail} {event}"
+    echo = "The rusted ship swings gently in the warm breeze."
+    assert (
+        with_scenery("The rusted chain groans as the ship swings in the breeze.", echo)
+        == echo
+    )
 
 
 def test_clipped_descriptions_only_expand_given_a_unique_match():

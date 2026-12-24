@@ -78,8 +78,10 @@ def viewpoint(profile):
     ):
         return {}
     limits = "Respect this body's scale, senses, habitat and capabilities throughout."
-    if needs_trail(profile):
-        limits += " Follow physical traces without equipment or writing."
+    if profile["handling"] != "tools":
+        limits += " Act without carrying or operating equipment."
+    if profile["information"] != "records":
+        limits += " Follow physical traces. Do not rely on written records."
     if profile["scenery"] == "wild":
         limits += " Native forms only. No humans, buildings or manufactured objects."
     if profile["communication"] == "signals":

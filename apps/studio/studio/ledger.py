@@ -31,6 +31,7 @@ def costs(root: Path):
                 "title": record.get("title", ""),
                 "status": record["status"],
                 "seed": record["seed"],
+                "freedom": record.get("freedom"),
                 "seconds": record["elapsed_seconds"],
                 "input_tokens": record["input_tokens"],
                 "output_tokens": record["output_tokens"],
@@ -61,6 +62,7 @@ def measurements(paths):
                 "id": row.get("id", ""),
                 "created": row.get("created", report["start"]),
                 "seed": row["seed"],
+                "freedom": row.get("freedom"),
                 "status": row["status"],
                 "title": row.get("title", ""),
                 "seconds": row.get("elapsed_seconds"),
@@ -96,7 +98,7 @@ def show(as_json, benchmark=None, rate=None):
         print(f"GPU estimates at USD {rate:g} per kWh, using recorded watt-hours.")
     duration = "To play" if benchmark is not None else "Seconds"
     print(
-        f"Job            Seed  Status      {duration}     GPU Wh    GPU USD    API USD  Title"
+        f"Job            Seed  Freedom  Status      {duration}     GPU Wh    GPU USD    API USD  Title"
     )
     total = 0.0
     known = 0
@@ -111,8 +113,9 @@ def show(as_json, benchmark=None, rate=None):
         elapsed = r.get("playable_seconds", r["seconds"])
         seconds = "—" if elapsed is None else f"{elapsed:.3f}"
         api = "—" if r["api_usd"] is None else f"{r['api_usd']:.2f}"
+        freedom = "—" if r["freedom"] is None else f"{r['freedom']}%"
         print(
-            f"{r['id'][:8]:<8} {r['seed']:>10}  {r['status']:<10} {seconds:>8}  {label:>19}  {api:>9}  {r['title']}"
+            f"{r['id'][:8]:<8} {r['seed']:>10}  {freedom:>7}  {r['status']:<10} {seconds:>8}  {label:>19}  {api:>9}  {r['title']}"
         )
     print(
         f"GPU electricity estimate for {known}/{len(entries)} attempts with readings is USD {total:.7f}."

@@ -18,6 +18,7 @@ from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from .freedom import DEFAULT_FREEDOM
 from .jobs import Busy, Studio
 from .models import CACHE, HASHES, MODELS, ROOT, SERVER
 from .examples import BRIEFS
@@ -32,6 +33,7 @@ class Brief(BaseModel):
         str, StringConstraints(strip_whitespace=True, min_length=3, max_length=1000)
     ]
     seed: int = Field(default_factory=lambda: secrets.randbits(32), ge=0, le=2**32 - 1)
+    freedom: int = Field(DEFAULT_FREEDOM, ge=0, le=100)
 
 
 def disk_id(identifier):
@@ -147,6 +149,8 @@ def create_app(studio=None):
                     k: meta[k] for k in ("id", "title", "created", "elapsed_seconds")
                 }
                 disk["sample"] = path.parent.parent == studio.samples
+                if "freedom" in meta:
+                    disk["freedom"] = meta["freedom"]
                 # The measured examples predate genre in the receipt.
                 if "genre" in meta:
                     disk["genre"] = meta["genre"]
@@ -170,7 +174,7 @@ def create_app(studio=None):
     @app.post("/api/jobs", status_code=202)
     async def generate(brief: Brief):
         try:
-            job = studio.submit(brief.prompt, brief.seed)
+            job = studio.submit(brief.prompt, brief.seed, freedom=brief.freedom)
         except Busy:
             raise HTTPException(
                 409, "The drive is busy. Finish or cancel the current disk first."

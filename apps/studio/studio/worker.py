@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .author import local_author
 from .compiler import Book
+from .freedom import DEFAULT_FREEDOM
 from .models import MODELS, ROOT, HASHES, SERVER
 from .music import soundtrack
 from .scenes import write_disk
@@ -78,7 +79,9 @@ def main():
     ):
         illustrator = imports.submit(import_illustrator)
         report(stage="Designing the story", progress=7)
-        draft = write_disk(author, job["prompt"], seed)
+        draft = write_disk(
+            author, job["prompt"], seed, job.get("freedom", DEFAULT_FREEDOM)
+        )
         (folder.parent / "story.json").write_text(
             json.dumps(draft, ensure_ascii=False, indent=2), encoding="utf-8"
         )

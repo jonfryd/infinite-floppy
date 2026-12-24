@@ -144,6 +144,16 @@ def music_direction(writer, disk):
             "opening": disk["one"]["opening"],
             "encounter": disk["two"]["exchange"],
             "turning_point": disk["three"]["ask"],
+            **(
+                {
+                    "motif": plan["design"]["motif"],
+                    "approach": "Surprise us with contrasts in rhythm, harmony and colour while staying in character."
+                    if plan["freedom"] >= 65
+                    else "Keep the music true to the scene and the emotional arc.",
+                }
+                if "design" in plan
+                else {}
+            ),
             "palette": {
                 axis: {key: COLORS.get(value, value) for key, value in choices.items()}
                 for axis, choices in palette.items()
@@ -155,7 +165,7 @@ Think about a tune the protagonist might hum while exploring, and the beat of th
             "inspiration": "A specific detail from the scenes and the musical idea it suggests. 12 words.",
             **{k: tuple(v) for k, v in palette.items()},
         },
-        temperature=1.04,
+        temperature=1.0 + plan.get("freedom", 20) * 0.002,
         tokens=180,
     )
     return {key: choices[selection[key]] for key, choices in palette.items()}

@@ -290,7 +290,20 @@ def with_scenery(detail, event):
         return set(re.findall(r"[a-z]+", text.lower())) - {"the", "a", "an"}
 
     background = words(detail)
-    if background and len(background & words(event)) >= 0.8 * len(background):
+    overlap = background & words(event)
+    # Two descriptions of the same view can use different adjectives or
+    # word order. Keep the one that also tells the player what happens.
+    content = {w for w in overlap if len(w) >= 4} - {
+        "your",
+        "from",
+        "with",
+        "into",
+        "this",
+        "that",
+        "where",
+        "they",
+    }
+    if (background and len(overlap) >= 0.8 * len(background)) or len(content) >= 3:
         return event
     return f"{detail} {event}"
 

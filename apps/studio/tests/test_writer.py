@@ -930,6 +930,33 @@ def test_gate_accepts_short_names_and_does_not_find_a_ring_in_a_spring():
     assert text["opened"] == admission(plan, p)
 
 
+def test_second_conversation_shows_the_view_when_only_one_person_is_present():
+    draft = json.loads(DRAFT.read_text())
+    draft["plan"].update(
+        design={"structure": "duet", "motif": "Steam above a stage"},
+        roles={"lead": "actor", "friend": "reserved"},
+        portraits={"lead": "Actor in a blue jacket", "friend": "A bystander"},
+        venue="An old theatre",
+    )
+
+    class Painter:
+        def write(self, name, context, task, fields, **options):
+            assert "friend" not in context["portraits"]
+            if name == "locations":
+                return {k: {"feature": "curtain"} for k in fields}
+            assert name == "art_direction"
+            assert "meeting" not in fields
+            assert "curtain" in fields["square"]
+            return {k: f"Evening theatre {k}" for k in fields}
+
+    paint_list(Painter(), draft)
+    assert "Actor in a blue jacket" in draft["rooms"]["meeting"]["visual"]
+    view = draft["rooms"]["square"]["visual"]
+    assert view == "Evening theatre square"
+    for prompt in prompts_for("square", view, draft):
+        assert view in prompt and "Detailed face" not in prompt
+
+
 def test_portrait_uses_the_correct_character_sheet():
     draft = json.loads(DRAFT.read_text())
     draft["plan"].update(

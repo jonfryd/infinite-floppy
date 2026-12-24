@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium, firefox, webkit } from "@playwright/test";
+import { deduce } from "../packages/verify/src/deduction.ts";
 import { exercise, start } from "./studio-replay.mjs";
 import { followHints } from "./check-hints.mjs";
 import { measuredDisks } from "./measured-disks.mjs";
@@ -23,13 +24,13 @@ const results = [];
 // Exercise the disk's own directions through the guide and the command line.
 // Proof routes still run unchanged from a fresh page afterwards.
 async function testTravel(page, { verbs, startRoom, rooms }) {
-  if (verbs.go?.args.length !== 0) return {};
-  const movement = verbs.go.phrases[0];
+  if (verbs.go?.args.length !== 0 && !verbs.participate) return {};
+  const movement = verbs.go?.phrases[0] ?? "go";
   const greeting = verbs.talk.phrases[0];
   await page.keyboard.press("F1");
   await page.waitForSelector("#content dt");
   const terms = await page.locator("#content dt").allTextContents();
-  assert.ok(terms.includes(movement.toUpperCase() + " N"));
+  assert.ok(terms.includes(verbs.go ? movement.toUpperCase() + " N" : "N E S W"));
   assert.ok(terms.includes(greeting.toUpperCase()));
   if (!verbs.take) {
     assert.ok(terms.includes("STUDY"));
@@ -49,19 +50,34 @@ async function testTravel(page, { verbs, startRoom, rooms }) {
 // A certified solution isn't enough if a player can't discover an unusual
 // action. Ask before typing it, while the evidence is visible in the game.
 function checkDiscovery(page, verbs) {
-  const actions = ["traverse", "perform_one", "perform_two", "recall", "select"];
-  const remaining = new Set(actions.map((id) => verbs[id].phrases[0]));
+  const actions = [
+    "traverse",
+    "witness",
+    "participate",
+    "act_memory",
+    "act_gate",
+    "act_supply",
+    "perform_one",
+    "perform_two",
+    "recall",
+    "select",
+  ].filter((id) => verbs[id]);
+  const remaining = new Map(actions.map((id) => [verbs[id].phrases[0], verbs[id].args.length]));
   const discovered = [];
   return {
     async check(typed) {
-      const phrase = [...remaining].find((word) => typed.startsWith(word + " "));
+      const phrase = [...remaining.keys()].find((word) =>
+        remaining.get(word) ? typed.startsWith(word + " ") : typed === word,
+      );
       if (!phrase) return;
       for (const command of ["actions", "verbs"]) {
         await page.keyboard.insertText(command);
         await page.keyboard.press("Enter");
         const answer = await page.locator("#log > :last-child").innerText();
+        const label =
+          command === "actions" && !remaining.get(phrase) ? phrase.replace(/\s.+$/u, " …") : phrase;
         assert.ok(
-          answer.split("·").some((word) => word.trim() === phrase.toUpperCase()),
+          answer.split("·").some((word) => word.trim() === label.toUpperCase()),
           answer,
         );
       }
@@ -103,7 +119,7 @@ async function timing(page, browser, engine, { startRoom, rooms, entities, verbs
   return sampleCommands(page, browser, engine, lap);
 }
 
-async function inspect(browser, engine, { id, seed, folder, file }) {
+async function inspect(browser, engine, { id, seed, freedom, folder, file }) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const errors = [],
     issues = [];
@@ -120,7 +136,7 @@ async function inspect(browser, engine, { id, seed, folder, file }) {
     async function checkLayout(scene) {
       for (const [width, height] of viewports) {
         await page.setViewportSize({ width, height });
-        const layout = await page.evaluate(async (opening) => {
+        const layout = await page.evaluate(async (stage) => {
           await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
           const log = document.getElementById("log");
           const bounds = log.getBoundingClientRect();
@@ -134,16 +150,18 @@ async function inspect(browser, engine, { id, seed, folder, file }) {
           return {
             header: header.scrollWidth <= header.clientWidth + 1,
             first: fits(
-              opening
+              stage === "arrival"
                 ? log.firstElementChild
                 : Array.from(log.querySelectorAll(".command")).at(-1).nextElementSibling,
             ),
-            ...(opening ? {} : { credits: fits(log.querySelector(".credits")) }),
+            ...(stage === "arrival" || stage === "comparison"
+              ? {}
+              : { credits: fits(log.querySelector(".credits")) }),
             tail: fits(log.lastElementChild),
             focused: document.activeElement === prompt,
             prompt: input.height > 0 && input.top >= 0 && input.bottom <= innerHeight + 1,
           };
-        }, scene === "arrival");
+        }, scene);
         if (!Object.values(layout).every(Boolean)) issues.push({ scene, width, height, layout });
         layouts++;
       }
@@ -158,10 +176,21 @@ async function inspect(browser, engine, { id, seed, folder, file }) {
     }
     const game = JSON.parse(await readFile(join(folder, "game.json"), "utf8"));
     const travel = await testTravel(page, game);
-    const discovery = game.verbs.traverse ? checkDiscovery(page, game.verbs) : undefined;
+    const discovery =
+      game.verbs.traverse || game.verbs.participate ? checkDiscovery(page, game.verbs) : undefined;
     const played = await exercise(page, folder, {
       onEnding: checkLayout,
-      onFirstRoute: discovery?.check,
+      async onFirstRoute(command) {
+        if (game.verbs.participate && command.startsWith("choose ")) {
+          // All three candidates and both clues have to fit in the
+          // same reply, including on the smallest desktop.
+          const last = await page.locator("#log > :last-child").innerText();
+          assert.equal(deduce(last).command, command);
+          await checkLayout("comparison");
+          travel.comparisonLayouts = viewports.length;
+        }
+        await discovery?.check(command);
+      },
     });
     if (discovery) travel.discovered = discovery.complete();
     if (measureLatency) {
@@ -175,6 +204,7 @@ async function inspect(browser, engine, { id, seed, folder, file }) {
       version: browser.version(),
       id,
       seed,
+      ...(freedom !== undefined ? { freedom } : {}),
       layouts,
       issues,
       guided,

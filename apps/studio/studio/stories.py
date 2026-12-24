@@ -261,7 +261,7 @@ def evidence(writer, brief, story):
     )
 
 
-def deduction(technology, seed):
+def deduction(technology, seed, requested="any"):
     # The author decides what belongs in this world. A seeded draw avoids
     # always choosing the same kind of device for otherwise different tales.
     available = {
@@ -270,10 +270,14 @@ def deduction(technology, seed):
         "clockwork": ("symbols", "clock"),
         "modern": ("symbols", "clock", "combination"),
     }
+    if requested in available[technology] or (
+        technology == "clockwork" and requested == "combination"
+    ):
+        return requested
     return random.Random(f"trial:{seed}").choice(available[technology])
 
 
-def design(writer: Author, brief: str):
+def premise(writer: Author, brief: str):
     profile = perspective(writer, brief)
     # Keep prompt-derived prose in the private draft. A receipt can show
     # how Studio interpreted the request without giving away the puzzles.
@@ -292,11 +296,16 @@ def design(writer: Author, brief: str):
     )
     writer.viewpoint = viewpoint(profile)
     story = treatment(writer, brief)
-    # For ordinary adventures preserve the original draft and save identity.
     if writer.viewpoint:
         story["perspective"] = profile
+    return story
+
+
+def design(writer: Author, brief: str, story):
     chosen = direction(writer, brief, story)
-    chosen["trial"] = deduction(chosen["technology"], writer.seed)
+    chosen["trial"] = deduction(
+        chosen["technology"], writer.seed, chosen.pop("requested_puzzle", "any")
+    )
     # Anchor the mechanics in tangible facts. Keep the evidence, its owner
     # and the dramatic news together for every subsequent writer.
     story["confirmation"] = account(writer, brief, story)["confirmation"]
@@ -770,8 +779,8 @@ def inventory_review(writer, plan, objects):
     plan["token"] = objects["token"]
 
 
-def plan_disk(writer, brief, seed):
-    plan = design(writer, brief)
+def plan_disk(writer, brief, seed, story):
+    plan = design(writer, brief, story)
     writer.report(stage="Casting the story", progress=14)
     objects = props(writer, plan)
     if not trail(plan):

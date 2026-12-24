@@ -35,11 +35,14 @@ function readChanges(game, opening, session, seen) {
   }
 }
 
-function inspect(disk, seed) {
+function inspect(disk, seed, freedom) {
   const game = loadDirectory(disk);
   const proof = read(disk, "proof.json");
   const seen = new Set();
-  if (values.stories) console.log("\n# " + game.title + " · seed " + seed + " (spoilers)");
+  if (values.stories) {
+    const level = freedom === undefined ? "" : " · freedom " + freedom + "%";
+    console.log("\n# " + game.title + " · seed " + seed + level + " (spoilers)");
+  }
   const routes = Object.entries(proof.routes).map(([name, commands]) => {
     const session = play(game, commands);
     assert.ok(session.state.ending);
@@ -65,6 +68,7 @@ function inspect(disk, seed) {
   };
   return {
     game: game.gameId,
+    ...(freedom !== undefined ? { freedom } : {}),
     title: game.title,
     rooms: Object.keys(game.rooms).length,
     endings: proof.endings,
@@ -80,8 +84,11 @@ function inspect(disk, seed) {
 
 const disks = measuredDisks(positionals);
 if (values.stories) {
-  for (const { folder, seed } of disks) inspect(folder, seed);
+  for (const { folder, seed, freedom } of disks) inspect(folder, seed, freedom);
 } else {
-  const comparisons = [inspect("games/neptune"), ...disks.map(({ folder }) => inspect(folder))];
+  const comparisons = [
+    inspect("games/neptune"),
+    ...disks.map(({ folder, seed, freedom }) => inspect(folder, seed, freedom)),
+  ];
   console.log(JSON.stringify(comparisons, null, 2));
 }
