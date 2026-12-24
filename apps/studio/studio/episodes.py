@@ -3,10 +3,10 @@
 import re
 
 from .comparison import comparison
-from .dialogue import exchange, ground_topics
+from .dialogue import VOICE, exchange, ground_topics
 from .editing import attribution
 from .freedom import two_voices
-from .continuity import check_commands
+from .decisions import settle, finish_choice, callbacks
 from .journey import ARCS, learn_criteria_after, order, prerequisite
 from .naming import mentions
 from .outline import FINALS, anonymous
@@ -16,8 +16,6 @@ from .storyboard import company, context, outline, rehearse, task_context
 
 ACT = "A complete command the protagonist would type here. Verb, preposition if needed and target, or a gesture on its own. Two or three words."
 LINE = "One sentence, up to 14 words."
-
-VOICE = """Write for the ear. Short, ordinary sentences, with room for a surprising detail. Match this story's period, tone and sense of humour. People can hesitate, tease, dodge a question or change the subject. They speak to each other, not to an audience. Try saying it aloud. Use contractions. Cut explanations after the action, especially trailing clauses beginning with an -ing word. Let a gesture or a few words carry the emotion. No speeches about connection or closure. Word counts are ceilings. Stop early."""
 
 
 def upcoming(plan, board, keys, lines):
@@ -236,6 +234,97 @@ def repair_actions(writer, plan, board, lines):
         record[field] = edits[k]
 
 
+def leave_open(writer, plan, lines):
+    """Catch the player being made to choose in an earlier scene."""
+    moves = {}
+    locations = {}
+    for label, (scene, _) in SLOTS.items():
+        if plan["entry"] == "combine" and scene in ("supply", "gate"):
+            continue
+        text = lines[scene]
+        key = "first" if label == "perform_one" else "result"
+        moves[label] = text[key]
+        locations[label] = (scene, key)
+    check = writer.write(
+        "agency",
+        {
+            "question_at_end": plan["question"],
+            "whats_at_stake": plan["design"]["stakes"],
+            "prior_actions": moves,
+        },
+        """Check each sentence of prior_actions independently. The reader plays the person called YOU. What have YOU actually done in that line? Do you literally perform the act reserved for the ending? If so, that one line must wait. Preparations, hesitation, trials, gathering facts, an intention, a ruse, and hearing someone else's news do NOT settle a decision. Judge only the protagonist's actions. Does this precise action prevent us from freely choosing later?""",
+        {
+            "pending": "What specific act is the protagonist contemplating? Six words.",
+            "lines": {
+                k: {
+                    "reason": "Regarding this question, what have YOU done in this line? Eight words.",
+                    "judgment": ("still open", "too soon"),
+                }
+                for k in moves
+            },
+        },
+        temperature=0.1,
+    )
+
+    # Only intervene when an action shares actual terms with the
+    # pending decision. An editor sometimes flags a related preparation.
+    def terms(text):
+        return set(re.findall(r"[a-z]{4,}", text.lower())) - {
+            "they",
+            "them",
+            "with",
+            "have",
+            "will",
+            "from",
+            "your",
+            "their",
+            "this",
+            "that",
+            "into",
+            "about",
+            "what",
+            "here",
+            "there",
+            "yourself",
+        }
+
+    reserved = terms(check["pending"])
+    for key in FINALS:
+        reserved.update(terms(plan[key]["command"]))
+    early = [
+        k
+        for k, cue in check["lines"].items()
+        if cue["judgment"] == "too soon" and reserved & terms(moves[k])
+    ]
+    if not early:
+        return
+    edited = writer.write(
+        "defer",
+        {
+            "setting": plan["world"],
+            "save_for_later": check["pending"],
+            "before": {
+                k: {
+                    field: text
+                    for field, text in lines[locations[k][0]].items()
+                    if field in ("scene", "observe")
+                }
+                for k in early
+            },
+        },
+        """Your protagonist needs time to think. Let them stall gracefully by doing something else. For each scene have them perform a different small, reversible physical gesture using the available objects or their body. Keep it silent. No dialogue, answers, revelations, selection or commitments. Any two steps in the same scene should build on each other. Keep the setting, people and physical limitations. Let the gesture be revealing or funny. Second person present tense.""",
+        {
+            k: "One different step that leaves the decision open. Start with You. Show us a small effect. 16 words."
+            for k in early
+        },
+        temperature=0.43,
+    )
+    for k, text in edited.items():
+        scene, field = locations[k]
+        if mentions(text, "you") and not points_to_choice(text):
+            lines[scene][field] = text
+
+
 def transcript(plan, board, lines, trial):
     # This is what the player can actually experience, including the two
     # interchangeable scenes. Don't hand the ending writer unplayed plans.
@@ -258,134 +347,6 @@ def transcript(plan, board, lines, trial):
                 }
             )
     return report
-
-
-def menu_commands(writer, options):
-    """Shorten an overlong command without inventing three new futures."""
-    try:
-        check_commands(options)
-        return
-    except ValueError as exc:
-        problem = str(exc)
-    fixed = writer.write(
-        "short_choices",
-        {"choices": options, "problem": problem},
-        "Keep all three commitments. Give each a different short verb phrase describing only the action, in the imperative. Use a simple verb and a specific object. No names unless necessary. Each phrase must read naturally after You.",
-        {
-            key: {"command": "Two or three words. Less than 30 characters."}
-            for key in FINALS
-        },
-        check=check_commands,
-        temperature=0.25,
-    )
-    for k in FINALS:
-        options[k]["command"] = fixed[k]["command"]
-
-
-def settle(writer, plan, journey):
-    """Make commitments once, after the player has all the relevant facts."""
-    lead = plan["lead"]
-    scene = {
-        "request": plan["brief"],
-        "question": plan["question"],
-        "stakes": plan["design"]["stakes"],
-        "parties_to_keep": plan["design"]["parties"],
-        "law_of_this_world": plan["custom"],
-        "opportunity_to_include_in_one_ending": plan["design"]["opportunity"],
-        "timing": plan["design"]["timeline"],
-        "story": journey,
-    }
-    options = writer.write(
-        "decisions",
-        scene,
-        f"""You and {lead} have just played out this story. Read the actual events, especially the last revelation, before offering the protagonist three distinct ways forward. What precise decision remains in the player's hands? Ask exactly that in {lead}'s own voice, even when the original request phrases it in the third person. Where the author has posed a question, answer it explicitly in the options, including the future of anyone involved. If a yes and a no are possible, offer a clear yes, a clear no and a third creative alternative. Three methods of doing the same thing are ONE choice. Address the opportunity in ONE option. If somebody needs help, address their fate.
-Give the protagonist ONE path toward the requested opportunity. Leave the other two genuinely free to decline it. Make each alternative defensible and easy to tell apart. What would somebody in this position actually do right now? Choose the action, never the other person's response. Match the size and timescale of the decision to the situation. No sudden commitments, giving up a livelihood or other life changes unless requested. Never manufacture a schedule, deadline, sacrifice, additional crisis, character or resource. Keep established events, other people's plans, identities, locations and times consistent across the three alternatives. Respect other people's agency, established facts, constraints and physical limits. Let the protagonist decide what affects them. If the story is strange, let the options be strange.
-The reader will type each command as an imperative. It must mean what the reader intends. Choose the decision itself, not an incidental movement that could apply to several outcomes. Use complete short phrases with articles and prepositions, no punctuation. The sentence 'You <command>.' will be printed verbatim in the story. Make it sound natural. No first person pronouns. Use the other character’s name for their possessions.""",
-        {
-            "dilemma": f"One short, open question from {lead} directly to YOU, in their own voice. No names or speaker tags. End in a question mark. 14 words.",
-            **{
-                k: {
-                    "price": "State the decision itself, including what you accept or decline. No incidental movements or descriptions of mood. Start with You. No spoilers. 10 words.",
-                    "command": "Express that exact decision with a distinct imperative verb and object. Two to five words, up to 34 characters. No punctuation.",
-                }
-                for k in FINALS
-            },
-        },
-        deliberate=True,
-        temperature=0.56,
-    )
-    menu_commands(writer, options)
-    # The model sometimes omits the punctuation if the preceding
-    # instruction about typing short commands dominates the question.
-    dilemma = options["dilemma"].strip(' "').rstrip("?.!, ") + "?"
-    starts = {}
-    for key in FINALS:
-        plan[key] = options[key]
-        action = options[key]["command"]
-        starts[key] = f"You {action[0].lower()}{action[1:]}."
-
-    outcomes = writer.write(
-        "resolution",
-        {
-            **scene,
-            "dilemma": dilemma,
-            "decisions": {
-                k: {"already_printed": starts[k], "intent": plan[k]["price"]}
-                for k in FINALS
-            },
-        },
-        f"""{VOICE}
-Write three separate last scenes in second person present tense. In each, start immediately AFTER the printed sentence. The protagonist has just performed that specific action. Never repeat, replace, expand or undo it. Show us a line of actual dialogue or a gesture in response. Respect everyone's agency. The other two choices have NOT been made. Never give the protagonist a reward or intimate contact they declined or didn't choose. If the decision offers a meeting or a moment of intimacy, show it taking place by mutual agreement in that ending only. Keep the scope of each choice small and distinct. {lead} is with you now. No sudden changes in the lives, plans or abilities of others. Carry the established physical rules to their natural consequence. Answer the question explicitly in that scene. Respect any choice the author leaves to the player. If someone needs help, show what happens to them. Use only the people, groups and resources already established. No new encounter, deadline, dilemma, contrived sacrifice, miracle or reward. Do not fast forward years.
-Keep the final note memorable and in genre. Use the same voices and language as the story. Omit optional confidences and asides. End on a specific, striking image or a line of direct dialogue. Avoid abstractions, platitudes and moralizing. The response and epilogue follow each other on a small display.""",
-        {
-            k: {
-                "response": f"{lead} responds to the printed action. Give us their exact words in double quotes, with a specific detail. 14 words.",
-                "title": "Short evocative title, up to three words.",
-                "epilogue": "Show the consequence AFTER the action and response. What happens to those involved? End with a specific image. Never restate a decision. 20 words.",
-            }
-            for k in FINALS
-        },
-        temperature=0.72,
-    )
-    for k in FINALS:
-        outcomes[k]["action"] = starts[k]
-    outcomes["dilemma"] = dilemma
-    return outcomes
-
-
-def finish_choice(ending):
-    """Keep the chosen action once, even if the epilogue restates it."""
-    action = ending["action"]
-    response = ending.pop("response")
-
-    # Only remove a whole repeated sentence. An echo in dialogue,
-    # an intentional reprise or a very short epilogue can stand.
-    def continuation(text):
-        if text.casefold().startswith(action.casefold() + " "):
-            return text[len(action) :].lstrip() or text
-        return text
-
-    ending["action"] = action + " " + continuation(response)
-    ending["epilogue"] = continuation(ending["epilogue"])
-
-
-def callbacks(writer, plan, lines, endings):
-    extra = writer.write(
-        "callbacks",
-        {
-            "earlier_conversation": lines["meeting"]["confidence"],
-            "lead": plan["lead"],
-            "last_words": {k: endings[k]["epilogue"] for k in FINALS},
-        },
-        """These readers shared an optional confidence earlier. Add ONE different, concrete last sentence immediately after each alternative ending. Use a little detail from the earlier conversation to reward them. Three different moments, keep the same tense and outcome. No new encounter, predictions, moral, advice, summary or abstract feelings. No repetition.""",
-        {
-            k: "One short image, gesture or phrase you remember. Second person present. Eight words."
-            for k in FINALS
-        },
-        temperature=0.88,
-    )
-    for k in FINALS:
-        endings[k]["callback"] = extra[k]
 
 
 def revise(writer, plan, board, lines, trial, ending):
@@ -513,6 +474,7 @@ def dramatize(writer, brief, story):
     ending = settle(writer, plan, played)
     writer.report(stage="Reading the story back", progress=50)
     revise(writer, plan, board, lines, trial, ending)
+    leave_open(writer, plan, lines)
     # Infer encounter phrases only after the editor has settled the actions
     # and dialogue the player will actually see.
     approve(writer, plan, board, lines)

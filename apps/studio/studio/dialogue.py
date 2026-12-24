@@ -8,6 +8,9 @@ from .journey import prerequisite
 from .naming import mentions, plain
 
 
+VOICE = """Write for the ear. Short, ordinary sentences, with room for a surprising detail. Match this story's period, tone and sense of humour. People can hesitate, tease, dodge a question or change the subject. They speak to each other, not to an audience. Try saying it aloud. Use contractions. Cut explanations after the action, especially trailing clauses beginning with an -ing word. Let a gesture or a few words carry the emotion. No speeches about connection or closure. Word counts are ceilings. Stop early."""
+
+
 def reply(plan, response, person=None):
     """Make it clear whose secret this is, even after returning to the room."""
     speaker = person or plan["lead"]
@@ -44,12 +47,14 @@ def exchange(writer, plan, board, lines, props):
                 k: meeting[k] for k in ("scene", "observe", "result")
             },
             "second_reply": news["result"],
+            "facts_the_reader_must_learn": plan["design"]["truth"],
+            "requested_revelations": plan.get("revelations", []),
             "chronology": list(board),
             "topic_to_avoid": props["secret"],
         },
         f"""Rehearse two questions in this story. For each, the protagonist asks about a concrete noun heard or seen just before asking. Write only the OTHER person's exact words in the first person. No narration, speaker tags, stage directions or quotation marks. Speak naturally in short sentences with contractions. If communication is nonverbal, translate the signals. Do not speak for the protagonist.
-First {speaker} gives an opening remark that makes us curious enough to ask a question. Give a clear answer from {speaker} about that very detail. It must follow the situation in the first exchange. {link}
-Then we ask {lead} for an explanation. Answer directly. Why does that detail matter? Reveal the specific truth in second_reply and explain why it took until now to share it. Respect the request. Never reveal that news in the first exchange. No new facts, deadlines or demands. No vague references to what people feel.
+First {speaker} gives an opening remark in their own voice about something THEY did or noticed. Keep possessions with their owners. Make us curious enough to ask a question. Give a clear answer from {speaker} about that very detail. It must follow the situation in the first exchange. {link}
+Then we ask {lead} for an explanation. Answer directly. Why does that detail matter? Your first sentence MUST explicitly state the requested news itself. Say what happened, to whom and why. A reader who has not seen the request must learn the facts from you. Give priority to the request and facts over the topic. Then explain why it took until now to share it. Respect the request. Never reveal that news in the first exchange. No new facts, deadlines or demands. No vague references to what people feel.
 Copy each topic exactly from the preceding words, before the answer. Use two different short noun phrases. No names, articles or punctuation. No topics about the background or terms like question, truth or detail.""",
         {
             "remark": f"{speaker}'s opening remark. Make the detail concrete. Up to 16 words.",
@@ -58,7 +63,7 @@ Copy each topic exactly from the preceding words, before the answer. Use two dif
             "news": "Different noun phrase from "
             + ("reply." if follows else "the first meeting.")
             + " One to three words.",
-            "explanation": f"{lead} explains why, in their own voice. Up to 32 words.",
+            "explanation": f"{lead} gives the news in literal terms. What exactly happened to you? Why not tell us earlier? Up to 32 words.",
         },
         temperature=0.54,
     )

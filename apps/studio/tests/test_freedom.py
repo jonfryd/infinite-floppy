@@ -11,10 +11,9 @@ from studio.author import clean
 from studio.comparison import comparison, combinations_for, make_trial
 from studio.compiler import Book
 from studio.dialogue import exchange, ground_topics, reply
+from studio.decisions import settle, menu_commands, finish_choice
 from studio.episodes import (
-    settle,
-    menu_commands,
-    finish_choice,
+    leave_open,
     transcript,
     upcoming,
     revise,
@@ -348,7 +347,11 @@ def test_a_repeated_object_can_lead_to_a_distinct_follow_up_question():
                 explanation="I leave at dawn. I was scared to tell you.",
             )
 
-    plan = dict(brief="A walk.", lead="Liv", design={"structure": "duet"})
+    plan = dict(
+        brief="A walk.",
+        lead="Liv",
+        design={"structure": "duet", "truth": "Liv has a journey ahead."},
+    )
     props = dict(ask="camera strap", news="camera strap", secret="journey")
     board = dict(meeting={}, square={}, answer={})
     meeting = dict(
@@ -422,17 +425,17 @@ def test_last_choices_start_with_exact_actions_decided_from_played_events():
             assert context["story"]["finale"]["scene"] == "The last night of summer."
             if name == "decisions":
                 labels = dict(
+                    fixed="Liv is leaving.",
                     dilemma="How will you stay in touch",
-                    first=dict(
-                        command="Call Liv tomorrow", price="You arrange a call."
-                    ),
+                    first=dict(command="Call Liv tomorrow", price="Can I call?"),
                     second=dict(command="Write a letter", price="You write to her."),
                     third=dict(command="Say goodbye", price="You part here."),
                 )
                 return labels
             assert name == "resolution"
             assert context["decisions"]["first"] == dict(
-                already_printed="You call Liv tomorrow.", intent="You arrange a call."
+                already_printed="You call Liv tomorrow.",
+                words_from_protagonist='"Can I call?"',
             )
             assert "action" not in fields["first"]
             return {k: {"response": "Liv smiles."} for k in fields}
@@ -441,6 +444,8 @@ def test_last_choices_start_with_exact_actions_decided_from_played_events():
         brief="An evening.",
         question="Will we keep in touch?",
         unused="A plane ticket.",
+        you="One member of a travelling band.",
+        leadRole="Our former manager.",
         custom="",
         lead="Liv",
         design=dict(
@@ -456,6 +461,50 @@ def test_last_choices_start_with_exact_actions_decided_from_played_events():
     assert endings["first"]["action"] == "You call Liv tomorrow."
     assert endings["second"]["action"] == "You write a letter."
     assert endings["third"]["action"] == "You say goodbye."
+
+
+def test_only_the_protagonists_early_commitment_is_deferred():
+    class Reader:
+        def write(self, name, data, task, fields, **options):
+            if name == "agency":
+                assert data["question_at_end"] == "Should I tell?"
+                assert "act_supply" not in data["prior_actions"]
+                assert data["prior_actions"]["perform_one"] == "You tell the truth."
+                return dict(
+                    pending="Tell the truth.",
+                    lines={
+                        "perform_one": {"judgment": "too soon"},
+                        "perform_two": {"judgment": "too soon"},
+                        "participate": {"judgment": "still open"},
+                    },
+                )
+            assert name == "defer"
+            assert "You tell the truth." not in str(data)
+            assert list(fields) == ["perform_one"]
+            return {"perform_one": "You set the cup down and meet their gaze."}
+
+    plan = dict(
+        brief="A secret.",
+        you="A friend.",
+        question="Should I tell?",
+        world="A theatre.",
+        design={"stakes": "Whether to tell the truth."},
+        first={"command": "Tell the truth"},
+        second={"command": "Keep the secret"},
+        third={"command": "Defer the answer"},
+        entry="combine",
+    )
+    lines = dict(
+        stage=dict(first="You tell the truth.", result="You push the book away."),
+        meeting=dict(result="You introduce yourself."),
+        memory=dict(result="You wave."),
+    )
+    leave_open(Reader(), plan, lines)
+    assert lines["stage"] == dict(
+        first="You set the cup down and meet their gaze.",
+        result="You push the book away.",
+    )
+    assert lines["meeting"]["result"] == "You introduce yourself."
 
 
 def test_the_ending_carries_the_action_exactly_once():
@@ -721,6 +770,8 @@ def test_unusual_movements_leave_navigation_and_examine_usable():
     ):
         assert ok(action)
     for action in (
+        "stand under",
+        "aloud the passage",
         "drift north",
         "drift n",
         "drift bridge",

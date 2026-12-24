@@ -42,6 +42,12 @@ def phrasing(value):
 
 def available(phrase, blocked, movement, destinations):
     head, _, rest = phrase.partition(" ")
+    # When a verb is unavailable the writer can accidentally drop it
+    # altogether ("aloud the passage"), or omit a required target.
+    if head in {"aloud", "closer", "toward", "towards", "against"} or phrase.endswith(
+        (" against", " at", " into", " toward", " towards", " under", " your", " the")
+    ):
+        return False
     if head not in blocked:
         return True
     # M1 takes the longest phrase. Keep LOOK AROUND and LOOK AT ...,
