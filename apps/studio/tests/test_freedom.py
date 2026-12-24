@@ -317,8 +317,12 @@ def test_ask_topics_must_come_from_the_encounter_not_the_secret():
         def write(self, name, context, task, fields, **options):
             assert name == "topic"
             assert "move" not in context["encounter"]
-            assert context["encounter"].endswith("You laugh.")
-            return dict(topic="move", alternative="red letter", detail="smiles")
+            assert context["encounter"] == "She left the red letter there."
+            return dict(
+                topic="she left",
+                alternative="left the red letter there",
+                detail="red letter",
+            )
 
     meet = dict(
         scene="Ali smiles.",
@@ -326,7 +330,11 @@ def test_ask_topics_must_come_from_the_encounter_not_the_secret():
         result="You laugh.",
         confidence="You share your dream of an orchestra.",
     )
-    ally = dict(scene="Lou scowls.", observe="The curtain is stuck.")
+    ally = dict(
+        scene="Lou scowls.",
+        observe="The curtain is stuck.",
+        result="She left the red letter there.",
+    )
     props = dict(news="move", ask="curtain", secret="dream")
     ground_topics(
         Writer(), dict(meeting=meet, square=ally), dict(memory="score"), props
@@ -334,26 +342,34 @@ def test_ask_topics_must_come_from_the_encounter_not_the_secret():
     assert props == dict(news="red letter", ask="curtain", secret="dream")
 
 
-def test_a_repeated_object_can_lead_to_a_distinct_follow_up_question():
+@pytest.mark.parametrize("pair", [False, True])
+def test_let_a_companion_talk_or_follow_up_on_a_witness_clue(pair):
     class Reader:
         def write(self, name, data, task, fields, **options):
             assert name == "conversation"
-            assert data["first_speaker"] == data["second_speaker"] == "Liv"
+            assert data["first_speaker"] == ("Liv" if pair else "Chris")
+            assert data["second_speaker"] == "Liv"
+            assert ("news" in fields) != pair
+            assert ("witness" in data) != pair
             return dict(
-                remark="I never use that camera strap.",
+                remark="Look at that camera strap.",
                 ask="camera strap",
                 reply="It hides a train ticket.",
-                news="train ticket",
+                **({} if pair else {"news": "train ticket"}),
                 explanation="I leave at dawn. I was scared to tell you.",
             )
 
     plan = dict(
         brief="A walk.",
         lead="Liv",
-        design={"structure": "duet", "truth": "Liv has a journey ahead."},
+        friend="Chris",
+        design={
+            "structure": "duet" if pair else "discovery",
+            "truth": "Liv has a journey ahead.",
+        },
     )
     props = dict(ask="camera strap", news="camera strap", secret="journey")
-    board = dict(meeting={}, square={}, answer={})
+    board = dict(meeting={}, square={}, answer={"topic": "camera strap"})
     meeting = dict(
         scene="Liv holds a camera strap.",
         observe="Hello.",
@@ -366,10 +382,14 @@ def test_a_repeated_object_can_lead_to_a_distinct_follow_up_question():
         answer=dict(result="She must leave."),
     )
     exchange(Reader(), plan, board, lines, props)
-    ground_topics(Reader(), lines, {"memory": "picture"}, props, follows=True)
+    ground_topics(Reader(), lines, {"memory": "picture"}, props)
     assert props["ask"] == "camera strap"
-    assert props["news"] == board["answer"]["topic"] == "train ticket"
-    assert lines["square"]["result"] == 'Liv says, "It hides a train ticket."'
+    if pair:
+        assert "news" not in props and "topic" not in board["answer"]
+        assert lines["square"]["result"] == 'Liv says, "It hides a train ticket."'
+    else:
+        assert props["news"] == board["answer"]["topic"] == "train ticket"
+        assert lines["square"]["result"] == 'Chris says, "It hides a train ticket."'
     assert lines["answer"]["result"].startswith('Liv says, "I leave')
 
 
@@ -385,7 +405,7 @@ def test_topic_reuse_or_a_secret_alone_cannot_be_a_parser_collision():
         square=dict(scene="A wave.", observe="The tide.", result="The tide."),
         answer=dict(result="My secret."),
     )
-    ground_topics(Reader(), lines, {"memory": "tide"}, props, follows=True)
+    ground_topics(Reader(), lines, {"memory": "tide"}, props)
     assert len(set(props.values()) | {"tide"}) == 4
     assert "secret" not in props.values()
 
@@ -529,6 +549,7 @@ def test_the_ending_carries_the_action_exactly_once():
 def test_edit_cannot_rewrite_command_clue_or_bring_in_an_absent_character():
     class Editor:
         def write(self, name, context, task, fields, **options):
+            assert options["deliberate"] and options["tokens"] == 1280
             assert "trial.question" not in fields["edit0"]["line"]
             assert "stage.command" not in fields["edit0"]["line"]
             assert "first.action" not in fields["edit0"]["line"]
@@ -832,6 +853,8 @@ def sample(arc, combine, together, timing, seed):
         ),
     )
     plan.pop("cross", None)
+    if two_voices(plan) and together:
+        plan["perspective"] = {"communication": "signals"}
     if not combine:
         plan["moves"].update(act_supply="polish key", act_gate="swing on rail")
     last = prerequisite(plan, "answer")[0]
@@ -884,11 +907,21 @@ def sample(arc, combine, together, timing, seed):
     assert disk["verbs"]["perform_two"]["phrases"] == ["play along", "join in"]
     assert ("take" in disk["verbs"]) == combine
     assert sum(e["portable"] for e in disk["entities"].values()) == int(combine)
-    assert disk["topics"]["news"]["when"][0]["id"] == FINISHED[last]
-    assert (
-        next(r for r in disk["rules"] if r["id"] == "answered")["room"]
-        == plan["reveal"]
-    )
+    answer = next(r for r in disk["rules"] if r["id"] == "answered")
+    assert answer["room"] == plan["reveal"]
+    assert any(q.get("id") == FINISHED[last] for q in answer["when"])
+    if two_voices(plan):
+        assert "news" not in disk["topics"]
+        assert answer["trigger"]["verb"] == "witness"
+        phrase = "focus on" if together else "listen to"
+        assert disk["verbs"]["witness"]["phrases"][0] == phrase
+        assert any(
+            phrase.capitalize() + " " + plan["lead"] in r["success"]
+            for r in disk["rules"]
+        )
+    else:
+        assert disk["topics"]["news"]["when"][0]["id"] == FINISHED[last]
+        assert answer["trigger"]["verb"] == "ask"
     # The editor and the player should learn the reason at the same
     # point. It can motivate an early choice or depend on a late secret.
     record = transcript(

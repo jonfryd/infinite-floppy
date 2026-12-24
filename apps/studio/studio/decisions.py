@@ -74,6 +74,7 @@ Each command must be the literal decision in the reply. Make it an imperative wi
         },
         deliberate=True,
         temperature=0.51,
+        tokens=1280,
     )
     menu_commands(writer, options)
     dilemma = options["dilemma"].strip(' "').rstrip("?.!, ") + "?"

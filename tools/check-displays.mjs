@@ -52,6 +52,7 @@ async function testTravel(page, { verbs, startRoom, rooms }) {
 function checkDiscovery(page, verbs) {
   const actions = [
     "traverse",
+    "witness",
     "participate",
     "act_memory",
     "act_gate",

@@ -25,7 +25,15 @@ from .layout import (
     with_scenery,
 )
 from .naming import mentions
+from .perspective import signals
 from .stories import ROOMS
+
+
+def follow_up(plan, props):
+    lead = plan["lead"]
+    if two_voices(plan):
+        return ("Focus on " if signals(plan) else "Listen to ") + lead + "."
+    return f"Ask {lead} about {props['news']}."
 
 
 def locations(draft):
@@ -88,7 +96,7 @@ def locations(draft):
     changed(
         reveal,
         FINISHED[last],
-        f"There's more to ask {lead} about {props['news']}.",
+        follow_up(plan, props),
         revealed_scene,
     )
     changed("gate", "opened", script["gate"]["after"], "open_gate")
@@ -115,7 +123,7 @@ def afterwards(book, key):
         return ""
     group = groups[i + 1]
     if group == ("answer",):
-        return f"\nAsk {book.plan['lead']} about {book.props['news']}."
+        return "\n" + follow_up(book.plan, book.props)
     if group == ("finale",):
         return f"\n{book.plan['lead']} will meet you at {book.places['finale']}."
     # A criterion for judging the results can depend on the very
@@ -170,14 +178,19 @@ def conversation(book, key):
     lead = a["lead"]
     if key == "answer":
         before = prerequisite(a, key)[0]
-        book.topic("news", o["news"], FINISHED[before])
+        partner = character(book, room(a, "answer"))
+        if two_voices(a):
+            action, args = book.encounter("witness", partner)
+        else:
+            book.topic("news", o["news"], FINISHED[before])
+            action, args = "ask", [partner, "news"]
         advance(
             book,
             key,
-            "ask",
-            [character(book, room(a, "answer")), "news"],
+            action,
+            args,
             requires=[fact(FINISHED[before])],
-            hint=(f"Let {lead} explain.", f"Ask about {o['news']}."),
+            hint=(f"Let {lead} explain.", follow_up(a, o)),
         )
         return
     is_lead = key == "meeting"

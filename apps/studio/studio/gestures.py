@@ -2,6 +2,7 @@
 
 import re
 
+from .freedom import two_voices
 from .layout import names, noun, verb
 from .naming import plain
 from .perspective import RESERVED
@@ -77,6 +78,8 @@ def approve(writer, plan, board, lines):
     }
     movement = plan.get("perspective", {}).get("movement", "")
     blocked = set(CONTROL)
+    if two_voices(plan):
+        blocked.update(("listen", "hear", "focus"))
     if movement:
         blocked.add(movement)
     destinations = set("n s e w u d north south east west up down".split())

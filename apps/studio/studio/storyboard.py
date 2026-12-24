@@ -215,6 +215,7 @@ Two independent short scenes, {labels[both[0]]} and {labels[both[1]]}, may be re
         fields,
         temperature=0.82 + plan["freedom"] * 0.0015,
         deliberate=True,
+        tokens=1920,
     )
     names_for(writer, plan, scenes)
     return {k: scenes[label] for k, label in labels.items()}

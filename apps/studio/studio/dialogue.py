@@ -4,7 +4,6 @@ import re
 
 from .editing import attribution, line as quote
 from .freedom import two_voices
-from .journey import prerequisite
 from .naming import mentions, plain
 
 
@@ -29,19 +28,35 @@ def exchange(writer, plan, board, lines, props):
     """Play both sides in order, then assign ASK topics from the spoken text."""
     meeting, conversation, news = (lines[k] for k in ("meeting", "square", "answer"))
     lead = plan["lead"]
-    speaker = lead if two_voices(plan) else plan["friend"]
-    follows = prerequisite(plan, "answer") == ("square",)
-    link = (
-        "The second question comes next. In the first reply let a personal detail slip that naturally prompts us to ask the second question."
-        if follows
-        else "The second question comes after we meet the lead. It must concern a specific detail we noticed during the first meeting with them."
-    )
+    pair = two_voices(plan)
+    speaker = lead if pair else plan["friend"]
+    # Let two people have a conversation. A second question about an
+    # arbitrary nearby object makes a poor reason to reveal a secret.
+    # After asking once, the reader can give their companion the floor.
+    if pair:
+        link = "This same person is about to open up to us. End the first answer with a short, personal aside that shows why this moment is making them want to say more. Speak in character, specific to this situation. Give the protagonist a chance to listen before you continue."
+        witness = {}
+        follow_up = {}
+    else:
+        link = (
+            f"Later we will ask {lead} for an explanation of what {speaker} told us. Both speakers must mention the clue in their reply. The subject should be a cause, a person or a consequence. Keep this about the central problem."
+            f" Give the requested witness information priority. {speaker}'s opening remark and answer must both be about the very same incident in witness. Say what happened plainly. {lead} must speak in the first person about their own part in the events."
+        )
+        witness = {
+            "witness": plan["design"].get("witness", ""),
+            "witness_role": plan.get("roles", {}).get("friend", ""),
+            "second_role": plan.get("roles", {}).get("lead", ""),
+        }
+        follow_up = {
+            "news": "What natural subject would you ask the second speaker about to get this explanation? One noun or short noun phrase ALREADY mentioned in the first speaker's reply. Copy the words exactly from reply. Include necessary modifiers. No pronouns or verbs."
+        }
     dialogue = writer.write(
         "conversation",
         {
             "request": plan["brief"],
             "first_speaker": speaker,
-            "first_exchange": conversation,
+            "first_exchange": conversation if pair else conversation["scene"],
+            **witness,
             "second_speaker": lead,
             "first_meeting_with_second_speaker": {
                 k: meeting[k] for k in ("scene", "observe", "result")
@@ -52,31 +67,40 @@ def exchange(writer, plan, board, lines, props):
             "chronology": list(board),
             "topic_to_avoid": props["secret"],
         },
-        f"""Rehearse two questions in this story. For each, the protagonist asks about a concrete noun heard or seen just before asking. Write only the OTHER person's exact words in the first person. No narration, speaker tags, stage directions or quotation marks. Speak naturally in short sentences with contractions. If communication is nonverbal, translate the signals. Do not speak for the protagonist.
+        f"""Rehearse a conversation in this story. For each question, the protagonist asks about a concrete noun heard or seen just before asking. Write only the OTHER person's exact words in the first person. No narration, speaker tags, stage directions or quotation marks. Speak naturally in short sentences with contractions. If communication is nonverbal, translate the signals. Do not speak for the protagonist.
 First {speaker} gives an opening remark in their own voice about something THEY did or noticed. Keep possessions with their owners. Make us curious enough to ask a question. Give a clear answer from {speaker} about that very detail. It must follow the situation in the first exchange. {link}
-Then we ask {lead} for an explanation. Answer directly. Why does that detail matter? Your first sentence MUST explicitly state the requested news itself. Say what happened, to whom and why. A reader who has not seen the request must learn the facts from you. Give priority to the request and facts over the topic. Then explain why it took until now to share it. Respect the request. Never reveal that news in the first exchange. No new facts, deadlines or demands. No vague references to what people feel.
-Copy each topic exactly from the preceding words, before the answer. Use two different short noun phrases. No names, articles or punctuation. No topics about the background or terms like question, truth or detail.""",
+Then {lead} explains. Your first sentence MUST explicitly state the requested news itself. Say what happened, to whom and why. A reader who has not seen the request must learn the facts from you. Give priority to the request and facts over the topic. Then explain why now. Respect the request. Never reveal that news in the first exchange. No new facts, deadlines or demands. No vague references to what people feel.
+Copy each topic exactly from the preceding words, before the answer. Use short noun phrases. No names, articles or punctuation. No topics about the background or terms like question, truth or detail.""",
         {
-            "remark": f"{speaker}'s opening remark. Make the detail concrete. Up to 16 words.",
+            "remark": f"{speaker}'s opening remark. Give a sign of what is on their mind. Up to 16 words.",
             "ask": "Noun phrase from remark, one to three words.",
-            "reply": f"{speaker} answers the question about that exact thing. Up to 24 words.",
-            "news": "Different noun phrase from "
-            + ("reply." if follows else "the first meeting.")
-            + " One to three words.",
+            "reply": f"{speaker} answers the question about that exact thing. "
+            + (
+                "Let their concern come through. End on a note of hesitation. Avoid generic requests to talk. "
+                if pair
+                else "Tell us exactly what the witness knows, in their own voice. Explain the cause. "
+            )
+            + "Up to 24 words.",
             "explanation": f"{lead} gives the news in literal terms. What exactly happened to you? Why not tell us earlier? Up to 32 words.",
+            **follow_up,
         },
         temperature=0.54,
     )
     conversation["observe"] = reply(plan, dialogue["remark"], speaker)
     conversation["result"] = reply(plan, dialogue["reply"], speaker)
     news["result"] = reply(plan, dialogue["explanation"])
+    if pair:
+        props.pop("news", None)
+        board["answer"].pop("topic", None)
     for key, scene in (("ask", "square"), ("news", "answer")):
+        if key not in dialogue:
+            continue
         phrase = plain(dialogue[key]).lower()
         if phrase and phrase[0].isalpha() and len(phrase) <= 34:
             board[scene]["topic"] = props[key] = phrase
 
 
-def ground_topics(writer, lines, trial, props, cast=(), *, follows=False):
+def ground_topics(writer, lines, trial, props, cast=()):
     """Resolve topics against the final script. Never use an unseen answer."""
     meet, ally = lines["meeting"], lines["square"]
     ignore = set(
@@ -85,20 +109,25 @@ def ground_topics(writer, lines, trial, props, cast=(), *, follows=False):
     ignore.update(name.lower() for name in cast)
     source = {
         "ask": ally["scene"] + " " + ally["observe"],
-        "news": ally["result"]
-        if follows
-        else " ".join(meet[k] for k in ("scene", "observe", "result")),
+        "news": ally["result"],
         "secret": meet["confidence"],
     }
     used = {trial["memory"]}
     for key, heard in source.items():
+        if key not in props:
+            continue
 
         def available(word):
+            words = word.split()
             return (
                 word
                 and word[0].isalpha()
                 and len(word) <= 34
                 and word not in ignore
+                and len(words) <= 3
+                and words[0] not in {"he", "she", "i", "they", "we", "you", "it"}
+                and (key == "secret" or words[0] != "my")
+                and words[-1] not in {"you", "us", "him", "her", "me", "them"}
                 and word not in used
                 and mentions(heard, word)
             )

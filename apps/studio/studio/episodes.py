@@ -385,6 +385,9 @@ You can replace up to five whole lines of prose. Each must fix a DIFFERENT probl
         },
         temperature=0.46,
         deliberate=True,
+        # 720 reasoning tokens plus five short edits. Leave time to
+        # retry a truncated draft and still render all the artwork.
+        tokens=1280,
     )
     changed = {}
     for patch in review.values():
@@ -484,7 +487,6 @@ def dramatize(writer, brief, story):
         trial,
         props,
         (plan["lead"], plan["friend"]),
-        follows=prerequisite(plan, "answer") == ("square",),
     )
     for key in FINALS:
         finish_choice(ending[key])

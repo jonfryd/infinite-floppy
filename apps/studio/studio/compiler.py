@@ -544,9 +544,9 @@ class Book:
         if self.trail:
             self.topic("trace", o["token"], "trusted")
 
-    def encounter(self, mode):
+    def encounter(self, mode, actor="lead"):
         if mode == "investigate":
-            return "ask", ["lead", "secret"]
+            return "ask", [actor, "secret"]
         phrases = {
             "join": ["join", "join in with"],
             "witness": ["listen to", "listen", "hear"],
@@ -555,7 +555,7 @@ class Book:
         if mode == "witness" and signals(self.plan):
             phrases[mode].insert(0, "focus on")
         self.verbs[mode] = verb(phrases[mode], noun())
-        return mode, ["lead"]
+        return mode, [actor]
 
     def sequence(self):
         a, o, p = self.plan, self.props, self.places
