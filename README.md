@@ -6,9 +6,7 @@
 
 ## Project status
 
-I made Infinite Floppy for fun and I’m sharing it as-is. I might come back to it when inspiration strikes. I don’t provide support or commit to maintenance, bug fixes or future releases.
-
-Issues and pull requests are welcome. [I may take a long time to reply or review a change, and I can’t promise a response.](https://github.com/jonfryd/infinite-floppy/issues/5)
+I made Infinite Floppy for fun and I’m sharing it as-is. I might come back to it when inspiration strikes. Issues and pull requests are welcome.
 
 [![Open the Disk Box with Echoes of Neptune and Carousel Deck Sunset](docs/review/public-disk-box.png)](https://jonfryd.github.io/infinite-floppy/)
 
