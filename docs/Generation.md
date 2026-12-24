@@ -6,7 +6,7 @@ In the [four-brief comparison](../benchmarks/premises/README.md), the original a
 
 [Play a generated adventure now](https://jonfryd.github.io/infinite-floppy/carousel-deck-sunset.html?play) · [Install Studio](#install-studio-on-a-new-system) · [Connect from a Mac or another computer](#use-studio-over-ssh) · [Troubleshooting](#troubleshooting)
 
-![Write a new disk in the local Studio](review/write-disk.png)
+![Disk Studio with Creative freedom set to 20%](review/studio-creative-freedom.png)
 
 ## Try it without a GPU
 

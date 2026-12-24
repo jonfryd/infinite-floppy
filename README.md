@@ -37,7 +37,7 @@ A local language model writes the story and dialogue. A diffusion model illustra
 
 On one RTX 5080 with 16 GB of VRAM, [30 measured adventures](benchmarks/README.md) took **175.2 seconds at the median** and **181.5 seconds at the slowest** from **Write disk** to the first playable room. That excludes the one-time setup and model downloads. Times vary with hardware. GPU electricity averaged about $0.0038 per disk at $0.30/kWh.
 
-[![Write a new adventure in Disk Studio](docs/review/write-disk.png)](docs/Generation.md)
+[![Disk Studio with Creative freedom set to 20%](docs/review/studio-creative-freedom.png)](docs/Generation.md)
 
 ## Run locally
 
