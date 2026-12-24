@@ -229,9 +229,6 @@ def outline(writer, plan, trial):
         "square": {
             "topic": "Something mentioned in conversation that we ask about. " + NOUN
         },
-        "meeting": {
-            "private": "A personal anecdote we might share. Just a topic. " + NOUN,
-        },
         "supply": {"subject": "The small object we take. " + NOUN}
         if combine
         else {"subject": "Visible focus of the activity. " + NOUN},
@@ -287,7 +284,7 @@ def outline(writer, plan, trial):
             "reserved_topic": trial["memory"],
             "planned_connection": plan["design"]["connection"],
         },
-        """Pick specific nouns a reader can picture. A subject locates the action. It need not be the target of the action. No abstract subjects, people or proper names for objects. Use three distinct topics, different from reserved_topic. A topic can only be something we have ALREADY noticed. Never name the news before it breaks.""",
+        """Pick specific nouns a reader can picture. A subject locates the action. It need not be the target of the action. No abstract subjects, people or proper names for objects. Use distinct topics, different from reserved_topic. A topic can only be something we have ALREADY noticed. Never name the news before it breaks.""",
         {
             **{parts[k]: roles[k] for k in board if k in roles},
             "title": "Intriguing book title drawn from a distinctive detail of these events. No spoilers. Two or three words, under 24 characters.",
@@ -309,7 +306,6 @@ def outline(writer, plan, trial):
     props = {
         "places": {k: v["place"] for k, v in board.items() if "place" in v},
         **{v: board[k]["subject"] for k, v in SUBJECT.items()},
-        "secret": board["meeting"]["private"],
         "ask": board["square"]["topic"],
         "news": board["answer"]["topic"],
     }

@@ -1,8 +1,9 @@
 """Keep a conversation's speaker, subject and answer together."""
 
+from random import Random
 import re
 
-from .editing import attribution, line as quote
+from .editing import attribution, line as quote, respond
 from .freedom import two_voices
 from .naming import mentions, plain
 
@@ -34,15 +35,26 @@ def exchange(writer, plan, board, lines, props):
     # arbitrary nearby object makes a poor reason to reveal a secret.
     # After asking once, the reader can give their companion the floor.
     if pair:
-        link = "This same person is about to open up to us. End the first answer with a short, personal aside that shows why this moment is making them want to say more. Speak in character, specific to this situation. Give the protagonist a chance to listen before you continue."
-        witness = {}
+        link = (
+            "This same person is about to open up to us. Refer to a specific event from the actions_so_far, only something that actually happened. "
+            "Let us enjoy the moment. Speak in character. End with a personal aside that makes them want to say more. "
+            "The player can then choose to listen. Only THEN do you give your explanation. No part of the news itself before then, even if it slipped into the draft."
+        )
+        chronology = list(board)
+        background = {
+            "actions_so_far": [
+                lines[k]["result"]
+                for k in chronology[: chronology.index("square")]
+                if "result" in lines[k]
+            ]
+        }
         follow_up = {}
     else:
         link = (
             f"Later we will ask {lead} for an explanation of what {speaker} told us. Both speakers must mention the clue in their reply. The subject should be a cause, a person or a consequence. Keep this about the central problem."
             f" Give the requested witness information priority. {speaker}'s opening remark and answer must both be about the very same incident in witness. Say what happened plainly. {lead} must speak in the first person about their own part in the events."
         )
-        witness = {
+        background = {
             "witness": plan["design"].get("witness", ""),
             "witness_role": plan.get("roles", {}).get("friend", ""),
             "second_role": plan.get("roles", {}).get("lead", ""),
@@ -56,7 +68,7 @@ def exchange(writer, plan, board, lines, props):
             "request": plan["brief"],
             "first_speaker": speaker,
             "first_exchange": conversation if pair else conversation["scene"],
-            **witness,
+            **background,
             "second_speaker": lead,
             "first_meeting_with_second_speaker": {
                 k: meeting[k] for k in ("scene", "observe", "result")
@@ -65,7 +77,6 @@ def exchange(writer, plan, board, lines, props):
             "facts_the_reader_must_learn": plan["design"]["truth"],
             "requested_revelations": plan.get("revelations", []),
             "chronology": list(board),
-            "topic_to_avoid": props["secret"],
         },
         f"""Rehearse a conversation in this story. For each question, the protagonist asks about a concrete noun heard or seen just before asking. Write only the OTHER person's exact words in the first person. No narration, speaker tags, stage directions or quotation marks. Speak naturally in short sentences with contractions. If communication is nonverbal, translate the signals. Do not speak for the protagonist.
 First {speaker} gives an opening remark in their own voice about something THEY did or noticed. Keep possessions with their owners. Make us curious enough to ask a question. Give a clear answer from {speaker} about that very detail. It must follow the situation in the first exchange. {link}
@@ -76,12 +87,12 @@ Copy each topic exactly from the preceding words, before the answer. Use short n
             "ask": "Noun phrase from remark, one to three words.",
             "reply": f"{speaker} answers the question about that exact thing. "
             + (
-                "Let their concern come through. End on a note of hesitation. Avoid generic requests to talk. "
+                "About the moment we're sharing, in the present. Stop just short of telling them your news. Avoid generic requests to talk. "
                 if pair
                 else "Tell us exactly what the witness knows, in their own voice. Explain the cause. "
             )
             + "Up to 24 words.",
-            "explanation": f"{lead} gives the news in literal terms. What exactly happened to you? Why not tell us earlier? Up to 32 words.",
+            "explanation": f"{lead} gives the news in literal terms for the first time. What exactly happened to you? What does it change for you now? If there is no secret, be frank about a small personal wish. Up to 32 words.",
             **follow_up,
         },
         temperature=0.54,
@@ -100,17 +111,63 @@ Copy each topic exactly from the preceding words, before the answer. Use short n
             board[scene]["topic"] = props[key] = phrase
 
 
-def ground_topics(writer, lines, trial, props, cast=()):
+def confide(writer, plan, lines, props):
+    # A confidant can only respond to what the player knows on arrival.
+    encounter = lines["meeting"]
+    lead = plan["lead"]
+    suggestion = Random(f"confidence:{writer.seed}").choice(
+        (
+            "An early memory of something right here.",
+            "A small mishap you've never told anyone about.",
+            "Something a little embarrassing you have in common.",
+            "A reason to laugh at yourself.",
+            "What you were secretly looking forward to.",
+            "Something here you have a soft spot for.",
+            "A funny mistake you once made about something you see here.",
+            "A small admission about something you just did or almost did.",
+        )
+    )
+    aside = writer.write(
+        "personal",
+        {
+            "opening": lines["arrival"]["scene"],
+            "first_encounter": {
+                k: encounter[k] for k in ("scene", "observe", "result")
+            },
+            "other_person": lead,
+        },
+        """Write an optional exchange for just after the first encounter. Imagine the protagonist alone with the other person. Pick one thing we can see, hear or sense right here. Share a small, specific thought about it. """
+        + suggestion
+        + """ Make this a quick aside we would only ever hear in THIS story. Humour is welcome where it fits. The other person answers that thought in their own voice with something equally concrete. Speak to each other. Use contractions. Translate signals into dialogue for us. Respect the limits of this character and world. Avoid nervous habits, decisions, revelations, new people, philosophical reflections, metaphors, praise or simply agreeing. Dialogue only, no quotes or narration.""",
+        {
+            "topic": "Something distinctive just encountered. Concrete noun phrase. One or two words. No verbs, names, articles, pronouns or punctuation.",
+            "confidence": "The protagonist speaks to their companion about that topic. First person, a telling detail in 14 words.",
+            "reply": "Their companion's immediate response in their words. 12 words.",
+        },
+        temperature=0.76,
+        tokens=196,
+    )
+    props["secret"] = plain(aside["topic"]).lower()
+    encounter["confidence"] = (
+        respond(plan, aside["confidence"]) + " " + reply(plan, aside["reply"])
+    )
+    return aside["confidence"]
+
+
+def ground_topics(writer, lines, trial, props, confidence, cast=()):
     """Resolve topics against the final script. Never use an unseen answer."""
-    meet, ally = lines["meeting"], lines["square"]
+    ally = lines["square"]
     ignore = set(
         "i a an the me he my she her him his who we you your their our this it these that they them those us yours mine".split()
     )
     ignore.update(name.lower() for name in cast)
     source = {
-        "ask": ally["scene"] + " " + ally["observe"],
+        # A nearby feature mentioned in the room description might have
+        # nothing to do with the speaker's words or the answer to ASK.
+        "ask": ally["observe"],
         "news": ally["result"],
-        "secret": meet["confidence"],
+        # A TELL topic must come from the player, not the listener's reply.
+        "secret": confidence,
     }
     used = {trial["memory"]}
     for key, heard in source.items():
@@ -125,7 +182,8 @@ def ground_topics(writer, lines, trial, props, cast=()):
                 and len(word) <= 34
                 and word not in ignore
                 and len(words) <= 3
-                and words[0] not in {"he", "she", "i", "they", "we", "you", "it"}
+                and words[0].partition("'")[0]
+                not in {"he", "she", "i", "they", "we", "you", "it"}
                 and (key == "secret" or words[0] != "my")
                 and words[-1] not in {"you", "us", "him", "her", "me", "them"}
                 and word not in used

@@ -8,9 +8,15 @@ import subprocess
 import pytest
 
 from studio.author import clean
-from studio.comparison import comparison, combinations_for, make_trial
+from studio.comparison import (
+    comparison,
+    combinations_for,
+    introduce,
+    make_trial,
+    plan_comparison,
+)
 from studio.compiler import Book
-from studio.dialogue import exchange, ground_topics, reply
+from studio.dialogue import confide, exchange, ground_topics, reply
 from studio.decisions import settle, menu_commands, finish_choice
 from studio.episodes import (
     leave_open,
@@ -24,7 +30,7 @@ from studio.freedom import (
     DEFAULT_FREEDOM,
     direct,
     latitude,
-    reality_limit,
+    constraints,
     invention,
     two_voices,
     without_reserve,
@@ -98,11 +104,46 @@ def test_only_an_explicit_limit_on_events_constrains_wild_inventions(
 
     class Reader:
         def write(self, name, context, task, fields, **options):
-            assert name == "reality"
+            assert name == "constraints"
             assert context == {"request": brief}
-            return dict(words=words, scope=scope)
+            return dict(words=words, scope=scope, play="story led", puzzle="-")
 
-    assert reality_limit(Reader(), brief) == expected
+    assert constraints(Reader(), brief) == (expected, False)
+
+
+@pytest.mark.parametrize(
+    ("text", "classic"),
+    [("sensory puzzles", True), ("clock puzzle", False), ("-", False)],
+)
+def test_traditional_puzzles_require_an_explicit_request(text, classic):
+    class Writer:
+        seed = 92
+        viewpoint = {"you": "A drifting light"}
+
+        def write(self, name, context, task, fields, **options):
+            if name == "constraints":
+                assert self.viewpoint == {}
+                return dict(
+                    words="-",
+                    scope="no restriction on events",
+                    play="specific puzzle requested",
+                    puzzle=text,
+                )
+            assert self.viewpoint == {"you": "A drifting light"}
+            assert ("classic" in fields["structure"]) == classic
+            if classic:
+                assert fields["structure"] == ("classic",)
+            return dict(structure=fields["structure"][0], handling="act")
+
+        def report(self, design):
+            assert design["handling"] == ("trail" if classic else "act")
+
+    story = dict(
+        identity="known",
+        voices="pair",
+        perspective=dict(handling="unaided", information="observations"),
+    )
+    direct(Writer(), "Give me a series of sensory puzzles.", story, 20)
 
 
 def test_only_one_rule_survives_when_reinventing_a_world():
@@ -110,14 +151,19 @@ def test_only_one_rule_survives_when_reinventing_a_world():
         seed = 549
 
         def write(self, name, context, task, fields, **options):
-            if name == "reality":
-                return dict(words="-", scope="no restriction on events")
+            if name == "constraints":
+                return dict(
+                    words="-",
+                    scope="no restriction on events",
+                    play="story led",
+                    puzzle="-",
+                )
             if name == "invention":
                 assert "It rains at night." not in str(context)
                 return dict(law="Rain falls upwards at night.")
             assert context["custom"] == "Rain falls upwards at night."
             assert "anecdote" not in fields
-            assert fields["structure"] == ("reprise", "classic")
+            assert fields["structure"] == ("reprise",)
             assert "friend" not in context
             return dict(structure="reprise", handling="act")
 
@@ -164,13 +210,18 @@ def test_director_keeps_hidden_identities_and_physical_limits(level):
 
         def write(self, name, context, task, fields, **options):
             self.calls.append(name)
-            if name == "reality":
-                return dict(words="-", scope="no restriction on events")
+            if name == "constraints":
+                return dict(
+                    words="-",
+                    scope="no restriction on events",
+                    play="story led",
+                    puzzle="-",
+                )
             if name == "invention":
                 return {"change": "Reverse the journey."}
             assert context["request"] == "A stranger in a dream."
             assert ("change" in context["mandatory_invention"]) == (level >= 35)
-            assert fields["structure"] == ("discovery", "classic")
+            assert fields["structure"] == ("discovery",)
             assert fields["handling"] == ("act",)
             return dict(structure="discovery", handling="act")
 
@@ -191,7 +242,9 @@ def test_director_keeps_hidden_identities_and_physical_limits(level):
     design = direct(writer, "A stranger in a dream.", story, level)
     assert story["design"] == design and story["freedom"] == level
     assert writer.calls == (
-        ["reality", "invention", "story_arc"] if level >= 35 else ["story_arc"]
+        ["constraints", "invention", "story_arc"]
+        if level >= 35
+        else ["constraints", "story_arc"]
     )
     assert "stranger" not in writer.style
 
@@ -201,7 +254,15 @@ def test_contextual_inventory_needs_hands_or_tools_but_no_paperwork():
         seed = 198
 
         def write(self, name, context, task, fields, **options):
+            if name == "constraints":
+                return dict(
+                    words="-",
+                    scope="no restriction on events",
+                    play="story led",
+                    puzzle="-",
+                )
             assert name == "story_arc"
+            assert "classic" not in fields["structure"]
             assert fields["handling"] == ("act", "combine")
             return dict(structure="together", handling="combine")
 
@@ -228,7 +289,8 @@ def test_a_cramped_setting_can_revisit_the_same_landmark():
     assert all(n.endswith("Stage") for n in names)
 
 
-def test_reader_sees_all_three_combinations_before_selecting_the_pair():
+@pytest.mark.parametrize("use", ["preparation", "outcome", "recognition"])
+def test_reader_sees_all_three_combinations_before_selecting_the_pair(use):
     axes = {
         "one": dict(want="curved", other="flat"),
         "two": dict(want="Curved", other="flat"),
@@ -251,10 +313,12 @@ def test_reader_sees_all_three_combinations_before_selecting_the_pair():
                 options["check"](data)
                 return data
             if name == "criterion":
+                assert use != "recognition"
                 assert context["needed_together"] == ["curved", "dry"]
                 assert "flat" not in str(context)
+                assert ("hammer" in str(context)) == (use == "outcome")
                 return dict(
-                    question="Which stone fits?",
+                    question="Which stone is curved and dry?",
                     reason="Curved and dry.",
                     result="Fits.",
                 )
@@ -267,14 +331,139 @@ def test_reader_sees_all_three_combinations_before_selecting_the_pair():
             ]
             return dict(selection="one_four")
 
-    trial = comparison(Writer(), {"design": {"task": "outcome"}, "lead": "Ali"})
+    trial = comparison(
+        Writer(),
+        {
+            "design": {
+                "task": "preparation" if use == "preparation" else "outcome",
+                "tool": "hammer",
+            },
+            "world": "A cottage.",
+            "goal": "Repair a wall.",
+            "lead": "Ali",
+            **({"identify": "stones"} if use == "recognition" else {}),
+        },
+    )
     assert trial["subject"] == "stones"
+    assert "curved" not in trial["question"] and "dry" not in trial["question"]
+    assert "curved" in trial["reason"].lower() and "dry" in trial["reason"].lower()
+    if use == "recognition":
+        assert "Ali" in trial["question"] and "Ali" in trial["result"]
     assert next(row for row in trial["rows"] if row[0] == trial["answer"])[1:] == [
         "curved",
         "dry",
     ]
     with pytest.raises(ValueError, match="independent"):
         combinations_for({**axes, "four": dict(want="a!", other="b!")})
+
+
+@pytest.mark.parametrize("verdict", ["open", "decided", "mismatch"])
+def test_comparison_keeps_the_decision_open_and_uses_consistent_evidence(
+    monkeypatch, verdict
+):
+    question = "Do you recommend the new route?"
+    plan = {
+        "stakes": "A shorter trip.",
+        "means": "You approve the route.",
+        "setup": "Ali wants to leave early.",
+        "truth": "A storm is coming.",
+        "task": "preparation",
+    }
+    context = {
+        "brief": "A tour guide in the mountains.",
+        "design": plan,
+        "world": "A peak",
+        "custom": "",
+        "lead": "Ali",
+        "leadRole": "guide",
+    }
+    draft = {
+        "subject": "recommendations",
+        "question": "Which plan wins?",
+        "result": "You recommend taking the new route.",
+        "rows": [
+            ["left", "uphill", "short"],
+            ["right", "uphill", "long"],
+            ["middle", "downhill", "short"],
+        ],
+        "answer": "left",
+    }
+    replacement = {"subject": "footpaths"}
+    calls = []
+
+    class Writer:
+        index = 0
+
+        def write(self, name, data, *args, **kwargs):
+            self.index += 1
+            calls.append(name)
+            if name == "examine_task":
+                assert data["pending_decision"] == question
+                assert data["only_correct_result"] == draft["result"]
+                assert data["options"][0] == ["uphill", "short"]
+                return {"action": "Give your recommendation.", "verdict": verdict}
+            if name == "selection":
+                assert data["features"] == ["uphill", "short"]
+                return {"result": "A short, steep climb."}
+            assert name == "defer_choice"
+            assert data["save_for_the_ending"] == question
+            return {
+                "resource": "Snow",
+                "means": "Look for footprints.",
+                "business": "Follow fresh tracks.",
+                "examples": "paths",
+            }
+
+    def compose(writer, data):
+        writer.index += 1
+        calls.append("comparison")
+        if "identify" not in data:
+            return draft
+        assert data["identify"] == "paths"
+        assert data["design"]["means"] == "Look for footprints."
+        assert data["design"]["task"] == "outcome"
+        return replacement
+
+    monkeypatch.setattr("studio.comparison.comparison", compose)
+    writer = Writer()
+    trial = plan_comparison(writer, context, question)
+    assert writer.index == 1
+    assert calls[:2] == ["comparison", "examine_task"]
+    assert ("defer_choice" in calls) == (verdict == "decided")
+    assert ("resource" in plan) == (verdict == "decided")
+    assert calls.count("comparison") == (2 if verdict == "decided" else 1)
+    assert trial is (replacement if verdict == "decided" else draft)
+    if verdict == "mismatch":
+        assert trial["result"] == "A short, steep climb."
+
+
+@pytest.mark.parametrize(
+    ("text", "revision", "expected"),
+    [
+        ("Three tall trees.", "", "Three tall trees."),
+        (
+            "Three trees: a fir, a pine, an elm.",
+            "Three trees sway.",
+            "Three trees sway.",
+        ),
+        (
+            "You see three paths.",
+            "An empty meadow.",
+            "You have three trees to compare.",
+        ),
+    ],
+)
+def test_trial_does_not_invent_another_list_of_candidates(text, revision, expected):
+    class Writer:
+        def write(self, name, data, *args, **kwargs):
+            assert revision and name == "introduce_options"
+            assert data["subject"] == "trees"
+            assert "options" not in data and "result" not in data
+            return {"scene": revision}
+
+    trial = {"subject": "trees", "question": "Where is there shade?"}
+    plan = {"world": "The woods", "design": {"resource": "Eyesight"}}
+    assert introduce(Writer(), plan, "Grove", trial, text) == expected
 
 
 @pytest.mark.parametrize(
@@ -317,6 +506,8 @@ def test_ask_topics_must_come_from_the_encounter_not_the_secret():
         def write(self, name, context, task, fields, **options):
             assert name == "topic"
             assert "move" not in context["encounter"]
+            if context["encounter"] == "The curtain is stuck.":
+                return dict(topic="piano", alternative="curtain", detail="stuck")
             assert context["encounter"] == "She left the red letter there."
             return dict(
                 topic="she left",
@@ -331,13 +522,17 @@ def test_ask_topics_must_come_from_the_encounter_not_the_secret():
         confidence="You share your dream of an orchestra.",
     )
     ally = dict(
-        scene="Lou scowls.",
+        scene="Lou scowls at the piano.",
         observe="The curtain is stuck.",
         result="She left the red letter there.",
     )
-    props = dict(news="move", ask="curtain", secret="dream")
+    props = dict(news="move", ask="piano", secret="dream")
     ground_topics(
-        Writer(), dict(meeting=meet, square=ally), dict(memory="score"), props
+        Writer(),
+        dict(meeting=meet, square=ally),
+        dict(memory="score"),
+        props,
+        meet["confidence"],
     )
     assert props == dict(news="red letter", ask="curtain", secret="dream")
 
@@ -351,6 +546,8 @@ def test_let_a_companion_talk_or_follow_up_on_a_witness_clue(pair):
             assert data["second_speaker"] == "Liv"
             assert ("news" in fields) != pair
             assert ("witness" in data) != pair
+            if pair:
+                assert data["actions_so_far"] == ["You wave."]
             return dict(
                 remark="Look at that camera strap.",
                 ask="camera strap",
@@ -382,7 +579,7 @@ def test_let_a_companion_talk_or_follow_up_on_a_witness_clue(pair):
         answer=dict(result="She must leave."),
     )
     exchange(Reader(), plan, board, lines, props)
-    ground_topics(Reader(), lines, {"memory": "picture"}, props)
+    ground_topics(Reader(), lines, {"memory": "picture"}, props, meeting["confidence"])
     assert props["ask"] == "camera strap"
     if pair:
         assert "news" not in props and "topic" not in board["answer"]
@@ -391,6 +588,42 @@ def test_let_a_companion_talk_or_follow_up_on_a_witness_clue(pair):
         assert props["news"] == board["answer"]["topic"] == "train ticket"
         assert lines["square"]["result"] == 'Chris says, "It hides a train ticket."'
     assert lines["answer"]["result"].startswith('Liv says, "I leave')
+
+
+def test_optional_confidence_can_only_draw_on_events_the_reader_knows():
+    class Reader:
+        seed = 833
+
+        def write(self, name, data, task, fields, **options):
+            assert "train" not in str(data)
+            if name == "personal":
+                assert data["other_person"] == "Liv"
+                return dict(
+                    topic="tulip",
+                    confidence="I always lose my keys.",
+                    reply="I hide mine under the tulip.",
+                )
+            assert name == "topic"
+            assert data["encounter"] == "I always lose my keys."
+            return dict(topic="tulip", alternative="keys", detail="train")
+
+    props = dict(ask="sky")
+    lines = dict(
+        arrival=dict(scene="A cold evening."),
+        meeting=dict(scene="Liv smiles.", observe="Hello.", result="You wave."),
+        square=dict(observe="The sky is dark.", result="The train runs at dusk."),
+        answer=dict(result="I leave on that train."),
+    )
+    writer = Reader()
+    confided = confide(
+        writer, {"lead": "Liv", "goal": "Catch the train."}, lines, props
+    )
+    ground_topics(writer, lines, {"memory": "sunset"}, props, confided, ("Liv",))
+    assert props["secret"] == "keys"
+    assert (
+        lines["meeting"]["confidence"]
+        == 'You say, "I always lose my keys." Liv says, "I hide mine under the tulip."'
+    )
 
 
 def test_topic_reuse_or_a_secret_alone_cannot_be_a_parser_collision():
@@ -405,7 +638,9 @@ def test_topic_reuse_or_a_secret_alone_cannot_be_a_parser_collision():
         square=dict(scene="A wave.", observe="The tide.", result="The tide."),
         answer=dict(result="My secret."),
     )
-    ground_topics(Reader(), lines, {"memory": "tide"}, props)
+    ground_topics(
+        Reader(), lines, {"memory": "tide"}, props, lines["meeting"]["confidence"]
+    )
     assert len(set(props.values()) | {"tide"}) == 4
     assert "secret" not in props.values()
 

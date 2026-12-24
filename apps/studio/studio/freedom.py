@@ -1,5 +1,6 @@
 """Direct the fiction separately from the mechanics, seed and proof budget."""
 
+from copy import copy
 from random import Random
 
 from .perspective import needs_trail
@@ -100,26 +101,37 @@ def latitude(amount, seed):
     return band, instruction
 
 
-def reality_limit(writer, brief):
-    """Quote an explicit restriction on events, independent of genre or setting."""
-    reading = writer.write(
-        "reality",
+def constraints(reader, brief):
+    """Use only instructions backed up by words in the actual request."""
+    reading = reader.write(
+        "constraints",
         {"request": brief},
-        """Does the author EXPLICITLY require events to be realistic? Only count direct requests for a realistic or grounded story or genre, real-world physics, historical accuracy, or a ban on magic or supernatural events. Do not infer this from genre, place, time period or ordinary events. A ban on a specific object, creature or technology is not a request for realism. Exclude negations and requests that concern dialogue, characterization or appearance alone. Preserve any specified exceptions.""",
+        """Does the author EXPLICITLY require events to be realistic? Only count direct requests for a realistic or grounded story or genre, real-world physics, historical accuracy, or a ban on magic or supernatural events. Do not infer this from genre, place, time period or ordinary events. A ban on a specific object, creature or technology is not a request for realism. Exclude negations and requests that concern dialogue, characterization or appearance alone. Preserve any specified exceptions.
+Independently, does the author explicitly ask for traditional puzzles? Include ANY direct request for classic inventory puzzles, a combination lock puzzle, a clock puzzle, ordered symbols, sensory riddles or sensory puzzles. Ordinary actions, mysteries, using a tool, a locked door, a sensory ability, a general request for puzzles and restrictions AGAINST puzzles are insufficient.""",
         {
             "words": "Copy ONLY the shortest exact phrase directly requiring realism in the plot. Include the adjective and the noun it qualifies. If there is no such phrase give a dash.",
             "scope": ("no restriction on events", "realism required for events"),
+            "puzzle": "Quote the request for a puzzle of any kind. Exact words or a dash.",
+            "play": ("story led", "specific puzzle requested"),
         },
         temperature=0.1,
-        tokens=256,
+        tokens=220,
     )
-    words = reading["words"].strip('" ')
-    if reading["scope"] == "realism required for events" and words not in ("", "-"):
-        source = " ".join(brief.split())
+
+    source = " ".join(brief.split())
+
+    def quote(key):
+        words = reading[key].strip('" ')
         start = source.lower().find(words.lower())
-        if start >= 0:
+        if start >= 0 and words not in ("", "-"):
             return source[start : start + len(words)]
-    return ""
+        return ""
+
+    realism = (
+        quote("words") if reading["scope"] == "realism required for events" else ""
+    )
+    classic = reading["play"] == "specific puzzle requested" and bool(quote("puzzle"))
+    return realism, classic
 
 
 def invention(writer, brief, story, band, instruction):
@@ -195,9 +207,11 @@ def invention(writer, brief, story, band, instruction):
 
 def direct(writer, brief, story, amount):
     band, instruction = latitude(amount, writer.seed)
-    # Only the three upper bands add a turn of our own. Check its
-    # boundaries independently before introducing any new event.
-    story["realism"] = reality_limit(writer, brief) if amount >= 35 else ""
+    # Read the request without the fictional perspective. An independent
+    # reader can retry without perturbing the story writer's seed.
+    reader = copy(writer)
+    reader.viewpoint = {}
+    story["realism"], classic = constraints(reader, brief)
     variation = invention(writer, brief, story, band, instruction)
     # "custom" is only a provisional invention in response to a request
     # for a new rule. Once reimagined, give every writer the same rule.
@@ -210,16 +224,18 @@ def direct(writer, brief, story, amount):
     # evidence. Only a classic inventory chain needs both capabilities.
     tools = not profile or profile["handling"] == "tools"
     pair = story.get("voices") == "pair" and story["identity"] != "withheld"
-    if pair:
-        structures = (
-            ("reprise", "classic") if band == "wild" else (*PAIR_ARCS, "classic")
-        )
+    if classic:
+        structures = ("classic",)
+    elif pair:
+        structures = ("reprise",) if band == "wild" else PAIR_ARCS
     elif story["identity"] == "withheld":
-        structures = ("discovery", "classic")
+        structures = ("discovery",)
     elif band == "wild":
-        structures = ("reversal", "return", "classic")
+        structures = ("reversal", "return")
     else:
-        structures = tuple(key for key in STRUCTURES if key not in PAIR_ARCS)
+        structures = tuple(
+            key for key in STRUCTURES if key not in (*PAIR_ARCS, "classic")
+        )
     if story["realism"] and band in ("wild", "bend"):
         instruction = (
             (

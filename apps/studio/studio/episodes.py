@@ -2,8 +2,8 @@
 
 import re
 
-from .comparison import comparison
-from .dialogue import VOICE, exchange, ground_topics
+from .comparison import introduce, plan_comparison
+from .dialogue import VOICE, confide, exchange, ground_topics
 from .editing import attribution
 from .freedom import two_voices
 from .decisions import settle, finish_choice, callbacks
@@ -47,7 +47,6 @@ def script(writer, plan, board, trial):
             "observe": f"Show the setup of this encounter. Quote {lead}'s line from the design directly. Invite ONE distinct action that begins the requested activity. No unrelated gestures. Keep the news private. 22 words.",
             "command": ACT,
             "result": f"Start with You. Begin the requested activity with {lead} by doing something purposeful together. Show {lead} responding. Do not advance to a later event. 26 words.",
-            "confidence": "OPTIONAL. You confide something personal about the private topic and get a warm specific response. No plot or new facts. 25 words.",
         },
         "square": {
             "scene": f"Describe a new change in {lead}'s manner, perhaps a sudden laugh or silence, that invites conversation. 16 words.",
@@ -107,7 +106,7 @@ def script(writer, plan, board, trial):
     task = f"""{VOICE}
 Bring this exact short story to life in second person, present tense. Make this read like a scene in a novel, with natural sentences, pronouns and articles even if that means a few more words. Write the actual joke, gesture, awkward pause or uncomfortable question. No summaries of conversations, moralizing, filler, lists or compass directions. Give the characters their own voices. Use dialogue in double quotes, with the speaker identified in the line. {"Translate signals through the body that produces them. No human speech." if signals(plan) else "Use contractions where natural. No role labels. Avoid saying how someone feels."}
 Continuity is essential. We have {plan["design"]["resource"]}. Use it for the activity. It cannot change, acquire unexpected properties or be replaced. The setting is one continuous moment. Respect the timeline. Never invent departure dates, times or deadlines. Events that take only an instant must start and finish in the same scene. Show the result before we leave.
-At the start {"keep the stranger's identity secret until the encounter" if anonymous(plan) else "honour the relationships in the brief"}. {voices} {lead} first appears in {parts["meeting"]}. Include the exact words '{board["answer"]["topic"]}' as a visible detail at that first encounter. Honour the specific request even if it is unusual. Save any physical intimacy or commitments for the player's possible final decision. Keep the news itself secret until {parts["answer"]}. The present field tells you who can act or speak with you in each scene. When alone, nobody else acts, speaks or reacts, even if the rough outline mentions them. Optional confidence and asides can be skipped. {parts[fork[0]]} and {parts[fork[1]]} may occur in either order. {"Take just the one required item and use it later, nothing else." if plan["entry"] == "combine" else "Act where you are. Avoid passing props between people or places."}
+At the start {"keep the stranger's identity secret until the encounter" if anonymous(plan) else "honour the relationships in the brief"}. {voices} {lead} first appears in {parts["meeting"]}. Include the exact words '{board["answer"]["topic"]}' as a visible detail at that first encounter. Honour the specific request even if it is unusual. Save any physical intimacy or commitments for the player's possible final decision. Keep the news itself secret until {parts["answer"]}. The present field tells you who can act or speak with you in each scene. When alone, nobody else acts, speaks or reacts, even if the rough outline mentions them. Asides can be skipped. {parts[fork[0]]} and {parts[fork[1]]} may occur in either order. {"Take just the one required item and use it later, nothing else." if plan["entry"] == "combine" else "Act where you are. Avoid passing props between people or places."}
 Write this as a series of exchanges. The protagonist types the command or then. Every other line is your reply. An observation should invite the action that follows it. A command expresses an intentional action by YOU in ordinary English. The next reply MUST show that action happening and its immediate effect. The reader needs to understand why the next step matters. Use each subject noun in the room where it belongs. The setting is described separately. Spend your words on intentions and behaviour. Avoid scenic filler or unlikely metaphors. Never give scenery a human emotion or let a thing urge us to act. Quote actual dialogue rather than saying what people talk about. If someone tells a joke or a lie, put their exact words on the page. A response must actually answer the question the protagonist asks. Actions must follow from what the protagonist can see or hear. Each one needs a different, tangible effect. Reread each previous result. Never do the same thing twice, change how a prop works, introduce someone before they arrive or preempt the final decision. Avoid references to plots or symbolism. Leave the final decision open. The criteria appear after {parts[first] if preparation else parts["answer"]} and the selection is resolved in {parts["trial"]}. Do NOT repeat those lines or any instructions. No new revelations in optional lines. Never point to, rank or choose an individual candidate. The engine displays the alternatives. Do not anticipate the protagonist’s actions in scene descriptions."""
     intro = tuple(board)[: order(plan).index(fork[-1]) + 1]
     lines = {}
@@ -374,7 +373,7 @@ def revise(writer, plan, board, lines, trial, ending):
             "editable_lines": list(targets),
         },
         """You are a new fiction editor playing this adventure cold. Read the events in order. Only the player-facing lines count. The purpose, plans and headings do not appear in the story. Check why a person would do this now, and what they would expect to happen next. First check that the right character gives the news and the time references in every line are credible and consistent. Do not restate a plan as a past event. Make the actual objects in the story work from beginning to end. Check chronology. A character can only refer back to something we have ALREADY seen or heard. An optional or later conversation cannot cause an earlier act. Don't let time run out between two adjacent actions. Fix premature or repeated actions, changes in what an object can do or who holds it, missing causes and consequences that contradict the prompt. If a conversation, joke or promise is summarized, put the actual words on the page. Prioritize a clear motivation for each action and any missing promised experience or central revelation. The decision and its exact action are fixed. Check that the THREE responses and epilogues deliver what each decision says and answer the real question. Keep an intentionally strange story strange. Even a dream needs internal logic.
-You can replace up to five whole lines of prose. Each must fix a DIFFERENT problem on a DIFFERENT line. Never strip quotation marks from a line of direct dialogue. Do not just tweak punctuation. Each edit must fit the exact same moment, people, action, props, setting and facts. Keep the subject nouns and speaker names. Nobody may pick out, rank or point to a particular option before the reader selects one. Distinguish the protagonist from the other characters. Only the protagonist performs their commands. Preserve the identities of the people affected, including whole groups. Nobody can speak outside their scene. A confidence and its callbacks are optional. No extra decisions, added tasks or new information in the opening. Use the existing tense and voice. Do not edit for its own sake. For an unused slot give keep and a dash. No formatting.""",
+You can replace up to five whole lines of prose. Each must fix a DIFFERENT problem on a DIFFERENT line. Never strip quotation marks from a line of direct dialogue. Do not just tweak punctuation. Each edit must fit the exact same moment, people, action, props, setting and facts. Keep the subject nouns and speaker names. Nobody may pick out, rank or point to a particular option before the reader selects one. Distinguish the protagonist from the other characters. Only the protagonist performs their commands. Preserve the identities of the people affected, including whole groups. Nobody can speak outside their scene. No extra decisions, added tasks or new information in the opening. Use the existing tense and voice. Do not edit for its own sake. For an unused slot give keep and a dash. No formatting.""",
         {
             f"edit{n}": {
                 "issue": ("keep", "cause", "continuity", "prompt", "voice", "ending"),
@@ -423,7 +422,6 @@ You can replace up to five whole lines of prose. Each must fix a DIFFERENT probl
             step.get("subject", ""),
             step.get("place", ""),
             step.get("topic", ""),
-            step.get("private", ""),
         ]
         if key in ("first", "result") and command:
             fragments = action_fragments(text)
@@ -459,7 +457,7 @@ def dramatize(writer, brief, story):
     plan = {"brief": brief, **story}
     writer.report(stage="Designing the clues", progress=15)
     rehearse(writer, plan)
-    trial = comparison(writer, context(plan))
+    trial = plan_comparison(writer, context(plan), plan["question"])
     plan["task_timing"] = trial["timing"]
     writer.report(task_timing=trial["timing"])
     writer.report(stage="Staging the encounters", progress=19)
@@ -470,6 +468,9 @@ def dramatize(writer, brief, story):
     )
     writer.report(stage="Writing conversations", progress=30)
     lines = script(writer, plan, board, trial)
+    lines["trial"]["scene"] = introduce(
+        writer, plan, board["trial"]["place"], trial, lines["trial"]["scene"]
+    )
     repair_actions(writer, plan, board, lines)
     exchange(writer, plan, board, lines, props)
     writer.report(stage="Writing three endings", progress=43)
@@ -481,11 +482,13 @@ def dramatize(writer, brief, story):
     # Infer encounter phrases only after the editor has settled the actions
     # and dialogue the player will actually see.
     approve(writer, plan, board, lines)
+    confidence = confide(writer, plan, lines, props)
     ground_topics(
         writer,
         lines,
         trial,
         props,
+        confidence,
         (plan["lead"], plan["friend"]),
     )
     for key in FINALS:
