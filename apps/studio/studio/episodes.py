@@ -12,7 +12,7 @@ from .naming import mentions
 from .outline import FINALS, anonymous
 from .perspective import signals
 from .gestures import approve, SLOTS
-from .storyboard import company, context, outline, rehearse, task_context
+from .storyboard import company, completion, context, outline, rehearse, task_context
 
 ACT = "A complete command the protagonist would type here. Verb, preposition if needed and target, or a gesture on its own. Two or three words."
 LINE = "One sentence, up to 14 words."
@@ -69,6 +69,11 @@ def script(writer, plan, board, trial):
             "scene": f"Name the feature here. {lead} now joins you. Describe their reaction before any decision or dialogue. 20 words."
         },
     }
+    if trial.get("focus") == "personal" and two_voices(plan) and plan["entry"] == "act":
+        fields["stage"].update(
+            first=f"You start the exchange. What do you actually say? {lead} reacts. Quote the words. 20 words.",
+            result=f"Your follow-up. Begin with You. Quote your actual comeback to {lead}. Leave the personal decision open. 20 words.",
+        )
     for key in ("supply", "gate", "memory"):
         fields[key] = {
             "scene": "Establish the named subject and the immediate reason to notice it here. "
@@ -79,6 +84,12 @@ def script(writer, plan, board, trial):
             "result": "Start the sentence with You. Perform the exact command yourself. Show a concrete consequence that tells us why it mattered. 22 words.",
         }
     fields["gate"]["after"] = "One detail of this place after the change. " + LINE
+    finish = completion(plan, trial)
+    if finish:
+        fields[finish]["result"] = (
+            "Start with You. We actually perform the final step of the requested activity right here. "
+            f"Show the result that gives us three {trial['subject']} to compare. No judging yet. 24 words."
+        )
     for key, step in board.items():
         if step.get("company") == "together":
             fields[key]["aside"] = (

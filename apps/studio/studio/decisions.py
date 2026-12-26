@@ -51,15 +51,16 @@ def settle(writer, plan, journey):
         "question_from_the_request": plan["question"],
     }
     instructions = {
-        "first": "Take the direct path. Say YES if possible. Explicitly invite the optional moment in this line if there is one.",
+        "first": "Take the direct path. Say YES if possible. If the author gives an optional moment, invite it EXPLICITLY in this line. Ask for it in your own words.",
         "second": "Take the opposite path. Say NO if possible. A defensible refusal that still respects the other person's plans.",
-        "third": "Another way forward. Do not say yes or no again. Offer an entirely DIFFERENT activity or relationship that fits this moment and leaves the original offer open.",
+        "third": "Another way forward. Do not say yes or no again. Propose something DIFFERENT we can actually do right now that leaves the original offer open.",
     }
     options = writer.write(
         "decisions",
         scene,
-        f"""You're the protagonist. {lead} is a separate person. You control your own words and actions, never theirs. Identify the decision the author left to YOU. If the author asks a question about a possible choice or future event, you MUST address exactly that question. Anyone else's news, existing commitments and plans are FIXED. Do not offer to change, accept, decline or take them over. A question about a past event has already been resolved. In that case choose how to respond now.
-Give the reader three different decisions. Each answers the question directly in words a real person in their position might actually say. No surprise sacrifices, new relationships, resources or deadlines. Match the size and timescale of the decision to the situation. No sudden commitments or demands that someone else change their life. Keep every option plausible and specific. No choices between incidental gestures, ways of saying the same thing or different methods of executing the same plan.
+        f"""{VOICE}
+You're the protagonist. {lead} is a separate person. You control your own words and actions, never theirs. Identify the decision the author left to YOU. If the author asks a question about a possible choice or future event, you MUST address exactly that question. Anyone else's news, existing commitments and plans are FIXED. Do not offer to change, accept, decline or take them over. A question about a past event has already been resolved. In that case choose how to respond now.
+Give the reader three different decisions. Each reply should sound like someone thinking on their feet, in this very moment. Address {lead} directly. Respect how long they've known each other. Let them be awkward, kind, funny or afraid. Keep it simple, use contractions. No formal announcements, speeches or slogans. Ask for what you want in words someone might really say. No surprise sacrifices, new relationships, resources or deadlines. Match the size and timescale of the decision to the situation. No sudden commitments or demands that someone else change their life. Keep every option plausible and specific. No choices between incidental gestures, ways of saying the same thing or different methods of executing the same plan.
 Each command must be the literal decision in the reply. Make it an imperative with a direct object. Use articles and prepositions as necessary. 'You <command>.' is how it will appear. Use plain, natural English. No first person pronouns in commands.""",
         {
             "fixed": f"Which events, obligations and opportunities already belong to {lead} or others and are off limits for YOU? 18 words.",
@@ -67,7 +68,7 @@ Each command must be the literal decision in the reply. Make it an imperative wi
             **{
                 k: {
                     "price": f"{instructions[k]} The protagonist's exact spoken reply. First person, conversational English. Up to 10 words. No narration.",
-                    "command": "What do YOU decide in that reply? State that same decision as a short verb phrase. Two to four words. No punctuation.",
+                    "command": "What do YOU do in that reply? Name the specific action and its exact object. Avoid ambiguous terms like plan or offer. Two to four words. No punctuation.",
                 }
                 for k in FINALS
             },
@@ -101,11 +102,12 @@ Each command must be the literal decision in the reply. Make it an imperative wi
             },
         },
         f"""{VOICE}
-Write three separate last scenes. Each begins immediately AFTER the protagonist performed the printed action and spoke the quoted line. Keep that promise. Never undo, repeat or overrule their action. Respect the other person's agency. {lead} is with you now. The other two choices have NOT been made. No intimate contact the reader didn't choose. Only include any intimate contact in response to an explicit invitation in the chosen line. Do not let the other person accept a decision that is not theirs to make. Keep track of who is going where.
-Make the answer to the original question unmistakable in all three endings. Show what happens to anyone who needs help. Keep the same people, obligations, plans and abilities in every ending. Carry the established physical rules to their natural consequence. No new encounter, deadline, dilemma, contrived sacrifice, miracle or prize. Keep it immediate. Second person present tense. No summary, moral or generalizations.""",
+Now play {lead}. Stay in their shoes for all three replies. In each reply "I" means {lead}, and "you" means the protagonist. They have separate plans and responsibilities. Don't swap them. Answer the actual words spoken to you, as someone in this situation really would, with the same voice you used earlier.
+Write three separate last scenes. Each begins immediately AFTER the protagonist performed the printed action and spoke the quoted line. Keep that promise. Never undo, repeat or overrule their action. Respect the other person's agency. {lead} is with you now. The other two choices have NOT been made. No intimate contact the reader didn't choose. Only include any intimate contact in response to an explicit invitation in the chosen line. Do not let the other person accept a decision that is not theirs to make. Keep track of who is going where. No new plans, trips or arrangements without a direct invitation.
+Make the answer to the original question unmistakable in all three endings. Show what happens to anyone who needs help. Keep the same people, obligations, plans and abilities in every ending. Carry the established physical rules to their natural consequence. No new encounter, deadline, dilemma, contrived sacrifice, miracle or prize. Keep it immediate. Narrate the epilogue in second person present tense. No summary, moral or generalizations.""",
         {
             k: {
-                "response": f"{lead}'s immediate reply to the protagonist's exact words. Give a clear answer, in double quotes. 12 words.",
+                "response": f"Speaking as {lead}, answer the protagonist. Direct speech in double quotes. Up to 10 words.",
                 "title": "Short evocative title, up to three words.",
                 "epilogue": "Show the consequence AFTER the action and response. What happens to those involved? End with a specific image. Never restate a decision. 20 words.",
             }

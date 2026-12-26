@@ -40,7 +40,7 @@ from studio.gestures import CONTROL, approve, available, spoken_forms
 from studio.journey import ARCS, FINISHED, order, prerequisite
 from studio.models import ROOT
 from studio.stories import ROOMS, deduction
-from studio.storyboard import company, names_for, sketch, task_context
+from studio.storyboard import company, completion, names_for, sketch, task_context
 
 
 def test_specific_traditional_puzzle_precedes_random_draw_when_supported():
@@ -699,8 +699,18 @@ def test_let_a_companion_talk_or_follow_up_on_a_witness_clue(pair):
 
 
 @pytest.mark.parametrize("arc", ARCS)
-@pytest.mark.parametrize("timing", ["preparation", "outcome"])
-def test_only_conversation_writer_scripts_revelation(monkeypatch, arc, timing):
+@pytest.mark.parametrize(
+    ("timing", "focus"),
+    [
+        ("preparation", "activity"),
+        ("outcome", "activity"),
+        ("outcome", "personal"),
+        ("outcome", "evidence"),
+    ],
+)
+def test_stage_the_actual_task_and_leave_the_news_to_the_speaker(
+    monkeypatch, arc, timing, focus
+):
     plan = dict(
         lead="Liv",
         friend="Chris",
@@ -718,6 +728,7 @@ def test_only_conversation_writer_scripts_revelation(monkeypatch, arc, timing):
     )
     trial = dict(
         timing=timing,
+        focus=focus,
         subject="paths",
         question="Which is fastest?",
         result="The hill path.",
@@ -727,6 +738,15 @@ def test_only_conversation_writer_scripts_revelation(monkeypatch, arc, timing):
     sequence = order(plan)
     moment = sequence.index("answer") + 1
     square = sequence.index("square") + 1
+    finish = completion(plan, trial)
+    if timing == "outcome" and focus == "activity":
+        assert finish == max(("gate", "stage"), key=sequence.index)
+    else:
+        assert finish is None
+    conversation = focus == "personal" and two_voices(plan)
+
+    def label_for(key):
+        return f"scene_{sequence.index(key) + 1}"
 
     class Writer:
         def write(self, name, data, prompt, fields, **options):
@@ -736,9 +756,19 @@ def test_only_conversation_writer_scripts_revelation(monkeypatch, arc, timing):
                     speaker="Liv", reveals=plan["design"]["truth"]
                 )
                 assert label not in fields
+                if finish:
+                    assert "three paths" in fields[label_for(finish)]["beat"]
+                if conversation:
+                    for part in ("gate", "stage"):
+                        assert fields[label_for(part)]["company"] == ("together",)
+                        assert sequence.index(part) > sequence.index("meeting")
                 return {
-                    k: dict(place="Hill " + k.split("_")[-1], beat="Walk.")
-                    for k in fields
+                    k: dict(
+                        place="Hill " + k.split("_")[-1],
+                        beat="Walk.",
+                        **({"company": "together"} if "company" in v else {}),
+                    )
+                    for k, v in fields.items()
                 }
             if name == "conversation":
                 assert "second_reply" not in data
@@ -752,6 +782,13 @@ def test_only_conversation_writer_scripts_revelation(monkeypatch, arc, timing):
                 )
             assert name in {"opening_scenes", "later_scenes"}
             assert f"part_{moment}" not in fields
+            for key, field in fields.items():
+                action = sequence[int(key.split("_")[1]) - 1]
+                if action == finish:
+                    assert "three paths" in field["result"]
+                if action == "stage" and conversation:
+                    assert data["outline_in_order"][key]["present"] == "Liv"
+                    assert "Quote" in field["first"] and "Quote" in field["result"]
             if f"part_{square}" in fields:
                 assert not ({"observe", "result"} & fields[f"part_{square}"].keys())
             return {k: dict.fromkeys(v, "You walk.") for k, v in fields.items()}

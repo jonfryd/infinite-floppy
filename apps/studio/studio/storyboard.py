@@ -49,16 +49,28 @@ Work backwards from the requested experience. Imagine accomplishing it here, in 
             "parties": "In the author's own words, what relationship do we have right now? List groups affected by the decision. No ages or invented history. 18 words.",
             "timeline": "Distinguish what HAS already happened from what is STILL to come. Include only dates and deadlines the author supplies. 24 words.",
             "pitfall": "What could prevent us from seeing results in the time and place available? 14 words.",
-            "resource": "Name ONE specific everyday tool or natural ability that works all the way from doing the activity to seeing its results immediately. Most common, simplest kind in this setting. Two to five words.",
+            "resource": "Name ONE everyday physical object or natural ability that makes immediate results possible. What exactly does the protagonist hold or use? Plain noun only, no procedure. One to three words.",
             "means": "Use exactly that resource. Who handles it? How does it work and how do we get immediate feedback without waiting, changing the tool or moving to a different location? 26 words.",
             "business": "Three different, specific things the protagonist can do without any knowledge of private motives or revelations. Make one a memorable interaction with the other character. 32 words.",
             "connection": "A detail the protagonist can notice about the other person. Why would asking about it bring the truth out now? 22 words.",
-            "opportunity": "What possible action in the request should be offered in one ending, leaving it optional? If none write none. 16 words.",
+            "opportunity": "What optional moment did the author explicitly ask us to offer in one ending? Preserve it in their words. If none write none. 12 words.",
         },
         temperature=0.36,
     )
     rehearsal.pop("pitfall")
     design.update(rehearsal)
+
+
+def completion(plan, trial):
+    """The last action should deliver what the player came here to do.
+
+    In one arc the two-part action finishes the activity. In another
+    there is still a step to take after it. Don't manufacture results
+    for a preparatory choice or a description we only have to match.
+    """
+    if trial["timing"] == "outcome" and trial.get("focus") == "activity":
+        return next(key for key in reversed(order(plan)) if key in ("gate", "stage"))
+    return None
 
 
 def task_context(trial):
@@ -164,6 +176,31 @@ def sketch(writer, plan, trial):
         else "Let us see three results of our efforts. How did we get them? They must all be available already. We will identify the one that best fits. Leave the big personal question open.",
         "finale": f"An intimate final moment with {lead}. Their actual question. No answer yet.",
     }
+    # When the task is getting to know another person, repeatedly
+    # manipulating an object adds little. Act on what they say instead.
+    shared = set()
+    finish = completion(plan, trial)
+    if finish:
+        action[finish] += (
+            f" Complete the activity the author requested ON THE PAGE here. How do we actually get our three {trial['subject']} to compare?"
+            " Show this happening. Do more than just prepare for it."
+        )
+    if trial.get("focus") in ("personal", "evidence"):
+        action["trial"] = (
+            f"Show the three {trial['subject']} together. We have heard {lead}'s description. "
+            "Leave the identification to us. No alternative outcomes or lists."
+        )
+        if trial["focus"] == "personal" and two_voices(plan) and not combine:
+            shared = {"gate", "stage"}
+            action["gate"] = (
+                f"Take a small social risk with {lead}. A pointed question, shared joke or challenge. "
+                "Let their reaction change the atmosphere. Give the exact words. No disclosure or decision yet."
+            )
+            action["stage"] = (
+                f"Two consecutive actions by YOU in an exchange with {lead}. "
+                "Begin a playful test or a demonstration. Follow through when they take you up on it. "
+                "Give us their quick reply and your comeback. Neither action can answer the final question."
+            )
     # Keep compiler names such as gate or stage out of the storytelling
     # context. Even a field name can prompt an unrelated locked door.
     labels = {key: f"scene_{i + 1}" for i, key in enumerate(order(plan))}
@@ -181,7 +218,11 @@ def sketch(writer, plan, trial):
     fields = {
         labels[key]: {
             "place": "A distinct nearby spot within this setting. Two words. If space is tight, choose a different position in the same room.",
-            **({"company": ("together", "alone")} if key in nearby else {}),
+            **(
+                {"company": ("together",) if key in shared else ("together", "alone")}
+                if key in nearby
+                else {}
+            ),
             "beat": (
                 (
                     "Act on your own before the encounter. "
