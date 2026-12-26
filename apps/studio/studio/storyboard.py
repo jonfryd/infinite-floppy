@@ -2,6 +2,7 @@
 
 import re
 
+from .dialogue import interlude
 from .freedom import two_voices, without_reserve
 from .journey import SUBJECT, order, steps
 from .naming import distinct, plain
@@ -75,6 +76,10 @@ def completion(plan, trial):
 
 def task_context(trial):
     """The writer prepares the options. Only the player gets to pick one."""
+    if trial.get("focus") in ("personal", "evidence"):
+        # The description and the actual question enter the story later.
+        # Handing them to the author here invites a character to choose.
+        return {"timing": trial["timing"], "introduce_later": trial["subject"]}
     return {
         "timing": trial["timing"],
         "compare": trial["subject"],
@@ -178,7 +183,7 @@ def sketch(writer, plan, trial):
     }
     # When the task is getting to know another person, repeatedly
     # manipulating an object adds little. Act on what they say instead.
-    shared = set()
+    shared = {}
     finish = completion(plan, trial)
     if finish:
         action[finish] += (
@@ -187,20 +192,11 @@ def sketch(writer, plan, trial):
         )
     if trial.get("focus") in ("personal", "evidence"):
         action["trial"] = (
-            f"Show the three {trial['subject']} together. We have heard {lead}'s description. "
-            "Leave the identification to us. No alternative outcomes or lists."
+            f"Only now do we encounter a set of three {trial['subject']}. How do we come across them here? "
+            "No distinguishing details. Never compare or identify one."
         )
         if trial["focus"] == "personal" and two_voices(plan) and not combine:
-            shared = {"gate", "stage"}
-            action["gate"] = (
-                f"Take a small social risk with {lead}. A pointed question, shared joke or challenge. "
-                "Let their reaction change the atmosphere. Give the exact words. No disclosure or decision yet."
-            )
-            action["stage"] = (
-                f"Two consecutive actions by YOU in an exchange with {lead}. "
-                "Begin a playful test or a demonstration. Follow through when they take you up on it. "
-                "Give us their quick reply and your comeback. Neither action can answer the final question."
-            )
+            shared = interlude(writer, plan, trial["subject"], order(plan))
     # Keep compiler names such as gate or stage out of the storytelling
     # context. Even a field name can prompt an unrelated locked door.
     labels = {key: f"scene_{i + 1}" for i, key in enumerate(order(plan))}
@@ -242,11 +238,18 @@ def sketch(writer, plan, trial):
     # already fixed by the director. Only the conversation writer
     # needs to turn that fact into speech.
     reveal = labels["answer"]
+    fixed = {}
+    if shared:
+        fixed["fixed_dialogue"] = {labels[k]: v for k, v in shared.items()}
+        for key in shared:
+            del fields[labels[key]]["beat"]
+        voices += " The dialogue in fixed_dialogue is already written. Just choose where each of those exchanges takes place."
     scenes = writer.write(
         "short_story",
         {
             **context(plan),
             "task": task_context(trial),
+            **fixed,
             "fixed_scene": {reveal: {"speaker": lead, "reveals": design["truth"]}},
         },
         f"""Write a captivating short story for a reader who knows nothing in advance. Open with the exact situation and goal from the request. The practical task is in service of this goal. Write in second person with direct speech. Give the reader an actual scene to remember, a specific image and a line they might quote to a friend. Respect the brief. If asked to be funny, make an actual joke. If there is a new law, make it happen before our eyes straight away.
@@ -258,6 +261,8 @@ Two independent short scenes, {labels[both[0]]} and {labels[both[1]]}, may be re
         tokens=1920,
     )
     scenes[reveal] = {"beat": design["truth"]}
+    for key, exchange in shared.items():
+        scenes[labels[key]].update(beat="A private exchange.", exchange=exchange)
     names_for(writer, plan, scenes)
     return {k: scenes[label] for k, label in labels.items()}
 

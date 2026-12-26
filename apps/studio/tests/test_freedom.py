@@ -20,6 +20,7 @@ from studio.dialogue import confide, exchange, ground_topics, reply
 from studio.decisions import settle, menu_commands, finish_choice
 from studio.episodes import (
     leave_open,
+    orient,
     transcript,
     upcoming,
     revise,
@@ -36,8 +37,8 @@ from studio.freedom import (
     two_voices,
     without_reserve,
 )
-from studio.gestures import CONTROL, approve, available, spoken_forms
-from studio.journey import ARCS, FINISHED, order, prerequisite
+from studio.gestures import CONTROL, approve, available, ground_move, spoken_forms
+from studio.journey import ARCS, FINISHED, learn_criteria_after, order, prerequisite
 from studio.models import ROOT
 from studio.stories import ROOMS, deduction
 from studio.storyboard import company, completion, names_for, sketch, task_context
@@ -649,19 +650,37 @@ def test_topics_use_the_listeners_point_of_view():
 def test_let_a_companion_talk_or_follow_up_on_a_witness_clue(pair):
     class Reader:
         def write(self, name, data, task, fields, **options):
+            if name == "revelation":
+                assert pair
+                assert data["speaker"] == "Liv"
+                assert data["draft_news"] == "Liv has a journey ahead."
+                assert data["just_said"][-1] == "It hides a train ticket."
+                return dict(explanation="I leave at dawn. I was scared to tell you.")
             assert name == "conversation"
-            assert data["first_speaker"] == ("Liv" if pair else "Chris")
-            assert data["second_speaker"] == "Liv"
+            if pair:
+                assert data["speaker"] == "Liv"
+                assert "first_meeting_with_second_speaker" not in data
+            else:
+                assert data["first_speaker"] == "Chris"
+                assert data["second_speaker"] == "Liv"
             assert ("news" in fields) != pair
             assert ("witness" in data) != pair
             if pair:
                 assert data["actions_so_far"] == ["You wave."]
+                assert "journey" not in str(data)
+                assert "request" not in data and "explanation" not in fields
             return dict(
                 remark="Look at that camera strap.",
                 ask="camera strap",
                 reply="It hides a train ticket.",
-                **({} if pair else {"news": "train ticket"}),
-                explanation="I leave at dawn. I was scared to tell you.",
+                **(
+                    {}
+                    if pair
+                    else dict(
+                        news="train ticket",
+                        explanation="I leave at dawn. I was scared to tell you.",
+                    )
+                ),
             )
 
     plan = dict(
@@ -713,6 +732,9 @@ def test_stage_the_actual_task_and_leave_the_news_to_the_speaker(
 ):
     plan = dict(
         lead="Liv",
+        world="By the river.",
+        direction="Playful",
+        custom="",
         friend="Chris",
         public="An evening walk.",
         entry="act",
@@ -721,8 +743,10 @@ def test_stage_the_actual_task_and_leave_the_news_to_the_speaker(
             handling="act",
             truth="Liv missed the train.",
             resource="A watch.",
+            parties="Two old friends.",
         ),
         task_timing=timing,
+        task_focus=focus,
         brief="Meet a friend.",
         freedom=20,
     )
@@ -744,12 +768,37 @@ def test_stage_the_actual_task_and_leave_the_news_to_the_speaker(
     else:
         assert finish is None
     conversation = focus == "personal" and two_voices(plan)
+    if conversation:
+        assert learn_criteria_after(plan) == sequence[sequence.index("trial") - 1]
+    elif timing == "outcome":
+        assert learn_criteria_after(plan) == "answer"
+    if focus in ("personal", "evidence"):
+        assert trial["question"] not in str(task_context(trial))
 
     def label_for(key):
         return f"scene_{sequence.index(key) + 1}"
 
     class Writer:
         def write(self, name, data, prompt, fields, **options):
+            if name == "interlude":
+                assert conversation
+                assert data["subject"] == trial["subject"]
+                assert plan["design"]["truth"] not in str(data) and plan[
+                    "brief"
+                ] not in str(data)
+                return {
+                    k: dict(
+                        opening="Do you like it?",
+                        **{
+                            f: dict(
+                                you="Really?", reply="Yes.", intent="express surprise"
+                            )
+                            for f in slots
+                            if f != "opening"
+                        },
+                    )
+                    for k, slots in fields.items()
+                }
             if name == "short_story":
                 label = f"scene_{moment}"
                 assert data["fixed_scene"][label] == dict(
@@ -762,6 +811,11 @@ def test_stage_the_actual_task_and_leave_the_news_to_the_speaker(
                     for part in ("gate", "stage"):
                         assert fields[label_for(part)]["company"] == ("together",)
                         assert sequence.index(part) > sequence.index("meeting")
+                        assert "beat" not in fields[label_for(part)]
+                        assert (
+                            "Really?"
+                            in data["fixed_dialogue"][label_for(part)]["result"]
+                        )
                 return {
                     k: dict(
                         place="Hill " + k.split("_")[-1],
@@ -770,9 +824,19 @@ def test_stage_the_actual_task_and_leave_the_news_to_the_speaker(
                     )
                     for k, v in fields.items()
                 }
+            if name == "revelation":
+                assert two_voices(plan)
+                assert data["draft_news"] == plan["design"]["truth"]
+                return dict(explanation="I missed the train.")
             if name == "conversation":
                 assert "second_reply" not in data
-                assert data["facts_the_reader_must_learn"] == plan["design"]["truth"]
+                if two_voices(plan):
+                    assert plan["design"]["truth"] not in str(data)
+                    assert "explanation" not in fields
+                else:
+                    assert (
+                        data["facts_the_reader_must_learn"] == plan["design"]["truth"]
+                    )
                 return dict(
                     remark="A bell.",
                     ask="bell",
@@ -788,7 +852,7 @@ def test_stage_the_actual_task_and_leave_the_news_to_the_speaker(
                     assert "three paths" in field["result"]
                 if action == "stage" and conversation:
                     assert data["outline_in_order"][key]["present"] == "Liv"
-                    assert "Quote" in field["first"] and "Quote" in field["result"]
+                    assert "first" not in field and "result" not in field
             if f"part_{square}" in fields:
                 assert not ({"observe", "result"} & fields[f"part_{square}"].keys())
             return {k: dict.fromkeys(v, "You walk.") for k, v in fields.items()}
@@ -798,6 +862,13 @@ def test_stage_the_actual_task_and_leave_the_news_to_the_speaker(
     lines = script(writer, plan, board, trial)
     assert list(lines) == sequence
     assert lines["answer"] == {}
+    if conversation:
+        for record, slot in [
+            ("gate", "result"),
+            ("stage", "first"),
+            ("stage", "result"),
+        ]:
+            assert lines[record][slot] == 'You say, "Really?" Liv says, "Yes."'
     props = {}
     exchange(writer, plan, board, lines, props)
     assert props == (
@@ -893,6 +964,15 @@ def test_last_choices_start_with_exact_actions_decided_from_played_events():
     class Reader:
         def write(self, name, context, task, fields, **opts):
             assert "plane" not in str(context)
+            if name == "last_words":
+                assert context["my_name"] == "Liv"
+                assert context["my_earlier_words"] == 'Liv says, "I am leaving."'
+                assert (
+                    context["what_the_other_person_says_to_me"]["first"]
+                    == '"Can I call?"'
+                )
+                assert "protagonist" not in context and "request" not in context
+                return dict(first="Of course.", second="Please do.", third="Goodbye.")
             assert context["story"]["finale"]["scene"] == "The last night of summer."
             if name == "decisions":
                 labels = dict(
@@ -907,15 +987,18 @@ def test_last_choices_start_with_exact_actions_decided_from_played_events():
             assert context["decisions"]["first"] == dict(
                 already_printed="You call Liv tomorrow.",
                 words_from_protagonist='"Can I call?"',
+                answer_from_Liv='"Of course."',
             )
             assert "action" not in fields["first"]
-            return {k: {"response": "Liv smiles."} for k in fields}
+            assert "response" not in fields["first"]
+            return {k: {"epilogue": "Liv smiles."} for k in fields}
 
     plan = dict(
         brief="An evening.",
         question="Will we keep in touch?",
         unused="A plane ticket.",
         you="One member of a travelling band.",
+        world="A theatre.",
         leadRole="Our former manager.",
         custom="",
         lead="Liv",
@@ -926,7 +1009,15 @@ def test_last_choices_start_with_exact_actions_decided_from_played_events():
             timeline="Tonight.",
         ),
     )
-    endings = settle(Reader(), plan, {"finale": {"scene": "The last night of summer."}})
+    endings = settle(
+        Reader(),
+        plan,
+        {
+            "answer": {"result": 'Liv says, "I am leaving."'},
+            "finale": {"scene": "The last night of summer."},
+        },
+    )
+    assert endings["first"]["response"] == '"Of course."'
     assert plan["first"]["command"] == "Call Liv tomorrow"
     assert endings["dilemma"] == "How will you stay in touch?"
     assert endings["first"]["action"] == "You call Liv tomorrow."
@@ -979,12 +1070,13 @@ def test_only_the_protagonists_early_commitment_is_deferred():
 
 
 def test_the_ending_carries_the_action_exactly_once():
+    plan = {"lead": "Liv"}
     ending = dict(
         action="You wave goodbye.",
         response="You wave goodbye. Liv waves too.",
         epilogue="You wave goodbye. The train pulls away.",
     )
-    finish_choice(ending)
+    finish_choice(ending, plan)
     assert ending == dict(
         action="You wave goodbye. Liv waves too.", epilogue="The train pulls away."
     )
@@ -993,8 +1085,14 @@ def test_the_ending_carries_the_action_exactly_once():
         response="Liv waves too.",
         epilogue="You wave goodbye again through the window.",
     )
-    finish_choice(ending)
+    finish_choice(ending, plan)
     assert ending["epilogue"] == "You wave goodbye again through the window."
+    for words in ('"I was just leaving."', "I was just leaving."):
+        ending = dict(
+            action="You wave.", response=words, epilogue="The train pulls away."
+        )
+        finish_choice(ending, plan)
+        assert ending["action"] == 'You wave. Liv says, "I was just leaving."'
 
 
 def test_edit_cannot_rewrite_command_clue_or_bring_in_an_absent_character():
@@ -1012,6 +1110,7 @@ def test_edit_cannot_rewrite_command_clue_or_bring_in_an_absent_character():
                 for k, v in (
                     ("stage.result", "You sit through the whole performance."),
                     ("stage.scene", "Chris takes the bow."),
+                    ("gate.scene", 'Ali says, "Hello!"'),
                     ("trial.question", "Do something else."),
                     ("meeting.scene", "Ali waves from the back row."),
                 )
@@ -1035,6 +1134,7 @@ def test_edit_cannot_rewrite_command_clue_or_bring_in_an_absent_character():
     lines = {key: {} for key in board}
     lines["stage"] = dict(scene="You see the bow.", result="You bow and smile.")
     lines["meeting"] = dict(scene="Ali waves.")
+    lines["gate"] = dict(scene="At the exit.", observe="Ali says, 'Hello!'")
     trial = dict(
         reason="Be heard.", question="Which one?", answer="red", result="Music."
     )
@@ -1056,6 +1156,7 @@ def test_edit_cannot_rewrite_command_clue_or_bring_in_an_absent_character():
     )
     assert lines["stage"] == dict(scene="You see the bow.", result="You bow and smile.")
     assert lines["meeting"]["scene"] == "Ali waves from the back row."
+    assert lines["gate"]["scene"] == "At the exit."
     assert trial["question"] == "Which one?"
 
 
@@ -1098,6 +1199,9 @@ def test_preparation_does_not_give_away_the_chosen_option():
         "compare": "stones",
     }
     assert points_to_choice("Point to the middle stone.")
+    assert points_to_choice("You slide the middle book towards her.")
+    assert points_to_choice("You reach for the leftmost novel.")
+    assert not points_to_choice("You take the right turn.")
     assert not points_to_choice("You pick the right moment to speak.")
     assert not points_to_choice("You point to the sky.")
 
@@ -1144,19 +1248,20 @@ def test_repeated_beats_get_new_actions_without_changing_the_first_scene(monkeyp
     class Writer:
         def write(self, name, data, prompt, fields, **kw):
             assert name == "repair_actions"
-            assert set(fields) == {"stage.first"}
+            assert set(fields) == {"stage.first", "stage.aside"}
             assert data["exchanges"]["stage.first"]["already_done"] == earlier
             # Shared phrasing is an editorial suggestion, not a reason to
             # discard the whole story if it persists after this revision.
             kw["check"]({"stage.first": earlier})
             kw["check"]({"stage.first": reply})
-            return {"stage.first": reply}
+            return {"stage.first": reply, "stage.aside": "They cheer your team."}
 
     monkeypatch.setattr("studio.episodes.context", lambda plan: {})
     lines = {
-        "meeting": {"result": earlier},
+        "meeting": {"result": earlier, "observe": 'They shout, "Go team!"'},
         "stage": {
             "first": "You raise the flag, the crowd roars its approval.",
+            "aside": "They shout, 'Go team!'",
             "result": "You signal to start.",
         },
     }
@@ -1171,6 +1276,52 @@ def test_repeated_beats_get_new_actions_without_changing_the_first_scene(monkeyp
     )
     assert lines["meeting"]["result"] == earlier
     assert lines["stage"]["first"] == reply
+    assert lines["stage"]["aside"] == "They cheer your team."
+
+
+def test_orientation_uses_the_players_starting_knowledge():
+    class Reader:
+        def write(self, name, data, prompt, fields, **kwargs):
+            assert name == "first_lines"
+            assert (
+                data["who_you_are"] == "stowaway"
+                and data["how_the_world_works"] == "The ship can talk."
+            )
+            assert data["starting_facts"] == "I am hiding below deck."
+            assert "storm" not in str(data)
+            assert "other_person" not in data
+            return {
+                "opening": "You're a stowaway. The ship can talk. You need to hide."
+            }
+
+    plan = dict(
+        roles=dict(you="stowaway"),
+        you="Below deck.",
+        identity="withheld",
+        lead="Jack",
+        occasion="Docked.",
+        public="I am hiding below deck.",
+        direction="Light",
+        custom="",
+        brief="A coming storm.",
+        design={"law": "The ship can talk.", "truth": "Storm ahead."},
+    )
+    opening = dict(scene="A ship.", result="The hull creaks.")
+    orient(Reader(), plan, opening)
+    assert opening == {
+        "scene": "You're a stowaway. The ship can talk. You need to hide.",
+        "result": "The hull creaks.",
+    }
+
+
+def test_ground_moves_in_the_protagonists_own_actions():
+    assert (
+        ground_move("lean rail", "You lean against the rail.")
+        == "lean against the rail"
+    )
+    assert ground_move("duck sign", "You duck under a sign.") == "duck under a sign"
+    assert ground_move("lean rail", "Pat will lean against the rail.") == "lean rail"
+    assert ground_move("duck", "You duck under the bridge.") == "duck"
 
 
 def test_opening_cannot_recall_an_anecdote_told_later():
@@ -1225,6 +1376,39 @@ def test_gestures_keep_the_whole_action_and_reserve_controls_and_travel():
     assert plan["alternatives"] == {
         "perform_one": "bend forward",
         "perform_two": "salute the crowd",
+    }
+
+
+def test_only_matching_dialogue_can_suggest_verbs():
+    class Reader:
+        def write(self, name, data, task, fields, check, **opts):
+            assert name == "actions"
+            assert data["moves"]["perform_one"]["intent"] == "tease"
+            assert "intent" not in data["moves"]["perform_two"]
+            choices = {
+                "perform_one": dict(command="tease", also="joke"),
+                "perform_two": dict(command="lean rail", also="bend forward"),
+            }
+            check(choices)
+            return choices
+
+    plan = dict(entry="act")
+    first = 'You say, "Pink again?"'
+    board = {k: {} for k in ROOMS}
+    board["stage"] = dict(
+        command="tease",
+        then="flatter",
+        exchange=dict(
+            command="tease", then="flatter", first=first, result='You say, "Very nice!"'
+        ),
+    )
+    lines = dict(
+        stage=dict(observe="A scarf.", first=first, result="You lean against the rail.")
+    )
+    approve(Reader(), plan, board, lines)
+    assert plan["moves"] == {
+        "perform_one": "tease",
+        "perform_two": "lean against the rail",
     }
 
 

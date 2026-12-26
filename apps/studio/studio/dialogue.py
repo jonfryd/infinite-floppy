@@ -1,5 +1,6 @@
 """Keep a conversation's speaker, subject and answer together."""
 
+from copy import copy
 from random import Random
 import re
 
@@ -25,80 +26,161 @@ def reply(plan, response, person=None):
     return attribution(speaker, plan) + quote(words)
 
 
+def interlude(writer, plan, subject, sequence):
+    """Write the two playable conversations without knowledge of the secret.
+
+    The same two people will talk about the central dilemma later. Giving
+    these exchanges a subject of their own keeps that decision open.
+    """
+    lead = plan["lead"]
+    design = plan["design"]
+    turns = {
+        "intent": "What do you do in this line? A short imperative a reader could type, such as tease, bluff, joke, suggest, challenge or interrupt. One to three words.",
+        "you": "Your exact words. Make the move you just named. Ten words.",
+        "reply": f"How {lead} answers. Respond to what was just said. Twelve words.",
+    }
+    scenes = {
+        key: {
+            "opening": f"A remark by {lead} that invites a response. Ten words.",
+            "move": turns,
+            **({"follow_up": turns} if key == "stage" else {}),
+        }
+        for key in sequence
+        if key in ("gate", "stage")
+    }
+    labels = dict(zip(scenes, ("early", "later"), strict=True))
+    dialogue = copy(writer).write(
+        "interlude",
+        {
+            "setting": plan["world"],
+            "tone": plan["direction"],
+            "relationship": design["parties"],
+            "local_rules": design.get("law", plan["custom"]),
+            "subject": subject,
+        },
+        f"""{VOICE}
+Two moments in a conversation with {lead}. Stay in this setting. They bring up the subject. Make them curious about each other. Give them a difference of opinion about a specific, striking detail of the subject. Have a little fun with it where appropriate. In the later exchange, return to that detail in a surprising way. Give the reader an actual reason to take each action. Each intent is a different social move. No generic 'say', 'talk', 'ask', 'tell', 'reply' or quoted dialogue as commands. The opening and replies are {lead}'s own words. Write just the words. Translate signals if necessary. No speaker labels or stage directions. No promises, decisions, revelations, guessing a secret, personal histories, rankings or selecting objects.""",
+        {labels[k]: v for k, v in scenes.items()},
+        temperature=0.76,
+        tokens=480,
+    )
+    result = {}
+    for key, label in labels.items():
+        scene = dialogue[label]
+        row = {"observe": reply(plan, scene["opening"])}
+        for part, command, field in (
+            ("move", "command", "first" if key == "stage" else "result"),
+            ("follow_up", "then", "result"),
+        ):
+            if part in scene:
+                turn = scene[part]
+                row[command] = turn["intent"]
+                row[field] = (
+                    respond(plan, turn["you"]) + " " + reply(plan, turn["reply"])
+                )
+        result[key] = row
+    return result
+
+
 def exchange(writer, plan, board, lines, props):
     """Play both sides in order, then assign ASK topics from the spoken text."""
     meeting, conversation, news = (lines[k] for k in ("meeting", "square", "answer"))
     lead = plan["lead"]
     pair = two_voices(plan)
     speaker = lead if pair else plan["friend"]
-    # Let two people have a conversation. A second question about an
-    # arbitrary nearby object makes a poor reason to reveal a secret.
-    # After asking once, the reader can give their companion the floor.
+    truth = plan["design"]["truth"]
+    requested = plan.get("revelations", [])
+    voice = f"""{VOICE}
+Write only the other person's exact words in the first person. No narration, speaker tags, stage directions or quotation marks. If communication is nonverbal, translate the signals. Do not speak for the protagonist. Match the intensity of these words to how well these people know each other."""
+    question = f"""First {speaker} remarks on something THEY did or noticed. Keep possessions with their owners. Make us curious enough to ask about it. Then {speaker} answers the question about that exact thing in their own voice. Both lines must follow the situation in the first exchange. Copy the topic exactly from the preceding words, before the answer. Use a short concrete noun phrase. No names, articles, pronouns or punctuation."""
+    disclosure = f"""Now {lead} explains. Say what happened, to whom and why it matters right now. Give priority to the request and facts. A reader who has not seen the request must learn the facts from you. Give the news plainly in your FIRST sentence. Do not assume the reader admitted, promised or decided anything, or that they already know what happened. No new deadlines, demands or explanations of the plot or anyone's psychology."""
+    topics = {
+        "remark": f"{speaker}'s opening remark. Give a sign of what is on their mind. Up to 16 words.",
+        "ask": "Noun phrase from remark, one to three words.",
+    }
+    news_field = {
+        "explanation": f"{lead} gives the news in literal terms. What exactly happened to you? If there is no secret, be frank about a small wish. Up to 30 words.",
+    }
     if pair:
-        link = (
-            "This same person is about to open up to us. Refer to a specific event from the actions_so_far, only something that actually happened. "
-            "Let us enjoy the moment. Speak in character. End with a personal aside that makes them want to say more. "
-            "The player can then choose to listen. Only THEN do you give your explanation. No part of the news itself before then, even if it slipped into the draft."
-        )
+        # Keep the actual news out of the first exchange. An instruction
+        # to hold something back often prompted the author to say it twice.
         chronology = list(board)
-        background = {
-            "actions_so_far": [
-                lines[k]["result"]
-                for k in chronology[: chronology.index("square")]
-                if "result" in lines[k]
-            ]
-        }
-        follow_up = {}
-    else:
-        link = (
-            f"Later we will ask {lead} for an explanation of what {speaker} told us. Both speakers must mention the clue in their reply. The subject should be a cause, a person or a consequence. Keep this about the central problem."
-            f" Give the requested witness information priority. {speaker}'s opening remark and answer must both be about the very same incident in witness. Say what happened plainly. {lead} must speak in the first person about their own part in the events."
-        )
-        background = {
-            "witness": plan["design"].get("witness", ""),
-            "witness_role": plan.get("roles", {}).get("friend", ""),
-            "second_role": plan.get("roles", {}).get("lead", ""),
-        }
-        follow_up = {
-            "news": "What natural subject would you ask the second speaker about to get this explanation? One noun or short noun phrase ALREADY mentioned in the first speaker's reply. Copy the words exactly from reply. Include necessary modifiers. No pronouns or verbs."
-        }
-    dialogue = writer.write(
-        "conversation",
-        {
-            "request": plan["brief"],
-            "first_speaker": speaker,
-            "first_exchange": conversation["scene"],
-            **background,
-            "second_speaker": lead,
-            "first_meeting_with_second_speaker": {
-                k: meeting[k] for k in ("scene", "observe", "result")
+        dialogue = copy(writer).write(
+            "conversation",
+            {
+                "speaker": lead,
+                "what_you_just_did": conversation["scene"],
+                "setting": plan.get("world", ""),
+                "tone": plan.get("direction", ""),
+                "actions_so_far": [
+                    lines[k]["result"]
+                    for k in chronology[: chronology.index("square")]
+                    if "result" in lines[k]
+                ],
             },
-            "connection": plan["design"].get("connection", ""),
-            "facts_the_reader_must_learn": plan["design"]["truth"],
-            "requested_revelations": plan.get("revelations", []),
-            "chronology": list(board),
-        },
-        f"""{VOICE}
-Rehearse a conversation in this story. For each question, the protagonist asks about a concrete noun heard or seen just before asking. Write only the OTHER person's exact words in the first person. No narration, speaker tags, stage directions or quotation marks. Speak naturally in short sentences with contractions. If communication is nonverbal, translate the signals. Do not speak for the protagonist.
-Keep the intensity and intimacy in proportion to how well these people know each other. The revelation is theirs to give. The reader has not made the final choice. Do not assume they admitted, promised or decided anything, or that they already know what happened.
-First {speaker} gives an opening remark in their own voice about something THEY did or noticed. Keep possessions with their owners. Make us curious enough to ask a question. Give a clear answer from {speaker} about that very detail. It must follow the situation in the first exchange. {link}
-Then {lead} explains. Your first sentence MUST explicitly state the requested news itself. Say what happened, to whom and why. A reader who has not seen the request must learn the facts from you. Give priority to the request and facts over the topic. Then explain why now. Respect the request. Never reveal that news in the first exchange. No new facts, deadlines or demands. No vague references to what people feel. Use the language a person in their shoes would use when talking to someone they know, not an explanation of the plot or their psychology.
-Copy each topic exactly from the preceding words, before the answer. Use short noun phrases. No names, articles or punctuation. No topics about the background or terms like question, truth or detail.""",
-        {
-            "remark": f"{speaker}'s opening remark. Give a sign of what is on their mind. Up to 16 words.",
-            "ask": "Noun phrase from remark, one to three words.",
-            "reply": f"{speaker} answers the question about that exact thing. "
-            + (
-                "About the moment we're sharing, in the present. Stop just short of telling them your news. Avoid generic requests to talk. "
-                if pair
-                else "Tell us exactly what the witness knows, in their own voice. Explain the cause. "
+            f"""{voice}
+{question}
+These two are sharing a moment. Recall what YOU, {lead}, just did. Bring up one concrete detail of YOUR OWN action in the first person. Imagine being asked 'What about it?' by the protagonist. Give a personal reason in your reply. Keep the same subject and perspective in both lines. Never switch who did what. Stay playful if appropriate. Make sense on first reading. No literary language, philosophy, hypothetical events, news or guesses about the future.""",
+            {
+                "ask": "Copy a noun from your action, or from the events above. One or two words.",
+                "remark": f"Speaking as {lead}, bring up this topic by name. Start with I or My. Give us half the story. Ten words.",
+                "reply": "What about it? Finish the thought in your own words. Be specific. 14 words.",
+            },
+            temperature=0.66,
+            tokens=192,
+        )
+        dialogue.update(
+            writer.write(
+                "revelation",
+                {
+                    "speaker": lead,
+                    "setting": plan.get("world", ""),
+                    "tone": plan.get("direction", ""),
+                    "relationship_now": plan["design"].get("parties", ""),
+                    "your_role": plan.get("leadRole", ""),
+                    "draft_news": truth,
+                    "requested_revelations": requested,
+                    "just_said": [dialogue["remark"], dialogue["reply"]],
+                },
+                f"{voice}\n{disclosure} Keep only the actual events from the draft. Prefer the requested facts. Respect the current relationship. Discard any exaggerated feelings or declarations that the author didn't ask for. No speeches. Speak ONLY about yourself, in the first person. You know nothing about the other's secrets or intentions. Don't recap.",
+                news_field,
+                temperature=0.52,
+                tokens=160,
             )
-            + "Up to 24 words.",
-            "explanation": f"{lead} gives the news in literal terms for the first time. What exactly happened to you? What does it change for you now? If there is no secret, be frank about a small personal wish. Up to 32 words.",
-            **follow_up,
-        },
-        temperature=0.54,
-    )
+        )
+    else:
+        # A separate witness must give a clue that can be used to ask
+        # the lead a specific question. Write those two replies together.
+        dialogue = writer.write(
+            "conversation",
+            {
+                "first_speaker": speaker,
+                "first_exchange": conversation["scene"],
+                "first_meeting_with_second_speaker": {
+                    k: meeting[k] for k in ("scene", "observe", "result")
+                },
+                "request": plan["brief"],
+                "second_speaker": lead,
+                "connection": plan["design"].get("connection", ""),
+                "facts_the_reader_must_learn": truth,
+                "requested_revelations": requested,
+                "witness": plan["design"].get("witness", ""),
+                "witness_role": plan.get("roles", {}).get("friend", ""),
+                "second_role": plan.get("roles", {}).get("lead", ""),
+                "chronology": list(board),
+            },
+            f"""{voice}
+{question}
+Later we will ask {lead} for an explanation of what {speaker} told us. Both speakers must mention the clue in their reply. The subject should be a cause, a person or a consequence. Give the requested witness information priority. {speaker}'s opening remark and answer must both be about the very same incident in witness. Never reveal the second speaker's news in this exchange.
+{disclosure}""",
+            {
+                **topics,
+                "reply": "Tell us exactly what the witness knows, in their own voice. Explain the cause. Up to 24 words.",
+                **news_field,
+                "news": "What natural subject would you ask the second speaker about to get this explanation? One noun or short noun phrase ALREADY mentioned in the first speaker's reply. Copy the words exactly from reply. Include necessary modifiers. No pronouns or verbs.",
+            },
+            temperature=0.54,
+        )
     conversation["observe"] = reply(plan, dialogue["remark"], speaker)
     conversation["result"] = reply(plan, dialogue["reply"], speaker)
     news["result"] = reply(plan, dialogue["explanation"])

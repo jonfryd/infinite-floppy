@@ -2,6 +2,7 @@
 
 from random import Random
 
+from .freedom import two_voices
 from .layout import BACK, fact
 
 # Each fork is two independent scenes. Each may be played first. Returning
@@ -58,7 +59,17 @@ def order(plan):
 
 def learn_criteria_after(plan):
     """The observation must arrive before the test and after its motivation."""
-    return order(plan)[1] if plan.get("task_timing") == "preparation" else "answer"
+    if plan.get("task_timing") == "preparation":
+        return order(plan)[1]
+    if (
+        plan.get("task_focus") == "personal"
+        and two_voices(plan)
+        and plan.get("entry") == "act"
+    ):
+        # The pair are still together for one last exchange. Let it play
+        # out before the companion introduces the examples to compare.
+        return prerequisite(plan, "trial")[0]
+    return "answer"
 
 
 def room(plan, key):
