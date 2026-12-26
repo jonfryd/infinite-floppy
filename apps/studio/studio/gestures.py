@@ -37,6 +37,11 @@ SLOTS = {
 }
 
 
+NEEDS_OBJECT = frozenset(
+    "against at beneath beside for into to toward towards under with your the my their his a an".split()
+)
+
+
 def phrasing(value):
     return plain(value).lower().removeprefix("you ")
 
@@ -45,8 +50,9 @@ def available(phrase, blocked, movement, destinations):
     head, _, rest = phrase.partition(" ")
     # When a verb is unavailable the writer can accidentally drop it
     # altogether ("aloud the passage"), or omit a required target.
-    if head in {"aloud", "closer", "toward", "towards", "against"} or phrase.endswith(
-        (" against", " at", " into", " toward", " towards", " under", " your", " the")
+    if (
+        head in {"aloud", "closer", "toward", "towards", "against"}
+        or phrase.rsplit(" ", 1)[-1] in NEEDS_OBJECT
     ):
         return False
     if head not in blocked:
@@ -54,6 +60,10 @@ def available(phrase, blocked, movement, destinations):
     # M1 takes the longest phrase. Keep LOOK AROUND and LOOK AT ...,
     # but allow a gesture like LOOK AWAY. A movement verb can describe
     # an action in place provided it cannot mask an actual exit.
+    # Scene-based adventures advance through EXAMINE. A specific phrase
+    # like READ ALOUD can coexist with the generic READ <object>.
+    if head in {"read", "study"}:
+        return bool(rest)
     if head == "look":
         return bool(rest) and rest.split()[0] not in ("at", "around")
     if head == movement:
@@ -66,13 +76,28 @@ def available(phrase, blocked, movement, destinations):
 
 
 def ground_move(phrase, result):
-    """Restore a preposition from the actual action, e.g. 'lean against the rail'."""
+    """Restore a missing object or preposition from the protagonist's own action."""
     parts = phrase.split()
+    if len(parts) == 1 and len(phrase) > 5:
+        # Occasionally the model runs a verb and its object together.
+        for match in re.finditer(
+            r"\byou (([a-z]+) (?:your |the |a |an )?([a-z]+))\b", result.lower()
+        ):
+            if phrase == match[2] + match[3]:
+                return match[1]
+    if parts and parts[-1] in NEEDS_OBJECT:
+        # A clipped command like "duck under" sometimes leaves its
+        # actual target right there in the next sentence.
+        match = re.search(
+            rf"\byou ({re.escape(phrase)} (?:the |a |an |your |his |her |their )?[a-z'-]+(?: [a-z'-]+)?)(?=$|[,.;!?]| and | but )",
+            result.lower(),
+        )
+        return match[1] if match else phrase
     if len(parts) != 2:
         return phrase
     verb, target = map(re.escape, parts)
     match = re.search(
-        rf"\byou ({verb} (?:at|against|by|on|over|into|through|towards?|to|under|with|for) (?:the |a |an )?{target})\b",
+        rf"\byou ({verb} (?:at|against|beneath|beside|by|on|over|into|through|towards?|to|under|with|for) (?:the |a |an )?{target})\b",
         result.lower(),
     )
     return match[1] if match else phrase
@@ -145,11 +170,12 @@ def approve(writer, plan, board, lines):
                 # A natural phrase may still collide with a parser verb.
                 # This is also the form shown by VERBS in the game.
                 good = [
-                    "try " + word
+                    "try to " + word
                     for word in phrases
                     if re.fullmatch(r"[a-z]+ [a-z' -]{1,25}", word)
-                    and len(word.split()) <= 5
-                    and "try " + word not in used
+                    and len(word.split()) <= 4
+                    and word.split()[-1] not in NEEDS_OBJECT
+                    and "try to " + word not in used
                     and word.split()[0]
                     not in {
                         "go",

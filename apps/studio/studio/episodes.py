@@ -233,17 +233,17 @@ def action_fragments(text):
     return {tuple(words[i : i + 6]) for i in range(len(words) - 5)}
 
 
-def repair_actions(writer, plan, board, lines):
+def _action_issues(board, lines):
     """Catch an early selection, someone else acting for us, or a repeated beat."""
     fixes = {}
     repeats = {}
     earlier = {}
     written = {}
     premature = {}
-    seen = False
+    selection_seen = False
     for scene, record in lines.items():
-        seen |= scene == "trial"
-        for field in ("scene", "observe", "first", "result", "aside"):
+        selection_seen |= scene == "trial"
+        for field in ("scene", "observe", "first", "result", "aside", "after", "later"):
             if field not in record:
                 continue
             text = record[field]
@@ -278,18 +278,79 @@ def repair_actions(writer, plan, board, lines):
             if (
                 key in repeats
                 or (actor and not mentions(text, "you"))
-                or (not seen and points_to_choice(text))
+                or (not selection_seen and points_to_choice(text))
             ):
                 fixes[key] = (record, field, move if actor else "")
+    return fixes, repeats, premature
+
+
+def _repair_requests(board, fixes, repeats, premature):
+    # Don't put a line to replace into the context three times. For
+    # scenery, show just the place. Seeing the whole preceding action
+    # here can make a trip back to the room replay it.
+    requests = {}
+    fields = {}
+    for key, (record, field, move) in fixes.items():
+        step = board[key.partition(".")[0]]
+        requests[key] = {k: step[k] for k in ("place", "subject") if k in step}
+        if field in {"after", "later"}:
+            fields[key] = (
+                "A quiet detail of this place after everyone leaves. No people, actions or new events. Ten words."
+            )
+            continue
+        requests[key].update(
+            scene={k: v for k, v in record.items() if k != field},
+            suggested_action=move,
+            replace=field,
+        )
+        if field == "aside":
+            fields[key] = (
+                "A quiet gesture of acknowledgement from the companion. No dialogue or new facts. 12 words."
+            )
+            continue
+        if key in repeats:
+            requests[key]["already_done"] = repeats[key]
+        if key in premature:
+            requests[key]["save_for_after_command"] = premature[key]
+        fields[key] = (
+            "Begin with You. Perform the next action with a new result. 18 words."
+            if move
+            else "A fresh detail or clue. No action by the protagonist. 14 words."
+        )
+    return requests, fields
+
+
+def repair_actions(writer, plan, board, lines):
+    """Ask the writer to change only the affected passages in one pass."""
+    fixes, repeats, premature = _action_issues(board, lines)
     if not fixes:
         return
 
+    kept = {
+        normalized(text)
+        for scene, record in lines.items()
+        for field, text in record.items()
+        if f"{scene}.{field}" not in fixes
+    }
+
+    requests, fields = _repair_requests(board, fixes, repeats, premature)
+    attempts = 0
+
     def check(data):
+        nonlocal attempts
+        attempts += 1
+        used = kept.copy()
         for k, edited in data.items():
             if k in premature and normalized(edited) == normalized(premature[k]):
                 raise ValueError(f"{k} must set up the action without performing it.")
-            # A repeated phrase invites a rewrite, but a required ritual
-            # or physical action may legitimately share the same words.
+            words = normalized(edited)
+            # A third phrasing can stand if the only issue is repetition.
+            # Guard agency and puzzle integrity on every attempt.
+            if attempts < 3 and len(words.split()) >= 4 and words in used:
+                raise ValueError(
+                    f"{k} copied an entire line. Describe a different consequence here."
+                )
+            used.add(words)
             if points_to_choice(edited) or (
                 fixes[k][2] and not mentions(edited, "you")
             ):
@@ -299,25 +360,9 @@ def repair_actions(writer, plan, board, lines):
 
     edits = writer.write(
         "repair_actions",
-        {
-            **context(plan),
-            "exchanges": {
-                k: {
-                    "scene": scene,
-                    "suggested_action": action,
-                    "replace": field,
-                    **({"already_done": repeats[k]} if k in repeats else {}),
-                    **(
-                        {"save_for_after_command": premature[k]}
-                        if k in premature
-                        else {}
-                    ),
-                }
-                for k, (scene, field, action) in fixes.items()
-            },
-        },
-        """Rewrite just the affected lines. Where there is a suggested action, start with You. Make the protagonist perform a simple action, followed by its visible consequence. If already_done is given, that action has happened in another scene. Give us a fresh action that follows naturally from the observation here. Keep any required item or tool in use. Show a different outcome. Where there is no action describe only the situation or the clue. Keep direct speech in character, on the same topic and in quotes. An aside is optional and cannot reveal any news. If a draft singles out a particular choice or position, remove the selection. Help us SEE the entire set of possibilities instead. The protagonist has not yet picked anything. Keep the surrounding facts intact and write in the same voice, with all characters in place. No instructions.""",
-        {k: "One corrected line. 18 words." for k in fixes},
+        {**context(plan), "exchanges": requests},
+        """Rewrite just the affected lines. Where there is a suggested action, start with You. Make the protagonist perform a simple action, followed by its visible consequence. If already_done is given, that action has already happened. Show the next step and a new consequence. Keep any required item or tool in use. Without a suggested action describe only the situation or the clue, saving any action for the protagonist. For after or later, give a quiet detail from this place once the scene is over. Keep direct speech in character, on the same topic and in quotes. An aside is optional and cannot reveal any news. If a draft singles out a particular choice or position, remove the selection. Help us SEE the entire set of possibilities instead. The protagonist has not yet picked anything. Keep the surrounding facts intact and write in the same voice, with all characters in place. No instructions.""",
+        fields,
         check=check,
         temperature=0.36,
     )

@@ -17,7 +17,7 @@ from studio.comparison import (
 )
 from studio.compiler import Book
 from studio.dialogue import confide, exchange, ground_topics, reply
-from studio.decisions import settle, menu_commands, finish_choice
+from studio.decisions import settle, menu_commands, finish_choice, invitation
 from studio.episodes import (
     leave_open,
     orient,
@@ -1011,12 +1011,41 @@ def test_only_the_menu_changes_when_a_command_wont_fit():
     assert answer["third"] == dict(command="Request time", price="You pause.")
 
 
-def test_last_choices_start_with_exact_actions_decided_from_played_events():
+@pytest.mark.parametrize(
+    ("source", "ask", "expected"),
+    [
+        ("a possible duet", "Sing with me?", " Sing with me?"),
+        ("a possible duet", "Can I call?", ""),
+        ("a possible duet", "We sing together.", ""),
+        ("an encore", "Another song?", ""),
+        ("Sing a song.", "Sing with me?", ""),
+        ("Will we keep in touch?", "Want to stay in touch?", ""),
+        ("-", "Another song?", ""),
+    ],
+)
+def test_optional_moment_needs_an_invitation_and_a_quote(source, ask, expected):
+    class Reader:
+        def write(self, name, data, prompt, fields, **options):
+            assert name == "invitation"
+            return dict(source=source, ask=ask)
+
+    plan = dict(
+        brief="Sing a song. Give us a possible duet. Will we keep in touch?",
+        lead="Liv",
+        design=dict(opportunity="A duet."),
+    )
+    choice = dict(command="Call Liv tomorrow", price="Can I call?")
+    assert invitation(Reader(), plan, choice) == expected
+
+
+@pytest.mark.parametrize("asked", [True, False])
+def test_last_choices_start_with_exact_actions_decided_from_played_events(asked):
     class Reader:
         def write(self, name, context, task, fields, **opts):
             assert "plane" not in str(context)
             if name == "last_words":
                 assert context["my_name"] == "Liv"
+                assert context["their_decisions"]["second"] == "Write a letter"
                 assert context["my_earlier_words"] == 'Liv says, "I am leaving."'
                 assert (
                     context["what_the_other_person_says_to_me"]["first"]
@@ -1026,12 +1055,24 @@ def test_last_choices_start_with_exact_actions_decided_from_played_events():
                 return dict(first="Of course.", second="Please do.", third="Goodbye.")
             assert context["story"]["finale"]["scene"] == "The last night of summer."
             if name == "decisions":
+                # Settle the main decision before offering an optional moment.
+                assert "A call." not in str(context)
+                assert context["story"]["stage"]["result"] == "The show is over."
+                if asked:
+                    assert "stakes" not in context
+                    assert (
+                        context["question_from_the_request"] == "Will we keep in touch?"
+                    )
+                else:
+                    assert "question_from_the_request" not in context
+                    assert context["stakes"] == "A connection."
+                assert list(fields["first"]) == ["command", "price"]
                 labels = dict(
                     fixed="Liv is leaving.",
                     dilemma="How will you stay in touch",
                     first=dict(command="Call Liv tomorrow", price="Can I call?"),
-                    second=dict(command="Write a letter", price="You write to her."),
-                    third=dict(command="Say goodbye", price="You part here."),
+                    second=dict(command="Write a letter", price="I'll write."),
+                    third=dict(command="Say goodbye", price="Goodbye."),
                 )
                 return labels
             assert name == "resolution"
@@ -1045,7 +1086,7 @@ def test_last_choices_start_with_exact_actions_decided_from_played_events():
             return {k: {"epilogue": "Liv smiles."} for k in fields}
 
     plan = dict(
-        brief="An evening.",
+        brief="An evening. Will we keep in touch?" if asked else "Perform together.",
         question="Will we keep in touch?",
         unused="A plane ticket.",
         you="One member of a travelling band.",
@@ -1065,6 +1106,7 @@ def test_last_choices_start_with_exact_actions_decided_from_played_events():
         plan,
         {
             "answer": {"result": 'Liv says, "I am leaving."'},
+            "stage": {"result": "The show is over."},
             "finale": {"scene": "The last night of summer."},
         },
     )
@@ -1305,9 +1347,12 @@ def test_repeated_beats_get_new_actions_without_changing_the_first_scene(monkeyp
             assert name == "repair_actions"
             assert set(fields) == {"stage.first", "stage.aside"}
             assert data["exchanges"]["stage.first"]["already_done"] == earlier
-            # Shared phrasing is an editorial suggestion, not a reason to
-            # discard the whole story if it persists after this revision.
-            kw["check"]({"stage.first": earlier})
+            # An echo can stay. An exact replay needs a new attempt.
+            with pytest.raises(ValueError, match="entire line"):
+                kw["check"]({"stage.first": earlier.upper()})
+            with pytest.raises(ValueError, match="entire line"):
+                kw["check"]({"stage.first": reply, "stage.aside": reply})
+            kw["check"]({"stage.first": "You lift the flag. The crowd roars louder."})
             kw["check"]({"stage.first": reply})
             return {"stage.first": reply, "stage.aside": "They cheer your team."}
 
@@ -1332,6 +1377,20 @@ def test_repeated_beats_get_new_actions_without_changing_the_first_scene(monkeyp
     assert lines["meeting"]["result"] == earlier
     assert lines["stage"]["first"] == reply
     assert lines["stage"]["aside"] == "They cheer your team."
+
+
+def test_backtracking_can_show_different_places_after_their_scene(monkeypatch):
+    class Writer:
+        def write(self, name, data, prompt, fields, **kw):
+            assert list(fields) == ["gate.after"]
+            return {"gate.after": "Rust clings to the bolts."}
+
+    monkeypatch.setattr("studio.episodes.context", lambda plan: {})
+    quiet = "A bird sings somewhere."
+    lines = {"meeting": {"later": quiet}, "gate": {"after": quiet}}
+    repair_actions(Writer(), {}, {"meeting": {}, "gate": {}}, lines)
+    assert lines["meeting"]["later"] == quiet
+    assert lines["gate"]["after"] == "Rust clings to the bolts."
 
 
 @pytest.mark.parametrize("setup", ["scene", "observe"])
@@ -1393,7 +1452,17 @@ def test_ground_moves_in_the_protagonists_own_actions():
         ground_move("lean rail", "You lean against the rail.")
         == "lean against the rail"
     )
+    assert ground_move("crinkleface", "You crinkle your face.") == "crinkle your face"
     assert ground_move("duck sign", "You duck under a sign.") == "duck under a sign"
+    assert (
+        ground_move("duck under", "You duck under the sign. It swings.")
+        == "duck under the sign"
+    )
+    assert (
+        ground_move("press your", "You press your palms and wait.")
+        == "press your palms"
+    )
+    assert ground_move("lean against", "Pat leans against it.") == "lean against"
     assert ground_move("lean rail", "Pat will lean against the rail.") == "lean rail"
     assert ground_move("duck", "You duck under the bridge.") == "duck"
 
@@ -1497,11 +1566,15 @@ def test_unusual_movements_leave_navigation_and_examine_usable():
         "drift sideways",
         "lean closer",
         "adjust buoyancy",
+        "read the ribbon",
         "set the table",
     ):
         assert ok(action)
     for action in (
         "stand under",
+        "bend beneath",
+        "reach for",
+        "press your",
         "aloud the passage",
         "drift north",
         "drift n",
@@ -1510,6 +1583,7 @@ def test_unusual_movements_leave_navigation_and_examine_usable():
         "look at",
         "look around",
         "look",
+        "read",
         "menu",
         "save",
         "ask adi",
@@ -1557,7 +1631,7 @@ def sample(arc, combine, together, timing, seed):
         entry="combine" if combine else "act",
         moves=dict(
             participate="sing with " + plan["lead"].lower(),
-            act_memory="flip cover",
+            act_memory="read the cover" if together else "flip cover",
             perform_one="tune dial",
             perform_two="play along",
         ),
@@ -1688,7 +1762,8 @@ def test_every_arc_with_both_handling_modes_and_reveal_locations():
           const {routes} = certify(g);
           const path = routes.first;
           assert.equal(Object.keys(routes).length, 6);
-          assert.equal(play(g,path.map(x=>x === "tune dial" ? "turn the dial" : x === "play along" ? "join in" : x)).state.ending,"first");
+          const aliases = {"tune dial":"turn the dial", "play along":"join in", "read the cover":"read cover"};
+          assert.equal(play(g,path.map(x=>aliases[x] ?? x)).state.ending,"first");
           const i = path.findIndex(command=>command.startsWith("choose "));
           assert.ok(i > 1);
           const session = play(g,path.slice(0,i));
