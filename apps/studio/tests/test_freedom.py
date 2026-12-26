@@ -894,6 +894,9 @@ def test_stage_the_actual_task_and_leave_the_news_to_the_speaker(
                 )
             assert name in {"opening_scenes", "later_scenes"}
             assert f"part_{moment}" not in fields
+            if conversation and name == "opening_scenes":
+                assert plan["design"]["truth"] not in str(data)
+                assert data["design"]["resource"] == "A watch."
             for key, field in fields.items():
                 action = sequence[int(key.split("_")[1]) - 1]
                 if action == finish:
@@ -1148,6 +1151,7 @@ def test_edit_cannot_rewrite_command_clue_or_bring_in_an_absent_character():
         def write(self, name, context, task, fields, **options):
             assert options["deliberate"] and options["tokens"] == 1280
             assert "trial.question" not in fields["edit0"]["line"]
+            assert "arrival.scene" not in fields["edit0"]["line"]
             assert "stage.command" not in fields["edit0"]["line"]
             assert "first.action" not in fields["edit0"]["line"]
             assert "dilemma" not in fields["edit0"]["line"]
@@ -1156,6 +1160,7 @@ def test_edit_cannot_rewrite_command_clue_or_bring_in_an_absent_character():
             return {
                 k: dict(issue="continuity", line=k, replacement=v)
                 for k, v in (
+                    ("arrival.scene", "You sit on the stage."),
                     ("stage.result", "You sit through the whole performance."),
                     ("stage.scene", "Chris takes the bow."),
                     ("gate.scene", 'Ali says, "Hello!"'),
@@ -1180,6 +1185,7 @@ def test_edit_cannot_rewrite_command_clue_or_bring_in_an_absent_character():
     board = {key: {} for key in (*ROOMS, "answer")}
     board["stage"] = dict(subject="bow", command="play", then="bow")
     lines = {key: {} for key in board}
+    lines["arrival"] = dict(scene="You promised to perform a lost concerto.")
     lines["stage"] = dict(scene="You see the bow.", result="You bow and smile.")
     lines["meeting"] = dict(scene="Ali waves.")
     lines["gate"] = dict(scene="At the exit.", observe="Ali says, 'Hello!'")
@@ -1203,6 +1209,7 @@ def test_edit_cannot_rewrite_command_clue_or_bring_in_an_absent_character():
         ),
     )
     assert lines["stage"] == dict(scene="You see the bow.", result="You bow and smile.")
+    assert lines["arrival"]["scene"] == "You promised to perform a lost concerto."
     assert lines["meeting"]["scene"] == "Ali waves from the back row."
     assert lines["gate"]["scene"] == "At the exit."
     assert trial["question"] == "Which one?"
@@ -1327,6 +1334,25 @@ def test_repeated_beats_get_new_actions_without_changing_the_first_scene(monkeyp
     assert lines["stage"]["aside"] == "They cheer your team."
 
 
+@pytest.mark.parametrize("setup", ["scene", "observe"])
+def test_repeated_action_in_the_setup_keeps_the_players_payoff(monkeypatch, setup):
+    action = "You slide the book toward Liv."
+
+    class Writer:
+        def write(self, name, data, prompt, fields, **kw):
+            key = f"stage.{setup}"
+            assert list(fields) == [key]
+            assert data["exchanges"][key]["save_for_after_command"] == action
+            with pytest.raises(ValueError, match="set up"):
+                kw["check"]({key: action.upper()})
+            return {key: "Liv peers at the faded cover."}
+
+    monkeypatch.setattr("studio.episodes.context", lambda plan: {})
+    lines = {"stage": {setup: action, "first": action}}
+    repair_actions(Writer(), {}, {"stage": {"command": "slide book"}}, lines)
+    assert lines["stage"] == {setup: "Liv peers at the faded cover.", "first": action}
+
+
 def test_orientation_uses_the_players_starting_knowledge():
     class Reader:
         def write(self, name, data, prompt, fields, **kwargs):
@@ -1377,6 +1403,7 @@ def test_opening_cannot_recall_an_anecdote_told_later():
     board = {
         "meeting": {"beat": "Meet Ali."},
         "square": {"beat": "Ali recalls a concert."},
+        "answer": {"beat": "Ali admits to missing it."},
         "finale": {"beat": "An important decision."},
     }
     assert upcoming(plan, board, ["meeting"], {}) == ["An important decision."]

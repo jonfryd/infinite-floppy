@@ -20,13 +20,26 @@ LINE = "One sentence, up to 14 words."
 
 
 def upcoming(plan, board, keys, lines):
-    # Keep a later conversation out of the opening even if inspired
-    # by an earlier gesture.
+    # Keep the companion's anecdote and confession out of the opening.
     return [
         v["beat"]
         for k, v in board.items()
-        if k not in keys and k not in lines and not (k == "square" and two_voices(plan))
+        if k not in keys
+        and k not in lines
+        and not (k in {"square", "answer"} and two_voices(plan))
     ]
+
+
+def opening_context(plan):
+    """Keep the original brief, but withhold private dialogue and its explanation."""
+    data = context(plan)
+    if two_voices(plan) and plan.get("task_focus") == "personal":
+        data["design"] = {
+            k: v
+            for k, v in plan["design"].items()
+            if k not in {"truth", "payoff", "connection", "opportunity"}
+        }
+    return data
 
 
 def script(writer, plan, board, trial):
@@ -99,6 +112,11 @@ def script(writer, plan, board, trial):
                 fields[key]["aside"] = (
                     f"A small gesture by {lead} when you pause here. A silent response. No dialogue, new facts or secrets. 10 words."
                 )
+                if key in ("supply", "memory") and plan["entry"] == "act":
+                    fields[key]["result"] = (
+                        "Start with You. Do the action yourself and tell us what you notice. "
+                        "Stay in your own perspective. No comment or disclosure from the other person. 20 words."
+                    )
         # The private exchanges have already been performed. Let the
         # narrator set the scene around them without changing the lines.
         for field in step.get("exchange", {}):
@@ -131,7 +149,11 @@ Write this as a series of exchanges. The protagonist types the command or then. 
         story = writer.write(
             chapter,
             {
-                **context(plan),
+                **(
+                    opening_context(plan)
+                    if chapter == "opening_scenes"
+                    else context(plan)
+                ),
                 "opening_facts": plan["public"],
                 "upcoming_events_to_save_for_later": upcoming(plan, board, keys, lines),
                 "earlier_text": {parts[k]: v for k, v in lines.items()},
@@ -217,6 +239,7 @@ def repair_actions(writer, plan, board, lines):
     repeats = {}
     earlier = {}
     written = {}
+    premature = {}
     seen = False
     for scene, record in lines.items():
         seen |= scene == "trial"
@@ -230,8 +253,18 @@ def repair_actions(writer, plan, board, lines):
             actor = move and field in ("result", "first")
             key = f"{scene}.{field}"
             words = normalized(text)
+            # If a scene description already performs the next command,
+            # repair the setup, preserving the actual payoff for the player.
+            same_setup = False
+            if actor and words:
+                for setup in ("scene", "observe"):
+                    if words == normalized(record.get(setup, "")):
+                        same_setup = True
+                        before = f"{scene}.{setup}"
+                        premature[before] = text
+                        fixes[before] = (record, setup, "")
             if len(words.split()) >= 4:
-                if words in written:
+                if words in written and not same_setup:
                     repeats[key] = written[words]
                 written[words] = text
             if actor:
@@ -253,6 +286,8 @@ def repair_actions(writer, plan, board, lines):
 
     def check(data):
         for k, edited in data.items():
+            if k in premature and normalized(edited) == normalized(premature[k]):
+                raise ValueError(f"{k} must set up the action without performing it.")
             # A repeated phrase invites a rewrite, but a required ritual
             # or physical action may legitimately share the same words.
             if points_to_choice(edited) or (
@@ -272,6 +307,11 @@ def repair_actions(writer, plan, board, lines):
                     "suggested_action": action,
                     "replace": field,
                     **({"already_done": repeats[k]} if k in repeats else {}),
+                    **(
+                        {"save_for_after_command": premature[k]}
+                        if k in premature
+                        else {}
+                    ),
                 }
                 for k, (scene, field, action) in fixes.items()
             },
@@ -407,6 +447,9 @@ def revise(writer, plan, board, lines, trial, ending):
         for scene, record in (*lines.items(), *((k, ending[k]) for k in FINALS))
         for key in record
         if scene != "trial"
+        # A separate pass with only starting knowledge grounds the opening.
+        # A reader who knows the twist can mistake essential setup for a spoiler.
+        and (scene, key) != ("arrival", "scene")
         and key not in {"command", "action", "title"}
         and not (
             two_voices(plan) and scene == "square" and key in {"observe", "result"}
