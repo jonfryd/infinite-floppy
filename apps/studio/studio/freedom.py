@@ -107,15 +107,17 @@ def constraints(reader, brief):
         "constraints",
         {"request": brief},
         """Does the author EXPLICITLY require events to be realistic? Only count direct requests for a realistic or grounded story or genre, real-world physics, historical accuracy, or a ban on magic or supernatural events. Do not infer this from genre, place, time period or ordinary events. A ban on a specific object, creature or technology is not a request for realism. Exclude negations and requests that concern dialogue, characterization or appearance alone. Preserve any specified exceptions.
-Independently, does the author explicitly ask for traditional puzzles? Include ANY direct request for classic inventory puzzles, a combination lock puzzle, a clock puzzle, ordered symbols, sensory riddles or sensory puzzles. Ordinary actions, mysteries, using a tool, a locked door, a sensory ability, a general request for puzzles and restrictions AGAINST puzzles are insufficient.""",
+Independently, does the author explicitly ask for traditional puzzles? Include ANY direct request for classic inventory puzzles, a combination lock puzzle, a clock puzzle, ordered symbols, sensory riddles or sensory puzzles. Ordinary actions, mysteries, using a tool, a locked door, a sensory ability, a general request for puzzles and restrictions AGAINST puzzles are insufficient.
+Is there an explicit rule of this imaginary world? Look for a statement that describes an impossible phenomenon as a general fact. Include short sentences declaring that something abstract changes physically, even if they sound metaphorical. Take dream logic literally. Only a specific phenomenon that affects this world counts. Exclude descriptions of a character, their personal abilities or physical limitations, a setting, a single incident, a general tone or a request to invent a rule.""",
         {
             "words": "Copy ONLY the shortest exact phrase directly requiring realism in the plot. Include the adjective and the noun it qualifies. If there is no such phrase give a dash.",
             "scope": ("no restriction on events", "realism required for events"),
             "puzzle": "Quote the request for a puzzle of any kind. Exact words or a dash.",
             "play": ("story led", "specific puzzle requested"),
+            "rule": "Copy only the words stating a particular impossible event that happens as a rule. Even a three word sentence is enough. Exact words or a dash.",
         },
         temperature=0.1,
-        tokens=220,
+        tokens=320,
     )
 
     source = " ".join(brief.split())
@@ -131,10 +133,10 @@ Independently, does the author explicitly ask for traditional puzzles? Include A
         quote("words") if reading["scope"] == "realism required for events" else ""
     )
     classic = reading["play"] == "specific puzzle requested" and bool(quote("puzzle"))
-    return realism, classic
+    return realism, classic, quote("rule")
 
 
-def invention(writer, brief, story, band, instruction):
+def invention(writer, brief, story, band, instruction, stated_rule=""):
     """Make one deliberate departure before deciding what the player does."""
     if band in ("faithful", "close"):
         return {}
@@ -153,6 +155,14 @@ def invention(writer, brief, story, band, instruction):
             "reversal": "A surprising but REALISTIC change in the intentions of someone already in the request. Something an ordinary person would actually do. No invented rules, laws or organizations. Never change WHO does a requested action. 26 words.",
             "demonstration": "Open with a startling but everyday consequence of the reversal. 16 words.",
             "new_goal": "A surprising new purpose for the original activity arising directly from the reversal. Keep this personal, possible and small in scale. 20 words.",
+        }
+    elif stated_rule:
+        # The author already gave this world its law. Change what
+        # success means by taking the consequences seriously.
+        change = {
+            "consequence": "A wildly unexpected but necessary consequence of the given law. Preserve the exact cause and effect. No other law. 18 words.",
+            "demonstration": "Show this impossible event happening immediately. 16 words.",
+            "new_goal": "How must the protagonist change the original goal because of that consequence? A surprising thing they must actually do. 20 words.",
         }
     else:
         direction = Random(f"world:{writer.seed}").choice(DEPARTURES)
@@ -197,6 +207,7 @@ def invention(writer, brief, story, band, instruction):
         {
             "source": brief,
             "realism_required_by": story["realism"],
+            **({"given_law": stated_rule} if stated_rule else {}),
         },
         instruction
         + " Keep the author's explicit requirements. Work within the cast, setting and physical abilities. Add a single new idea that shapes events all the way to the ending. A restatement of the source is a failure.",
@@ -211,11 +222,21 @@ def direct(writer, brief, story, amount):
     # reader can retry without perturbing the story writer's seed.
     reader = copy(writer)
     reader.viewpoint = {}
-    story["realism"], classic = constraints(reader, brief)
-    variation = invention(writer, brief, story, band, instruction)
-    # "custom" is only a provisional invention in response to a request
-    # for a new rule. Once reimagined, give every writer the same rule.
-    if story.get("custom") and "law" in variation:
+    story["realism"], classic, stated_rule = constraints(reader, brief)
+    variation = invention(writer, brief, story, band, instruction, stated_rule)
+    if stated_rule:
+        # A law in the request applies even at 0%. Don't leave it as
+        # a secret to be disclosed by another person halfway through.
+        story["custom"] = stated_rule
+        if "revelations" in story:
+            story["revelations"] = [
+                item
+                for item in story["revelations"]
+                if item.strip(" .!?").casefold() != stated_rule.strip(" .!?").casefold()
+            ]
+    elif story.get("custom") and "law" in variation:
+        # A rule invented on request is provisional. Give every writer
+        # the same final rule if the story changes.
         story["custom"] = variation["law"]
     # First decide what changes and why. There are no required objects,
     # activities, or mechanisms in this pass.
@@ -244,6 +265,10 @@ def direct(writer, brief, story, amount):
                 else "Borrow a contrasting genre's way of telling the story."
             )
             + " Keep the scale and stakes of the actual request. No supernatural events or invented laws."
+        )
+    if stated_rule:
+        instruction += (
+            " Show the supplied law in action early. Preserve the exact phenomenon."
         )
     if pair:
         casting = "Only the protagonist and LEAD speak. Keep this about the relationship between them right now. Save backstory for the dialogue."
@@ -284,6 +309,8 @@ Before selecting the task, picture exactly three things actually available to co
         temperature=0.56 + 0.0035 * amount,
     )
     design.update(variation)
+    if stated_rule:
+        design["law"] = stated_rule
     story["freedom"] = amount
     story["design"] = design
     writer.report(

@@ -21,12 +21,16 @@ const { values, positionals } = parseArgs({
 // effect without seeing private drafts or the author's intended solution.
 function readChanges(game, opening, session, seen) {
   const turns = [{ events: opening, original: "" }, ...session.entries];
-  for (const { events, original, before } of turns) {
+  for (const { events, original, before, intent } of turns) {
     const room = events.find((e) => e.kind === "view")?.room ?? before?.room;
     const fresh = [];
     for (const e of events) {
-      if (e.kind !== "text" || seen.has(e.text)) continue;
-      seen.add(e.text);
+      if (e.kind !== "text") continue;
+      // Suppress repeated visits and paths shared by multiple endings.
+      // Identical replies to different actions are useful evidence for a reader.
+      const key = intent?.kind === "act" ? JSON.stringify([room, original, e.text]) : e.text;
+      if (seen.has(key)) continue;
+      seen.add(key);
       fresh.push(e.text);
     }
     if (!fresh.length) continue;

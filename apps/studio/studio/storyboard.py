@@ -2,6 +2,7 @@
 
 import re
 
+from .dialogue import interlude
 from .freedom import two_voices, without_reserve
 from .journey import SUBJECT, order, steps
 from .naming import distinct, plain
@@ -49,11 +50,11 @@ Work backwards from the requested experience. Imagine accomplishing it here, in 
             "parties": "In the author's own words, what relationship do we have right now? List groups affected by the decision. No ages or invented history. 18 words.",
             "timeline": "Distinguish what HAS already happened from what is STILL to come. Include only dates and deadlines the author supplies. 24 words.",
             "pitfall": "What could prevent us from seeing results in the time and place available? 14 words.",
-            "resource": "Name ONE specific everyday tool or natural ability that works all the way from doing the activity to seeing its results immediately. Most common, simplest kind in this setting. Two to five words.",
+            "resource": "Name ONE everyday physical object or natural ability that makes immediate results possible. What exactly does the protagonist hold or use? Plain noun only, no procedure. One to three words.",
             "means": "Use exactly that resource. Who handles it? How does it work and how do we get immediate feedback without waiting, changing the tool or moving to a different location? 26 words.",
             "business": "Three different, specific things the protagonist can do without any knowledge of private motives or revelations. Make one a memorable interaction with the other character. 32 words.",
             "connection": "A detail the protagonist can notice about the other person. Why would asking about it bring the truth out now? 22 words.",
-            "opportunity": "What possible action in the request should be offered in one ending, leaving it optional? If none write none. 16 words.",
+            "opportunity": "What optional moment did the author explicitly ask us to offer in one ending? Preserve it in their words. If none write none. 12 words.",
         },
         temperature=0.36,
     )
@@ -61,8 +62,24 @@ Work backwards from the requested experience. Imagine accomplishing it here, in 
     design.update(rehearsal)
 
 
+def completion(plan, trial):
+    """The last action should deliver what the player came here to do.
+
+    In one arc the two-part action finishes the activity. In another
+    there is still a step to take after it. Don't manufacture results
+    for a preparatory choice or a description we only have to match.
+    """
+    if trial["timing"] == "outcome" and trial.get("focus") == "activity":
+        return next(key for key in reversed(order(plan)) if key in ("gate", "stage"))
+    return None
+
+
 def task_context(trial):
     """The writer prepares the options. Only the player gets to pick one."""
+    if trial.get("focus") in ("personal", "evidence"):
+        # The description and the actual question enter the story later.
+        # Handing them to the author here invites a character to choose.
+        return {"timing": trial["timing"], "introduce_later": trial["subject"]}
     return {
         "timing": trial["timing"],
         "compare": trial["subject"],
@@ -158,13 +175,28 @@ def sketch(writer, plan, trial):
         if combine
         else "You act on what just happened. Make something change that matters to someone. No literal barrier.",
         "memory": "An intentional deed that makes you notice a detail which influences your next action. Describe the deed, and what you notice.",
-        "answer": f"Ask {lead} about the visible tell from your encounter. Now give us the truth in their own unguarded words. Why have they waited?",
         "stage": "You take action. Give two CONSECUTIVE, intentional physical or social actions by the protagonist. One makes the other possible. Complete a specific part of the central activity. No choosing, comparing or pointing to a result.",
         "trial": "Get ready to act by choosing the single example given in the task. This happens now, before the main activity. Do nothing more with it yet."
         if trial["timing"] == "preparation"
         else "Let us see three results of our efforts. How did we get them? They must all be available already. We will identify the one that best fits. Leave the big personal question open.",
         "finale": f"An intimate final moment with {lead}. Their actual question. No answer yet.",
     }
+    # When the task is getting to know another person, repeatedly
+    # manipulating an object adds little. Act on what they say instead.
+    shared = {}
+    finish = completion(plan, trial)
+    if finish:
+        action[finish] += (
+            f" Complete the activity the author requested ON THE PAGE here. How do we actually get our three {trial['subject']} to compare?"
+            " Show this happening. Do more than just prepare for it."
+        )
+    if trial.get("focus") in ("personal", "evidence"):
+        action["trial"] = (
+            f"Only now do we encounter a set of three {trial['subject']}. How do we come across them here? "
+            "No distinguishing details. Never compare or identify one."
+        )
+        if trial["focus"] == "personal" and two_voices(plan) and not combine:
+            shared = interlude(writer, plan, trial["subject"], order(plan))
     # Keep compiler names such as gate or stage out of the storytelling
     # context. Even a field name can prompt an unrelated locked door.
     labels = {key: f"scene_{i + 1}" for i, key in enumerate(order(plan))}
@@ -181,14 +213,12 @@ def sketch(writer, plan, trial):
     ]
     fields = {
         labels[key]: {
+            "place": "A distinct nearby spot within this setting. Two words. If space is tight, choose a different position in the same room.",
             **(
-                {}
-                if key == "answer"
-                else {
-                    "place": "A new spot within this setting where someone could meet you. Use the actual place, not a feature, piece of furniture or body part. Two words."
-                }
+                {"company": ("together",) if key in shared else ("together", "alone")}
+                if key in nearby
+                else {}
             ),
-            **({"company": ("together", "alone")} if key in nearby else {}),
             "beat": (
                 (
                     "Act on your own before the encounter. "
@@ -201,22 +231,38 @@ def sketch(writer, plan, trial):
             ),
         }
         for key in labels
+        if key != "answer"
     }
 
+    # The revelation happens in an existing room. Its content is
+    # already fixed by the director. Only the conversation writer
+    # needs to turn that fact into speech.
+    reveal = labels["answer"]
+    fixed = {}
+    if shared:
+        fixed["fixed_dialogue"] = {labels[k]: v for k, v in shared.items()}
+        for key in shared:
+            del fields[labels[key]]["beat"]
+        voices += " The dialogue in fixed_dialogue is already written. Just choose where each of those exchanges takes place."
     scenes = writer.write(
         "short_story",
         {
             **context(plan),
             "task": task_context(trial),
+            **fixed,
+            "fixed_scene": {reveal: {"speaker": lead, "reveals": design["truth"]}},
         },
         f"""Write a captivating short story for a reader who knows nothing in advance. Open with the exact situation and goal from the request. The practical task is in service of this goal. Write in second person with direct speech. Give the reader an actual scene to remember, a specific image and a line they might quote to a friend. Respect the brief. If asked to be funny, make an actual joke. If there is a new law, make it happen before our eyes straight away.
 Let the activity itself drive events. Use the specified resource, means, business and connection in the plan. Show the resource performing the central task. Use the same kind throughout. Honour the timeline. Don't invent more dates, schedules or deadlines. Establish the practical goal early. Only the reader can choose, in {labels["trial"]}. No earlier scene may identify, indicate, rank or point to a particular candidate. No positions, order or names for options. Make us actually do the activity that produces the alternatives. After the selection nobody repeats it. Work out who has what, what they can do with it, and how the results can be seen in time. Establish those facts early. Decide on ONE consistent set of objects, people and physical rules. Give each character a voice and a reason to do what they do. Include at least one memorable, specific exchange of direct dialogue. If this is a comedy make us laugh with a joke we can actually hear. Respect the protagonist’s agency. No commitments or decisions on their behalf. Leave any intimate physical contact for a possible ending. No decisions for the protagonist. Prioritise the activity the reader requested. Keep the requested relationship and its current stage in mind. Do not resolve the central conflict, even partially. Leave all alternatives physically possible. No references to games or puzzles. No scavenger hunt, random errands, mysterious messages, generic metaphors or filler. Show the planned payoff on the page before the decision. Every major action needs a consequence, including things we build or prepare. Let us see that consequence at the right moment. Just once. Save the central event for when there has been time to set it up. Never act like a person you have just met hasn't arrived yet. Each action needs a reason someone in this situation would actually care about. Let ordinary stakes stay ordinary. Avoid re-stating feelings.
-Two independent short scenes, {labels[both[0]]} and {labels[both[1]]}, may be read in EITHER order. Neither depends on the other. {voices} Before {labels["meeting"]}, do NOT interact with {lead} at all. Show only your own actions. Any scene before the meeting should make sense in their absence. Keep the truth hidden until {labels["answer"]}. Where company is offered, choose together for {lead} to accompany you and contribute. You may do things by yourself too. Keep facts consistent across the arc, from how a device works to who is holding it. Keep characters true to themselves. {"One small object travels between scenes." if combine else "Act in place. Choose distinct, purposeful actions. No collecting things or inventing a tool for each step."}""",
+Two independent short scenes, {labels[both[0]]} and {labels[both[1]]}, may be read in EITHER order. Neither depends on the other. {voices} Before {labels["meeting"]}, do NOT interact with {lead} at all. Show only your own actions. Any scene before the meeting should make sense in their absence. The missing scene {reveal} is already written. Keep the news hidden until then. React to it afterwards. Where company is offered, choose together for {lead} to accompany you and contribute. You may do things by yourself too. Keep facts consistent across the arc, from how a device works to who is holding it. Keep characters true to themselves. {"One small object travels between scenes." if combine else "Act in place. Choose distinct, purposeful actions. No collecting things or inventing a tool for each step."}""",
         fields,
         temperature=0.82 + plan["freedom"] * 0.0015,
         deliberate=True,
         tokens=1920,
     )
+    scenes[reveal] = {"beat": design["truth"]}
+    for key, exchange in shared.items():
+        scenes[labels[key]].update(beat="A private exchange.", exchange=exchange)
     names_for(writer, plan, scenes)
     return {k: scenes[label] for k, label in labels.items()}
 
@@ -226,9 +272,6 @@ def outline(writer, plan, trial):
     combine = plan["design"]["handling"] == "combine"
     roles = {
         "arrival": {"subject": "Something to examine that sets up the story. " + NOUN},
-        "square": {
-            "topic": "Something mentioned in conversation that we ask about. " + NOUN
-        },
         "supply": {"subject": "The small object we take. " + NOUN}
         if combine
         else {"subject": "Visible focus of the activity. " + NOUN},
@@ -236,10 +279,6 @@ def outline(writer, plan, trial):
         if combine
         else {"subject": "Visible focus of the activity. " + NOUN},
         "memory": {"subject": "What catches our eye here. " + NOUN},
-        "answer": {
-            "topic": "Choose a concrete outward sign from the planned connection at the first encounter. Something distinctive the other person does, reveals or plainly has. No scenery, guesses or secrets. "
-            + NOUN
-        },
         "stage": {
             "subject": "What draws our attention first. " + NOUN,
         },
@@ -250,20 +289,13 @@ def outline(writer, plan, trial):
     def check(data):
         for k in roles:
             for field, text in data[parts[k]].items():
-                if field not in ("command", "then"):
-                    value = plain(text).lower()
-                    if field == "subject":
-                        distinct(value, plan["lead"], plan["friend"])
-                    else:
-                        distinct(value)
-                    data[parts[k]][field] = value
+                value = plain(text).lower()
+                distinct(value, plan["lead"], plan["friend"])
+                data[parts[k]][field] = value
 
         def get(k, field):
             return data[parts[k]][field]
 
-        # These are working titles for conversations. A person can
-        # mention one object more than once. We assign distinct topics
-        # only once we know the words the player has actually heard.
         if combine:
             item = get("supply", "subject")
             if is_person(item, plan):
@@ -281,10 +313,9 @@ def outline(writer, plan, trial):
             "story": {parts[k]: v for k, v in board.items()},
             "lead": plan["lead"],
             "other": company(plan, "square", board["square"]),
-            "reserved_topic": trial["memory"],
-            "planned_connection": plan["design"]["connection"],
+            "reserved_subject": trial["subject"],
         },
-        """Pick specific nouns a reader can picture. A subject locates the action. It need not be the target of the action. No abstract subjects, people or proper names for objects. Use distinct topics, different from reserved_topic. A topic can only be something we have ALREADY noticed. Never name the news before it breaks.""",
+        """Pick specific nouns a reader can picture. A subject locates the action. It need not be the target of the action. No abstract subjects, people or proper names for objects. Keep subjects distinct from reserved_subject. A subject can only be something visible or perceptible before our action. Never name the news before it breaks.""",
         {
             **{parts[k]: roles[k] for k in board if k in roles},
             "title": "Intriguing book title drawn from a distinctive detail of these events. No spoilers. Two or three words, under 24 characters.",
@@ -306,8 +337,6 @@ def outline(writer, plan, trial):
     props = {
         "places": {k: v["place"] for k, v in board.items() if "place" in v},
         **{v: board[k]["subject"] for k, v in SUBJECT.items()},
-        "ask": board["square"]["topic"],
-        "news": board["answer"]["topic"],
     }
     if combine:
         board["supply"]["command"] = "take " + props["item"]

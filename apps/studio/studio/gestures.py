@@ -37,6 +37,11 @@ SLOTS = {
 }
 
 
+NEEDS_OBJECT = frozenset(
+    "against at beneath beside for into to toward towards under with your the my their his a an".split()
+)
+
+
 def phrasing(value):
     return plain(value).lower().removeprefix("you ")
 
@@ -45,8 +50,9 @@ def available(phrase, blocked, movement, destinations):
     head, _, rest = phrase.partition(" ")
     # When a verb is unavailable the writer can accidentally drop it
     # altogether ("aloud the passage"), or omit a required target.
-    if head in {"aloud", "closer", "toward", "towards", "against"} or phrase.endswith(
-        (" against", " at", " into", " toward", " towards", " under", " your", " the")
+    if (
+        head in {"aloud", "closer", "toward", "towards", "against"}
+        or phrase.rsplit(" ", 1)[-1] in NEEDS_OBJECT
     ):
         return False
     if head not in blocked:
@@ -54,6 +60,10 @@ def available(phrase, blocked, movement, destinations):
     # M1 takes the longest phrase. Keep LOOK AROUND and LOOK AT ...,
     # but allow a gesture like LOOK AWAY. A movement verb can describe
     # an action in place provided it cannot mask an actual exit.
+    # Scene-based adventures advance through EXAMINE. A specific phrase
+    # like READ ALOUD can coexist with the generic READ <object>.
+    if head in {"read", "study"}:
+        return bool(rest)
     if head == "look":
         return bool(rest) and rest.split()[0] not in ("at", "around")
     if head == movement:
@@ -63,6 +73,34 @@ def available(phrase, blocked, movement, destinations):
             and rest not in destinations
         )
     return False
+
+
+def ground_move(phrase, result):
+    """Restore a missing object or preposition from the protagonist's own action."""
+    parts = phrase.split()
+    if len(parts) == 1 and len(phrase) > 5:
+        # Occasionally the model runs a verb and its object together.
+        for match in re.finditer(
+            r"\byou (([a-z]+) (?:your |the |a |an )?([a-z]+))\b", result.lower()
+        ):
+            if phrase == match[2] + match[3]:
+                return match[1]
+    if parts and parts[-1] in NEEDS_OBJECT:
+        # A clipped command like "duck under" sometimes leaves its
+        # actual target right there in the next sentence.
+        match = re.search(
+            rf"\byou ({re.escape(phrase)} (?:the |a |an |your |his |her |their )?[a-z'-]+(?: [a-z'-]+)?)(?=$|[,.;!?]| and | but )",
+            result.lower(),
+        )
+        return match[1] if match else phrase
+    if len(parts) != 2:
+        return phrase
+    verb, target = map(re.escape, parts)
+    match = re.search(
+        rf"\byou ({verb} (?:at|against|beneath|beside|by|on|over|into|through|towards?|to|under|with|for) (?:the |a |an )?{target})\b",
+        result.lower(),
+    )
+    return match[1] if match else phrase
 
 
 def approve(writer, plan, board, lines):
@@ -76,6 +114,15 @@ def approve(writer, plan, board, lines):
         if field in board[key]
         and not (key in ("supply", "gate") and plan["entry"] == "combine")
     }
+    for label, request in requests.items():
+        key, field = SLOTS[label]
+        exchange = board[key].get("exchange")
+        if (
+            exchange
+            and request["result"]
+            == exchange["first" if label == "perform_one" else "result"]
+        ):
+            request["intent"] = exchange[field]
     movement = plan.get("perspective", {}).get("movement", "")
     blocked = set(CONTROL)
     if two_voices(plan):
@@ -107,7 +154,8 @@ def approve(writer, plan, board, lines):
         attempts += 1
         used = set()
         for label, item in commands.items():
-            phrases = [phrasing(p) for p in item.values()]
+            result = requests[label]["result"].lower()
+            phrases = [ground_move(phrasing(p), result) for p in item.values()]
             good = []
             for word in phrases:
                 if (
@@ -122,11 +170,12 @@ def approve(writer, plan, board, lines):
                 # A natural phrase may still collide with a parser verb.
                 # This is also the form shown by VERBS in the game.
                 good = [
-                    "try " + word
+                    "try to " + word
                     for word in phrases
                     if re.fullmatch(r"[a-z]+ [a-z' -]{1,25}", word)
-                    and len(word.split()) <= 5
-                    and "try " + word not in used
+                    and len(word.split()) <= 4
+                    and word.split()[-1] not in NEEDS_OBJECT
+                    and "try to " + word not in used
                     and word.split()[0]
                     not in {
                         "go",
@@ -146,7 +195,6 @@ def approve(writer, plan, board, lines):
                 )
             # Prefer the words in the resulting action for VERBS and
             # HINT. The first suggestion wins ties.
-            result = requests[label]["result"].lower()
 
             def rank(word):
                 for i, part in enumerate((word, word.split()[0])):
@@ -159,10 +207,16 @@ def approve(writer, plan, board, lines):
             item["also"] = good[-1]
             used.add(good[0])
 
+    spoken = any("intent" in request for request in requests.values())
     commands = writer.write(
         "actions",
         {"moves": requests, "unavailable": sorted(blocked)},
-        """Restore the missing command BETWEEN the two lines of each exchange. Describe the intentional action 'you' actually perform in the RESULT, using the words in the scene. The last two exchanges are consecutive. The first must make the second possible. Do not anticipate the next move or describe someone else's actions. Use a natural imperative a reader could guess from the BEFORE line. Use the BASE form of a common verb. No past tense. Say it aloud. If a reader could ask what, whom or where, include the object and any necessary preposition. Keep simple gestures short. Leave out unnecessary adjectives and adverbs. If another person witnesses or shares an action, do not make that person its target. No abstract goals or multiple actions. Each command must be different and start with a verb outside unavailable. If a verb is unavailable, choose a concrete gesture that achieves the same thing. Use complete, everyday phrases. Also suggest a second natural way to say exactly the same thing, using a familiar alternative verb with the same target. Give the most likely wording first.""",
+        """Restore the missing command BETWEEN the two lines of each exchange. Describe the intentional action 'you' actually perform in the RESULT, using the words in the scene. The last two exchanges are consecutive. The first must make the second possible. Do not anticipate the next move or describe someone else's actions. Use a natural imperative a reader could guess from the BEFORE line. Use the BASE form of a common verb. No past tense. Say it aloud. If a reader could ask what, whom or where, include the object and any necessary preposition. Keep simple gestures short. Leave out unnecessary adjectives and adverbs. If another person witnesses or shares an action, do not make that person its target. No abstract goals or multiple actions. Each command must be different and start with a verb outside unavailable. If a verb is unavailable, choose a concrete gesture that achieves the same thing. Use complete, everyday phrases. Also suggest a second natural way to say exactly the same thing, using a familiar alternative verb with the same target. Give the most likely wording first."""
+        + (
+            " For spoken exchanges use the intent of the protagonist's line. Name their specific social move. Avoid vague commands such as say that or talk to them."
+            if spoken
+            else ""
+        ),
         {
             k: {
                 "command": "Verb and its object or direction. A complete instruction. Two to four words.",

@@ -40,23 +40,36 @@ def load(folder):
     bodies = re.split(
         "^# [^\n]+\n", (folder / "stories.txt").read_text(encoding="utf-8"), flags=re.M
     )[1:]
+    # tools/compare.mjs emits a transcript only for successful runs.
+    games = (r for r in report["results"] if r["status"] == "passed")
     return {
         (r["seed"], r.get("freedom")): (report["prompts"][r["genre"]], body.strip())
-        for r, body in zip(report["results"], bodies, strict=True)
+        for r, body in zip(games, bodies, strict=True)
     }
 
 
 def pairs(root):
-    for before, after, levels in [
+    groups = [
         ("before", "matrix", (None, 20)),
         ("original-dates", "dates", (None, 20)),
         ("matrix", "matrix", (0, 100)),
         *(("matrix", "matrix", pair) for pair in pairwise([0, 20, 50, 75, 100])),
-    ]:
+    ]
+    # Keep the pre-slider comparisons in their original order with their
+    # original reader seeds. Then compare revisions at identical settings.
+    for group in ("matrix", "dates", "holdout"):
+        previous = "previous/" + group
+        if (root / previous).is_dir():
+            groups.extend(
+                (previous, group, ("previous", level))
+                for level in sorted({level for _, level in load(root / previous)})
+            )
+    for before, after, levels in groups:
         left = load(root / before)
         right = load(root / after)
+        target = levels[1] if levels[0] == "previous" else levels[0]
         for seed, level in sorted(left):
-            if level != levels[0]:
+            if level != target or (seed, levels[1]) not in right:
                 continue
             idea, first = left[seed, level]
             prompt, second = right[seed, levels[1]]
@@ -139,14 +152,17 @@ def verdict(a, b):
 
 
 def report(path):
+    def label(value):
+        if value is None:
+            return "before"
+        return value if isinstance(value, str) else f"{value}%"
+
     rows = json.loads(path.read_text(encoding="utf-8"))["readings"]
     groups = {}
     for first, reverse in zip(rows[::2], rows[1::2], strict=True):
         assert first["seed"] == reverse["seed"]
         assert first["order"] == reverse["order"][::-1]
-        comparison = " vs ".join(
-            "before" if n is None else str(n) + "%" for n in first["order"]
-        )
+        comparison = " vs ".join(map(label, first["order"]))
         for field in ("motivation", "consequences", "departure"):
             totals = groups.setdefault((comparison, field), Counter())
             totals[verdict(first[field], reverse[field])] += 1
