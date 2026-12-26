@@ -3,6 +3,7 @@
 import hashlib
 import json
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -361,6 +362,29 @@ def test_driver_recheck_generated_the_same_games_from_scratch():
     for old, new in zip(checked_attempts([initial]), control["results"], strict=True):
         assert old["id"] != new["id"]
         assert old["game_sha256"] == new["game_sha256"]
+
+
+def test_reader_pairs_only_playable_transcripts_in_both_orders(tmp_path):
+    reader = runpy.run_path(str(DATA / "freedom" / "reader.py"))
+    playable = {"previous/matrix": {0, 1}, "matrix": {1, 2}}
+    for folder in ("before", "original-dates", "dates", *playable):
+        directory = tmp_path / folder
+        directory.mkdir(parents=True)
+        rows = []
+        text = ""
+        for seed in range(3) if folder in playable else ():
+            passed = seed in playable[folder]
+            status = "passed" if passed else "failed"
+            rows.append(dict(seed=seed, genre="test", freedom=20, status=status))
+            if passed:
+                text += f"# Title\n{folder} {seed}\n"
+        report = {"prompts": {"test": "A story"}, "results": rows}
+        (directory / "results.json").write_text(json.dumps(report), encoding="utf-8")
+        (directory / "stories.txt").write_text(text, encoding="utf-8")
+    forward, reverse = reader["pairs"](tmp_path)
+    assert forward[0]["seed"] == reverse[0]["seed"] == 1
+    assert forward[1]["A"] == reverse[1]["B"] == "previous/matrix 1"
+    assert forward[1]["B"] == reverse[1]["A"] == "matrix 1"
 
 
 def test_story_report_keeps_identical_replies_to_different_actions(tmp_path):

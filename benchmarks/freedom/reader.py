@@ -40,9 +40,11 @@ def load(folder):
     bodies = re.split(
         "^# [^\n]+\n", (folder / "stories.txt").read_text(encoding="utf-8"), flags=re.M
     )[1:]
+    # tools/compare.mjs emits a transcript only for successful runs.
+    games = (r for r in report["results"] if r["status"] == "passed")
     return {
         (r["seed"], r.get("freedom")): (report["prompts"][r["genre"]], body.strip())
-        for r, body in zip(report["results"], bodies, strict=True)
+        for r, body in zip(games, bodies, strict=True)
     }
 
 
@@ -67,7 +69,7 @@ def pairs(root):
         right = load(root / after)
         target = levels[1] if levels[0] == "previous" else levels[0]
         for seed, level in sorted(left):
-            if level != target:
+            if level != target or (seed, levels[1]) not in right:
                 continue
             idea, first = left[seed, level]
             prompt, second = right[seed, levels[1]]
