@@ -3,6 +3,7 @@
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import sys
 from collections import Counter
@@ -360,6 +361,31 @@ def test_driver_recheck_generated_the_same_games_from_scratch():
     for old, new in zip(checked_attempts([initial]), control["results"], strict=True):
         assert old["id"] != new["id"]
         assert old["game_sha256"] == new["game_sha256"]
+
+
+def test_story_report_keeps_identical_replies_to_different_actions(tmp_path):
+    job = "a" * 32
+    directory = tmp_path / "disks" / job
+    shutil.copytree(DATA / "showcase/romance", directory)
+    path = directory / "game.json"
+    game = json.loads(path.read_text(encoding="utf-8"))
+    repeated = "A distant bell rings."
+    for rule in game["rules"]:
+        if rule["id"] in {"read_note", "collected"}:
+            rule["success"] = repeated
+    path.write_text(json.dumps(game), encoding="utf-8")
+    (tmp_path / "results.json").write_text(
+        json.dumps({"results": [dict(id=job, seed=1, status="passed")]}),
+        encoding="utf-8",
+    )
+    text = subprocess.check_output(
+        ["node", "--import", "tsx", "tools/compare.mjs", "--stories", str(tmp_path)],
+        cwd=ROOT,
+        text=True,
+    )
+    assert text.count(repeated) == 2
+    assert f"› read postcard\n{repeated}" in text
+    assert f"› take season pass\n{repeated}" in text
 
 
 def test_story_report_reads_every_published_ending_and_optional_conversation():
