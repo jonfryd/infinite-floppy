@@ -108,9 +108,15 @@ def test_only_an_explicit_limit_on_events_constrains_wild_inventions(
         def write(self, name, context, task, fields, **options):
             assert name == "constraints"
             assert context == {"request": brief}
-            return dict(words=words, scope=scope, play="story led", puzzle="-")
+            return dict(
+                words=words,
+                scope=scope,
+                play="story led",
+                puzzle="-",
+                rule="A made-up requirement",
+            )
 
-    assert constraints(Reader(), brief) == (expected, False)
+    assert constraints(Reader(), brief) == (expected, False, "")
 
 
 @pytest.mark.parametrize(
@@ -128,6 +134,7 @@ def test_traditional_puzzles_require_an_explicit_request(text, classic):
                 return dict(
                     words="-",
                     scope="no restriction on events",
+                    rule="-",
                     play="specific puzzle requested",
                     puzzle=text,
                 )
@@ -157,6 +164,7 @@ def test_only_one_rule_survives_when_reinventing_a_world():
                 return dict(
                     words="-",
                     scope="no restriction on events",
+                    rule="-",
                     play="story led",
                     puzzle="-",
                 )
@@ -181,6 +189,44 @@ def test_only_one_rule_survives_when_reinventing_a_world():
     )
     direct(Writer(), "Invent a rule for a world of rain.", story, 100)
     assert story["custom"] == story["design"]["law"]
+
+
+@pytest.mark.parametrize("level", [0, 20, 50, 75, 100])
+def test_an_explicit_impossible_rule_survives_every_setting(level):
+    class Writer:
+        seed = 120
+
+        def write(self, name, data, prompt, fields, **options):
+            if name == "constraints":
+                return dict(
+                    words="-",
+                    scope="no restriction on events",
+                    rule="Time flows backwards",
+                    play="story led",
+                    puzzle="-",
+                )
+            if name == "invention":
+                assert data["given_law"] == "Time flows backwards"
+                if level == 100:
+                    assert "law" not in fields
+                    assert "consequence" in fields and "new_goal" in fields
+                return dict.fromkeys(fields, "The end comes first.")
+            assert name == "story_arc"
+            assert data["custom"] == "Time flows backwards"
+            assert data["revelations"] == ["My watch went missing."]
+            return dict(structure="duet", handling="act")
+
+        def report(self, design):
+            pass
+
+    story = dict(
+        identity="known",
+        voices="pair",
+        custom="",
+        revelations=["Time flows backwards.", "My watch went missing."],
+    )
+    direct(Writer(), "Time flows backwards. My watch went missing.", story, level)
+    assert story["custom"] == story["design"]["law"] == "Time flows backwards"
 
 
 def test_only_the_unclear_location_is_renamed():
@@ -216,6 +262,7 @@ def test_director_keeps_hidden_identities_and_physical_limits(level):
                 return dict(
                     words="-",
                     scope="no restriction on events",
+                    rule="-",
                     play="story led",
                     puzzle="-",
                 )
@@ -260,6 +307,7 @@ def test_contextual_inventory_needs_hands_or_tools_but_no_paperwork():
                 return dict(
                     words="-",
                     scope="no restriction on events",
+                    rule="-",
                     play="story led",
                     puzzle="-",
                 )

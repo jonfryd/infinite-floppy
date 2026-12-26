@@ -173,7 +173,12 @@ def orient(writer, plan, scene):
             "observation_that_follows": scene["result"],
             **({} if anonymous(plan) else {"other_person": plan["lead"]}),
         },
-        """Copyedit the first paragraph of this story. It must stand on its own. Preserve the actual situation and the exact occasion in the opening sentence. Make sure a reader can tell who they are, what they're here to do, who they are doing it with and why. Include the precise role or kind of being where it matters. Preserve what YOU are hiding or pretending but never let on what anyone else is hiding, knows or intends. Include any unusual rule in force here. No new information. Do not invent an obstacle, action, job, motivation, name or deadline. Do not predict a decision or ending. Keep the observation for later. Plain, specific English, second person present tense. No quotation marks.""",
+        """Copyedit the first paragraph of this story. It must stand on its own. Preserve the actual situation and the exact occasion in the opening sentence. Make sure a reader can tell who they are, what they're here to do, who they are doing it with and why. Include the precise role or kind of being where it matters. Preserve what YOU are hiding or pretending but never let on what anyone else is hiding, knows or intends. Include any unusual rule in force here. No new information. Do not invent an obstacle, action, job, motivation, name or deadline. Do not predict a decision or ending. Keep the observation for later. Plain, specific English, second person present tense. No quotation marks."""
+        + (
+            " Show the exact extraordinary effect in how_the_world_works happening in this paragraph."
+            if design.get("law")
+            else ""
+        ),
         {
             "opening": f"Make the exact role or relationship clear. Include the words '{plan['roles']['you']}' naturally in the first sentence. Begin with You. Keep the specific challenge from the occasion. Make the immediate problem clear. Three short sentences, under 44 words."
         },
