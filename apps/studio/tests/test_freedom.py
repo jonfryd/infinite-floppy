@@ -290,8 +290,11 @@ def test_a_cramped_setting_can_revisit_the_same_landmark():
     assert all(n.endswith("Stage") for n in names)
 
 
-@pytest.mark.parametrize("use", ["preparation", "outcome", "recognition"])
-def test_reader_sees_all_three_combinations_before_selecting_the_pair(use):
+@pytest.mark.parametrize("use", ["preparation", "outcome", "recognition", "evidence"])
+@pytest.mark.parametrize(
+    "question", ["Which stone fits?", "Which stone is dry?", "Choose two stones."]
+)
+def test_reader_sees_all_three_combinations_before_selecting_the_pair(use, question):
     axes = {
         "one": dict(want="curved", other="flat"),
         "two": dict(want="Curved", other="flat"),
@@ -306,7 +309,8 @@ def test_reader_sees_all_three_combinations_before_selecting_the_pair(use):
             if name == "observations":
                 data = dict(
                     subject="The stones",
-                    question="Which stone fits?",
+                    question=question,
+                    basis="The old wall needs a cap.",
                     memory="wall",
                     display="side by side",
                     **axes,
@@ -314,12 +318,13 @@ def test_reader_sees_all_three_combinations_before_selecting_the_pair(use):
                 options["check"](data)
                 return data
             if name == "criterion":
-                assert use != "recognition"
+                assert use not in {"recognition", "evidence"}
                 assert context["needed_together"] == ["curved", "dry"]
+                assert context["basis"] == "The old wall needs a cap."
+                assert "question" not in fields
                 assert "flat" not in str(context)
                 assert ("hammer" in str(context)) == (use == "outcome")
                 return dict(
-                    question="Which stone is curved and dry?",
                     reason="Curved and dry.",
                     result="Fits.",
                 )
@@ -338,18 +343,29 @@ def test_reader_sees_all_three_combinations_before_selecting_the_pair(use):
             "design": {
                 "task": "preparation" if use == "preparation" else "outcome",
                 "tool": "hammer",
+                "payoff": "Ali used to collect these.",
             },
             "world": "A cottage.",
             "goal": "Repair a wall.",
             "lead": "Ali",
             **({"identify": "stones"} if use == "recognition" else {}),
         },
+        evidence=use == "evidence",
     )
     assert trial["subject"] == "stones"
+    assert trial["focus"] == {"evidence": "evidence", "recognition": "personal"}.get(
+        use, "activity"
+    )
     assert "curved" not in trial["question"] and "dry" not in trial["question"]
     assert "curved" in trial["reason"].lower() and "dry" in trial["reason"].lower()
-    if use == "recognition":
+    if use in {"recognition", "evidence"}:
         assert "Ali" in trial["question"] and "Ali" in trial["result"]
+        assert ("collect" in trial["result"]) == (use == "recognition")
+        assert "stones" in trial["question"]
+    elif question == "Which stone fits?":
+        assert trial["question"] == question
+    else:
+        assert trial["question"] == "Which of these stones fits both clues?"
     assert next(row for row in trial["rows"] if row[0] == trial["answer"])[1:] == [
         "curved",
         "dry",
@@ -409,7 +425,6 @@ def test_comparison_keeps_the_decision_open_and_uses_consistent_evidence(
             assert name == "defer_choice"
             assert data["save_for_the_ending"] == question
             return {
-                "resource": "Snow",
                 "means": "Look for footprints.",
                 "business": "Follow fresh tracks.",
                 "examples": "paths",
@@ -436,6 +451,80 @@ def test_comparison_keeps_the_decision_open_and_uses_consistent_evidence(
     assert trial is (replacement if verdict == "decided" else draft)
     if verdict == "mismatch":
         assert trial["result"] == "A short, steep climb."
+
+
+@pytest.mark.parametrize("focus", ["personal", "activity", "evidence"])
+def test_choose_an_activity_before_inventing_a_reason_to_sort_incidental_props(
+    monkeypatch, focus
+):
+    question = "Will you own up?"
+    plan = dict(
+        handling="act",
+        task="outcome",
+        means="We talk.",
+        payoff="You admit it.",
+        stakes="Will Ali stay?",
+        development="Your admission makes Ali smile.",
+        setup="Ali picks up a book.",
+        truth="Ali pretended too.",
+        law="Lies take flight.",
+        new_goal="Catch the words.",
+    )
+    context = dict(
+        brief="We both pretend to have read a novel.",
+        design=plan,
+        world="A bookshop",
+        custom="",
+        lead="Ali",
+        leadRole="date",
+    )
+    calls = []
+
+    class Writer:
+        def write(self, name, data, *args, **kwargs):
+            calls.append(name)
+            if name == "objective":
+                assert data["last_question"] == question
+                assert "options" not in data
+                return {"focus": focus}
+            if name == "examine_task":
+                return {"verdict": "open"}
+            assert name == "defer_choice"
+            assert data["rules"] == plan["law"]
+            assert data["invention_to_keep"]["new_goal"] == plan["new_goal"]
+            revision = dict(
+                examples="The books",
+                payoff="Ali used to read it aloud.",
+                truth="Ali guesses from the cover.",
+            )
+            kwargs["check"](revision)
+            return revision
+
+    def compose(writer, data, *, evidence=False):
+        calls.append("comparison")
+        assert evidence == (focus == "evidence")
+        if focus == "personal":
+            assert data["identify"] == "books"
+            assert "admission" not in str(data)
+        else:
+            assert "identify" not in data
+        return dict(subject="books", rows=[], question="Which book?", result="Found.")
+
+    monkeypatch.setattr("studio.comparison.comparison", compose)
+    plan_comparison(Writer(), context, question)
+    if focus == "personal":
+        assert calls == ["objective", "defer_choice", "comparison"]
+        assert "development" not in plan
+        assert plan["resource"] == "books"
+        assert plan["stakes"] == question
+        assert plan["truth"] == "Ali guesses from the cover."
+        assert plan["payoff"] == "Ali used to read it aloud."
+    else:
+        expected = ["objective", "comparison"]
+        if focus == "activity":
+            expected.append("examine_task")
+        assert calls == expected
+        assert plan["development"] == "Your admission makes Ali smile."
 
 
 @pytest.mark.parametrize(
@@ -536,6 +625,24 @@ def test_ask_topics_must_come_from_the_encounter_not_the_secret():
         meet["confidence"],
     )
     assert props == dict(news="red letter", ask="curtain", secret="dream")
+
+
+def test_topics_use_the_listeners_point_of_view():
+    class Writer:
+        def write(self, name, data, *args, **kwargs):
+            assert name == "topic"
+            assert data["encounter"] == 'Chris says, "I tapped my finger."'
+            return dict(topic="tapped my finger", alternative="my finger", detail="I")
+
+    props = dict(ask="this rim", news="tapped my finger", secret="my red coat")
+    lines = dict(
+        square=dict(
+            observe='Chris says, "Look at this rim."',
+            result='Chris says, "I tapped my finger."',
+        )
+    )
+    ground_topics(Writer(), lines, {"memory": "tip"}, props, "I wore my red coat.")
+    assert props == dict(ask="rim", news="finger", secret="red coat")
 
 
 @pytest.mark.parametrize("pair", [False, True])

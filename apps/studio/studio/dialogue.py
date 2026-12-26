@@ -177,22 +177,28 @@ def ground_topics(writer, lines, trial, props, confidence, cast=()):
         if key not in props:
             continue
 
+        def candidate(raw):
+            # A speaker's "my" turns into the player's "my" in an ASK
+            # command. Keep the noun from the spoken line instead.
+            word = plain(raw).lower()
+            head, _, noun = word.partition(" ")
+            if head in {"this", "that", "these", "those", "my", "our", "your"}:
+                word = noun
+            return word
+
         def available(word):
             words = word.split()
             return (
                 word
                 and word[0].isalpha()
                 and len(word) <= 34
-                and word not in ignore
                 and len(words) <= 3
-                and words[0].partition("'")[0]
-                not in {"he", "she", "i", "they", "we", "you", "it"}
-                and (key == "secret" or words[0] != "my")
-                and words[-1] not in {"you", "us", "him", "her", "me", "them"}
+                and all(part.partition("'")[0] not in ignore for part in words)
                 and word not in used
                 and mentions(heard, word)
             )
 
+        props[key] = candidate(props[key])
         if not available(props[key]):
             # Only re-read the line in question. Rewriting the whole
             # outline can't resolve two people mentioning the same thing.
@@ -218,7 +224,7 @@ def ground_topics(writer, lines, trial, props, confidence, cast=()):
             # An elliptical reply may have no unused noun at all. The
             # conversation itself is still fair to ask about. These
             # references don't reveal a fact we haven't heard yet.
-            inferred = (plain(value).lower() for value in choices.values())
+            inferred = (candidate(value) for value in choices.values())
             fallback = (
                 ("my story", "myself", "my past", "my experience")
                 if key == "secret"

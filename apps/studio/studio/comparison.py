@@ -61,7 +61,43 @@ Otherwise check that each option describes one of the examples and that the resu
     )
 
 
+def objective(reader, context, question):
+    plan = context["design"]
+    return reader.write(
+        "objective",
+        {
+            "request": context["brief"],
+            "last_question": question,
+            "task": plan["means"],
+            "payoff": plan["payoff"],
+            "discovery": plan["truth"],
+        },
+        """What is the protagonist trying to do BEFORE answering the last question? Look for a specific practical goal in the request.
+Choose activity for a contest, game, rescue, shared task, making something or changing something in the world. This includes a request for a strange new goal or an extraordinary physical consequence of an ordinary act.
+Choose evidence if our central task is investigating what happened, testing a claim or looking into someone's story. Match what they tell us to something we can actually observe.
+Choose personal if the real activity is just getting to know someone, having a conversation, or if our planned task already commits the protagonist to one answer to the last question. Small gestures, incidental props or finding out how someone feels do not by themselves count as a practical goal. Keep every possible personal decision open.""",
+        {
+            "goal": "What concrete or impossible result apart from a personal choice does the author ask for? Eight words or none.",
+            "focus": ("activity", "evidence", "personal"),
+        },
+        temperature=0.1,
+        tokens=128,
+    )
+
+
 def plan_comparison(writer, context, question):
+    plan = context["design"]
+    if plan["task"] == "outcome" and plan["handling"] == "act":
+        # A question about a relationship may be the *only* task.
+        # Sorting incidental scenery can look perfectly logical once
+        # we have written rules for it. Ask before there are any rules.
+        purpose = objective(copy(writer), context, question)
+        if purpose["focus"] == "personal":
+            return recognition(copy(writer), context, question)
+        if purpose["focus"] == "evidence":
+            # Matching a description is a fair deduction. Inferring a
+            # person's guilt or motive from two traits is not.
+            return comparison(writer, context, evidence=True)
     trial = comparison(writer, context)
     # Revise here, before the comparison becomes a fixed fact in the
     # outline, conversations and endings. Keep later scene seeds stable.
@@ -91,18 +127,25 @@ def plan_comparison(writer, context, question):
             )
         )
         return trial
+    return recognition(reader, context, question)
+
+
+def recognition(reader, context, question):
     # When the activity itself is a decision, give the reader a
     # chance to learn something relevant before having to respond.
     plan = context["design"]
     lead = context["lead"]
     situation = {
         "request": context["brief"],
-        "world": context["world"],
         "lead": lead,
         "role": context["leadRole"],
-        "situation": plan["setup"],
-        "discovery": plan["truth"],
+        "draft_to_correct": plan["truth"],
         "rules": plan.get("law", context["custom"]),
+        "invention_to_keep": {
+            k: plan[k]
+            for k in ("new_goal", "reversal", "crossover", "law")
+            if k in plan
+        },
         "save_for_the_ending": question,
     }
 
@@ -113,25 +156,29 @@ def plan_comparison(writer, context, question):
     alternative = reader.write(
         "defer_choice",
         situation,
-        """The protagonist has not made the personal decision yet. Instead we learn about the other person. What concrete thing matters to them in the request? The reader can identify this particular one among three examples by recalling two details. The other person can tell us what to look for.
-Choose a specific, tangible thing already central to the situation or an observable event when physical objects would be inappropriate. The reader needs to know which one they mean. Avoid incidental props and clues to emotions. No judgements of honesty or personality. Never grade an answer to the personal question, answer it, touch another person or make a commitment.""",
+        f"""{lead} speaks FIRST. The protagonist has not made the personal decision or said anything about it. Remove any such assumption from the draft. Preserve the facts of the request. Let us find out something personal by listening to {lead}.
+What one specific thing mentioned in the request matters to {lead}? Find that particular one among three examples by recalling two details they tell us. Choose the simplest thing named in the request. Use an observable event when physical objects would be inappropriate. Honour any extraordinary rules and make the invention part of what we do. Keep the scale and tone. Avoid incidental props, tragic backstories, clues to emotions and judgements of character. Never grade an answer to the personal question, answer it, touch another person or make a commitment.""",
         {
-            "resource": "The particular thing central to the request, in the other person's life. Four words.",
-            "examples": "Concrete plural noun. The category of that thing. One or two words.",
-            "means": "How can the protagonist find out why this one matters? Keep the personal question completely open. 20 words.",
-            "business": "Three distinct actions we can take here to learn about this thing before any decision. 26 words.",
+            "truth": f"What does {lead} reveal about THEMSELVES before we say a word? State their news explicitly. Omit motivations. 15 words.",
+            "examples": "The object of the request. Prefer a noun taken directly from the author's words or invention. Concrete countable plural. One or two words.",
+            "payoff": f"What once happened to {lead} involving this particular example? A small, personal detail. One sentence with their name. No interpretations. 12 words.",
+            "means": "What do the two of us do together with these examples? How do we get a chance to see all three here? 20 words.",
+            "business": "Three distinct actions involving these examples. Make one a playful or revealing exchange with the other person. 26 words.",
         },
         check=check_subject,
         temperature=0.47,
-        tokens=320,
+        tokens=448,
     )
     subject = alternative.pop("examples")
-    # We need to meet the speaker before we can recall their description.
-    plan.update(alternative, task="outcome")
+    # The discarded activity may already have assumed an answer. Don't
+    # feed it back to the scene writer as the expected outcome.
+    plan.pop("development", None)
+    plan.update(alternative, resource=subject, task="outcome", stakes=question)
     return comparison(
         reader,
         {
             **situation,
+            "world": context["world"],
             "design": {"task": plan["task"], **alternative},
             "identify": subject,
         },
@@ -174,7 +221,7 @@ def introduce(writer, plan, place, trial, scene):
     return lead if usable(lead) else f"You have three {subject} to compare."
 
 
-def comparison(writer, context):
+def comparison(writer, context, *, evidence=False):
     # Plan this before staging the scenes. Selecting a tool is preparation,
     # judging the work you did is a payoff. They come at opposite ends.
     def check(data):
@@ -191,30 +238,42 @@ def comparison(writer, context):
         else "OUTCOME. Let us recognize the result of the central activity AFTER we have done it. Compare the results of our efforts. Which one best meets the goal, shows how to help or provides the right evidence? This is the last thing we do before the personal decision. It must bring the main task to a satisfying conclusion."
     )
     recognize = context.get("identify")
-    if recognize:
+    if recognize or evidence:
         purpose = (
-            f"RECOGNITION. Which one of three {recognize} is the one {context['lead']} described to us? "
-            "Choose traits distinguishing physical appearance only. No ranking or judgement. "
+            f"RECOGNITION. Which one of three {recognize or 'pieces of evidence'} is the one {context['lead']} described to us? "
+            "Identify something concrete from their account by its observable features. No ranking, judgement or inference about what it proves. "
             "Keep every answer to the personal decision entirely open."
         )
+    # For recognition we already know the subject. Details about the
+    # speaker's appearance or an unrelated action can leak into the clues.
+    setting = (
+        {
+            "subject": recognize,
+            "setting": context["world"],
+            "rules": context.get("rules", ""),
+        }
+        if recognize
+        else context
+    )
     outline = writer.write(
         "observations",
-        context,
+        setting,
         purpose
         + """\nMake this integral to the requested story. Use its unique logic and its people. No side errands, new rules, technology or paperwork. Never turn a personal choice into a correct answer.
-Picture THREE real alternatives. Require a clear, practical reason to choose. Stay within the available means. If obtaining or comparing physical samples takes too long for this story, consider whether we could observe three different approaches, appearances or moments in place. Why would we have three of them here? Use only ordinary resources of the setting, or the wonderful and impossible where requested. No new equipment. Never assume an ability we do not have.
-Suggest FOUR unrelated ways of telling them apart. Each is a property of a DIFFERENT part, something the protagonist can directly observe. For each, describe the detail that best fits our practical goal, then ONE alternative on that axis. Use precise sensory details. No evaluations or abstract qualities. Each should vary independently of the other three. Don't just rephrase one clue. The two best tests will be selected by a reader. No reference to order or names of individual examples. We will label them by position.""",
+Picture THREE real alternatives. Choose a subject so that we can match ONE example to a description or practical requirement we know. Never give the player a test of another person's honesty or feelings. Don't infer a cause from appearances. Instead identify which concrete example was seen, heard or handled. Stay within the available means. If obtaining or comparing physical samples takes too long for this story, consider whether we could observe three different approaches, appearances or moments in place. Why would we have three of them here? Use only ordinary resources of the setting, or the wonderful and impossible where requested. No new equipment. Never assume an ability we do not have.
+Suggest FOUR unrelated ways of telling the examples apart. Each describes a DIFFERENT part of the subject itself. Give an actual observable value, never just the name of a property. A stranger should be able to picture both versions of each part. Every combination should be physically possible. The reader can see, hear or feel a difference without having to infer anyone's thoughts, judge a person's honesty or know how something will turn out. Don't just rephrase one clue. No names or positions.""",
         {
             "subject": (recognize,)
             if recognize
             else "Name the three comparable things from the activity. Concrete plural noun. One or two words.",
-            "question": "Ask which ONE we need and why. Use a singular noun. No numbers, answers or properties. 14 words.",
+            "basis": "What clue from the story lets us recognise ONE particular example? A description, preference, agreement or physical need, directly related to the subject. 12 words.",
+            "question": "Ask which ONE is a match for the purpose or description. Use the singular form of the subject. Omit the clues, details, numbers and properties. 12 words.",
             "memory": "One noun. What early event, agreement or idea establishes these criteria? A topic to recall.",
             "display": ("side by side", "one after another"),
             **{
                 k: {
-                    "want": "One telling detail. One to three words. Plain text, no punctuation.",
-                    "other": "A contrasting detail about this same part. Same form.",
+                    "want": "What does this part actually look, sound or feel like in the example we want? Adjective and noun. Two words, no punctuation.",
+                    "other": "A different state of that same part. Change the adjective. Two words.",
                 }
                 for k in ("one", "two", "three", "four")
             },
@@ -226,48 +285,53 @@ Suggest FOUR unrelated ways of telling them apart. Each is a property of a DIFFE
     subject = {k: outline[k] for k in ("subject", "memory", "question", "display")}
     selection = writer.write(
         "comparison",
-        {**context, **subject, "possible_sets": choices},
+        {**setting, **subject, "basis": outline["basis"], "possible_sets": choices},
         purpose
-        + """\nRead these possible sets. The first example in each set is the intended solution and the other two miss by one detail each. Which set works best? Imagine all three side by side. Discard sets with contradictory or redundant details. Both observations must be possible in this story. Choose two practical details that directly serve the goal.""",
-        {"selection": tuple(choices)},
+        + """\nRead these possible sets. The first example in each set is the intended solution and the other two miss by one detail each. Which set works best? Imagine all three side by side. Discard sets where the observations clash, repeat, name a category with no value or describe a bystander. Both details must be observable in this story. Choose two practical details that directly serve the goal.""",
+        {
+            "audit": "Which details do NOT describe the subject itself, repeat each other, or make an impossible combination? 12 words or none.",
+            "selection": tuple(choices),
+        },
         temperature=0.28,
     )
     (a, b), (_, d), (c, _) = choices[selection["selection"]]
-    subject.pop("question")
-    if recognize:
+    question = subject.pop("question")
+    if recognize or evidence:
         # Keep the solution literal. A fresh interpretation here can
         # put words into our mouth and make the decision for us again.
         lead = context["lead"]
+        significance = context["design"].get("payoff", "") if recognize else ""
         response = {
             "reason": f"{lead} gives you two details to remember — {a} and {b}.",
-            "question": f"Which of these {recognize} did {lead} describe?",
-            "result": f"Both details match. This is the one {lead} meant.",
+            "question": f"Which of these {subject['subject']} did {lead} describe?",
+            "result": f"This is the one {lead} meant. {significance}".strip(),
         }
     else:
-        response = criterion(writer, context, purpose, subject["subject"], a, b)
-        # Recall supplies both clues. Asking the player to choose an
-        # example with those exact features would give them away early.
-        if any(mentions(response["question"], feature) for feature in (a, b)):
+        response = criterion(
+            writer, context, purpose, subject["subject"], outline["basis"], a, b
+        )
+        # Ask the question the author wrote BEFORE seeing the answers.
+        # Asking afresh with both clues in view can give either away.
+        response["question"] = question
+        if any(mentions(question, feature) for feature in (a, b)) or re.search(
+            r"\b(?:pick|choose|select|find|which) (?:two|both|(?:a )?pair)\b",
+            question,
+            re.I,
+        ):
             response["question"] = (
                 f"Which of these {subject['subject']} fits both clues?"
             )
-    return make_trial(
+    trial = make_trial(
         dict(subject, **response, a=a, b=b, c=c, d=d, timing=timing),
         writer.seed,
         (context["lead"],),
     )
+    trial["focus"] = "personal" if recognize else "evidence" if evidence else "activity"
+    return trial
 
 
-def criterion(writer, context, purpose, subject, a, b):
+def criterion(writer, context, purpose, subject, basis, a, b):
     timing = context["design"]["task"]
-
-    def check_question(data):
-        if re.search(
-            r"\b(?:pick|choose|select|find|which) (?:two|both|(?:a )?pair)\b",
-            data["question"],
-            re.I,
-        ):
-            raise ValueError("Ask which ONE of three works. Give no numbers or pairs.")
 
     # The voice explaining the criterion sees only the chosen pair. Handing
     # all four axes to one writer led to contradictory player-facing clues.
@@ -281,17 +345,16 @@ def criterion(writer, context, purpose, subject, a, b):
     )
     return writer.write(
         "criterion",
-        {**evidence, "subject": subject, "needed_together": [a, b]},
+        {**evidence, "subject": subject, "basis": basis, "needed_together": [a, b]},
         purpose
-        + """\nThe protagonist remembers a specific reason to look for these two details together. They are equally important. Write in the immediate voice of the story. What would help a person in this situation or make them laugh? Speak plainly. No symbolic meanings, justifications about emotions, proof of a relationship, or official sounding regulations. Keep the stakes in proportion. Do not rank the two details or mention other qualities, positions or labels. The engine prints the options and both clues.""",
+        + """\nIn the voice of the story, establish the clue. How do we KNOW to look for both these details? Quote a preference, recollection, description or a plan that actually specifies them both. The basis gives the kind of clue, but needed_together defines its exact content. Both matter. Nothing else.
+No explanation or rationalisation of why these features work. No invented science. The only conclusion is that this is a match. Appearances cannot prove who is right, what happened, or what someone feels. No judgements, labels, positions, moral, symbolism, rankings or technical jargon. Keep this personal and direct. Use natural sentences with articles. The engine prints the options and both clues.""",
         {
-            "reason": "A natural sentence about why these two details would work here. A concrete preference or a physical need. 16 words.",
-            "question": "Which one fits our purpose? Ask the specific practical question with no answers. Singular noun. Ten words.",
-            "result": "Second person. You select the example and recognise what makes it useful. Do not start using it yet. 16 words."
+            "reason": "Where do our two clues come from? Give us the actual description, preference or agreement, with both details. 16 words.",
+            "result": "Begin with You select. Name this exact subject and both features. No explanation, other tool, use or action yet. 16 words."
             if timing == "preparation"
-            else "You pick out the winning example from the three available. Describe it with both details in the present tense. The activity is over. No new events. 16 words.",
+            else "You find the match. Name the subject with both details in a fresh image. No explanations, deductions or new actions. 16 words.",
         },
-        check=check_question,
         temperature=0.42,
     )
 
