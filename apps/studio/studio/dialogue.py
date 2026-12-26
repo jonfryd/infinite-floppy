@@ -67,20 +67,21 @@ def exchange(writer, plan, board, lines, props):
         {
             "request": plan["brief"],
             "first_speaker": speaker,
-            "first_exchange": conversation if pair else conversation["scene"],
+            "first_exchange": conversation["scene"],
             **background,
             "second_speaker": lead,
             "first_meeting_with_second_speaker": {
                 k: meeting[k] for k in ("scene", "observe", "result")
             },
-            "second_reply": news["result"],
+            "connection": plan["design"].get("connection", ""),
             "facts_the_reader_must_learn": plan["design"]["truth"],
             "requested_revelations": plan.get("revelations", []),
             "chronology": list(board),
         },
         f"""Rehearse a conversation in this story. For each question, the protagonist asks about a concrete noun heard or seen just before asking. Write only the OTHER person's exact words in the first person. No narration, speaker tags, stage directions or quotation marks. Speak naturally in short sentences with contractions. If communication is nonverbal, translate the signals. Do not speak for the protagonist.
+The revelation is theirs to give. The reader has not made the final choice. Do not assume they admitted, promised or decided anything, or that they already know what happened.
 First {speaker} gives an opening remark in their own voice about something THEY did or noticed. Keep possessions with their owners. Make us curious enough to ask a question. Give a clear answer from {speaker} about that very detail. It must follow the situation in the first exchange. {link}
-Then {lead} explains. Your first sentence MUST explicitly state the requested news itself. Say what happened, to whom and why. A reader who has not seen the request must learn the facts from you. Give priority to the request and facts over the topic. Then explain why now. Respect the request. Never reveal that news in the first exchange. No new facts, deadlines or demands. No vague references to what people feel.
+Then {lead} explains. Your first sentence MUST explicitly state the requested news itself. Say what happened, to whom and why. A reader who has not seen the request must learn the facts from you. Give priority to the request and facts over the topic. Then explain why now. Respect the request. Never reveal that news in the first exchange. No new facts, deadlines or demands. No vague references to what people feel. Use the language a person in their shoes would use when talking to someone they know, not an explanation of the plot or their psychology.
 Copy each topic exactly from the preceding words, before the answer. Use short noun phrases. No names, articles or punctuation. No topics about the background or terms like question, truth or detail.""",
         {
             "remark": f"{speaker}'s opening remark. Give a sign of what is on their mind. Up to 16 words.",
@@ -106,9 +107,11 @@ Copy each topic exactly from the preceding words, before the answer. Use short n
     for key, scene in (("ask", "square"), ("news", "answer")):
         if key not in dialogue:
             continue
+        # Reserve even a missing topic for ground_topics to repair.
         phrase = plain(dialogue[key]).lower()
-        if phrase and phrase[0].isalpha() and len(phrase) <= 34:
-            board[scene]["topic"] = props[key] = phrase
+        board[scene]["topic"] = props[key] = (
+            phrase if phrase and phrase[0].isalpha() and len(phrase) <= 34 else ""
+        )
 
 
 def confide(writer, plan, lines, props):

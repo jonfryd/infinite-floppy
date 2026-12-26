@@ -23,6 +23,7 @@ from studio.episodes import (
     transcript,
     upcoming,
     revise,
+    script,
     repair_actions,
     points_to_choice,
 )
@@ -36,10 +37,10 @@ from studio.freedom import (
     without_reserve,
 )
 from studio.gestures import CONTROL, approve, available, spoken_forms
-from studio.journey import ARCS, FINISHED, prerequisite
+from studio.journey import ARCS, FINISHED, order, prerequisite
 from studio.models import ROOT
 from studio.stories import ROOMS, deduction
-from studio.storyboard import company, names_for, task_context
+from studio.storyboard import company, names_for, sketch, task_context
 
 
 def test_specific_traditional_puzzle_precedes_random_draw_when_supported():
@@ -588,6 +589,77 @@ def test_let_a_companion_talk_or_follow_up_on_a_witness_clue(pair):
         assert props["news"] == board["answer"]["topic"] == "train ticket"
         assert lines["square"]["result"] == 'Chris says, "It hides a train ticket."'
     assert lines["answer"]["result"].startswith('Liv says, "I leave')
+
+
+@pytest.mark.parametrize("arc", ARCS)
+@pytest.mark.parametrize("timing", ["preparation", "outcome"])
+def test_only_conversation_writer_scripts_revelation(monkeypatch, arc, timing):
+    plan = dict(
+        lead="Liv",
+        friend="Chris",
+        public="An evening walk.",
+        entry="act",
+        design=dict(
+            structure=arc,
+            handling="act",
+            truth="Liv missed the train.",
+            resource="A watch.",
+        ),
+        task_timing=timing,
+        brief="Meet a friend.",
+        freedom=20,
+    )
+    trial = dict(
+        timing=timing,
+        subject="paths",
+        question="Which is fastest?",
+        result="The hill path.",
+    )
+    monkeypatch.setattr("studio.storyboard.context", lambda plan: {})
+    monkeypatch.setattr("studio.episodes.context", lambda plan: {})
+    sequence = order(plan)
+    moment = sequence.index("answer") + 1
+    square = sequence.index("square") + 1
+
+    class Writer:
+        def write(self, name, data, prompt, fields, **options):
+            if name == "short_story":
+                label = f"scene_{moment}"
+                assert data["fixed_scene"][label] == dict(
+                    speaker="Liv", reveals=plan["design"]["truth"]
+                )
+                assert label not in fields
+                return {
+                    k: dict(place="Hill " + k.split("_")[-1], beat="Walk.")
+                    for k in fields
+                }
+            if name == "conversation":
+                assert "second_reply" not in data
+                assert data["facts_the_reader_must_learn"] == plan["design"]["truth"]
+                return dict(
+                    remark="A bell.",
+                    ask="bell",
+                    reply="The station is closed.",
+                    explanation="I missed the train.",
+                    **({} if two_voices(plan) else dict(news="station")),
+                )
+            assert name in {"opening_scenes", "later_scenes"}
+            assert f"part_{moment}" not in fields
+            if f"part_{square}" in fields:
+                assert not ({"observe", "result"} & fields[f"part_{square}"].keys())
+            return {k: dict.fromkeys(v, "You walk.") for k, v in fields.items()}
+
+    writer = Writer()
+    board = sketch(writer, plan, trial)
+    lines = script(writer, plan, board, trial)
+    assert list(lines) == sequence
+    assert lines["answer"] == {}
+    props = {}
+    exchange(writer, plan, board, lines, props)
+    assert props == (
+        {"ask": "bell"} if two_voices(plan) else {"ask": "bell", "news": "station"}
+    )
+    assert lines["answer"] == {"result": 'Liv says, "I missed the train."'}
 
 
 def test_optional_confidence_can_only_draw_on_events_the_reader_knows():

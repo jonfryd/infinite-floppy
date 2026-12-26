@@ -49,18 +49,9 @@ def script(writer, plan, board, trial):
             "result": f"Start with You. Begin the requested activity with {lead} by doing something purposeful together. Show {lead} responding. Do not advance to a later event. 26 words.",
         },
         "square": {
-            "scene": f"Describe a new change in {lead}'s manner, perhaps a sudden laugh or silence, that invites conversation. 16 words.",
-            "observe": f"Direct quote from {lead} mentioning the exact words '{board['square']['topic']}' naturally, tempting us to ask more. 14 words.",
-            "result": f"Direct quote from {lead}. Answer our question about {board['square']['topic']} by referring to what you just did together. Give us a reason to care about them. Let a private thought slip out. No major revelations. 24 words.",
-        }
-        if two_voices(plan)
-        else {
-            "scene": f"Introduce {friend} by name and actual role. Only what we can tell here. 16 words.",
-            "observe": f"A remark in {friend}'s own words including the exact phrase '{board['square']['topic']}'. Direct speech only. 18 words.",
-            "result": f"Direct quotation from {friend}, answering your question about {board['square']['topic']}. Give one USEFUL FACT they saw or know. No advice, platitudes, or repeating the question. 26 words.",
-        },
-        "answer": {
-            "result": f"You have just asked {lead} about {board['answer']['topic']}. Give only {lead}'s answer in their own words, in first person. No narration, stage direction, speaker tags or question. React to the detail. Reveal what HAS happened and what may still happen. Why wait to tell me? Natural English. No new dates or times. 34 words.",
+            "scene": f"Describe a new change in {lead}'s manner, perhaps a sudden laugh or silence, that invites conversation. 16 words."
+            if two_voices(plan)
+            else f"Introduce {friend} by name and actual role. Only what we can tell here. 16 words.",
         },
         "stage": {
             "scene": "Set up the requested task, naming the subject. The protagonist has not taken either action yet. 18 words.",
@@ -106,8 +97,8 @@ def script(writer, plan, board, trial):
     task = f"""{VOICE}
 Bring this exact short story to life in second person, present tense. Make this read like a scene in a novel, with natural sentences, pronouns and articles even if that means a few more words. Write the actual joke, gesture, awkward pause or uncomfortable question. No summaries of conversations, moralizing, filler, lists or compass directions. Give the characters their own voices. Use dialogue in double quotes, with the speaker identified in the line. {"Translate signals through the body that produces them. No human speech." if signals(plan) else "Use contractions where natural. No role labels. Avoid saying how someone feels."}
 Continuity is essential. We have {plan["design"]["resource"]}. Use it for the activity. It cannot change, acquire unexpected properties or be replaced. The setting is one continuous moment. Respect the timeline. Never invent departure dates, times or deadlines. Events that take only an instant must start and finish in the same scene. Show the result before we leave.
-At the start {"keep the stranger's identity secret until the encounter" if anonymous(plan) else "honour the relationships in the brief"}. {voices} {lead} first appears in {parts["meeting"]}. Include the exact words '{board["answer"]["topic"]}' as a visible detail at that first encounter. Honour the specific request even if it is unusual. Save any physical intimacy or commitments for the player's possible final decision. Keep the news itself secret until {parts["answer"]}. The present field tells you who can act or speak with you in each scene. When alone, nobody else acts, speaks or reacts, even if the rough outline mentions them. Asides can be skipped. {parts[fork[0]]} and {parts[fork[1]]} may occur in either order. {"Take just the one required item and use it later, nothing else." if plan["entry"] == "combine" else "Act where you are. Avoid passing props between people or places."}
-Write this as a series of exchanges. The protagonist types the command or then. Every other line is your reply. An observation should invite the action that follows it. A command expresses an intentional action by YOU in ordinary English. The next reply MUST show that action happening and its immediate effect. The reader needs to understand why the next step matters. Use each subject noun in the room where it belongs. The setting is described separately. Spend your words on intentions and behaviour. Avoid scenic filler or unlikely metaphors. Never give scenery a human emotion or let a thing urge us to act. Quote actual dialogue rather than saying what people talk about. If someone tells a joke or a lie, put their exact words on the page. A response must actually answer the question the protagonist asks. Actions must follow from what the protagonist can see or hear. Each one needs a different, tangible effect. Reread each previous result. Never do the same thing twice, change how a prop works, introduce someone before they arrive or preempt the final decision. Avoid references to plots or symbolism. Leave the final decision open. The criteria appear after {parts[first] if preparation else parts["answer"]} and the selection is resolved in {parts["trial"]}. Do NOT repeat those lines or any instructions. No new revelations in optional lines. Never point to, rank or choose an individual candidate. The engine displays the alternatives. Do not anticipate the protagonist’s actions in scene descriptions."""
+At the start {"keep the stranger's identity secret until the encounter" if anonymous(plan) else "honour the relationships in the brief"}. {voices} {lead} first appears in {parts["meeting"]}. Show the planned connection at that first encounter without giving anything away. Honour the specific request even if it is unusual. Save any physical intimacy or commitments for the player's possible final decision. The conversation at {parts["square"]} and the revelation at {parts["answer"]} are written separately. Set the scene for the conversation and save the actual news for that revelation. Never reveal it in optional dialogue. Nobody reacts to a decision the protagonist has yet to make. The present field tells you who can act or speak with you in each scene. When alone, nobody else acts, speaks or reacts, even if the rough outline mentions them. Asides can be skipped. {parts[fork[0]]} and {parts[fork[1]]} may occur in either order. {"Take just the one required item and use it later, nothing else." if plan["entry"] == "combine" else "Act where you are. Avoid passing props between people or places."}
+Write this as a series of exchanges. The protagonist types the command or then. Every other line is your reply. An observation should invite the action that follows it. A command expresses an intentional action by YOU in ordinary English. The next reply MUST show that action happening and its immediate effect. The reader needs to understand why the next step matters. Use each subject noun in the room where it belongs. The setting is described separately. Spend your words on intentions and behaviour. Avoid scenic filler or unlikely metaphors. Never give scenery a human emotion or let a thing urge us to act. Quote actual dialogue rather than saying what people talk about. If someone tells a joke or a lie, put their exact words on the page. A response must actually answer the question the protagonist asks. Actions must follow from what the protagonist can see or hear. Each one needs a different, tangible effect. Choose actions people really would attempt for this purpose. No pointless danger, repeated fiddling with props or arbitrary exercises to fill time. In a social scene you can joke, explain, demonstrate, ask or offer something. Let other people take the initiative too. Reread each previous result. Never do the same thing twice, change how a prop works, introduce someone before they arrive or preempt the final decision. Avoid references to plots or symbolism. Leave the final decision open. The criteria appear after {parts[first] if preparation else parts["answer"]} and the selection is resolved in {parts["trial"]}. Do NOT repeat those lines or any instructions. No new revelations in optional lines. Never point to, rank or choose an individual candidate. The engine displays the alternatives. Do not anticipate the protagonist’s actions in scene descriptions."""
     intro = tuple(board)[: order(plan).index(fork[-1]) + 1]
     lines = {}
     for chapter, keys, direction in (
@@ -137,10 +128,12 @@ Write this as a series of exchanges. The protagonist types the command or then. 
                 "selection_for_the_player": task_context(trial),
             },
             task + "\n" + direction,
-            {parts[k]: fields[k] for k in keys},
+            {parts[k]: fields[k] for k in keys if k != "answer"},
             temperature=0.76 + plan["freedom"] * 0.0015,
         )
-        lines.update({k: story[parts[k]] for k in keys})
+        # Keep the dialogue slot in chronological order even though
+        # we write the conversation separately, after both chapters.
+        lines.update({k: {} if k == "answer" else story[parts[k]] for k in keys})
     for key, field in SLOTS.values():
         if field in lines[key]:
             board[key][field] = lines[key].pop(field)
