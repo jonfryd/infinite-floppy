@@ -29,7 +29,7 @@ For the Neptune player with offline caching, run `npm run build` then `npm run p
 | `npm run dev -- --mode trial` | Same browser code with the football fixture |
 | `npm run play` or `npm run play -- trial` | Interactive Node runner. Type one command per line, answer confirmations with `y`, and use Ctrl+D to quit. |
 | `npm run build:playtest` | Two separate offline HTML files in `playtest/` |
-| `npm run build:pages` | Build the public landing page and both offline files |
+| `npm run build:pages` | Build the Disk Box, both featured games and the previous release of Disk 02 |
 
 The production build includes dependency notices in `dist/licenses.md`. The single-file builds embed the notices.
 
@@ -83,6 +83,6 @@ The two-room football fixture **The Trial** tests a change of genre using data a
 
 ## How the public demo updates
 
-The [Disk Box workflow](../.github/workflows/pages.yml) builds from the two checked-in adventure packages. Each push to `main` runs type checks, Node tests and Chromium playthroughs. The workflow deploys a successful build to [GitHub Pages](https://jonfryd.github.io/infinite-floppy/). [Check a deployment](https://github.com/jonfryd/infinite-floppy/actions/workflows/pages.yml) or rerun it on `main` from Actions.
+The [Disk Box workflow](../.github/workflows/pages.yml) builds from the checked-in adventure packages. Each push to `main` runs type checks, Node tests and Chromium playthroughs. The workflow deploys a successful build to [GitHub Pages](https://jonfryd.github.io/infinite-floppy/). [Check a deployment](https://github.com/jonfryd/infinite-floppy/actions/workflows/pages.yml) or rerun it on `main` from Actions.
 
-The landing page lives in [apps/disk-box](../apps/disk-box). The [packager](../tools/pages.mjs) copies just the public assets and the two standalone games into `_site/`. The demo never runs Studio or reads a local library. A new clone needs no generated files. For a fork, select **GitHub Actions** as the Pages source and update the project URLs in the landing page and documentation.
+The landing page lives in [apps/disk-box](../apps/disk-box). The [packager](../tools/pages.mjs) copies the public assets and standalone games into `_site/`. The Disk Box features *Echoes of Neptune* and *Fading Amber Light*. [Carousel Deck Sunset](https://jonfryd.github.io/infinite-floppy/carousel-deck-sunset.html?play) stays at its original address for existing saves. The demo never runs Studio or reads a local library. A new clone needs no generated files. For a fork, select **GitHub Actions** as the Pages source and update the project URLs in the landing page and documentation.

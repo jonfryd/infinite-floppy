@@ -4,7 +4,7 @@
 
 In the [four-brief comparison](../benchmarks/premises/README.md), the original and revised versions both took a median of 168.7 seconds. Across 23 new disks, including the three starter prompts, the slowest took 189.0 seconds. Measurements exclude installation and downloads. Other systems may take longer or hit the five-minute job limit. See the [original 30 runs](../benchmarks/README.md) for the earlier measurements.
 
-[Play a generated adventure now](https://jonfryd.github.io/infinite-floppy/carousel-deck-sunset.html?play) · [Install Studio](#install-studio-on-a-new-system) · [Connect from a Mac or another computer](#use-studio-over-ssh) · [Troubleshooting](#troubleshooting)
+[Play a generated adventure now](https://jonfryd.github.io/infinite-floppy/fading-amber-light.html?play) · [Install Studio](#install-studio-on-a-new-system) · [Connect from a Mac or another computer](#use-studio-over-ssh) · [Troubleshooting](#troubleshooting)
 
 ![Disk Studio with Creative freedom set to 20%](review/studio-creative-freedom.png)
 
