@@ -2,7 +2,7 @@
 
 *Three adventures for one player. No spoilers.*
 
-[Play Carousel Deck Sunset online](https://jonfryd.github.io/infinite-floppy/carousel-deck-sunset.html?play), a new take on the first date. [Build the three original samples locally](Generation.md#try-it-without-a-gpu).
+[Play Fading Amber Light online](https://jonfryd.github.io/infinite-floppy/fading-amber-light.html?play), a new take on the first date. [Build the three original samples locally](Generation.md#try-it-without-a-gpu).
 
 | Adventure | Begins with | Offline file |
 | --- | --- | --- |

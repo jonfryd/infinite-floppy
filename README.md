@@ -8,14 +8,14 @@
 
 I made Infinite Floppy for fun and I’m sharing it as-is. I might come back to it when inspiration strikes. Issues and pull requests are welcome.
 
-[![Open the Disk Box with Echoes of Neptune and Carousel Deck Sunset](docs/review/public-disk-box.png)](https://jonfryd.github.io/infinite-floppy/)
+[![Open the Disk Box with Echoes of Neptune and Fading Amber Light](docs/review/disk-box-amber.png)](https://jonfryd.github.io/infinite-floppy/)
 
 ## Pick a disk
 
 | Play now | Your first few minutes |
 | --- | --- |
 | [Echoes of Neptune](https://jonfryd.github.io/infinite-floppy/echoes-of-neptune.html?play) | A space station, a stopped clock and a message that keeps arriving. Start with `READ TERMINAL`. |
-| [Carousel Deck Sunset](https://jonfryd.github.io/infinite-floppy/carousel-deck-sunset.html?play) | A first date on the pier, one last summer sunset and a contest to take the worst holiday picture. Start with `READ MAP`. |
+| [Fading Amber Light](https://jonfryd.github.io/infinite-floppy/fading-amber-light.html?play) | A first date with Daria, a sunset on the pier and a contest to take the worst holiday photo. Start with `EXAMINE FADING PIER`. |
 
 At the gold prompt, type one action and press **Enter**. Try `ACTIONS` for verbs that work here, `VERBS` for special commands discovered so far, or **F1** for the Field Guide. `HINT` gives a nudge. Repeat it for stronger clues. **Esc** opens the menu. You can `UNDO` even after an ending.
 
@@ -65,6 +65,6 @@ Open `_site/index.html` to play both adventures. See the [development guide](doc
 Have fun making games, remixing the examples and sharing what you build.
 
 - **Code and technical documentation** use the [MIT license](LICENSE). Keep the copyright and permission notice when you distribute the software or substantial portions of it.
-- **Bundled adventures and shared creative assets** use [CC BY 4.0](CONTENT-LICENSE.md) to the extent we hold the rights. This covers the original content in *Echoes of Neptune*, *The Trial*, *Carousel Deck Sunset*, *The Worst Photo*, *The Iron Pass Key* and *Star at Snowy Steps*. Credit the source and note changes when remixing.
+- **Bundled adventures and shared creative assets** use [CC BY 4.0](CONTENT-LICENSE.md) to the extent we hold the rights. This covers the original content in *Echoes of Neptune*, *The Trial*, *Fading Amber Light*, *Carousel Deck Sunset*, *The Worst Photo*, *The Iron Pass Key* and *Star at Snowy Steps*. Credit the source and note changes when remixing.
 - **Your adventures** can use terms you choose for your contributions. Studio embeds notices in the offline HTML and includes them in the game data ZIP. Keep those notices with the game. Check [third-party terms](THIRD-PARTY-NOTICES.md), including model terms and rights in your inputs.
 - **Name and logo** are reserved for project identification. You can keep the original player branding and say “Made with Infinite Floppy”. See [brand guidelines](TRADEMARKS.md).

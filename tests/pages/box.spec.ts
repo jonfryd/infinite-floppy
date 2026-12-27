@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import neptune from "../../games/neptune/proof.json" with { type: "json" };
-import carousel from "../../games/carousel/proof.json" with { type: "json" };
+import amber from "../../games/amber/proof.json" with { type: "json" };
 import { run } from "../browser/support.ts";
 
 test("Disk Box fits small screens and supports keyboard selection", async ({ page }) => {
@@ -23,18 +23,21 @@ test("Disk Box fits small screens and supports keyboard selection", async ({ pag
   await expect(page.locator(".play").last()).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.locator("#command")).toBeFocused({ timeout: 10000 });
+  await expect(page).toHaveTitle("Infinite Floppy · Fading Amber Light");
   await expect(page.locator("canvas")).toHaveAttribute("data-scene", "arrival");
+  await run(page, ["examine fading pier"]);
+  await expect(page.locator("#log")).toContainText("ticket booth stands closed");
 });
 
 test("Old romance links open the new adventure", async ({ page }) => {
   await page.goto("the-worst-photo.html?play");
-  await expect(page).toHaveTitle("Infinite Floppy · Carousel Deck Sunset");
+  await expect(page).toHaveTitle("Infinite Floppy · Fading Amber Light");
   await expect(page.locator("#command")).toBeFocused();
 });
 
 for (const [title, slug, proof] of [
   ["Echoes of Neptune", "echoes-of-neptune", neptune],
-  ["Carousel Deck Sunset", "carousel-deck-sunset", carousel],
+  ["Fading Amber Light", "fading-amber-light", amber],
 ] as const) {
   test(title + " downloads the offline edition", async ({ page }) => {
     await page.goto("./");
